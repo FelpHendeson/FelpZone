@@ -1,0 +1,984 @@
+{
+  "summary": {
+    "seeds": 100,
+    "conclusao": 0.61,
+    "porEstrategia": {
+      "evacuacao": {
+        "taxa": 1,
+        "n": 25,
+        "riscoMedio": 0.016,
+        "notaMedia": 70.336
+      },
+      "confronto": {
+        "taxa": 0.44,
+        "n": 25,
+        "riscoMedio": 0.245,
+        "notaMedia": 58.682
+      },
+      "negociacao": {
+        "taxa": 1,
+        "n": 25,
+        "riscoMedio": 0.004,
+        "notaMedia": 70.756
+      },
+      "passivo": {
+        "taxa": 0,
+        "n": 25,
+        "riscoMedio": null,
+        "notaMedia": null
+      }
+    },
+    "causasDeMorte": {
+      "sangramento": 10,
+      "desidratação": 24,
+      "Rastejante de Sal": 5
+    },
+    "resolucoes": {
+      "evacuate_cistern": 25,
+      "morte": 39,
+      "negotiate_exit": 25,
+      "repel_creature": 11
+    }
+  },
+  "rows": [
+    {
+      "seed": 1000,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.029,
+      "nota": 72.9
+    },
+    {
+      "seed": 1001,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1002,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1003,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1004,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.022,
+      "nota": 72.8
+    },
+    {
+      "seed": 1005,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 39,
+      "risco": 0.265,
+      "nota": 59
+    },
+    {
+      "seed": 1006,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 72.5
+    },
+    {
+      "seed": 1007,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1008,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.026,
+      "nota": 72.9
+    },
+    {
+      "seed": 1009,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 21,
+      "risco": 0.25,
+      "nota": 58.7
+    },
+    {
+      "seed": 1010,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.005,
+      "nota": 72.6
+    },
+    {
+      "seed": 1011,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1012,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.007,
+      "nota": 67.6
+    },
+    {
+      "seed": 1013,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 21,
+      "risco": 0.255,
+      "nota": 58.8
+    },
+    {
+      "seed": 1014,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1015,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1016,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.011,
+      "nota": 67.7
+    },
+    {
+      "seed": 1017,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "Rastejante de Sal",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1018,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.006,
+      "nota": 72.6
+    },
+    {
+      "seed": 1019,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1020,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.021,
+      "nota": 67.8
+    },
+    {
+      "seed": 1021,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "Rastejante de Sal",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1022,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.01,
+      "nota": 72.6
+    },
+    {
+      "seed": 1023,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1024,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.022,
+      "nota": 72.8
+    },
+    {
+      "seed": 1025,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1026,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.007,
+      "nota": 72.6
+    },
+    {
+      "seed": 1027,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1028,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.007,
+      "nota": 67.6
+    },
+    {
+      "seed": 1029,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 21,
+      "risco": 0.281,
+      "nota": 59.2
+    },
+    {
+      "seed": 1030,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.006,
+      "nota": 72.6
+    },
+    {
+      "seed": 1031,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1032,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.005,
+      "nota": 67.6
+    },
+    {
+      "seed": 1033,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "Rastejante de Sal",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1034,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.007,
+      "nota": 72.6
+    },
+    {
+      "seed": 1035,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1036,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1037,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1038,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.007,
+      "nota": 72.6
+    },
+    {
+      "seed": 1039,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1040,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1041,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1042,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1043,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1044,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.021,
+      "nota": 72.8
+    },
+    {
+      "seed": 1045,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1046,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1047,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1048,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.022,
+      "nota": 72.8
+    },
+    {
+      "seed": 1049,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 0,
+      "hp": 96,
+      "risco": 0.193,
+      "nota": 57.9
+    },
+    {
+      "seed": 1050,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1051,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1052,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.026,
+      "nota": 72.9
+    },
+    {
+      "seed": 1053,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 41,
+      "risco": 0.292,
+      "nota": 59.4
+    },
+    {
+      "seed": 1054,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.006,
+      "nota": 72.6
+    },
+    {
+      "seed": 1055,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1056,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.01,
+      "nota": 67.6
+    },
+    {
+      "seed": 1057,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 0,
+      "hp": 21,
+      "risco": 0.224,
+      "nota": 58.4
+    },
+    {
+      "seed": 1058,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 72.5
+    },
+    {
+      "seed": 1059,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1060,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.01,
+      "nota": 67.6
+    },
+    {
+      "seed": 1061,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 60,
+      "risco": 0.251,
+      "nota": 58.8
+    },
+    {
+      "seed": 1062,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1063,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1064,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.021,
+      "nota": 72.8
+    },
+    {
+      "seed": 1065,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1066,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1067,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1068,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.006,
+      "nota": 72.6
+    },
+    {
+      "seed": 1069,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 0,
+      "hp": 3,
+      "risco": 0.186,
+      "nota": 57.8
+    },
+    {
+      "seed": 1070,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.005,
+      "nota": 72.6
+    },
+    {
+      "seed": 1071,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1072,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.022,
+      "nota": 72.8
+    },
+    {
+      "seed": 1073,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1074,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.007,
+      "nota": 72.6
+    },
+    {
+      "seed": 1075,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1076,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.022,
+      "nota": 72.8
+    },
+    {
+      "seed": 1077,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 75,
+      "risco": 0.277,
+      "nota": 59.2
+    },
+    {
+      "seed": 1078,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1079,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1080,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.026,
+      "nota": 72.9
+    },
+    {
+      "seed": 1081,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 0,
+      "hp": 2,
+      "risco": 0.221,
+      "nota": 58.3
+    },
+    {
+      "seed": 1082,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.006,
+      "nota": 72.6
+    },
+    {
+      "seed": 1083,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1084,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.024,
+      "nota": 67.9
+    },
+    {
+      "seed": 1085,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1086,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.006,
+      "nota": 72.6
+    },
+    {
+      "seed": 1087,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1088,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.011,
+      "nota": 67.7
+    },
+    {
+      "seed": 1089,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1090,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.006,
+      "nota": 72.6
+    },
+    {
+      "seed": 1091,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1092,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.026,
+      "nota": 72.9
+    },
+    {
+      "seed": 1093,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "Rastejante de Sal",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1094,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0.005,
+      "nota": 72.6
+    },
+    {
+      "seed": 1095,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1096,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115,
+      "risco": 0.008,
+      "nota": 67.6
+    },
+    {
+      "seed": 1097,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 1,
+      "cause": "sangramento",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    },
+    {
+      "seed": 1098,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115,
+      "risco": 0,
+      "nota": 67.5
+    },
+    {
+      "seed": 1099,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 21,
+      "cause": "Rastejante de Sal",
+      "hp": 0,
+      "risco": null,
+      "nota": null
+    }
+  ]
+}

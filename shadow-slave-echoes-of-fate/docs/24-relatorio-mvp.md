@@ -78,7 +78,7 @@ Fluxo de dados: `InputAdapter` (teclado/mouse, gamepad, touch) → `InputFrame` 
 7. **Modo Crônica:** checkpoint automático a cada troca de área.
 8. **Teclas:** clique direito = pesado; Ctrl = bloqueio. A tabela da doc 15 era ambígua.
 9. **Service worker escrito à mão** (sem Workbox) para não ter dependência extra. Atualização só pelo menu de pausa, depois de salvar.
-10. **Handle de depuração `window.__eof`** (runtime e game) exposto no build, usado pelos E2E. Remover antes de qualquer distribuição pública.
+10. **Handle de depuração `window.__eof`** (runtime e game) exposto no build, usado pelos E2E. *Revisado na F4.1: só existe com `?debug=1` ou Diagnóstico ligado ([26](26-relatorio-f4-1.md)).*
 11. **Commits:** nada foi commitado. O CLAUDE.md pede commits só quando autorizados.
 
 ## Riscos e próximos passos sugeridos

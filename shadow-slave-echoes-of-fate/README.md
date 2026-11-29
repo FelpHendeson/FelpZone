@@ -34,6 +34,7 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [23 — Cross-platform, controles e distribuição](docs/23-cross-platform.md)
 - [24 — Relatório de entrega do MVP (F1A–F4)](docs/24-relatorio-mvp.md)
 - [25 — Playtest independente no Work e prioridades F4.1](docs/25-playtest-work-f4-1.md)
+- [26 — Relatório F4.1: consolidação da experiência jogável](docs/26-relatorio-f4-1.md)
 
 ## Desenvolvimento
 Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional.

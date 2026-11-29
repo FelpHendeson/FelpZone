@@ -3,7 +3,7 @@ Trabalhe exclusivamente em shadow-slave-echoes-of-fate/. Usuário dirige a cria�
 ## Leitura
 README.md, docs/00-visao.md, docs/01-gdd.md, docs/06-progressao.md, docs/07-combate.md, docs/13-tdd.md, docs/14-arte.md, docs/15-ui-ux.md, docs/19-roadmap.md, docs/21-claude-execution.md, docs/22-visual-procedural.md, docs/23-cross-platform.md. Ler documentos específicos do sistema. v0.3 substitui decisões anteriores incompatíveis.
 ## Estado e comandos
-v0.4: MVP F1A–F4 implementado; ver docs/24-relatorio-mvp.md. `npm run check` (conteúdo+lint+typecheck+vitest+build), `npm run e2e` (Playwright). Pacotes: packages/engine, packages/content, packages/visual, apps/web.
+v0.4.1: MVP F1A–F4 + consolidação F4.1 (docs/26-relatorio-f4-1.md); F5 bloqueada até revisão criativa. Handle window.__eof só com ?debug=1 ou Diagnóstico (E2E usa ?debug=1). `npm run check` (conteúdo+lint+typecheck+vitest+build), `npm run e2e` (Playwright). Pacotes: packages/engine, packages/content, packages/visual, apps/web.
 ## Regras
 - Action RPG 2D top-down real-time: movimento livre, câmera, colisão, ataque, esquiva, exploração; sem turnos, arena por zonas, idle ou chat puro.
 - Phaser 3 + TS strict, React/Vite, engine fixed 60 Hz, RNG seedado, input abstrato, colisão/dano autoritativos na engine, Phaser renderiza snapshots, UI recebe PlayerView filtrada.

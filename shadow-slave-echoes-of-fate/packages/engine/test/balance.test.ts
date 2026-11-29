@@ -55,13 +55,13 @@ const N = Number(process.env['SIM_SEEDS'] ?? 24);
 
 describe('BAL-04 simulação headless', () => {
   it(`${N} seeds × estratégias: sem softlock, rotas resolvem, falha é possível`, () => {
-    const rows: { seed: number; strat: Strategy; outcome: string; minute: number; cause?: string; hp: number }[] = [];
+    const rows: { seed: number; strat: Strategy; outcome: string; minute: number; cause?: string; hp: number; risco: number | null; nota: number | null }[] = [];
     for (let i = 0; i < N; i++) {
       const seed = 1000 + i;
       const strat = STRATS[i % STRATS.length]!;
       const s = play(seed, strat);
       const outcome = s.phase === 'evaluation' ? String(s.flags['resolution']) : s.phase === 'ended' ? 'morte' : s.phase;
-      rows.push({ seed, strat, outcome, minute: Math.floor(Number(s.flags['scenarioTicks'] ?? 0) / 1800), cause: s.deathCause, hp: Math.round(s.entities['player']?.hp ?? 0) });
+      rows.push({ seed, strat, outcome, minute: Math.floor(Number(s.flags['scenarioTicks'] ?? 0) / 1800), cause: s.deathCause, hp: Math.round(s.entities['player']?.hp ?? 0), risco: s.evaluation?.dimensions.risco ?? null, nota: s.evaluation?.score ?? null });
       // sem softlock: toda partida termina em avaliação ou fim
       expect(['evaluation', 'ended']).toContain(s.phase);
     }
@@ -70,7 +70,11 @@ describe('BAL-04 simulação headless', () => {
     const summary = {
       seeds: N,
       conclusao: rows.filter((r) => r.outcome !== 'morte').length / rows.length,
-      porEstrategia: Object.fromEntries(STRATS.map((st) => [st, { taxa: winRate(st), n: by(st).length }])),
+      porEstrategia: Object.fromEntries(STRATS.map((st) => {
+        const ok = by(st).filter((r) => r.risco !== null);
+        const avg = (k: 'risco' | 'nota') => (ok.length ? Math.round((ok.reduce((a, r) => a + (r[k] ?? 0), 0) / ok.length) * 1000) / 1000 : null);
+        return [st, { taxa: winRate(st), n: by(st).length, riscoMedio: avg('risco'), notaMedia: avg('nota') }];
+      })),
       causasDeMorte: rows.filter((r) => r.cause).reduce<Record<string, number>>((acc, r) => { acc[r.cause!] = (acc[r.cause!] ?? 0) + 1; return acc; }, {}),
       resolucoes: rows.reduce<Record<string, number>>((acc, r) => { acc[r.outcome] = (acc[r.outcome] ?? 0) + 1; return acc; }, {}),
     };

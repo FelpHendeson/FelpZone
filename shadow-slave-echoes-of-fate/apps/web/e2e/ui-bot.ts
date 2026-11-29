@@ -92,6 +92,7 @@ export async function interact(page: Page, id: string, maxMs = 60_000): Promise<
     await walkTo(page, ng, { within: o ? 40 : 30, maxMs });
     // encara o alvo com um toque curto na direção dele
     for (let i = 0; i < 8 && (await prompt(page)) !== id; i++) {
+      if (i === 4) break; // depois tenta com a mira apontada
       const st = await readState(page);
       const p = st.entities['player']!;
       const tx = st.objects[id] ? st.objects[id]!.x * TILE + 16 : st.entities[id]!.pos.x;
@@ -99,6 +100,19 @@ export async function interact(page: Page, id: string, maxMs = 60_000): Promise<
       const dx = tx - p.pos.x; const dy = ty - p.pos.y;
       const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? KEYS.right : KEYS.left) : (dy > 0 ? KEYS.down : KEYS.up);
       await page.keyboard.down(k); await page.waitForTimeout(70); await page.keyboard.up(k);
+    }
+    // aponta o mouse para o alvo na tela (projeção pela câmera real), como um jogador faria
+    {
+      const pt = await page.evaluate((id) => {
+        const h = (window as unknown as { __eof: { runtime: { state: GameState }; game: { scene: { getScene: (k: string) => { cameras: { main: { worldView: { x: number; y: number }; zoom: number } } } } } } }).__eof;
+        const s = h.runtime.state;
+        const tx = s.objects[id] ? s.objects[id]!.x * 32 + 16 : s.entities[id]!.pos.x;
+        const ty = s.objects[id] ? s.objects[id]!.y * 32 + 16 : s.entities[id]!.pos.y;
+        const cam = h.game.scene.getScene('world').cameras.main;
+        return { x: (tx - cam.worldView.x) * cam.zoom, y: (ty - cam.worldView.y) * cam.zoom };
+      }, id);
+      await page.mouse.move(pt.x, pt.y);
+      await page.waitForTimeout(100);
     }
     if ((await prompt(page)) !== id) continue;
     await page.keyboard.press('KeyE');

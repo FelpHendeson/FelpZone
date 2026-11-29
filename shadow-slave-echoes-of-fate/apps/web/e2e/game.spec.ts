@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
-const SHOTS = '../../docs/evidencias/screenshots';
+const SHOTS = '../../docs/evidencias/f4-1/e2e'; // v0.4 preservado em docs/evidencias/screenshots
 mkdirSync(SHOTS, { recursive: true });
 
 interface RtProbe { tick: number; phase: string; x: number; y: number; mapId: string; paused: boolean; modal: string | null; hp: number }
