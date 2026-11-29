@@ -2,7 +2,7 @@ import { ABILITY_NAMES, ASPECT_RANK_NAMES, catalog, clueById, itemById, mapById,
 import { CONTENT_VERSION, SCENARIO_MINUTE_TICKS, SCHEMA_VERSION, TILE } from './constants';
 import { dist } from './math';
 import { rngInit, seedFromString } from './rng';
-import { advanceAction, bleed, effectiveStaminaMax, playerControl, setAction } from './combat';
+import { advanceAction, bleed, effectiveStaminaMax, playerControl } from './combat';
 import { creatureAct, creatureThink, npcAct, npcThink, shouldThink } from './ai';
 import { emit } from './events';
 import { lineOfSight, exitAtTile, spawnPoint, tileCenter } from './world';
@@ -12,6 +12,8 @@ import {
 } from './scenario';
 import { rollCreatureLoot } from './evaluation';
 import { hashValue } from './hash';
+import { abilityView, castSkill1 } from './abilities';
+import { isWarded } from './ward';
 import type {
   CharacterCreation, Command, CommandResult, Entity, GameState, InputFrame, PlayerView, ViewEntity,
 } from './types';
@@ -343,19 +345,6 @@ export function step(state: GameState, input: InputFrame): void {
   state.revision++;
 }
 
-/** Habilidade Rank 1 do Aspecto (Adormecido: sem controle consciente de essência; custo 0). */
-function castSkill1(state: GameState, p: Entity): void {
-  const ev = state.evaluation;
-  if (!ev || p.action !== 'idle' && p.action !== 'move') return;
-  const aspect = catalog.aspects.find((a) => a.id === ev.aspectId);
-  const ab = aspect?.abilities.find((a) => a.rank === 1);
-  if (!ab) return;
-  if (ab.cost > 0) { emit(state, 'actionRejected', p.id, { reason: 'essencia_bloqueada' }); return; }
-  setAction(p, 'cast', 30);
-  emit(state, 'abilityUsed', p.id, { effect: ab.effect, x: p.pos.x, y: p.pos.y });
-  if (ab.effect === 'memorize_route') state.explored[p.mapId] = '1'.repeat((mapById[p.mapId]?.tiles.length ?? 0) * (mapById[p.mapId]?.tiles[0]?.length ?? 0));
-}
-
 function onPlayerDeath(state: GameState): void {
   if (state.phase === 'ended' || state.flags['playerDead']) return;
   state.flags['playerDead'] = true;
@@ -394,7 +383,7 @@ function separate(state: GameState, ids: string[]): void {
 
 import { moveCircle } from './world';
 function movePushed(state: GameState, e: Entity, dx: number, dy: number) {
-  return moveCircle(state, e.mapId, e.pos, e.radius, dx, dy);
+  return moveCircle(state, e.mapId, e.pos, e.radius, dx, dy, isWarded(e));
 }
 
 /** Transição física por saída; NPCs e criatura usam as mesmas portas (sem teletransporte agregado). */
@@ -447,7 +436,7 @@ function explore(state: GameState, p: Entity): void {
  */
 const OBJECTIVES = (s: GameState): string[] => {
   if (s.phase === 'symptoms') return ['Pratique no saco de treino e leia os cartazes.', 'Quando estiver pronto(a), deite-se no leito de observação.'];
-  if (s.phase === 'awakened') return ['Consulte seu registro do Feitiço (Tab ou ícone de estrela).', 'Experimente a primeira habilidade do Aspecto (Q / Habilidade).', 'Encerre a sessão quando quiser (fim do MVP).'];
+  if (s.phase === 'awakened') return awakenedObjectives(s);
   if (s.phase !== 'nightmare') return [];
   const k = (id: string) => s.knowledge.includes(id);
   const has = (id: string) => s.inventory.some((i) => i.itemId === id);
@@ -473,6 +462,25 @@ const OBJECTIVES = (s: GameState): string[] => {
   else if (minute >= 22) out.push('O teto da passagem da cisterna está cedendo.');
   return [...urgent, ...out, `Resolva o cerco antes do colapso (minuto ${minute}/30).`];
 };
+
+/** Objetivos do Adormecido: guiam o primeiro uso real da habilidade e refletem seu efeito persistente. */
+function awakenedObjectives(s: GameState): string[] {
+  const out = ['Consulte seu registro do Feitiço (Tab ou ícone de estrela).'];
+  const ev = s.evaluation;
+  const ab = ev ? catalog.aspects.find((a) => a.id === ev.aspectId)?.abilities.find((a) => a.rank === 1) : undefined;
+  const used = s.chronicle.some((e) => e.type === 'abilityUsed');
+  const st = s.abilities;
+  if (ab?.effect === 'mark_passage') {
+    out.push(st?.mark ? `Marca do Limiar ativa: ${st.mark.name}. Criaturas hostis não a atravessam; uma nova marca substitui esta.`
+      : 'Marca do Limiar: aproxime-se de uma porta (há uma ao norte do salão) e use Q / Habilidade.');
+  } else if (ab?.effect === 'memorize_route') {
+    out.push(used ? 'Rota fixada: o mapa desta área fica completo, mesmo onde você não passou.' : 'Memorizar Rota: use Q / Habilidade para fixar o traçado desta área no mapa.');
+  } else if (ab?.effect === 'sense_absence') {
+    out.push(used ? 'Sentir Ausência revela vazios e objetos fora de vista por alguns segundos; depois se recompõe.' : 'Sentir Ausência: use Q / Habilidade para perceber vazios e objetos fora de vista.');
+  }
+  out.push('Encerre a sessão quando quiser (fim do MVP).');
+  return out;
+}
 
 function viewEntity(e: Entity): ViewEntity {
   const v: ViewEntity = {
@@ -549,6 +557,7 @@ export function getPlayerView(state: GameState): PlayerView {
       toName: mapById[x.to]?.name ?? x.to, blocked: !!x.blockedByFlag && state.flags[x.blockedByFlag] === true,
     })),
     collapsed: state.flags['collapse'] === true && mapId === 'corredor',
+    ...abilityView(state, mapId),
   };
   if (state.modal) view.modal = state.modal;
   if (state.deathCause) view.deathCause = state.deathCause;

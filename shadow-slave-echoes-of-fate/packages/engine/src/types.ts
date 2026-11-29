@@ -267,6 +267,17 @@ export interface GameState {
   checkpoint?: string;
   /** identidade da trajetória (personagem): checkpoints/saves só restauram a mesma trajetória */
   trajectoryId?: string;
+  /** F4.3: estado das habilidades do Aspecto. Opcional: saves anteriores carregam sem migração. */
+  abilities?: AbilityState;
+}
+
+export interface AbilityState {
+  /** tick a partir do qual a habilidade pode ser usada de novo */
+  cooldownUntil: number;
+  /** Marca do Limiar ativa (Rank 1: uma por vez). Coordenadas em tiles. */
+  mark?: { passageId: string; mapId: string; x: number; y: number; w: number; h: number; name: string; tick: number };
+  /** Sentir Ausência: objetos percebidos fora de vista até `until` (px de mundo). */
+  sensed?: { mapId: string; until: number; points: { x: number; y: number; label: string }[] };
 }
 
 // ---------------------------------------------------------------- PlayerView
@@ -323,4 +334,8 @@ export interface PlayerView {
   exits: { id: string; x: number; y: number; w: number; h: number; toName: string; blocked: boolean }[];
   /** estado físico visível do mapa atual (entulho após ruptura) */
   collapsed: boolean;
+  /** habilidade Rank 1 disponível (Adormecido) com recarga 0..1 e dica de contexto */
+  ability: { effect: string; name: string; cooldownRatio: number; hint: string } | null;
+  /** efeitos de habilidade no mapa atual: marcas (px) e percepções temporárias */
+  abilityFx: { marks: { x: number; y: number; w: number; h: number; name: string }[]; sensed: { x: number; y: number; label: string }[]; sensedRatio: number };
 }

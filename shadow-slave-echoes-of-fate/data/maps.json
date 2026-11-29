@@ -36,7 +36,10 @@
         "######################"
       ],
       "spawns": { "start": [17, 10], "awake": [11, 7] },
-      "exits": []
+      "exits": [],
+      "passages": [
+        { "id": "porta_sala_norte", "x": 12, "y": 4, "w": 2, "h": 1, "name": "Porta da sala norte" }
+      ]
     },
     {
       "id": "alojamento",

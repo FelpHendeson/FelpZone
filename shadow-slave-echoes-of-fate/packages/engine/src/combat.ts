@@ -2,6 +2,7 @@ import { catalog } from '@eof/content';
 import { COS, msToTicks } from './constants';
 import { clampUnit, inArc, len, normalize, q, type Vec } from './math';
 import { lineOfSight, moveCircle } from './world';
+import { isWarded } from './ward';
 import type { ActionButton, AttackKind, Entity, GameState, InputFrame } from './types';
 import { buttonBit } from './types';
 import { emit, nextId } from './events';
@@ -138,7 +139,7 @@ export function advanceAction(state: GameState, e: Entity): void {
   if (e.invuln > 0) e.invuln--;
   if (e.action === 'dodge' && e.dodgeDir) {
     const per = P.dodge.distance / P.dodge.ticks;
-    e.pos = moveCircle(state, e.mapId, e.pos, e.radius, e.dodgeDir.x * per, e.dodgeDir.y * per);
+    e.pos = moveCircle(state, e.mapId, e.pos, e.radius, e.dodgeDir.x * per, e.dodgeDir.y * per, isWarded(e));
     const elapsed = e.actionTotal - e.actionTicks;
     const start = Math.floor((P.dodge.ticks - P.dodge.iframes) / 2);
     e.invuln = elapsed >= start && elapsed < start + P.dodge.iframes ? 1 : 0;
@@ -287,7 +288,7 @@ function applyHit(state: GameState, attacker: Entity, target: Entity, kind: Atta
   }
   // knockback leve
   const kb = normalize(target.pos.x - attacker.pos.x, target.pos.y - attacker.pos.y);
-  target.pos = moveCircle(state, target.mapId, target.pos, target.radius, kb.x * 6, kb.y * 6);
+  target.pos = moveCircle(state, target.mapId, target.pos, target.radius, kb.x * 6, kb.y * 6, isWarded(target));
 }
 
 export function kill(state: GameState, e: Entity, cause: string): void {

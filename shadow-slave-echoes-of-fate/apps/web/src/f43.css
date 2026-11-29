@@ -1,0 +1,23 @@
+/* F4.3 — habilidades do Aspecto: chip de estado, recarga no botão e mensagens de efeito. */
+.sw.abl { width: 7px; height: 4px; background: #a9c4f0; }
+.ability-chip {
+  position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 0.4rem; align-items: center;
+  margin-top: 0.35rem; padding: 0.22rem 0.4rem 0.32rem; border: 1px solid #91a8d766; border-radius: 5px;
+  background: #1b2337b8; font-size: 0.72rem; line-height: 1.2; overflow: hidden;
+}
+.ability-chip kbd { grid-row: span 2; font: 600 0.68rem/1 system-ui, sans-serif; padding: 0.18rem 0.3rem; border: 1px solid #91a8d7; border-radius: 3px; color: #c4d7ff; }
+.ability-chip b { color: #c4d7ff; font-weight: 600; }
+.ability-chip span { color: #b8b3a8; font-size: 0.66rem; }
+.ability-chip.cooling { opacity: 0.8; }
+.ability-cd { position: absolute; left: 0; bottom: 0; height: 2px; background: #a9c4f0; transition: width 0.1s linear; }
+.ability-chip.ready .ability-cd { background: #c4d7ff; }
+.hud-warning.ability { background: rgba(22, 30, 48, 0.9); border-color: #91a8d7; color: #dbe5ff; }
+.combat-touch .skill-btn.cooling { filter: saturate(0.4) brightness(0.8); }
+.combat-touch .skill-btn .cd-sweep {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(#0b0f18c0 calc(var(--cd, 0) * 360deg), transparent 0);
+}
+.app:has(.combat-touch) .ability-chip { font-size: 10px; margin-top: 4px; padding: 3px 5px 4px; }
+.app:has(.combat-touch) .ability-chip kbd { display: none; }
+.app:has(.combat-touch) .ability-chip span { font-size: 9px; }
+@media (prefers-reduced-motion: reduce) { .ability-cd { transition: none; } }

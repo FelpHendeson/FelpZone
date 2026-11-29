@@ -1,6 +1,6 @@
-import catalogJson from '../../../data/catalog.json';
-import mapsJson from '../../../data/maps.json';
-import vigiliaJson from '../../../data/vigilia.json';
+import catalogJson from '../../../data/catalog.json' with { type: 'json' };
+import mapsJson from '../../../data/maps.json' with { type: 'json' };
+import vigiliaJson from '../../../data/vigilia.json' with { type: 'json' };
 
 export interface MapDef {
   id: string;
@@ -9,6 +9,8 @@ export interface MapDef {
   tiles: string[];
   spawns: Record<string, [number, number]>;
   exits: { id: string; x: number; y: number; w: number; h: number; to: string; spawn: string; blockedByFlag?: string }[];
+  /** passagens internas (portas) usadas por habilidades contextuais; coordenadas em tiles */
+  passages?: { id: string; x: number; y: number; w: number; h: number; name: string }[];
 }
 
 export interface ObjectDef {

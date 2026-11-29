@@ -36,6 +36,9 @@ export class WorldScene extends Phaser.Scene {
   private exitLayer: Phaser.GameObjects.Container | null = null;
   private combatFx: Phaser.GameObjects.Graphics | null = null;
   private lighting: Lighting | null = null;
+  private markFx: Phaser.GameObjects.Graphics | null = null;
+  private senseFx: Phaser.GameObjects.Graphics | null = null;
+  private abilityLabels = new Map<string, Phaser.GameObjects.Text>();
 
   constructor() { super('world'); }
 
@@ -47,6 +50,8 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(PALN.abismo ?? 0x101219);
     this.vignette = this.add.graphics().setScrollFactor(0).setDepth(100000);
     this.combatFx = this.add.graphics().setDepth(99980);
+    this.markFx = this.add.graphics().setDepth(-4900);
+    this.senseFx = this.add.graphics().setDepth(99970);
     if (this.quality === 'high') this.lighting = new Lighting(this);
     this.scale.on('resize', () => this.layoutCamera());
     this.layoutCamera();
@@ -208,12 +213,57 @@ export class WorldScene extends Phaser.Scene {
         this.floaters.push({ text: t, life: 500 });
       }
       if (ev.type === 'blocked') spark(this, v.player.x + v.player.fx * 14, v.player.y + v.player.fy * 14, PALN.ouro, this.rt.settings.reducedMotion);
+      if (ev.type === 'abilityUsed' && ev.actorId === 'player') {
+        const t = this.add.text(v.player.x, v.player.y - 34, String(ev.data?.['name'] ?? 'Habilidade'), { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#C4D7FF', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
+        this.floaters.push({ text: t, life: 900 });
+        spark(this, v.player.x, v.player.y - 8, 0xa9c4f0, this.rt.settings.reducedMotion);
+      }
       if (ev.type === 'hitEvaded') {
         const t = this.add.text(v.player.x, v.player.y - 30, 'esquivou', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#8A9FC8', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
         this.floaters.push({ text: t, life: 600 });
       }
     }
     if (this.seen.size > 400) this.seen = new Set([...this.seen].slice(-150));
+  }
+
+  /**
+   * Efeitos de habilidade (F4.3), só leitura da PlayerView: a Marca do Limiar fica gravada no piso da passagem
+   * (forma de runa + contorno, visível em low/high); Sentir Ausência desenha anéis nos objetos fora de vista
+   * enquanto a percepção dura (estáticos com redução de movimento).
+   */
+  private drawAbilityFx(v: PlayerView): void {
+    const mg = this.markFx; const sg = this.senseFx;
+    if (!mg || !sg) return;
+    mg.clear(); sg.clear();
+    const live = new Set<string>();
+    const reduced = this.rt.settings.reducedMotion;
+    const pulse = reduced ? 1 : 0.75 + Math.sin(this.time.now / 260) * 0.25;
+    for (const mk of v.abilityFx.marks) {
+      mg.fillStyle(0x7f9fe0, 0.16 * pulse).fillRect(mk.x, mk.y, mk.w, mk.h);
+      mg.lineStyle(2, 0xa9c4f0, 0.85).strokeRect(mk.x + 2, mk.y + 2, mk.w - 4, mk.h - 4);
+      // runa do limiar: arco de porta + traço de juramento, centrada na passagem
+      const cx = mk.x + mk.w / 2; const cy = mk.y + mk.h / 2;
+      mg.lineStyle(2, 0xdbe5ff, 0.9 * pulse);
+      mg.beginPath(); mg.arc(cx, cy + 6, 9, Math.PI, 0, false); mg.strokePath();
+      mg.lineBetween(cx - 9, cy + 6, cx - 9, cy + 10).lineBetween(cx + 9, cy + 6, cx + 9, cy + 10).lineBetween(cx, cy - 8, cx, cy + 10);
+      const key = `mark:${mk.name}`; live.add(key);
+      if (!this.abilityLabels.has(key)) {
+        this.abilityLabels.set(key, this.add.text(cx, mk.y - 10, 'Marca do Limiar', { fontFamily: 'Georgia, serif', fontSize: '9px', color: '#C4D7FF', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99960).setAlpha(0.9));
+      }
+    }
+    if (v.abilityFx.sensed.length > 0) {
+      const a = Math.max(0.25, v.abilityFx.sensedRatio);
+      for (const pt of v.abilityFx.sensed) {
+        const r = reduced ? 16 : 14 + (1 - ((this.time.now / 900) % 1)) * 8;
+        sg.lineStyle(2, 0xa9c4f0, 0.8 * a).strokeCircle(pt.x, pt.y, r);
+        sg.lineStyle(1, 0xdbe5ff, 0.5 * a).strokeRect(pt.x - 6, pt.y - 6, 12, 12);
+        const key = `sense:${pt.label}:${pt.x},${pt.y}`; live.add(key);
+        let t = this.abilityLabels.get(key);
+        if (!t) { t = this.add.text(pt.x, pt.y - 26, pt.label, { fontFamily: 'Georgia, serif', fontSize: '9px', color: '#C4D7FF', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99961); this.abilityLabels.set(key, t); }
+        t.setAlpha(a);
+      }
+    }
+    for (const [k, t] of this.abilityLabels) if (!live.has(k)) { t.destroy(); this.abilityLabels.delete(k); }
   }
 
   /** Dano recebido: borda vermelha no DOM (estática com redução de movimento). */
@@ -237,6 +287,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncObjects(v);
     this.syncActors(v, delta);
     this.handleEvents(v);
+    this.drawAbilityFx(v);
     if (this.combatFx) {
       const t = this.rt.input.touch;
       const preview = t.aimAction && t.aimAction !== 'skill1'

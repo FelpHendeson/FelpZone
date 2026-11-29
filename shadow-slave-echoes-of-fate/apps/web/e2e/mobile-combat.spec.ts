@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { createCharacter, readState } from './ui-bot';
 
-const OUT = '../../docs/evidencias/f4-2';
+// Regressão: capturas vão para test-results (as evidências históricas de docs/evidencias/f4-2 ficam preservadas).
+const OUT = './test-results/f4-2-regression';
 mkdirSync(OUT, { recursive: true });
 async function setup(page: Page) {
   await page.goto('/?debug=1');

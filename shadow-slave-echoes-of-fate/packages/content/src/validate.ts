@@ -113,6 +113,20 @@ export function validateContent(content: { catalog: Json; maps: Json; vigilia: J
       const ch = (tiles[v[1]] as string | undefined)?.[v[0]];
       if (ch !== '.' && ch !== ',') err(`${p}.spawns.${k}`, `spawn em tile não caminhável "${String(ch)}"`);
     }
+    if (m.passages !== undefined && !Array.isArray(m.passages)) err(`${p}.passages`, 'não é lista');
+    (Array.isArray(m.passages) ? m.passages : []).forEach((ps, j) => {
+      const pp = `${p}.passages[${j}]`;
+      if (!isObj(ps)) return err(pp, 'não é objeto');
+      claim(ps.id, `${pp}.id`);
+      if (!isStr(ps.name)) err(`${pp}.name`, 'nome ausente');
+      if (![ps.x, ps.y, ps.w, ps.h].every(isInt) || (ps.w as number) < 1 || (ps.h as number) < 1) return err(pp, 'retângulo inválido');
+      for (let y = ps.y as number; y < (ps.y as number) + (ps.h as number); y++) {
+        for (let x = ps.x as number; x < (ps.x as number) + (ps.w as number); x++) {
+          const ch = (tiles[y] as string | undefined)?.[x];
+          if (ch !== '.' && ch !== ',') err(pp, `passagem sobre tile não caminhável "${String(ch)}" em ${x},${y}`);
+        }
+      }
+    });
     (Array.isArray(m.exits) ? m.exits : []).forEach((e, j) => {
       const ep = `${p}.exits[${j}]`;
       if (!isObj(e)) return err(ep, 'não é objeto');

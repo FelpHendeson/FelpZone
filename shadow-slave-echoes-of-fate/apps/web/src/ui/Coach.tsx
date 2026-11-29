@@ -23,7 +23,7 @@ const STEPS: { id: StepId; title: string; how: Record<Device, string> }[] = [
   } },
 ];
 
-type HintId = 'ameaca' | 'ferido' | 'sangrando' | 'folego' | 'erro' | 'escuro';
+type HintId = 'ameaca' | 'ferido' | 'sangrando' | 'folego' | 'erro' | 'escuro' | 'habilidade';
 const HINTS: Record<HintId, string> = {
   ameaca: 'Ela caça pelo som e pela vista. Andar faz menos barulho que correr; paredes cortam a visão. Quando a linha vermelha surgir, esquive para o lado.',
   ferido: 'Você foi atingido. Vida perdida não volta sozinha aqui dentro — escolha suas lutas.',
@@ -31,6 +31,26 @@ const HINTS: Record<HintId, string> = {
   folego: 'Sem fôlego. Pare de correr e de golpear por um instante: a stamina volta depois de uma breve pausa.',
   erro: 'Golpe no vazio. O setor claro mostra o alcance real do ataque — aproxime-se antes de golpear.',
   escuro: 'Os braseiros espantam a criatura. Com uma pederneira, a luz vira ferramenta.',
+  habilidade: '',
+};
+
+/** Dica única do Adormecido: como e onde a primeira habilidade age (texto por efeito e dispositivo). */
+const ABILITY_HINT: Record<string, Record<Device, string>> = {
+  mark_passage: {
+    keyboard: 'Marca do Limiar: perto de uma porta, aperte Q. A marca fica gravada no piso e criaturas hostis não a atravessam. Uma por vez.',
+    gamepad: 'Marca do Limiar: perto de uma porta, aperte X. A marca fica gravada no piso e criaturas hostis não a atravessam. Uma por vez.',
+    touch: 'Marca do Limiar: perto de uma porta, segure Habilidade e solte. Arraste até × para desistir sem gastar a habilidade.',
+  },
+  memorize_route: {
+    keyboard: 'Memorizar Rota: aperte Q para fixar o traçado inteiro desta área no mapa, mesmo onde você não passou.',
+    gamepad: 'Memorizar Rota: aperte X para fixar o traçado inteiro desta área no mapa.',
+    touch: 'Memorizar Rota: segure Habilidade e solte para fixar o traçado desta área. Arraste até × para desistir.',
+  },
+  sense_absence: {
+    keyboard: 'Sentir Ausência: aperte Q. Por alguns segundos você percebe lugares vazios e objetos atrás de paredes — não pessoas.',
+    gamepad: 'Sentir Ausência: aperte X para perceber lugares vazios e objetos atrás de paredes por alguns segundos.',
+    touch: 'Sentir Ausência: segure Habilidade e solte para perceber vazios e objetos fora de vista. Arraste até × para desistir.',
+  },
 };
 
 interface CoachStore { done: StepId[]; hints: HintId[]; finished: boolean }
@@ -65,6 +85,11 @@ export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: 
     }
     if (view.modal && (view.modal.kind === 'inspect' || view.modal.kind === 'dialog')) mark('interagir');
     if (store.done.length >= 5 && !store.done.includes('ferimentos')) mark('ferimentos');
+  });
+
+  // dica única da habilidade no Adormecido
+  useEffect(() => {
+    if (view.phase === 'awakened' && !view.modal && view.ability) showHint('habilidade');
   });
 
   // dicas contextuais únicas no Pesadelo
@@ -115,7 +140,7 @@ export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: 
       )}
       {hint && !view.modal && (
         <div className="hint" role="status">
-          <p>{HINTS[hint]}</p>
+          <p>{hint === 'habilidade' ? ABILITY_HINT[view.ability?.effect ?? '']?.[device] ?? '' : HINTS[hint]}</p>
           <button className="mini" onClick={() => setHint(null)}>Entendi</button>
         </div>
       )}

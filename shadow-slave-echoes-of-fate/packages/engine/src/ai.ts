@@ -3,6 +3,7 @@ import { dist, len, normalize, q, type Vec } from './math';
 import { rngFloat, rngWeighted } from './rng';
 import { CREATURE, P, faceToward, setAction } from './combat';
 import { emit, nextId } from './events';
+import { isWarded } from './ward';
 import { exitCenter, findPathLocal, lineOfSight, mapRoute, moveCircle, spawnPoint } from './world';
 import type { Entity, GameState } from './types';
 
@@ -61,7 +62,7 @@ function stepToward(state: GameState, e: Entity, p: Vec, speed: number, avoid?: 
   const dd = Math.min(speed, len(p.x - e.pos.x, p.y - e.pos.y));
   const cand = { x: e.pos.x + d.x * dd, y: e.pos.y + d.y * dd };
   if (avoid && avoid(cand) && !avoid(e.pos)) { e.vel = { x: 0, y: 0 }; return; }
-  e.pos = moveCircle(state, e.mapId, e.pos, e.radius, d.x * dd, d.y * dd);
+  e.pos = moveCircle(state, e.mapId, e.pos, e.radius, d.x * dd, d.y * dd, isWarded(e));
   e.vel = { x: d.x * dd, y: d.y * dd };
   if (d.x !== 0 || d.y !== 0) e.facing = { x: q(d.x), y: q(d.y) };
   if (e.action === 'idle') e.action = 'move';
@@ -154,7 +155,7 @@ export function creatureAct(state: GameState, c: Entity): void {
   }
   if (ai.mode === 'lunge') {
     if (c.action === 'active') {
-      c.pos = moveCircle(state, c.mapId, c.pos, c.radius, c.facing.x * CREATURE.dashPerTick, c.facing.y * CREATURE.dashPerTick);
+      c.pos = moveCircle(state, c.mapId, c.pos, c.radius, c.facing.x * CREATURE.dashPerTick, c.facing.y * CREATURE.dashPerTick, true);
       c.noise = 160;
     } else { ai.mode = 'recover'; ai.timer = 0; }
     return;

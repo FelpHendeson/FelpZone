@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type PointerEvent as RPointerEvent } from 'react';
 import type { ActionButton, PlayerView } from '@eof/engine';
 import type { GameRuntime } from '../runtime/GameRuntime';
 import { isTouchDevice, type Settings } from '../runtime/settings';
@@ -50,7 +50,8 @@ export function TouchControls({ runtime, settings, view }: { runtime: GameRuntim
         <AimButton runtime={runtime} action="attackHeavy" label="Pesado" glyph="heavy" className="heavy-attack" cancel={cancel} />
         <ActionButtonView runtime={runtime} action="dodge" label="Esquiva" glyph="dodge" className="dodge-btn" />
         <ActionButtonView runtime={runtime} action="block" label="Bloquear" glyph="shield" className="block-btn" hold />
-        {view.phase === 'awakened' && <AimButton runtime={runtime} action="skill1" label="Habilidade" glyph="skill" className="skill-btn" cancel={cancel} />}
+        {view.phase === 'awakened' && view.ability && <AimButton runtime={runtime} action="skill1" label="Habilidade" glyph="skill" className="skill-btn" cancel={cancel}
+          cooldown={view.ability.cooldownRatio} detail={`${view.ability.name}: ${view.ability.hint}. Solte para usar; arraste até Cancelar para desistir.`} />}
         <div ref={cancel} className="aim-cancel" aria-hidden><b>×</b><span>Cancelar</span></div>
       </div>
       {view.interactPrompt && <ActionButtonView runtime={runtime} action="interact" label="Interagir" glyph="hand" className="interact-btn" />}
@@ -59,8 +60,9 @@ export function TouchControls({ runtime, settings, view }: { runtime: GameRuntim
   );
 }
 
-function AimButton({ runtime, action, label, glyph, className, cancel }: {
+function AimButton({ runtime, action, label, glyph, className, cancel, cooldown = 0, detail }: {
   runtime: GameRuntime; action: AimAction; label: string; glyph: Glyph; className: string; cancel: RefObject<HTMLDivElement | null>;
+  cooldown?: number; detail?: string;
 }) {
   const pointer = useRef<number | null>(null);
   const origin = useRef({ x: 0, y: 0, radius: 1 });
@@ -96,8 +98,9 @@ function AimButton({ runtime, action, label, glyph, className, cancel }: {
     e.currentTarget.closest('.combat-hub')?.classList.toggle('cancelling', cancelled.current);
   };
   return (
-    <button className={`tbtn aim-button ${className}`} aria-label={label}
-      aria-description={action === 'attackLight' ? 'Toque para golpear. Segure e arraste para mirar e repetir. Arraste até Cancelar para parar.' : 'Arraste para mirar e solte para usar. Arraste até Cancelar para desistir.'}
+    <button className={`tbtn aim-button ${className} ${cooldown > 0 ? 'cooling' : ''}`} aria-label={label}
+      style={cooldown > 0 ? ({ '--cd': cooldown } as CSSProperties) : undefined}
+      aria-description={detail ?? (action === 'attackLight' ? 'Toque para golpear. Segure e arraste para mirar e repetir. Arraste até Cancelar para parar.' : 'Arraste para mirar e solte para usar. Arraste até Cancelar para desistir.')}
       onPointerDown={(e) => {
         if (e.button !== 0 || pointer.current !== null || t.aimAction) return;
         e.preventDefault(); pointer.current = e.pointerId; cancelled.current = false;
@@ -112,6 +115,7 @@ function AimButton({ runtime, action, label, glyph, className, cancel }: {
       onPointerUp={(e) => finish(e, true)} onPointerCancel={(e) => finish(e, false)} onLostPointerCapture={(e) => finish(e, false)}
       onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation(); }}
       onClick={(e) => { if (e.detail === 0) t.pressedQueue.push(action); }} onContextMenu={(e) => e.preventDefault()}>
+      {cooldown > 0 && <span className="cd-sweep" aria-hidden />}
       <span className="aim-ring" aria-hidden /><span className="aim-knob" ref={knob}><CombatIcon glyph={glyph} /></span>
       <span className="action-label">{label}</span>
     </button>

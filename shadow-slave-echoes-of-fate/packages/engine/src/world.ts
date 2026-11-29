@@ -2,6 +2,7 @@ import { maps, mapById, type MapDef } from '@eof/content';
 import { TILE } from './constants';
 import { q, type Vec } from './math';
 import type { GameState } from './types';
+import { wardBlocks } from './ward';
 
 /** Tiles sólidos por padrão. G/P/R dependem de estado (grade/portão/ruptura). */
 const ALWAYS_SOLID = new Set(['#', '~', 'b', 'c', 't', 'o']);
@@ -41,7 +42,8 @@ export function isSolidTile(state: GameState, mapId: string, tx: number, ty: num
 export const tileCenter = (tx: number, ty: number): Vec => ({ x: tx * TILE + TILE / 2, y: ty * TILE + TILE / 2 });
 
 /** Círculo colide com algum tile sólido? */
-export function circleBlocked(state: GameState, mapId: string, x: number, y: number, r: number): boolean {
+export function circleBlocked(state: GameState, mapId: string, x: number, y: number, r: number, ward = false): boolean {
+  if (ward && wardBlocks(state, mapId, x, y, r)) return true;
   const g = grid(mapId);
   const minX = Math.floor((x - r) / TILE);
   const maxX = Math.floor((x + r) / TILE);
@@ -86,7 +88,9 @@ export function exitAtTile(state: GameState, mapId: string, tx: number, ty: numb
  * Move círculo com sub-passos (≤ r/2 por sub-passo) e resolução por eixo.
  * Impede tunneling em esquiva/investida (QA-18). Retorna posição final.
  */
-export function moveCircle(state: GameState, mapId: string, pos: Vec, r: number, dx: number, dy: number): Vec {
+export function moveCircle(state: GameState, mapId: string, pos: Vec, r: number, dx: number, dy: number, wardIn = false): Vec {
+  // quem já está sobre a marca pode sair dela (não fica preso)
+  const ward = wardIn && !wardBlocks(state, mapId, pos.x, pos.y, r);
   const total = Math.sqrt(dx * dx + dy * dy);
   if (total < 1e-9) return pos;
   const steps = Math.max(1, Math.ceil(total / Math.max(1, r / 2)));
@@ -97,17 +101,17 @@ export function moveCircle(state: GameState, mapId: string, pos: Vec, r: number,
   for (let i = 0; i < steps; i++) {
     let movedX = false;
     let movedY = false;
-    if (!circleBlocked(state, mapId, x + sx, y, r)) { x += sx; movedX = true; }
-    if (!circleBlocked(state, mapId, x, y + sy, r)) { y += sy; movedY = true; }
+    if (!circleBlocked(state, mapId, x + sx, y, r, ward)) { x += sx; movedX = true; }
+    if (!circleBlocked(state, mapId, x, y + sy, r, ward)) { y += sy; movedY = true; }
     // deslizamento em quinas: eixo bloqueado tenta contornar com pequeno desvio perpendicular
     if (!movedX && sx !== 0 && Math.abs(sx) >= Math.abs(sy)) {
       const n = Math.abs(sx);
-      if (!circleBlocked(state, mapId, x + sx * 0.5, y + n, r)) { x += sx * 0.5; y += n; }
-      else if (!circleBlocked(state, mapId, x + sx * 0.5, y - n, r)) { x += sx * 0.5; y -= n; }
+      if (!circleBlocked(state, mapId, x + sx * 0.5, y + n, r, ward)) { x += sx * 0.5; y += n; }
+      else if (!circleBlocked(state, mapId, x + sx * 0.5, y - n, r, ward)) { x += sx * 0.5; y -= n; }
     } else if (!movedY && sy !== 0 && Math.abs(sy) > Math.abs(sx)) {
       const n = Math.abs(sy);
-      if (!circleBlocked(state, mapId, x + n, y + sy * 0.5, r)) { x += n; y += sy * 0.5; }
-      else if (!circleBlocked(state, mapId, x - n, y + sy * 0.5, r)) { x -= n; y += sy * 0.5; }
+      if (!circleBlocked(state, mapId, x + n, y + sy * 0.5, r, ward)) { x += n; y += sy * 0.5; }
+      else if (!circleBlocked(state, mapId, x - n, y + sy * 0.5, r, ward)) { x -= n; y += sy * 0.5; }
     }
   }
   return { x: q(x), y: q(y) };

@@ -54,6 +54,10 @@ function Minimap({ view }: { view: PlayerView }) {
       ctx.beginPath(); ctx.moveTo(cx, cy - 3); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 3, cy); ctx.closePath(); ctx.fill();
     }
     for (const o of view.objects) { ctx.fillStyle = '#B7A078'; ctx.fillRect(Math.floor(o.x / 32) * s, Math.floor(o.y / 32) * s, s, s); }
+    // Marca do Limiar: barra azul-clara sobre a passagem; Sentir Ausência: quadrado vazado (forma, não só cor)
+    for (const mk of view.abilityFx.marks) { ctx.fillStyle = '#A9C4F0'; ctx.fillRect(mk.x / 32 * s, mk.y / 32 * s, Math.max(s, mk.w / 32 * s), Math.max(s, mk.h / 32 * s)); }
+    ctx.strokeStyle = '#A9C4F0'; ctx.lineWidth = 1;
+    for (const pt of view.abilityFx.sensed) ctx.strokeRect(Math.floor(pt.x / 32) * s - 1.5, Math.floor(pt.y / 32) * s - 1.5, s + 3, s + 3);
     for (const e of view.entities) { ctx.fillStyle = e.kind === 'creature' ? '#D47B72' : '#8A9FC8'; ctx.fillRect(Math.floor(e.x / 32) * s - 1, Math.floor(e.y / 32) * s - 1, s + 1, s + 1); }
     ctx.fillStyle = '#E7DFD0';
     ctx.fillRect(Math.floor(view.player.x / 32) * s - 1, Math.floor(view.player.y / 32) * s - 1, s + 2, s + 2);
@@ -64,6 +68,7 @@ function Minimap({ view }: { view: PlayerView }) {
       <ul className="legend" aria-label="Legenda do mapa">
         <li><i className="sw you" />você</li><li><i className="sw ppl" />pessoas</li><li><i className="sw thr" />ameaça</li>
         <li><i className="sw obj" />objetos</li><li><i className="sw ext" />saídas</li>
+        {(view.abilityFx.marks.length > 0 || view.abilityFx.sensed.length > 0) && <li><i className="sw abl" />habilidade</li>}
       </ul>
     </>
   );
@@ -118,10 +123,14 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
   // objetivos abertos por padrão em telas largas; recolhíveis em qualquer orientação
   const [objOpen, setObjOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerHeight >= 600);
   const quick = view.inventory.filter((i) => i.usable);
-  const lastWarn = [...view.recentEvents].reverse().find((e) => e.type === 'warning' || e.type === 'scenarioEvent' || e.type === 'actionRejected');
+  const lastWarn = [...view.recentEvents].reverse().find((e) => e.type === 'warning' || e.type === 'scenarioEvent' || e.type === 'actionRejected' || (e.type === 'abilityUsed' && e.actorId === 'player'));
   const warnText = lastWarn?.type === 'warning' ? String(lastWarn.data?.['text'] ?? '')
     : lastWarn?.type === 'scenarioEvent' ? SCENARIO_TEXT[String(lastWarn.data?.['effect'])] ?? ''
-      : lastWarn?.type === 'actionRejected' ? (lastWarn.data?.['reason'] === 'stamina' ? 'Fôlego insuficiente.' : 'Ação indisponível.') : '';
+      : lastWarn?.type === 'actionRejected' ? REJECT_TEXT[String(lastWarn.data?.['reason'])] ?? 'Ação indisponível.'
+        : lastWarn?.type === 'abilityUsed' ? abilityText(lastWarn.data ?? {}) : '';
+  const warnTone = lastWarn?.type === 'abilityUsed' ? 'ability' : '';
+  const ab = view.ability;
+  const abKey = runtime.input.lastDevice === 'gamepad' ? 'X' : runtime.input.lastDevice === 'touch' ? 'Habilidade' : 'Q';
   return (
     <div className={`hud ${settings.leftHanded ? 'left-handed' : ''}`}>
       <section className="hud-status" aria-label="Estado">
@@ -140,6 +149,12 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
             </div>
           )}
         </div>
+        {ab && (
+          <div className={`ability-chip ${ab.cooldownRatio > 0 ? 'cooling' : 'ready'}`} role="status" aria-label={`Habilidade ${ab.name}: ${ab.cooldownRatio > 0 ? 'recompondo' : 'pronta'}, ${ab.hint}`}>
+            <kbd>{abKey}</kbd><b>{ab.name}</b><span>{ab.cooldownRatio > 0 ? 'recompondo…' : ab.hint}</span>
+            <i className="ability-cd" style={{ width: `${(1 - ab.cooldownRatio) * 100}%` }} aria-hidden />
+          </div>
+        )}
       </section>
       <section className="hud-map" aria-label="Mapa e objetivos">
         <div className="hud-place">{view.mapName}{view.scenarioMinute !== null && <span className="clock"> · min {view.scenarioMinute}/30</span>}</div>
@@ -155,12 +170,12 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
         <section className="objectives-panel" aria-label="Objetivos">
           <h3>Objetivos</h3>
           <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
-          <p className="map-help">Mapa: claro = você; azul = pessoas; vermelho = ameaça; dourado = objetos; losango = saída. Apenas áreas conhecidas.</p>
+          <p className="map-help">Mapa: claro = você; azul = pessoas; vermelho = ameaça; dourado = objetos; losango = saída; barra/quadrado vazado azul-claro = efeito da sua habilidade. Apenas áreas conhecidas.</p>
         </section>
       )}
       <AreaBanner view={view} />
       <Symptoms view={view} tick={view.tick} />
-      {warnText && <div className="hud-warning" role="status">{warnText}</div>}
+      {warnText && <div className={`hud-warning ${warnTone}`} role="status">{warnText}</div>}
       {view.interactPrompt && (
         <button className="prompt" onClick={() => runtime.input.touch.pressedQueue.push('interact')}>
           <kbd>{runtime.input.lastDevice === 'gamepad' ? 'A' : runtime.input.lastDevice === 'touch' ? 'Toque' : 'E'}</kbd> {view.interactPrompt.label}
@@ -179,6 +194,27 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
       {settings.diagnostics && <div className="fps" aria-hidden>{runtime.fps} fps · tick {view.tick}</div>}
     </div>
   );
+}
+
+const REJECT_TEXT: Record<string, string> = {
+  stamina: 'Fôlego insuficiente.',
+  rank: 'O Feitiço ainda não lhe concedeu uma habilidade.',
+  sem_aspecto: 'O Feitiço ainda não lhe concedeu uma habilidade.',
+  recarga: 'A habilidade ainda está se recompondo.',
+  essencia_bloqueada: 'Adormecidos não controlam essência: esta habilidade ainda não responde.',
+  sem_passagem: 'Nenhuma passagem ao alcance: aproxime-se de uma porta para gravar a marca.',
+  rota_memorizada: 'O traçado desta área já está fixado no mapa.',
+};
+
+function abilityText(d: Record<string, string | number | boolean | null>): string {
+  const effect = String(d['effect'] ?? '');
+  if (effect === 'mark_passage') return `Marca do Limiar gravada: ${String(d['target'] ?? 'passagem')}. Criaturas hostis não a atravessam.`;
+  if (effect === 'memorize_route') return `Rota fixada: ${String(d['target'] ?? 'área')} completa no mapa.`;
+  if (effect === 'sense_absence') {
+    const o = Number(d['objects'] ?? 0); const p = Number(d['places'] ?? 0);
+    return `Ausências percebidas: ${o} objeto(s) fora de vista; ${p} lugar(es) vazio(s) revelado(s) no mapa.`;
+  }
+  return `${String(d['name'] ?? 'Habilidade')} usada.`;
 }
 
 const SCENARIO_TEXT: Record<string, string> = {
