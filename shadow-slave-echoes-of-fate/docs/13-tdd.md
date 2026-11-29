@@ -1,0 +1,15 @@
+# Technical Design Document
+
+**Shadow Slave: Echoes of Fate — v0.1 | 29/11/2026 | Proposta inicial**
+
+## Arquitetura proposta (ADR-01)
+TypeScript, engine determinística independente da UI, app web local-first (Vite + React), IndexedDB para save; sem servidor ou API paga no MVP. Renderização 2D futura consome snapshots da engine, não reimplementa regras. Monorepo interno packages/engine, packages/content, apps/web, tests. Stack é recomendação, não instalação.
+## Contratos
+GameState: schemaVersion, seed, rngState, tick, playerId, entities, locations, factions, inventory, quests, knowledge, eventLog. Command: id, actorId, type, payload, expectedRevision. Event: id, tick, type, actorId, data, causeId. Reducer puro aplica eventos; engine resolve comando e retorna {state, events, errors}. UI recebe PlayerView redigida por conhecimento, não GameState bruto.
+TDD-01: validate → resolve → apply → persist atomicamente. IDs únicos, revisão monotônica, idempotência de comando. RNG seeded serializado; não usar Math.random ou Date.now para decisão. TDD-02: scheduler avança simulação por tick, com budget de eventos; ordenação estável por id. TDD-03: snapshot + log; salvar versão e hash do catálogo; migração explícita, backup anterior; erro de save não altera estado confirmado.
+TDD-04: conteúdo JSON validado por JSON Schema, referências cruzadas e enum de ranks; regras de efeito em registry tipado, jamais executar strings de código vindas do conteúdo. TDD-05: IA narrativa opcional apenas verbaliza eventos ou propõe comandos; engine valida tudo, sem chave no cliente; modo offline funciona integralmente.
+## Interfaces
+createGame(config, seed); dispatch(command); getPlayerView(); serialize(); load(snapshot); simulateUntil(tick). Testar funções puras com Vitest; testes de UI com Playwright quando houver app. Privacidade: nenhum dado pessoal exigido, telemetria opt-in futura. Sem multiplayer ou servidor autoritativo nesta fase.
+Aceite: replay tem hash idêntico; reload não reexecuta recompensa; conteúdo inválido rejeitado com caminho; schema migration preserva inventário; UI não recebe segredos; tempo offline não muda mundo.
+
+[Índice](../README.md) · [Fontes e decisões](20-fontes.md)

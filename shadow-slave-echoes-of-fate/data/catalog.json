@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "aspects": [
+    {
+      "id": "asp_guardiao",
+      "name": "Guardião do Limiar",
+      "rank": 2,
+      "affinities": [
+        "protecao",
+        "juramento"
+      ],
+      "flawId": "flaw_hospitalidade",
+      "abilities": [
+        {
+          "rank": 1,
+          "effect": "mark_passage",
+          "cost": 0
+        },
+        {
+          "rank": 2,
+          "effect": "sense_breach",
+          "cost": 8
+        },
+        {
+          "rank": 3,
+          "effect": "barrier",
+          "cost": 25
+        },
+        {
+          "rank": 4,
+          "effect": "sentinel_form",
+          "cost": 45
+        },
+        {
+          "rank": 5,
+          "effect": "refuge_domain",
+          "cost": 90
+        }
+      ]
+    },
+    {
+      "id": "asp_cartografo",
+      "name": "Cartógrafo do Eco",
+      "rank": 3,
+      "affinities": [
+        "investigacao",
+        "movimento"
+      ],
+      "flawId": "flaw_segredos",
+      "abilities": [
+        {
+          "rank": 1,
+          "effect": "memorize_route",
+          "cost": 0
+        },
+        {
+          "rank": 2,
+          "effect": "trace_echo",
+          "cost": 8
+        }
+      ]
+    },
+    {
+      "id": "asp_vazio",
+      "name": "Herdeiro do Vazio",
+      "rank": 6,
+      "affinities": [
+        "isolamento",
+        "furtividade"
+      ],
+      "flawId": "flaw_vinculos",
+      "abilities": [
+        {
+          "rank": 1,
+          "effect": "sense_absence",
+          "cost": 0
+        },
+        {
+          "rank": 2,
+          "effect": "suppress_presence",
+          "cost": 10
+        }
+      ]
+    }
+  ],
+  "flaws": [
+    {
+      "id": "flaw_hospitalidade",
+      "name": "Hospitalidade Maldita",
+      "rule": "block_direct_harm_to_guest"
+    },
+    {
+      "id": "flaw_segredos",
+      "name": "Fome de Segredos",
+      "rule": "block_rest_with_bound_question"
+    },
+    {
+      "id": "flaw_vinculos",
+      "name": "Vínculos Efêmeros",
+      "rule": "degrade_bond_on_deep_suppression"
+    }
+  ],
+  "creatures": [
+    {
+      "id": "cre_salt",
+      "name": "Rastejante de Sal",
+      "rank": 1,
+      "cores": 1,
+      "habitat": "cisterna",
+      "behavior": "hunt_vibration",
+      "memoryId": "mem_faca"
+    },
+    {
+      "id": "cre_glass",
+      "name": "Cão de Vidro",
+      "rank": 2,
+      "cores": 2,
+      "habitat": "charneca",
+      "behavior": "track_reflection",
+      "memoryId": "mem_lamina"
+    },
+    {
+      "id": "cre_watch",
+      "name": "Vigia Oco",
+      "rank": 3,
+      "cores": 4,
+      "habitat": "torre",
+      "behavior": "imitate_signal",
+      "memoryId": "mem_sino"
+    }
+  ],
+  "memories": [
+    {
+      "id": "mem_faca",
+      "name": "Faca de Sal",
+      "rank": 1,
+      "tier": 1,
+      "enchantments": [
+        "wet_grip"
+      ]
+    },
+    {
+      "id": "mem_lamina",
+      "name": "Lâmina de Geada",
+      "rank": 2,
+      "tier": 2,
+      "enchantments": [
+        "conditional_cold"
+      ]
+    },
+    {
+      "id": "mem_sino",
+      "name": "Sino Partido",
+      "rank": 3,
+      "tier": 4,
+      "enchantments": [
+        "distraction_pulse"
+      ]
+    }
+  ],
+  "factions": [
+    {
+      "id": "fac_vigias",
+      "name": "Vigias do Farol",
+      "goal": "defend_refuge"
+    },
+    {
+      "id": "fac_arquivistas",
+      "name": "Arquivistas do Sal",
+      "goal": "preserve_evidence"
+    },
+    {
+      "id": "fac_liga",
+      "name": "Liga da Trilha",
+      "goal": "trade_routes"
+    },
+    {
+      "id": "fac_triagem",
+      "name": "Diretoria de Triagem",
+      "goal": "evacuate_and_train"
+    }
+  ],
+  "nightmares": [
+    {
+      "id": "nm_vigilia",
+      "name": "A Vigília Partida",
+      "rank": 1,
+      "locations": [
+        "alojamento",
+        "corredor",
+        "cisterna",
+        "torre",
+        "portao"
+      ],
+      "creatureIds": [
+        "cre_salt"
+      ],
+      "resolutionIds": [
+        "evacuate_cistern",
+        "repel_creature",
+        "negotiate_exit"
+      ],
+      "events": [
+        {
+          "id": "evt_patrol",
+          "tick": 6,
+          "effect": "patrol"
+        },
+        {
+          "id": "evt_water",
+          "tick": 12,
+          "effect": "water_critical"
+        },
+        {
+          "id": "evt_attack",
+          "tick": 18,
+          "effect": "creature_attack"
+        },
+        {
+          "id": "evt_collapse",
+          "tick": 24,
+          "effect": "structural_failure"
+        }
+      ]
+    }
+  ]
+}
