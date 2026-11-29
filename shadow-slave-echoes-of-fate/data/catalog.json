@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "aspects": [
     {
       "id": "asp_guardiao",
@@ -108,7 +108,8 @@
       "cores": 1,
       "habitat": "cisterna",
       "behavior": "hunt_vibration",
-      "memoryId": "mem_faca"
+      "memoryId": "mem_faca",
+      "combatProfileId": "combat_salt"
     },
     {
       "id": "cre_glass",
@@ -117,7 +118,8 @@
       "cores": 2,
       "habitat": "charneca",
       "behavior": "track_reflection",
-      "memoryId": "mem_lamina"
+      "memoryId": "mem_lamina",
+      "combatProfileId": "combat_glass"
     },
     {
       "id": "cre_watch",
@@ -126,7 +128,8 @@
       "cores": 4,
       "habitat": "torre",
       "behavior": "imitate_signal",
-      "memoryId": "mem_sino"
+      "memoryId": "mem_sino",
+      "combatProfileId": "combat_watch"
     }
   ],
   "memories": [
@@ -203,23 +206,74 @@
       "events": [
         {
           "id": "evt_patrol",
-          "tick": 6,
-          "effect": "patrol"
+          "effect": "patrol",
+          "atScenarioMinute": 6
         },
         {
           "id": "evt_water",
-          "tick": 12,
-          "effect": "water_critical"
+          "effect": "water_critical",
+          "atScenarioMinute": 12
         },
         {
           "id": "evt_attack",
-          "tick": 18,
-          "effect": "creature_attack"
+          "effect": "creature_attack",
+          "atScenarioMinute": 18
         },
         {
           "id": "evt_collapse",
-          "tick": 24,
-          "effect": "structural_failure"
+          "effect": "structural_failure",
+          "atScenarioMinute": 24
+        }
+      ]
+    }
+  ],
+  "timebase": {
+    "simulationHz": 60,
+    "scenarioMinuteSeconds": 30
+  },
+  "combatProfiles": [
+    {
+      "id": "combat_salt",
+      "moveSpeed": 75,
+      "colliderRadius": 16,
+      "attacks": [
+        {
+          "id": "salt_lunge",
+          "windupMs": 650,
+          "activeMs": 140,
+          "recoveryMs": 850,
+          "reach": 62,
+          "damage": 18
+        }
+      ]
+    },
+    {
+      "id": "combat_glass",
+      "moveSpeed": 125,
+      "colliderRadius": 19,
+      "attacks": [
+        {
+          "id": "glass_bite",
+          "windupMs": 320,
+          "activeMs": 100,
+          "recoveryMs": 520,
+          "reach": 48,
+          "damage": 26
+        }
+      ]
+    },
+    {
+      "id": "combat_watch",
+      "moveSpeed": 95,
+      "colliderRadius": 24,
+      "attacks": [
+        {
+          "id": "watch_sweep",
+          "windupMs": 800,
+          "activeMs": 180,
+          "recoveryMs": 900,
+          "reach": 78,
+          "damage": 45
         }
       ]
     }

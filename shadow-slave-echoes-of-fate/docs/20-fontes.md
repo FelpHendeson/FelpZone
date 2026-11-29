@@ -1,6 +1,6 @@
 # Fontes, proveniência e decisões pendentes
 
-**Shadow Slave: Echoes of Fate — v0.2 | 29/11/2026 | Proposta revisada**
+**Shadow Slave: Echoes of Fate — v0.3 | 29/11/2026 | Proposta revisada**
 
 ## Referências
 - Primária: Guiltythree, [Shadow Slave — The Nightmare Spell, capítulo auxiliar](https://www.webnovel.com/book/shadow-slave_22196546206090805/the-nightmare-spell_62497733776301988), consultado 2026-11-29. Fundamenta os conceitos básicos, hierarquia e etapas até Santo.
@@ -15,7 +15,10 @@ P-01 verificar capítulos primários sobre Supremacia, Sacralidade, Divindade e 
 A marca [C] vale para conceitos explicitamente apoiados pelo compêndio, [I] para interpretação/fonte secundária, [O] para criação, [A] para mecanismo de jogo, [E] para extrapolação. Todos os números, personagens e cenários deste projeto são propostas de design salvo indicação contrária.
 
 ## Decisões v0.2
-D-09: usuário definiu Claude como executor de desenvolvimento; assumir Claude Code como ambiente de trabalho, confirmar permissões e ferramentas no início. D-10: direção 2D vetorial/procedural no MVP, arte integrada desde F2; top-down livre é opcional. D-11: não exigir geração externa de imagens. D-12: combate visual por zonas e mapa de localidades. D-09 decorre do pedido do proprietário; D-10 a D-12 são decisões de design propostas para viabilizar execução autônoma.
+D-09: usuário definiu Claude como executor de desenvolvimento; assumir Claude Code como ambiente de trabalho, confirmar permissões e ferramentas no início. D-10 (histórico, substituído por D-13): direção vetorial com top-down opcional. D-11: não exigir geração externa de imagens. D-12 (histórico, substituído por D-13): combate por zonas. D-09 decorre do pedido do proprietário; D-10 a D-12 são decisões de design propostas para viabilizar execução autônoma.
 Referências de capacidade: [Claude Code — visão geral](https://code.claude.com/docs/en/overview), [como funciona](https://code.claude.com/docs/en/how-claude-code-works), [Claude pode produzir imagens?](https://support.claude.com/pt/articles/9002504-claude-pode-produzir-imagens). Anthropic distingue visuais HTML/SVG de geração nativa de fotos/ilustrações. Não pressupor acesso a ferramentas opcionais.
+
+## Decisões v0.3 vigentes
+D-13: usuário escolheu Action RPG real-time; movimento livre top-down substitui D-10/D-12. D-14: cross-platform obrigatório; proposta PWA PC/Android/iOS com teclado/mouse/touch/gamepad, offline e saves exportáveis. D-15: Phaser 3 + TS/React/Vite, fixed tick, arte procedural. D-16: áreas conectadas; D-17: wrapper nativo, cloud saves e lojas opcionais pós-MVP. D-14 a D-17 são decisões técnicas propostas, não suporte certificado. Referências técnicas: [Phaser](https://docs.phaser.io/), [PWA](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps), [Gamepad API](https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API), [Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

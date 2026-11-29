@@ -5,7 +5,7 @@ Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, i
 ## Objetivo
 Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP termina ao retornar do Primeiro Pesadelo como Adormecido. O mundo não escala ao jogador e NPCs têm agência.
 
-## Documentação v0.2
+## Documentação v0.3
 - [00 — Visão e contrato criativo](docs/00-visao.md)
 - [01 — Game Design Document](docs/01-gdd.md)
 - [02 — World Design Document](docs/02-mundo.md)
@@ -31,8 +31,10 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [21 — Execução pelo Claude Code](docs/21-claude-execution.md)
 - [22 — Especificação visual procedural](docs/22-visual-procedural.md)
 
+- [23 — Cross-platform, controles e distribuição](docs/23-cross-platform.md)
+
 ## Desenvolvimento
-Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um RPG web 2D visual, narrativo e tático, com mapas de nós e cenas SVG em camadas; não é idle nem chat puro. Sem depender de spritesheets externas, APIs de geração de imagem ou serviços pagos. A exploração top-down livre é expansão opcional, não pré-requisito. A versão 0.2 é documentação, não um jogo já construído.
+Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional. v0.3 é documentação, não jogo implementado.
 
 ## Dados de conteúdo
 - [Catálogo JSON](data/catalog.json) — amostra original de conteúdo para a engine futura.

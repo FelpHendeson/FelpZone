@@ -1,20 +1,15 @@
 # Plano de execução para Claude Code
-**v0.2 | 29/11/2026**
-## Responsabilidades
-Diretor criativo (usuário): experiência, aceitação do conceito, alterações de escopo e decisões de licença. Claude: arquiteto, programador, designer visual, autor de conteúdo, QA e integrador. A execução depende das permissões do ambiente. Subagentes são opcionais, não requisito; não pressupor trabalho assíncrono ou acesso a ferramentas pagas.
-## Ordem operacional
-0. Inspecionar repositório, status, instruções ancestrais, runtime Node e package manager; ler CLAUDE.md e docs referenciados; registrar conflitos. Não substituir outros projetos.
-1. Criar plano por gate, contratos TS e estrutura mínima. Engine (F1A): GameState, commands/events, RNG, scheduler, reducer, persistência, invariantes. QA: replay, idempotência, save e schema.
-2. Arte/UI (F1B): tokens, protótipo SVG retrato, criatura e cisterna, mapa interativo, screenshot desktop/mobile. Pode ocorrer em paralelo com engine após fixar PlayerView. Não alterar engine para acomodar decoração.
-3. F2: criação e sintomas, telas de menu/save, mapa/cena, acessibilidade. F3: implementar Vigília Partida, NPCs, relógio, combate por zonas, três rotas reais, derrota. F4: avaliação determinística, Aspecto/Defeito, Feitiço, retorno Adormecido e final da vertical slice.
-4. QA independente quando possível; rodar scripts de lint/typecheck/test/build/e2e, capturar screenshots 1440×900 e 390×844, registrar falhas reais. Corrigir regressões antes de declarar gate concluído. Revisar com o diretor antes de expandir para F5.
-## Divisão opcional de agentes
-Orquestrador: contratos, integração, decisões e gates; Engine: packages/engine e testes unitários; Conteúdo: packages/content e JSON, sem alterar regras; UI/Arte: apps/web e packages/visual; QA: tests/e2e e relatórios. Cada agente recebe escopo de arquivos e critérios. Não editar mesma interface em paralelo. Se não houver agentes, Claude principal executa na mesma ordem.
-## Critérios de entrega
-- Nova partida funcional, personagem visual distinto, mapa navegável, ações contextuais, arena visual, três soluções e falha, avaliação, Aspecto e ficha; sem API de imagem ou IA necessária.
-- Save/restore, replay, UI adaptável e teclado; nenhum erro crítico nos testes executados.
-- README com comandos reais, decisões, limitações, lista de arquivos e evidências de teste; manter documentação sincronizada.
-- Não exigir que o usuário programe ou produza sprites. Solicitar ativo externo apenas se uma fase futura explicitamente aprovada exigir; oferecer fallback procedural.
-## Prompt inicial sugerido
-Leia CLAUDE.md e docs/21-claude-execution.md. Trabalhe somente nesta pasta. Inspecione o projeto e execute F1A e F1B, com testes e protótipo visual original SVG. Integre F2–F4 conforme gates, sem dependência de APIs pagas ou assets externos. Preserve o restante do repositório. Documente resultados e bloqueios reais; não alegue testes não executados. Pare no gate F4 para revisão criativa, sem publicar o jogo.
-[Índice](../README.md)
+
+**Shadow Slave: Echoes of Fate — v0.3 | 29/11/2026 | Action RPG multiplataforma**
+
+Usuário diretor criativo; Claude arquiteto/programador/designer visual/conteúdo/QA/integrador. Não exigir que usuário programe ou produza sprites. Agentes opcionais conforme ambiente.
+0. Inspecionar git status, instruções, Node/package manager, ferramentas; preservar outros projetos; ler CLAUDE.md e docs.
+F1A: motor fixed tick, InputFrame, eventos, RNG, colisão, scheduler, save/replay; contratos Phaser/React.
+F1B: sala Phaser action, rig, câmera, movimento/mira/ataque/esquiva, Rastejante, obstáculos, telegraph, touch multitouch, teclado e gamepad; medir performance, screenshots.
+F2 criação/sintomas, mapas físicos conectados, HUD/menus, pause/lifecycle. F3 Vigília Partida, IA, três rotas, relógio, fuga e morte. F4 avaliação/Aspecto/Feitiço/Adormecido, PWA offline e export/import. Não avançar F5 sem aprovação.
+Agentes opcionais: orquestrador contratos; engine packages/engine; gameplay cenas/input; visual packages/visual e HUD; conteúdo packages/content; QA tests. Escopos exclusivos, integração explícita; se indisponíveis executar sequencialmente.
+Entrega: partida real-time completa, touch e desktop, gamepad compatível, sem ativos externos obrigatórios. Testar lint/typecheck/unit/build/e2e, screenshots 1440×900,390×844,844×390, dispositivos reais quando possível; marcar lacunas. Documentar comandos, decisões, bloqueios e evidências. Sem deploy público ou serviços pagos presumidos.
+## Prompt de início
+Leia CLAUDE.md e docs v0.3. Execute F1A/F1B como Action RPG 2D top-down real-time cross-platform, Phaser 3, TS/React/Vite, fixed tick, rigs/texturas procedurais, teclado/mouse/touch/gamepad. Prove movimento, combate, colisão, esquiva e pausa. Avance F2–F4 por gates, PWA e save portátil, testes e screenshots. Preserve demais projetos; sem API paga/asset externo obrigatório. Pare em F4 para revisão.
+
+[Índice](../README.md) · [Fontes e decisões](20-fontes.md)

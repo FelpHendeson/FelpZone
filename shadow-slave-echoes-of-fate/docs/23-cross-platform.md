@@ -1,0 +1,24 @@
+# Cross-platform, controles e distribuição
+
+**Shadow Slave: Echoes of Fate — v0.3 | 29/11/2026 | Action RPG multiplataforma**
+
+## Plataformas
+Uma engine e conteúdo compartilhados. Desktop Windows/macOS/Linux via navegador; Android e iOS/iPadOS via navegador mobile/PWA onde suportado. Web/PWA é entrega inicial, não APK/IPA/Steam. Empacotamento futuro opcional (Capacitor mobile, Tauri/Electron desktop) após avaliar custos, assinatura e lojas.
+| Ambiente | Input | Validação alvo |
+|---|---|---|
+| PC | teclado/mouse, gamepad compatível | Chromium/Firefox/Safari conforme OS |
+| Android | multitouch, gamepad opcional | Chrome real + emulação |
+| iOS/iPadOS | multitouch, gamepad opcional | Safari real + emulação |
+Detectar capacidades; não pressupor instalação, fullscreen, vibração, gamepad ou persistência universal. Mobile sem periféricos deve concluir MVP.
+## Input e layout
+InputAdapter: move, aim, attackLight/Heavy, block,dodge,sprint,interact,skill1–4,memory1–4,pause,inventory,map,spell. Vetores normalizados, deadzone 0,15 ajustável, remapeamento, mouse/stick/touch e assistência opcional; multitouch pointer IDs, capture/cancel, limpar held no blur/desconexão. Mesmas regras. Botões ≥48 CSS px, escala e mão dominante opcional. PC alvo 1280×720, mobile 360×640 até tablets, paisagem recomendada, retrato funcional. Safe areas, dynamic viewport, aspect preservado, zoom sem alterar alcance. Menus scrolláveis/acessíveis; resize não reinicia jogo.
+## Performance e lifecycle
+Alvo 60 FPS desktop/mobile intermediário, 30 FPS low; lógica fixa 60Hz. Estresse inicial 20 agentes locais; não garantia universal. DPR 1–2, atlas/cache, culling/pool, partículas/luz limitadas, Canvas fallback. Background/blur pausa motor, áudio, inputs; salvar checkpoint seguro, retomar explicitamente. Sem catch-up offline. Context loss pausa e reconstrói visual do snapshot.
+## Saves
+IndexedDB por origem e perfil. Export JSON versionado via download/share suportado; import file input, validar schema, tamanho inicial 10 MiB, versão, IDs, integridade; preview e confirmação, backup/rollback. Portabilidade manual PC↔mobile, não cloud sync. Browser/OS pode limpar armazenamento; orientar export periódico. Cloud saves/autenticação expansão autorizada.
+## PWA
+Manifest nome/ícones gerados/start_url relativo/display standalone/theme; service worker assets versionados, offline após primeira visita/cache bem-sucedido. HTTPS/localhost; instalar não é obrigatório. Indicar offline/update, ativar update em menu seguro após save, preservar migrações. Testar cold start offline, reload, versão e falha de storage. Áudio desbloqueado por gesto.
+## Aceite
+XP-01 mesma build web; XP-02 conclusão touch e teclado; XP-03 gamepad compatível; XP-04 portrait/landscape sem input preso; XP-05 offline após cache; XP-06 export/import; XP-07 pause/background; XP-08 FPS por perfil; XP-09 sem serviços pagos; XP-10 registrar testes reais e lacunas (não certificado sem teste). Ver [QA](18-qa.md).
+
+[Índice](../README.md) · [Fontes e decisões](20-fontes.md)

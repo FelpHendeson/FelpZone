@@ -1,15 +1,13 @@
-# Claude Code — Shadow Slave: Echoes of Fate
-Este projeto ocupa exclusivamente shadow-slave-echoes-of-fate/. Não editar outros jogos ou configurações globais sem autorização. O proprietário dirige a criação; Claude executa arquitetura, código, arte procedural, conteúdo, testes e documentação. Não pressupor autorização de deploy, serviços pagos, alteração de branch protegida ou publicação de jogo derivado.
-## Ler primeiro
-README.md; docs/00-visao.md; docs/01-gdd.md; docs/06-progressao.md; docs/13-tdd.md; docs/14-arte.md; docs/19-roadmap.md; docs/21-claude-execution.md; docs/22-visual-procedural.md. Ler documento do sistema antes de implementá-lo. Em conflito, registrar decisão e não alterar cânone silenciosamente.
-## Regras de desenvolvimento
-- TypeScript strict; engine pura e determinística, RNG e estado serializados; UI recebe PlayerView, não dados secretos.
-- React/Vite, SVG/CSS para arte e mapa/arena. Não adicionar IA em runtime, backend ou geradores externos como dependência MVP.
-- Conteúdo em JSON validado; sem eval; ID estável; efeitos no registry tipado.
-- Sem level scaling, NPCs autônomos, ações inválidas sem custo, recompensas idempotentes, morte persistente. Primeiro Pesadelo termina Adormecido, não Desperto.
-- Arte original e programável, não emoji, placeholder indefinido ou cópia de arte canônica. Não bloquear partida por ativos externos.
-- Implementar por gates F1–F4. Antes de editar, inspecionar git status e arquivos existentes; preservar alterações do usuário. Não iniciar F5 sem validação F4.
-- Testes por fase: typecheck, lint, unit, build, e2e quando disponível. Capturar screenshots desktop/mobile e inspecionar se ferramenta permitir. Não declarar testes não executados como aprovados.
-- Atualizar docs de decisões e progresso em cada fase. Commits pequenos e descritivos quando autorizados; não forçar push.
-- Subagentes opcionais: separar engine, arte/UI, conteúdo e QA com arquivos exclusivos; integrador resolve interfaces. Se indisponíveis, executar sequencialmente.
-- Cânone [C], interpretação [I], original [O], adaptação [A], especulação [E]. Não transformar extrapolação em fato. Projeto de fã não oficial.
+# Claude Code — Echoes of Fate v0.3
+Trabalhe exclusivamente em shadow-slave-echoes-of-fate/. Usuário dirige a criação; Claude executa arquitetura, código, arte procedural, conteúdo, QA e integração. Preserve outros projetos e alterações existentes. Não pressupor autorização de deploy, serviços pagos ou lojas.
+## Leitura
+README.md, docs/00-visao.md, docs/01-gdd.md, docs/06-progressao.md, docs/07-combate.md, docs/13-tdd.md, docs/14-arte.md, docs/15-ui-ux.md, docs/19-roadmap.md, docs/21-claude-execution.md, docs/22-visual-procedural.md, docs/23-cross-platform.md. Ler documentos específicos do sistema. v0.3 substitui decisões anteriores incompatíveis.
+## Regras
+- Action RPG 2D top-down real-time: movimento livre, câmera, colisão, ataque, esquiva, exploração; sem turnos, arena por zonas, idle ou chat puro.
+- Phaser 3 + TS strict, React/Vite, engine fixed 60 Hz, RNG seedado, input abstrato, colisão/dano autoritativos na engine, Phaser renderiza snapshots, UI recebe PlayerView filtrada.
+- Cross-platform: PC Windows/macOS/Linux, Android/iOS web/PWA; teclado/mouse, touch multitouch e gamepad quando suportado. Paisagem recomendada, retrato funcional. Offline após cache inicial, IndexedDB e export/import de saves. Sem sync presumido.
+- Arte original modular SVG/texturas/rigs articulados, animação procedural, perfis low/high, sem API de imagem ou spritesheets externas obrigatórias.
+- NPCs autônomos, sem level scaling, Defeitos validados, loot idempotente, morte persistente, Primeiro Pesadelo termina Adormecido. Pausa e background congelam simulação; nada de progresso offline.
+- F1A/F1B contratos e protótipo action com touch; F2–F4 vertical slice. Não avançar F5 sem revisão criativa. Testar lint/typecheck/unit/build/e2e, screenshots desktop/mobile, dispositivos reais quando disponíveis; registrar resultados reais e lacunas.
+- Subagentes opcionais: engine, gameplay, arte/UI, conteúdo, QA; escopos separados. Inspecionar git status antes de editar. Commits pequenos quando autorizados, sem force push.
+- JSON validado, handlers tipados sem eval. [C] cânone, [I] interpretação, [O] original, [A] adaptação, [E] especulação. Projeto de fã não oficial.

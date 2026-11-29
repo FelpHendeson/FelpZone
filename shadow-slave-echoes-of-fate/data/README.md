@@ -1,5 +1,3 @@
-# Catálogo de conteúdo v0.1
-
-Dados originais de exemplo, não exaustivos. Ranks numéricos 1–7 conforme documentos 06/08; núcleo equivale à classe de criatura. As habilidades ainda não implementadas são contratos de IDs, não scripts. A engine precisa registrar handlers tipados, sem eval. A lista parcial de habilidades não implica que ranks posteriores estejam implementados.
-
-Validação futura no CI: JSON Schema draft 2020-12; IDs globalmente únicos; referências de Defeitos, criaturas e Memórias existentes; Tier = núcleos para drop direto neste catálogo; ordem e unicidade de Rank de habilidade; ticks ordenados; resolução registrada; efeitos registrados na engine antes de carregar conteúdo jogável. Ver [TDD](../docs/13-tdd.md). Nenhum teste de runtime foi executado.
+# Catálogo v0.3 — schemaVersion 2
+Dados originais de exemplo, não exaustivos. 60 ticks/s, 1 minuto de cenário = 30 segundos ativos; eventos usam atScenarioMinute, não turnos. Perfil de combate por combatProfileId, tempos ms, velocidade/alcance em unidades de mundo, converter a ticks. Ataques com IDs, handlers tipados definem geometria/efeito. Habilidades de Aspecto parciais, expandir timings antes de executar ativas. 
+Validar JSON Schema 2020-12, IDs globais, referências, Tier=núcleos para drop direto, Rank, ordem de eventos, handlers registrados. Sem eval. v1 era documentação; migrar saves se existirem. Ver [TDD](../docs/13-tdd.md), [combate](../docs/07-combate.md), [cross-platform](../docs/23-cross-platform.md).

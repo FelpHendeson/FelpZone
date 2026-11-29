@@ -1,15 +1,13 @@
-# Especificação visual procedural — MVP
-**v0.2 | 29/11/2026**
-## Componentes
-Portrait(appearance): viewBox 0 0 160 200; camadas fundo → torso → rosto → cabelo → olhos → acessórios → ferimentos → aura. Âncoras normalizadas: cabeça (80,66), olhos y=65, pescoço (80,115), ombros y=130. Três corpos, três cabelos, três paletas de pele, roupas de origem, armas e sinais de ferimento. seed visual própria e estável; diferenças não representam aptidão. NPCs nomeados usam seeds fixas. Não codificar cada combinação manualmente.
-Creature(species, state): viewBox 0 0 240 160; silhueta reconhecível, partes articuladas simples, estado normal/ameaça/ferido. Rastejante: corpo baixo segmentado, seis patas finas, placas de sal, cabeça sem olhos aparentes; vibração por linhas no piso e descrição. Não revelar habilidades desconhecidas.
-Scene(location, view): viewBox 0 0 960 600; horizonte e arquitetura; objetos clicáveis em overlay DOM com aria-label, foco, alternativa em lista; entidades renderizadas em posições predefinidas; neblina/ruído leves. Cenas têm geometria distinta: clínica (luzes e leitos), alojamento (beliches), corredor (arcos), cisterna (nível de água), torre (sino), portão (grades).
-MapView: grafo SVG/DOM com nós visitados/conhecidos, arestas e custo de deslocamento, bloqueios e seleção; não exibir local desconhecido. EncounterView: três zonas de profundidade, atores/obstáculos e cobertura, fila de iniciativa; ações abaixo; feedback visual e log. Não exigir pathfinding por pixel.
-SpellView: fundo escuro, moldura fina, sigilo geométrico original, tipografia serifada de sistema, títulos em alto contraste, informações por seções; Rank da alma separado do Rank do Aspecto; ocultar Nome Verdadeiro se indisponível.
-## Implementação
-Tokens CSS conforme docs/14-arte.md. SVG inline seguro (componentes React, IDs de máscaras por instância); gradientes e filtros limitados, evitar grandes blur em mobile. Animações CSS de 120–350ms em transformação/opacidade; respeitar prefers-reduced-motion. Visual não deve alterar RNG do jogo. Manifesto: id, tipo, fonte (procedural/manual), versão, licença/autor, seed quando aplicável. Sem imagens base64 grandes nem links externos de runtime.
-## Wireframe
-Desktop: barra de local/turno; cena 65%, ficha/ações 35%; rodapé com diário/mapa/inventário/Feitiço. Mobile: barra compacta, cena, status e ações, navegação inferior. No combate, arena substitui cena e mantém acesso ao log. Texto real em HTML, não rasterizado. Sem hover obrigatório.
-## Aceite visual
-Seis cenas reconhecíveis, cinco retratos, um inimigo com três estados, oito ícones (núcleo, essência, ferimento, água, ração, ferramenta, Memória, perigo); nenhum placeholder genérico na rota principal. Variantes determinísticas e sem sobreposição indevida. Screenshots de menu, criação, cisterna, combate, ficha e derrota em desktop/mobile, se ferramentas disponíveis. Testar contraste, overflow, teclado e redução de movimento. Se renderização avançada falhar, fallback SVG sem filtros; nunca bloquear o jogo.
-[Índice](../README.md)
+# Especificação visual procedural — Action RPG
+
+**Shadow Slave: Echoes of Fate — v0.3 | 29/11/2026 | Action RPG multiplataforma**
+
+## Coordenadas e rigs
+Tile lógico 32×32u; posição no chão; profundidade por y do pé; camadas piso/props/atores/efeitos/HUD. Câmera top-down oblíqua, follow e bounds; zoom não altera alcance. Rig humano: torso, cabeça, cabelo, braços/pernas E/D, arma, capa, aura. Pivôs normalizados (ombros ±0,28 da largura; quadril ±0,15); mão na extremidade; altura ~48u, collider inicial raio12 separado. Três corpos/cabelos/peles, roupas de origem, ferimentos. 8 direções, walk/sprint por ciclo, windup/active/recovery por actionState, dodge/block/hurt/death. Transformações futuras rig/collider próprios.
+Rastejante: corpo baixo segmentado, seis patas, placas, mandíbulas; passada por fase, antecipação 650ms, investida e recovery; linha de vibração visível sem partículas. Outras espécies ampliam catálogo.
+## Pipeline Claude
+SVG estático, Canvas textures ou geometria Phaser, atlas/cache por variante; sem reprocessar SVG por frame. Seed visual independente; manifesto id,tipo,origem,licença,versão,pivô,tamanho; sem scripts SVG. Mapas JSON tiles/colisão/interações/entradas/spawns: clínica, alojamento, corredor, cisterna, torre, portão. Props interativos por proximidade, minimapa conhecido.
+React/HTML menus e Feitiço, Phaser mundo. Efeitos golpe/poeira/névoa/aura/luz com partículas/padrões; low desliga decoração mantendo sinais; pool/culling. Retrato usa appearanceSeed. DPR limitado, safe areas, overlay DOM touch, sem hover; retrato funcional e paisagem recomendada. Redução de movimento desliga shake/flash decorativo.
+Aceite: seis mapas navegáveis, cinco humanos reconhecíveis, inimigo animado, oito ícones, arma visível, ataque/esquiva claros, colisão coerente, HUD não cobre sinal, alvos 30/60 FPS, screenshots desktop/mobile. Sem ativos externos obrigatórios.
+
+[Índice](../README.md) · [Fontes e decisões](20-fontes.md)

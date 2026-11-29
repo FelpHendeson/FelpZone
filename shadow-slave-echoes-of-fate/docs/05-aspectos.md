@@ -1,6 +1,6 @@
 # Aspectos, Defeitos, Atributos e Legados
 
-**Shadow Slave: Echoes of Fate — v0.1 | 29/11/2026 | Proposta inicial**
+**Shadow Slave: Echoes of Fate — v0.3 | 29/11/2026 | Action RPG multiplataforma**
 
 ## Modelo
 [C] Aspecto é especialização sobrenatural individual, com habilidades e Defeito; Atributos são traços passivos. [A] catálogo modular: afinidades, gatilhos, ações permitidas, custos, alcance, duração, condições, contra-jogo, Rank do Aspecto separado do Rank da alma. Durante a prova há identidade contextual e traços iniciais; recompensa final fixa Aspecto e Defeito.
@@ -15,5 +15,8 @@ Cartógrafo do Eco (Ascendente): memorizar rota por ressonância; ouvir trajetos
 Herdeiro do Vazio (Sagrado): detectar ausências, suprimir presença, abrir fenda curta, transformação, autoridade de isolamento (E). Defeito Vínculos Efêmeros: usos profundos degradam lembranças de vínculos afetados, com limiar e aviso explícitos.
 Legado Guardião: proteger três passagens sob ameaças distintas e descobrir significado de acolhimento; desbloqueia marca de abrigo duradoura. Não conceder automaticamente por Rank.
 Aceite: mesma seed/histórico gera mesmo resultado; tentativa proibida não consome recursos; efeitos de memória não apagam logs objetivos; poderes sem essência suficiente falham antes de execução.
+
+## Habilidades action
+Definir inputSlot, windupMs, activeMs, recoveryMs, cooldownMs, custo, alcance, alvo e efeito. Validar Defeito na intenção e na aplicação, inclusive AoE/Eco. Custo cobrado no início da ação válida; interrupção posterior não reembolsa automaticamente. Passivas reagem a eventos; transformação muda rig e colisão conforme regra.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

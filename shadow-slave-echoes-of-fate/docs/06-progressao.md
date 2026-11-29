@@ -1,6 +1,6 @@
 # Progressão e Ascensão
 
-**Shadow Slave: Echoes of Fate — v0.1 | 29/11/2026 | Proposta inicial**
+**Shadow Slave: Echoes of Fate — v0.3 | 29/11/2026 | Action RPG multiplataforma**
 
 ## Máquina de estados
 Humano infectado (sem Rank) → Primeiro Pesadelo → Adormecido → solstício/primeira jornada → Gateway → Desperto → Segundo Pesadelo → Ascendente/Mestre → Terceiro Pesadelo → Transcendente/Santo → Supremo/Soberano → Sagrado → Divino.
@@ -13,5 +13,8 @@ PRG-05: caminho sem Feitiço fica reservado a expansão e não é requisito MVP.
 Núcleo: qualidade e capacidade, quantidade normalmente 1; exceções explícitas. Fragmentos representam progresso de saturação (A); estilhaços físicos são itens separados. Essência disponível <= capacidade, recupera conforme Rank, condições e repouso; Adormecido não opera controle consciente padrão. Técnicas aprendidas são distintas de habilidades do Aspecto.
 Rank da alma define base física/espiritual; Rank do Aspecto define potencial/complexidade, sem multiplicador universal.
 Aceite: Adormecido não pode ativar fluxo consciente padrão; nenhuma segunda promoção com evento repetido; morte não concede ascensão; viagem física de Mestre não exige saída comum de Desperto.
+
+## Evolução visível
+Humano: armas comuns; Adormecido: primeira habilidade; Desperto: controle de essência; Ascendente: técnicas e trânsito físico; Transcendente: transformação altera rig, velocidade, alcance e colisão; Supremo e além: autoridade e efeitos ambientais limitados [E]. Transformação sem espaço livre falha antes do custo, salvo alternativa explicitamente prevista.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

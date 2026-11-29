@@ -1,13 +1,13 @@
 # Balanceamento e parâmetros
 
-**Shadow Slave: Echoes of Fate — v0.1 | 29/11/2026 | Proposta inicial**
+**Shadow Slave: Echoes of Fate — v0.3 | 29/11/2026 | Action RPG multiplataforma**
 
-## Modelo inicial (A)
-Rank ordinal r=1..7, coeficiente base R(r)=2,5^(r−1), ajustável após testes. Classe c=1..7, fator de ameaça C(c)=1+0,35*(c−1)+0,08*(c−1)^2. Ameaça estimada = R*C*potência de habilidades*vantagem contextual. Não usar para gerar nível do inimigo. Humano comum possui base 0,55 relativa a Adormecido, com variação por treino.
-Acerto e dano seguem [combate](07-combate.md); proteção depende de Rank/tipo e condição. Exemplo: arma 12, R=1, qualidade 1, proteção 5 → 7 de dano. Variação seedada limitada ±10%. Dano de alma não é HP físico.
-BAL-01: capacidade de essência proposta 100*R*núcleos; recuperação por ação/repouso e restrição de Rank. Fragmentos: saturação inicial 1000 por núcleo como parâmetro, não regra universal da novel. Loot inicial: chance Memória 0,08, Eco 0,005, ajustadas por espécie; recompensa uma vez por evento. Não prometer drop.
-BAL-02: distribuição Aspectos proposta (1–7): 48%, 27%, 14%, 7%, 3%, 0,9%, 0,1%, condicionada a candidatos compatíveis. Ranks altos não garantem mais dano. Pesos provisórios, normalizar após filtros. Nenhum reroll gratuito em modo padrão.
-BAL-03: rodar simulações de mil seeds por cenário após engine, medir sobrevivência, estratégias, consumo, causas de morte, distribuição de poderes, duração. Metas iniciais de playtest: 30–70% conclusão em primeiras partidas, pelo menos duas rotas usadas, ausência de softlock sistêmico. Alterar parâmetros por versão, não por player.
-Aceite: monotonicidade básica de ameaça, clamp de probabilidades, sem overflow nos Ranks tardios, nenhum Defeito impossível para todas as rotas.
+## Escala de poder [A]
+R(r)=2,5^(r−1) para r=1..7; C(c)=1+0,35*(c−1)+0,08*(c−1)^2. Ameaça estimada R*C*habilidades*contexto; nunca scaling. Humano comum base 0,55 de Adormecido. Não multiplicar todos eixos físicos por R.
+BAL-01: dano=max(0,potência*R*qualidade*modificadores−proteção); contato por hitbox, não chance universal. Exemplo 12*1*1−5=7. Variação seedada ±10% opcional após contato. Stamina 100, regen 15/s após 700ms; mover 110u/s, sprint 165; leve 180/100/260ms custo12; pesado 400/140/500ms custo25; esquiva 220ms custo20, i-frame100ms central. Converter a ticks. Ver [combate](07-combate.md).
+BAL-02 essência 100*R*núcleos como proposta, controle por Rank; saturação inicial 1000 por núcleo não regra universal; drops Memória 0,08/Eco 0,005 por espécie, sem reroll por reload.
+BAL-03 distribuição Aspectos 48%,27%,14%,7%,3%,0,9%,0,1%, condicionada a candidatos; Rank alto não garante dano. Defeito deve permitir ao menos uma rota.
+BAL-04 simular mil seeds/headless e playtest: sobrevivência, estratégias, causas de morte, consumo, hit rate e latência por input. Meta inicial 30–70% conclusão, duas rotas usadas, sem softlock. Comparar PC/touch/gamepad sem alterar stats por plataforma. BAL-05 FPS/qualidade não alteram velocidades, cooldown, drops ou relógio. Telegraph não depende só de áudio.
+Aceite: monotonicidade básica, probabilidades válidas, sem overflow, contatos consistentes a 30/60 FPS, pausa sem exploits.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
