@@ -57,7 +57,9 @@ Resultados reais desta entrega (Windows, Node 24, Chromium do Playwright, build 
 ![Marca do Limiar no retrato 360×640](evidencias/f4-3/mobile-retrato-390-360x640-adormecido.png)
 
 ## Publicação
-(preenchido após o deploy)
+- Commits na `main`: `366822e` (código e testes) e `d99166b` (documentação e evidências), enviados com push normal (`7a9f036..d99166b`), sem branch, PR ou force push.
+- Deploy automático da Vercel verificado em produção: `https://echoes-of-fate-game.vercel.app/version.json` passou a responder `{"build":"0.4.3+d99166b.2026-11-29"}`, e o bundle servido (`assets/index-*.js`) contém o código das habilidades. Ou seja: **v0.4.3 está publicada**.
+- Commits posteriores a `d99166b` que só registram esta seção de publicação também disparam deploy; o build servido passa a trazer o hash do commit mais recente, com o mesmo código de jogo.
 
 ## Limitações e pendências
 - Sem aparelho físico Android/iOS, Safari real, gamepad físico ou playtest humano contínuo nesta entrega; capturas mobile são emulação Chromium. Não certificam ergonomia, áudio ou desempenho reais.

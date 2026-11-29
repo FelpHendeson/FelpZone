@@ -27,7 +27,7 @@ Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), de
 | Pergunta | Resposta |
 |---|---|
 | Versão implementada | **v0.4.3** (F4.3) na `main` |
-| Versão publicada | ver [relatório 28 § Publicação](28-relatorio-f4-3-habilidades.md#publicação); produção expõe versão+commit em `/version.json` |
+| Versão publicada | **v0.4.3** em https://echoes-of-fate-game.vercel.app (verificado por `/version.json`: `0.4.3+d99166b`; ver [relatório 28 § Publicação](28-relatorio-f4-3-habilidades.md#publicação)) |
 | Etapa | F4.3 concluída em código e testes automatizados; aguardando playtest/revisão do proprietário |
 | Concluído | F1A–F4 (MVP), F4.1 (consolidação), F4.2 (HUD mobile de dois polegares), F4.3 (habilidades Rank 1 com efeito real) |
 | Incompleto / não validado | aparelhos físicos Android/iOS, Safari real, gamepad físico, playtest humano contínuo e por toque do MVP inteiro; habilidades de Rank ≥ 2; Aspectos de Rank 1 no catálogo (Herdeiro do Vazio, Rank 6, é raríssimo) |
