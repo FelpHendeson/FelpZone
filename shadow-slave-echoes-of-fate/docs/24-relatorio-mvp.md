@@ -88,3 +88,6 @@ Fluxo de dados: `InputAdapter` (teclado/mouse, gamepad, touch) → `InputFrame` 
 - F5 (solstício, Bacia, Gateway → Desperto) só após aprovação.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
+
+## Deploy
+Projeto Vercel `echoes-of-fate-game`, ligado a `FelpHendeson/FelpZone` (raiz `shadow-slave-echoes-of-fate/`). Todo push no `main` que altere a pasta do jogo gera deploy de produção automaticamente; commits que só mexem em outros projetos do repositório são ignorados (`git diff --quiet HEAD^ HEAD -- .`). Build, saída e headers do PWA em `vercel.json`. A proteção de deploy da Vercel do time continua ativa por padrão.
