@@ -20,6 +20,8 @@ async function createCharacter(page: Page, name = 'Ravi') {
   await page.getByRole('button', { name: 'Começar' }).click();
   await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
   await expect(page.locator('.hud-status')).toBeVisible();
+  // introdução dos sintomas (F4.1)
+  await page.getByRole('button', { name: 'Levantar-se' }).click();
 }
 
 async function noHorizontalOverflow(page: Page) {

@@ -61,6 +61,42 @@ export function pickAspect(state: GameState, aff: Record<Affinity, number>): { a
   return { aspectId: a.id, rank: a.rank };
 }
 
+/**
+ * Risco enfrentado (F4.1, DESIGN-F41-06): exposição, não dano.
+ * 60% tempo sob ameaça percebida (satura em 90 s), 30% ações concluídas sob ameaça (satura em 4),
+ * 10% golpes desferidos (satura em 6). Dano recebido NÃO entra: ferir-se de propósito não melhora a nota.
+ */
+export function riskScore(state: GameState): number {
+  const s = state.stats;
+  const exposure = Math.min(1, (s.threatTicks ?? 0) / (60 * 90));
+  const acts = Math.min(1, (s.actsUnderThreat ?? 0) / 4);
+  const strikes = Math.min(1, s.hitsLanded / 6);
+  return Math.round((0.6 * exposure + 0.3 * acts + 0.1 * strikes) * 1000) / 1000;
+}
+
+const NAME: Record<string, string> = { iara: 'Iara', neral: 'Neral', tovin: 'Tovin', sela: 'Sela' };
+
+/** Leitura do Feitiço: frases originais, cada uma presa a um fato registrado na partida. */
+export function insightsFor(state: GameState, resolution: string | null, survivors: string[], dead: string[]): string[] {
+  const out: string[] = [];
+  const k = (id: string) => state.knowledge.includes(id);
+  const ev = (t: string) => state.chronicle.some((e) => e.type === t);
+  const clues = state.knowledge.filter((x) => x.startsWith('clue_')).length;
+  if (resolution === 'evacuate_cistern') out.push('Você não venceu a muralha: encontrou o caminho por baixo dela e levou outros junto.');
+  if (resolution === 'repel_creature') out.push(state.entities['creature']?.action === 'dead' ? 'Você ficou onde o medo mandava correr, e a coisa que caçava pelo som se calou.' : 'Você não precisou matar: bastou tornar o lugar hostil para quem caçava nele.');
+  if (resolution === 'negotiate_exit') out.push('Você abriu o portão com provas, não com força: o comando cedeu diante do que estava escrito.');
+  if (k('clue_livro')) out.push('Leu o livro que ninguém conferia e percebeu que a água fugia por algum lugar.');
+  if (k('clue_marca') && k('clue_toques')) out.push('Ligou a marca na trava ao registro dos toques: a mão e a ordem tinham nomes.');
+  if (state.flags['sela_follow']) out.push('Ofereceu abrigo a quem não pertencia à muralha.');
+  if (state.flags['tovin_reassured']) out.push(survivors.includes('tovin') ? 'Prometeu proteger o aprendiz, e ele sobreviveu à noite.' : 'Prometeu proteger o aprendiz. A promessa não bastou.');
+  if (ev('bellRung')) out.push('Usou o sino como isca: o som que a criatura seguia passou a trabalhar para você.');
+  if (ev('braziersLit')) out.push('Acendeu fogo onde só havia escuro e sal.');
+  if ((state.stats.threatTicks ?? 0) > 60 * 20) out.push('Passou tempo demais perto do que caçava, e seguiu em frente mesmo assim.');
+  else if (clues >= 2 && (state.stats.threatTicks ?? 0) < 60 * 5) out.push('Quase nunca foi visto: resolveu o cerco pelas bordas.');
+  for (const id of dead) out.push(`${NAME[id] ?? id} não sobreviveu.`);
+  return out.slice(0, 7);
+}
+
 export function computeEvaluation(state: GameState, resolution: string | null): Evaluation {
   const survivors = NPC_IDS.filter((id) => state.entities[id] && state.entities[id]!.action !== 'dead');
   const dead = NPC_IDS.filter((id) => !survivors.includes(id));
@@ -68,7 +104,7 @@ export function computeEvaluation(state: GameState, resolution: string | null): 
   const dimensions = {
     objetivo: resolution ? 1 : 0,
     adaptacao: norm(new Set(s.approaches).size, 4),
-    risco: norm(s.damageTaken + s.hitsLanded * 4 + (state.flags['creature_roams'] ? 10 : 0), 120),
+    risco: riskScore(state),
     impacto: norm(survivors.length, NPC_IDS.length),
     descoberta: norm(state.knowledge.filter((k) => k.startsWith('clue_')).length, 4),
   };
@@ -95,6 +131,7 @@ export function computeEvaluation(state: GameState, resolution: string | null): 
     shards: state.inventory.find((i) => i.itemId === 'estilhaco')?.qty ?? 0,
     memories: state.memories.map((m) => m.memoryId),
     attributes,
+    insights: insightsFor(state, resolution, survivors, dead),
   };
 }
 

@@ -6,7 +6,7 @@ import { createCharacter, enterNightmare, readState, tile, walkTo } from './ui-b
  * Morte obtida jogando: o personagem entra na cisterna e permanece no alcance da criatura.
  */
 test('Crônica: morrer após transição restaura o último checkpoint do mesmo personagem', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1440', 'fluxo longo executado uma vez (desktop)');
+  test.skip(info.project.name !== 'desktop-1280', 'fluxo longo executado uma vez (desktop)');
   test.setTimeout(240_000);
   await page.goto('/?debug=1');
   await createCharacter(page, 'Cronista', { cronica: true, seed: 'F41-CRONICA' });

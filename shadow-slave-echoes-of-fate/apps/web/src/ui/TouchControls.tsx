@@ -32,8 +32,10 @@ export function TouchControls({ runtime, settings, view }: { runtime: GameRuntim
         onMove={(x, y) => { t.aimX = x; t.aimY = y; t.aiming = Math.hypot(x, y) > 0.2; }}
         onEnd={() => { t.aiming = false; }}
       />
-      <div className="touch-buttons">
+      <div className="touch-attack">
         <TBtn runtime={runtime} action="attackLight" label="Atacar" big />
+      </div>
+      <div className="touch-buttons">
         <TBtn runtime={runtime} action="attackHeavy" label="Pesado" />
         <TBtn runtime={runtime} action="dodge" label="Esquiva" />
         <TBtn runtime={runtime} action="block" label="Bloquear" hold />

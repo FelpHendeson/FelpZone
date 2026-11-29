@@ -5,7 +5,7 @@ import { rngInit, seedFromString } from './rng';
 import { advanceAction, bleed, effectiveStaminaMax, playerControl, setAction } from './combat';
 import { creatureAct, creatureThink, npcAct, npcThink, shouldThink } from './ai';
 import { emit } from './events';
-import { lineOfSight, exitAtTile, spawnPoint } from './world';
+import { lineOfSight, exitAtTile, spawnPoint, tileCenter } from './world';
 import {
   addItem, checkPassiveResolutions, chooseOption, completeChannel, findInteractable, needsTick,
   removeItem, scenarioClock, startInteraction, threatPerceived,
@@ -111,11 +111,30 @@ function spawnCreature(state: GameState): void {
   });
 }
 
+
+/** Boneco de treino (saco de areia da fisioterapia): alvo seguro para praticar golpes. */
+function spawnDummy(state: GameState): void {
+  state.entities['dummy'] = makeEntity({
+    id: 'dummy', kind: 'creature', name: 'Saco de treino', mapId: 'clinica', pos: tileCenter(6, 9),
+    radius: 13, hp: 200, hpMax: 200, protection: 0, rankCoef: 0, facing: { x: 0, y: -1 }, training: true,
+  });
+}
+
 function beginSymptoms(state: GameState): void {
   state.phase = 'symptoms';
   spawnPlayer(state, 'clinica', 'start');
   spawnNpc(state, 'dalva', 'clinica', 'awake');
+  spawnDummy(state);
   state.flags['symptomTicks'] = 0;
+  state.modal = {
+    kind: 'notice', title: 'Clínica de Triagem — Cinturão de Sal',
+    lines: [
+      'Três dias de febre. Na fila da triagem, você desmaiou e acordou com uma pulseira de observação no pulso.',
+      'A enfermeira diz que é o Feitiço. Que o sono virá, e que ninguém sabe dizer o que existe do outro lado dele.',
+      'Enquanto as pernas ainda obedecem, há um saco de treino no canto e cartazes nas paredes.',
+    ],
+    options: [{ id: 'close', label: 'Levantar-se' }],
+  };
   emit(state, 'phase', 'player', { phase: 'symptoms' }, true);
 }
 
@@ -123,6 +142,7 @@ function beginNightmare(state: GameState): void {
   if (state.phase !== 'symptoms') return;
   state.phase = 'nightmare';
   delete state.entities['dalva'];
+  delete state.entities['dummy'];
   spawnPlayer(state, 'alojamento', 'start');
   const p = state.entities['player']!;
   p.hp = p.hpMax;
@@ -153,6 +173,7 @@ function beginAwakened(state: GameState): void {
   p.hp = p.hpMax;
   p.wounds = [];
   spawnNpc(state, 'dalva', 'clinica', 'start');
+  spawnDummy(state);
   state.needs = { thirst: 20, fatigue: 30 };
   emit(state, 'phase', 'player', { phase: 'awakened' }, true);
 }
@@ -304,6 +325,8 @@ export function step(state: GameState, input: InputFrame): void {
     scenarioClock(state);
     needsTick(state, p);
     checkPassiveResolutions(state);
+    // exposição ao risco: tempo com ameaça percebida (critério de risco da avaliação)
+    if (threatPerceived(state, p)) state.stats.threatTicks = (state.stats.threatTicks ?? 0) + 1;
   } else if (state.phase === 'symptoms') {
     const t = Number(state.flags['symptomTicks'] ?? 0) + 1;
     state.flags['symptomTicks'] = t;
@@ -418,18 +441,37 @@ function explore(state: GameState, p: Entity): void {
 
 // ---------------------------------------------------------------- PlayerView (filtrada)
 
+/**
+ * Próximos passos derivados SOMENTE do que o personagem já sabe (UX-F41-04).
+ * Nunca menciona pistas, lugares ou segredos ainda não descobertos.
+ */
 const OBJECTIVES = (s: GameState): string[] => {
-  if (s.phase === 'symptoms') return ['Explore a clínica.', 'Quando estiver pronto(a), deite-se no leito de observação.'];
-  if (s.phase === 'awakened') return ['Consulte seu registro do Feitiço (Tab).', 'Use a primeira habilidade do Aspecto (Q).', 'Encerre a sessão quando quiser (fim do MVP).'];
+  if (s.phase === 'symptoms') return ['Pratique no saco de treino e leia os cartazes.', 'Quando estiver pronto(a), deite-se no leito de observação.'];
+  if (s.phase === 'awakened') return ['Consulte seu registro do Feitiço (Tab ou ícone de estrela).', 'Experimente a primeira habilidade do Aspecto (Q / Habilidade).', 'Encerre a sessão quando quiser (fim do MVP).'];
   if (s.phase !== 'nightmare') return [];
-  const out = ['Resolva o cerco antes do colapso.'];
-  if (s.knowledge.length === 0) out.push('Investigue o refúgio: há registros e marcas a examinar.');
-  if (s.flags['iara_convinced'] && !s.objects['grade']?.open) out.push('Force a grade do canal na cisterna.');
-  if (s.flags['evacuating']) out.push('Conduza a evacuação pelo canal antigo.');
-  if (s.flags['resistance']) out.push('Enfrente ou afaste a criatura — ela evita luz.');
-  if (s.inventory.some((i) => i.itemId === 'chave_portao')) out.push(s.flags['neral_yielded'] ? 'Abra o portão — considere uma distração.' : 'Negocie com o capitão antes de abrir o portão.');
-  if (s.flags['collapse']) out.push('A passagem da cisterna desabou.');
-  return out;
+  const k = (id: string) => s.knowledge.includes(id);
+  const has = (id: string) => s.inventory.some((i) => i.itemId === id);
+  const f = s.flags;
+  const p = s.entities['player'];
+  const urgent: string[] = [];
+  const out: string[] = [];
+  if (p && p.wounds.some((w) => !w.treated)) urgent.push(has('bandagem') ? 'Você está sangrando: use uma bandagem (item rápido).' : 'Você está sangrando: procure bandagens — cuidar do ferimento vem antes de lutar.');
+  if (s.needs.thirst >= 70) urgent.push('Sede alta: beba num barril ou cantil.');
+  const minute = Math.floor(Number(f['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS);
+  if (f['evacuating']) out.push('Leve todos pelo canal antigo: entre pela grade aberta na cisterna.');
+  else if (f['iara_convinced']) out.push(has('pe_de_cabra') ? 'Force a grade do canal na cisterna.' : 'Iara espera a grade aberta: você precisa de uma alavanca.');
+  else if (k('clue_pegadas') || f['sela_canal']) out.push('Há provas de um canal: Iara, a responsável pela água, pode aceitar evacuar.');
+  else if (k('clue_livro')) out.push('O livro indica água escoando por baixo da cisterna: descubra por onde ela sai.');
+  if (s.objects['portao_selado']?.open) out.push('O portão está aberto: atravesse-o.');
+  else if (has('chave_portao')) out.push(f['neral_yielded'] ? 'Abra o portão — o rangido atrai a criatura; uma distração ajuda.' : 'Você tem a chave, mas o capitão ainda comanda o portão.');
+  else if (k('clue_marca') && k('clue_toques')) out.push('A ordem e a mão que selou o portão estão ligadas: confronte quem guardou a chave.');
+  else if (k('clue_marca')) out.push('A trava foi forçada com ferramenta de aprendiz: quem cuida das ferramentas?');
+  else if (k('clue_toques')) out.push('O registro liga o selo a uma ordem do capitão. Quem a executou?');
+  if (f['resistance']) out.push('Enfrente ou afaste a criatura com o capitão; ela evita a luz.');
+  if (out.length === 0) out.push('Investigue o refúgio: registros, marcas e pessoas guardam pistas.');
+  if (f['collapse']) out.push('A passagem da cisterna desabou.');
+  else if (minute >= 22) out.push('O teto da passagem da cisterna está cedendo.');
+  return [...urgent, ...out, `Resolva o cerco antes do colapso (minuto ${minute}/30).`];
 };
 
 function viewEntity(e: Entity): ViewEntity {
@@ -439,7 +481,7 @@ function viewEntity(e: Entity): ViewEntity {
   };
   if (e.attack) v.attackKind = e.attack.kind;
   if (e.appearance) v.appearance = e.appearance;
-  if (e.kind === 'creature') v.speciesId = 'cre_salt';
+  if (e.kind === 'creature') v.speciesId = e.training ? 'dummy' : 'cre_salt';
   return v;
 }
 
@@ -458,7 +500,7 @@ export function getPlayerView(state: GameState): PlayerView {
     if (!visible && !heard && d > 60) continue;
     const v = viewEntity(e);
     if (e.kind === 'npc' && e.ai?.intent) v.intentLabel = INTENT_LABEL[e.ai.intent] ?? undefined;
-    if (e.kind === 'creature' && e.action !== 'dead') threat = true;
+    if (e.kind === 'creature' && e.action !== 'dead' && !e.training) threat = true;
     entities.push(v);
   }
   const reachable = p ? findInteractable(state, p) : null;
@@ -502,6 +544,10 @@ export function getPlayerView(state: GameState): PlayerView {
     explored: state.explored[mapId] ?? '',
     recentEvents: state.eventLog.filter((e) => e.tick >= state.tick - 90 && PUBLIC_EVENTS.has(e.type) && (e.actorId === 'player' || e.actorId === undefined || entities.some((x) => x.id === e.actorId))).slice(-12),
     threatPerceived: threat,
+    exits: (mapById[mapId]?.exits ?? []).map((x) => ({
+      id: x.id, x: x.x * TILE, y: x.y * TILE, w: x.w * TILE, h: x.h * TILE,
+      toName: mapById[x.to]?.name ?? x.to, blocked: !!x.blockedByFlag && state.flags[x.blockedByFlag] === true,
+    })),
     collapsed: state.flags['collapse'] === true && mapId === 'corredor',
   };
   if (state.modal) view.modal = state.modal;
@@ -520,7 +566,7 @@ export function getPlayerView(state: GameState): PlayerView {
   return view;
 }
 
-const PUBLIC_EVENTS = new Set(['hit', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
+const PUBLIC_EVENTS = new Set(['hit', 'miss', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
 
 const INTENT_LABEL: Record<string, string> = {
   rotina: 'rotina', fugir: 'fugindo', buscar_cuidado: 'ferido(a)', discutir_com_neral: 'indo discutir com o capitão',

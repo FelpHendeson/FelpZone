@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { mapById } from '@eof/content';
 import type { PlayerView } from '@eof/engine';
 import { iconDataUrl, type IconId } from '@eof/visual';
@@ -47,16 +47,76 @@ function Minimap({ view }: { view: PlayerView }) {
       ctx.fillStyle = ch === '#' ? '#6d6874' : ch === '~' ? '#2c4a5e' : ch === '.' || ch === ',' ? '#2a2d38' : '#4c4652';
       ctx.fillRect(x * s, y * s, s, s);
     }
+    // saídas: losango dourado (bloqueada: vermelho) — não depende só de cor: forma própria
+    for (const ex of view.exits) {
+      const cx = (ex.x + ex.w / 2) / 32 * s; const cy = (ex.y + ex.h / 2) / 32 * s;
+      ctx.fillStyle = ex.blocked ? '#D47B72' : '#E9D9A8';
+      ctx.beginPath(); ctx.moveTo(cx, cy - 3); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 3, cy); ctx.closePath(); ctx.fill();
+    }
     for (const o of view.objects) { ctx.fillStyle = '#B7A078'; ctx.fillRect(Math.floor(o.x / 32) * s, Math.floor(o.y / 32) * s, s, s); }
     for (const e of view.entities) { ctx.fillStyle = e.kind === 'creature' ? '#D47B72' : '#8A9FC8'; ctx.fillRect(Math.floor(e.x / 32) * s - 1, Math.floor(e.y / 32) * s - 1, s + 1, s + 1); }
     ctx.fillStyle = '#E7DFD0';
     ctx.fillRect(Math.floor(view.player.x / 32) * s - 1, Math.floor(view.player.y / 32) * s - 1, s + 2, s + 2);
   }, [view]);
-  return <canvas ref={ref} className="minimap" aria-label={`Mapa conhecido: ${view.mapName}`} />;
+  return (
+    <>
+      <canvas ref={ref} className="minimap" aria-label={`Mapa conhecido: ${view.mapName}`} />
+      <ul className="legend" aria-label="Legenda do mapa">
+        <li><i className="sw you" />você</li><li><i className="sw ppl" />pessoas</li><li><i className="sw thr" />ameaça</li>
+        <li><i className="sw obj" />objetos</li><li><i className="sw ext" />saídas</li>
+      </ul>
+    </>
+  );
+}
+
+/** Frases originais de ambientação ao entrar em cada área. */
+const MAP_FLAVOR: Record<string, string> = {
+  clinica: 'Lâmpadas fracas, macas alinhadas e o cheiro de sal que entra por todas as frestas.',
+  alojamento: 'Catres desfeitos. Quem dormia aqui saiu às pressas — ou não saiu.',
+  corredor: 'O vento da muralha carrega um ranger de metal que ninguém consegue localizar.',
+  cisterna: 'Água rasa, sal nas paredes. Algo raspa a pedra longe da luz.',
+  torre: 'Cordas tensas sobem até o sino. Cada passo ecoa duas vezes.',
+  portao: 'O portão está frio ao toque. Do outro lado, só névoa.',
+};
+
+function AreaBanner({ view }: { view: PlayerView }) {
+  const [shown, setShown] = useState<string | null>(null);
+  const last = useRef(view.mapId);
+  useEffect(() => {
+    if (view.mapId === last.current) return;
+    last.current = view.mapId;
+    setShown(view.mapId);
+    const t = setTimeout(() => setShown(null), 3800);
+    return () => clearTimeout(t);
+  }, [view.mapId]);
+  if (!shown || view.modal) return null;
+  return <div className="area-banner" role="status"><b>{view.mapName}</b><span>{MAP_FLAVOR[shown] ?? ''}</span></div>;
+}
+
+/** Sintomas do Feitiço na clínica: sussurros originais e pulsação (estática com redução de movimento). */
+const WHISPERS = [
+  { at: 20, text: 'Por um instante, o chão parece inclinado para um lado que não existe.' },
+  { at: 55, text: 'Alguém conta badaladas de um sino que você não ouve.' },
+  { at: 95, text: 'A febre sobe. As vozes já não esperam você dormir.' },
+  { at: 130, text: 'Suas mãos tremem. O leito parece chamar.' },
+];
+function Symptoms({ view, tick }: { view: PlayerView; tick: number }) {
+  if (view.phase !== 'symptoms' || view.modal) return null;
+  const sec = tick / 60;
+  const w = [...WHISPERS].reverse().find((x) => sec >= x.at && sec < x.at + 9);
+  const intensity = Math.min(1, sec / 150);
+  return (
+    <>
+      <div className="fever" style={{ opacity: 0.15 + intensity * 0.45 }} aria-hidden />
+      {w && <div className="whisper" role="status">{w.text}</div>}
+    </>
+  );
 }
 
 export function Hud({ view, runtime, settings, onPause, onSheet }: { view: PlayerView; runtime: GameRuntime; settings: Settings; onPause: () => void; onSheet: () => void }) {
   const p = view.player;
+  // objetivos abertos por padrão em telas largas; recolhíveis em qualquer orientação
+  const [objOpen, setObjOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerHeight >= 600);
   const quick = view.inventory.filter((i) => i.usable);
   const lastWarn = [...view.recentEvents].reverse().find((e) => e.type === 'warning' || e.type === 'scenarioEvent' || e.type === 'actionRejected');
   const warnText = lastWarn?.type === 'warning' ? String(lastWarn.data?.['text'] ?? '')
@@ -84,13 +144,21 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
       <section className="hud-map" aria-label="Mapa e objetivos">
         <div className="hud-place">{view.mapName}{view.scenarioMinute !== null && <span className="clock"> · min {view.scenarioMinute}/30</span>}</div>
         <Minimap view={view} />
-        <ul className="objectives">{view.objectives.slice(0, 3).map((o) => <li key={o}>{o}</li>)}</ul>
         {view.threatPerceived && <div className="threat" role="alert">Ameaça percebida</div>}
       </section>
       <div className="hud-top-buttons">
         <button className="icon-btn" onClick={onSheet} aria-label="Ficha do Feitiço e inventário"><img src={icon('feitico')} alt="" width={24} height={24} /></button>
         <button className="icon-btn" onClick={onPause} aria-label="Pausar">II</button>
+        <button className={`icon-btn obj-btn ${objOpen ? 'on' : ''}`} onClick={() => setObjOpen((o) => !o)} aria-expanded={objOpen} aria-label="Objetivos">◎</button>
       </div>
+      {objOpen && (
+        <section className="objectives-panel" aria-label="Objetivos">
+          <h3>Objetivos</h3>
+          <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
+        </section>
+      )}
+      <AreaBanner view={view} />
+      <Symptoms view={view} tick={view.tick} />
       {warnText && <div className="hud-warning" role="status">{warnText}</div>}
       {view.interactPrompt && (
         <button className="prompt" onClick={() => runtime.input.touch.pressedQueue.push('interact')}>

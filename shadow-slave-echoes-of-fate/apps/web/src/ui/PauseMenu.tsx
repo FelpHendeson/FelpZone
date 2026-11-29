@@ -37,6 +37,7 @@ export function PauseMenu({ runtime, reason, settings, setSettings, pwa, onResum
               <button data-nav onClick={onMenu}>Salvar e sair para o menu</button>
             </nav>
             <p className="fine">O navegador pode limpar dados locais. Exporte o save periodicamente para levá-lo entre PC e celular.</p>
+            <p className="build-id">Build {__BUILD_ID__}</p>
             <p className={`net ${pwa.online ? '' : 'off'}`}>{pwa.online ? 'Online' : 'Offline'}{pwa.offlineReady ? ' · disponível offline' : ''}</p>
           </>
         ) : <SettingsPanel settings={settings} setSettings={setSettings} onBack={() => setPanel('main')} />}

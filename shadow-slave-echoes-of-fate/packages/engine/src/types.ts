@@ -141,6 +141,8 @@ export interface Entity {
   interactTarget?: string;
   appearance?: Appearance;
   ai?: AiState;
+  /** boneco de treino da clínica: alvo seguro, não ameaça, não morre */
+  training?: boolean;
 }
 
 export type AiMode =
@@ -203,6 +205,8 @@ export interface Evaluation {
   shards: number;
   memories: string[];
   attributes: string[];
+  /** leitura do Feitiço: interpretações ligadas a fatos da partida */
+  insights?: string[];
 }
 
 export interface Modal {
@@ -222,6 +226,10 @@ export interface Stats {
   blocks: number;
   sprintTicks: number;
   sneakTicksNearThreat: number;
+  /** ticks com ameaça percebida (exposição ao risco) — F4.1 */
+  threatTicks?: number;
+  /** interações concluídas sob ameaça percebida — F4.1 */
+  actsUnderThreat?: number;
   cluesInspected: number;
   talks: number;
   promisesKept: number;
@@ -311,6 +319,8 @@ export interface PlayerView {
   explored: string;
   recentEvents: GameEvent[];
   threatPerceived: boolean;
+  /** saídas físicas do mapa atual com destino (orientação) */
+  exits: { id: string; x: number; y: number; w: number; h: number; toName: string; blocked: boolean }[];
   /** estado físico visível do mapa atual (entulho após ruptura) */
   collapsed: boolean;
 }

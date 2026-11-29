@@ -13,6 +13,7 @@ import { SpellSheet } from './SpellSheet';
 import { Creation } from './Creation';
 import { SettingsPanel } from './SettingsPanel';
 import { useMenuNav } from './useMenuNav';
+import { Coach } from './Coach';
 
 type Screen = 'menu' | 'creation' | 'game';
 
@@ -28,6 +29,8 @@ export function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [pwa, setPwa] = useState<PwaStatus>({ online: true, updateReady: false, offlineReady: false });
   const fileRef = useRef<HTMLInputElement>(null);
+  const [veil, setVeil] = useState<number | null>(null);
+  const lastPhase = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { registerPwa(); return onPwa(setPwa); }, []);
@@ -47,7 +50,13 @@ export function App() {
   useEffect(() => {
     if (!runtime) return;
     runtime.attach();
-    const off = runtime.subscribe((v) => { setView(v); setPaused(runtime.paused && runtime.pauseReason !== null); });
+    const off = runtime.subscribe((v) => {
+      setView(v);
+      setPaused(runtime.paused && runtime.pauseReason !== null);
+      // véu escuro na passagem para o Pesadelo e no retorno (curto; estático com redução de movimento)
+      if (lastPhase.current && lastPhase.current !== v.phase && (v.phase === 'nightmare' || v.phase === 'awakened')) setVeil(Date.now());
+      lastPhase.current = v.phase;
+    });
     runtime.input.onUi = (a) => {
       if (a === 'pause') {
         if (runtime.pauseReason) { setSheet(false); runtime.resume(); } else runtime.pause('menu');
@@ -132,6 +141,8 @@ export function App() {
           <GameCanvas runtime={runtime} quality={settings.quality} />
           {view && <Hud view={view} runtime={runtime} settings={settings} onPause={() => runtime.pause('menu')} onSheet={() => { runtime.pause('sheet'); setSheet(true); }} />}
           {view && !paused && !sheet && <TouchControls runtime={runtime} settings={settings} view={view} />}
+          {view && !paused && !sheet && <Coach view={view} runtime={runtime} settings={settings} />}
+          {veil && <div className="transition-veil" aria-hidden key={veil} />}
           {view && <ModalView view={view} runtime={runtime} onNewGame={toMenu} onCheckpoint={loadCheckpoint} />}
           {sheet && view && <SpellSheet view={view} runtime={runtime} onClose={() => { setSheet(false); runtime.resume(); }} />}
           {paused && !sheet && (
@@ -169,6 +180,7 @@ export function App() {
               <div className="about">
                 <p>Action RPG 2D top-down de sobrevivência inspirado nos conceitos de <em>Shadow Slave</em>, de Guiltythree. Projeto de fã não oficial, sem licença presumida e sem fins comerciais. Personagens, cenário, textos, arte e sons são originais e procedurais.</p>
                 <p>Controles: WASD/setas move, mouse mira, clique esquerdo ataque leve, direito pesado, Ctrl bloqueia, Espaço esquiva, Shift corre, E interage, Tab ficha, Esc pausa. Gamepad e toque suportados.</p>
+                <p className="build-id">Versão {__APP_VERSION__} · build {__BUILD_ID__}</p>
                 <button data-nav onClick={() => setMenuPanel('main')}>Voltar</button>
               </div>
             )}

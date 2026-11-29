@@ -3,8 +3,9 @@ import { mapById } from '@eof/content';
 import { TILE, LIGHT_RADIUS, type PlayerView, type ViewEntity } from '@eof/engine';
 import { CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
 import type { GameRuntime } from './GameRuntime';
+import { DummyRig, Lighting, buildExitMarkers, drawCombatOverlay, spark } from './sceneFx';
 
-type Rig = HumanRig | CrawlerRig;
+type Rig = HumanRig | CrawlerRig | DummyRig;
 
 /**
  * Apresentação pura: lê snapshots (PlayerView) e interpola; nunca aplica dano ou colisão (COM-06).
@@ -32,6 +33,9 @@ export class WorldScene extends Phaser.Scene {
     cam.setBounds(this.mapSize.w / 2 - bw / 2, this.mapSize.h / 2 - bh / 2, bw, bh);
   }
   private shakeUntil = 0;
+  private exitLayer: Phaser.GameObjects.Container | null = null;
+  private combatFx: Phaser.GameObjects.Graphics | null = null;
+  private lighting: Lighting | null = null;
 
   constructor() { super('world'); }
 
@@ -42,6 +46,8 @@ export class WorldScene extends Phaser.Scene {
     registerTextures(this, this.quality);
     this.cameras.main.setBackgroundColor(PALN.abismo ?? 0x101219);
     this.vignette = this.add.graphics().setScrollFactor(0).setDepth(100000);
+    this.combatFx = this.add.graphics().setDepth(99980);
+    if (this.quality === 'high') this.lighting = new Lighting(this);
     this.scale.on('resize', () => this.layoutCamera());
     this.layoutCamera();
     this.game.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.rt.pause('contextlost'); });
@@ -94,6 +100,8 @@ export class WorldScene extends Phaser.Scene {
       }
     });
     this.mapLayer = c;
+    this.exitLayer?.destroy();
+    this.exitLayer = buildExitMarkers(this, v);
     const w = def.tiles[0]!.length * TILE;
     const h = def.tiles.length * TILE;
     this.mapSize = { w, h };
@@ -156,7 +164,9 @@ export class WorldScene extends Phaser.Scene {
       const e = this.interp(raw, alpha);
       let rig = this.rigs.get(e.id);
       if (!rig) {
-        rig = e.kind === 'creature'
+        rig = e.speciesId === 'dummy'
+          ? new DummyRig(this)
+          : e.kind === 'creature'
           ? new CrawlerRig(this, { quality: this.quality })
           : new HumanRig(this, e.appearance ?? { body: 1, hair: 0, skin: 1, hairColor: 0 }, {
             kind: e.kind === 'player' ? 'player' : 'npc',
@@ -183,18 +193,34 @@ export class WorldScene extends Phaser.Scene {
           fontFamily: 'Georgia, serif', fontSize: '14px', color: target === 'player' ? '#D47B72' : '#E7DFD0', stroke: '#101219', strokeThickness: 3,
         }).setOrigin(0.5).setDepth(99999);
         this.floaters.push({ text: t, life: 700 });
-        if (target === 'player' && !this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + 120;
+        spark(this, ent.x, ent.y - 6, target === 'player' ? PALN.perigo : PALN.marfim, this.rt.settings.reducedMotion);
+        if (target === 'player') { this.hurtFlash(); if (!this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + 120; }
+        else if (!this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + 50;
       }
       if (ev.type === 'blocked') {
         const t = this.add.text(v.player.x, v.player.y - 30, 'bloqueado', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#B7A078', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
         this.floaters.push({ text: t, life: 600 });
       }
+      if (ev.type === 'miss') {
+        const tip = { x: v.player.x + v.player.fx * 44, y: v.player.y + v.player.fy * 44 };
+        const t = this.add.text(tip.x, tip.y - 10, 'errou', { fontFamily: 'Georgia, serif', fontSize: '10px', color: '#8E877B', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
+        this.floaters.push({ text: t, life: 500 });
+      }
+      if (ev.type === 'blocked') spark(this, v.player.x + v.player.fx * 14, v.player.y + v.player.fy * 14, PALN.ouro, this.rt.settings.reducedMotion);
       if (ev.type === 'hitEvaded') {
         const t = this.add.text(v.player.x, v.player.y - 30, 'esquivou', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#8A9FC8', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
         this.floaters.push({ text: t, life: 600 });
       }
     }
     if (this.seen.size > 400) this.seen = new Set([...this.seen].slice(-150));
+  }
+
+  /** Dano recebido: borda vermelha no DOM (estática com redução de movimento). */
+  private hurtFlash(): void {
+    const el = this.game.canvas.parentElement;
+    if (!el) return;
+    el.classList.remove('hurt'); void el.offsetWidth; el.classList.add('hurt');
+    window.setTimeout(() => el.classList.remove('hurt'), 420);
   }
 
   override update(_time: number, delta: number): void {
@@ -210,6 +236,14 @@ export class WorldScene extends Phaser.Scene {
     this.syncObjects(v);
     this.syncActors(v, delta);
     this.handleEvents(v);
+    if (this.combatFx) drawCombatOverlay(this.combatFx, this.interp(v.player, this.rt.loop.alpha));
+    if (this.lighting) {
+      const night = v.phase === 'nightmare';
+      const m = v.scenarioMinute ?? 0;
+      const dark = night ? Math.min(0.72, 0.5 + (m >= 18 ? 0.1 : 0) + (m >= 24 ? 0.08 : 0)) : v.phase === 'symptoms' ? 0.22 : 0.12;
+      const tint = night ? (m >= 18 ? 0x1a0c10 : 0x0b0c14) : 0x10141e;
+      this.lighting.draw(v, dark, tint);
+    }
     for (const f of this.floaters) { f.life -= delta; f.text.y -= delta * 0.03; f.text.setAlpha(Math.max(0, f.life / 700)); }
     this.floaters = this.floaters.filter((f) => { if (f.life <= 0) { f.text.destroy(); return false; } return true; });
     // câmera segue jogador com suavização; shake curto só sem redução de movimento

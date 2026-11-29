@@ -12,10 +12,11 @@ async function quickStart(page: Page, name: string) {
   for (const i of [1, 4, 5]) await boxes.nth(i).check();
   await page.getByRole('button', { name: 'Começar' }).click();
   await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
+  await page.getByRole('button', { name: 'Levantar-se' }).click();
 }
 
 test('gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / QA-26)', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1440', 'cenário de desktop');
+  test.skip(info.project.name !== 'desktop-1280', 'cenário de desktop');
   // Gamepad API simulada (mapeamento "standard"); hardware real não disponível neste ambiente.
   await page.addInitScript(() => {
     const pad = { id: 'Simulado (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
@@ -76,7 +77,7 @@ test('offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)', 
 });
 
 test('export no "PC" e import no "celular" preservam o estado (XP-06 / QA-22)', async ({ browser }, info) => {
-  test.skip(info.project.name !== 'desktop-1440', 'executa o par PC→mobile uma vez');
+  test.skip(info.project.name !== 'desktop-1280', 'executa o par PC→mobile uma vez');
   const pc = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const p1 = await pc.newPage();
   await p1.goto('/?debug=1');

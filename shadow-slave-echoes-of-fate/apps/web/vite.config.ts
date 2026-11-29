@@ -2,6 +2,12 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+const gitSha = (() => { try { return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return process.env['VERCEL_GIT_COMMIT_SHA']?.slice(0, 7) ?? 'sem-git'; } })();
+const BUILD_ID = `${pkg.version}+${gitSha}.${new Date().toISOString().slice(0, 10)}`;
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -49,13 +55,14 @@ self.addEventListener('fetch', (event) => {
 });
 `;
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: src });
-      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) });
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version, build: BUILD_ID }) });
     },
   };
 }
 
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD_ID__: JSON.stringify(BUILD_ID) },
   plugins: [react(), serviceWorkerPlugin()],
   resolve: {
     alias: {

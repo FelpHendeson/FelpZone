@@ -43,6 +43,8 @@ export function SettingsPanel({ settings, setSettings, onBack }: { settings: Set
       </fieldset>
       <fieldset>
         <legend>Controles</legend>
+        <label className="check"><input data-nav type="checkbox" checked={settings.hints} onChange={(e) => set('hints', e.target.checked)} /> Mostrar treino e dicas</label>
+        <button data-nav type="button" onClick={() => { localStorage.removeItem('eof.coach.v1'); }}>Refazer treino na próxima clínica</button>
         <label className="check"><input data-nav type="checkbox" checked={settings.aimAssist} onChange={(e) => set('aimAssist', e.target.checked)} /> Mira assistida (toque/gamepad, cone limitado)</label>
         <label>Zona morta do analógico: {settings.deadzone.toFixed(2)} <input data-nav type="range" min={0.05} max={0.4} step={0.01} value={settings.deadzone} onChange={(e) => set('deadzone', Number(e.target.value))} /></label>
         <label>Controles de toque

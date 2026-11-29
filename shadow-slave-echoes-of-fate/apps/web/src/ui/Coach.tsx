@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from 'react';
+import type { PlayerView } from '@eof/engine';
+import type { GameRuntime } from '../runtime/GameRuntime';
+import type { Settings } from '../runtime/settings';
+
+/**
+ * Tutorial prático e dicas contextuais (UX-F41-05). Passos concluem pelo que o jogador FAZ,
+ * nunca por leitura. Texto adapta-se ao dispositivo em uso. Estado em localStorage (não afeta a simulação).
+ */
+type Device = 'keyboard' | 'gamepad' | 'touch';
+type StepId = 'mover' | 'mirar' | 'golpear' | 'esquivar' | 'interagir' | 'ferimentos';
+
+const STEPS: { id: StepId; title: string; how: Record<Device, string> }[] = [
+  { id: 'mover', title: 'Mover', how: { keyboard: 'WASD ou setas. Shift corre (gasta fôlego e faz barulho).', gamepad: 'Analógico esquerdo. L3 alterna corrida.', touch: 'Arraste o círculo da esquerda. "Correr" alterna a corrida.' } },
+  { id: 'mirar', title: 'Mirar', how: { keyboard: 'Aponte com o mouse: a marca clara à frente do corpo mostra a mira.', gamepad: 'Analógico direito.', touch: 'Arraste o círculo tracejado; sem ele, você mira para onde anda.' } },
+  { id: 'golpear', title: 'Golpear o saco de treino', how: { keyboard: 'Clique esquerdo (leve) ou direito (pesado). O arco mostra o alcance real; "errou" indica golpe no vazio.', gamepad: 'RT leve, LT pesado.', touch: 'Atacar (leve) e Pesado.' } },
+  { id: 'esquivar', title: 'Esquivar', how: { keyboard: 'Espaço. No meio do movimento você fica intocável por um instante — paredes continuam sólidas.', gamepad: 'B / Círculo.', touch: 'Esquiva.' } },
+  { id: 'interagir', title: 'Interagir', how: { keyboard: 'Aproxime-se até o aviso dourado e aperte E.', gamepad: 'Botão A / Cruz.', touch: 'Toque no aviso dourado ou em Interagir.' } },
+  { id: 'ferimentos', title: 'Ferimentos e fuga', how: {
+    keyboard: 'Golpes fortes abrem ferimentos que sangram até serem tratados com bandagem (itens rápidos). Fugir é válido: quebre a linha de visão, ande em vez de correr e use portas e luz.',
+    gamepad: 'Bandagens ficam na ficha (View) e nos itens rápidos. Fugir é válido: quebre a linha de visão e ande em vez de correr.',
+    touch: 'Bandagens aparecem nos itens rápidos. Fugir é válido: quebre a linha de visão e ande em vez de correr.',
+  } },
+];
+
+type HintId = 'ameaca' | 'ferido' | 'sangrando' | 'folego' | 'erro' | 'escuro';
+const HINTS: Record<HintId, string> = {
+  ameaca: 'Ela caça pelo som e pela vista. Andar faz menos barulho que correr; paredes cortam a visão. Quando a linha vermelha surgir, esquive para o lado.',
+  ferido: 'Você foi atingido. Vida perdida não volta sozinha aqui dentro — escolha suas lutas.',
+  sangrando: 'Sangramento: perde vida a cada segundo até tratar. Use uma bandagem; o alojamento e a cisterna guardam algumas.',
+  folego: 'Sem fôlego. Pare de correr e de golpear por um instante: a stamina volta depois de uma breve pausa.',
+  erro: 'Golpe no vazio. O setor claro mostra o alcance real do ataque — aproxime-se antes de golpear.',
+  escuro: 'Os braseiros espantam a criatura. Com uma pederneira, a luz vira ferramenta.',
+};
+
+interface CoachStore { done: StepId[]; hints: HintId[]; finished: boolean }
+const KEY = 'eof.coach.v1';
+const loadStore = (): CoachStore => { try { return { done: [], hints: [], finished: false, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { done: [], hints: [], finished: false }; } };
+const saveStore = (s: CoachStore) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* sem storage */ } };
+
+export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: GameRuntime; settings: Settings }) {
+  const [store, setStore] = useState<CoachStore>(loadStore);
+  const [hint, setHint] = useState<HintId | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const start = useRef<{ x: number; y: number; fx: number; fy: number } | null>(null);
+  const device: Device = runtime.input.lastDevice;
+
+  const mark = (id: StepId) => setStore((s) => (s.done.includes(id) ? s : (() => { const n = { ...s, done: [...s.done, id] }; saveStore(n); return n; })()));
+  const showHint = (id: HintId) => setStore((s) => {
+    if (s.hints.includes(id)) return s;
+    const n = { ...s, hints: [...s.hints, id] }; saveStore(n); setHint(id); return n;
+  });
+
+  // progresso do tutorial: só por ações reais
+  useEffect(() => {
+    if (view.phase !== 'symptoms' && view.phase !== 'awakened') return;
+    const p = view.player;
+    start.current ??= { x: p.x, y: p.y, fx: p.fx, fy: p.fy };
+    const s0 = start.current;
+    if (Math.hypot(p.x - s0.x, p.y - s0.y) > 64) mark('mover');
+    if (Math.abs(p.fx - s0.fx) + Math.abs(p.fy - s0.fy) > 0.6 && runtime.input.mouseAim !== null || runtime.input.touch.aiming) mark('mirar');
+    for (const e of view.recentEvents) {
+      if (e.type === 'hit' && e.data?.['target'] === 'dummy') mark('golpear');
+      if (e.type === 'dodge' && e.actorId === 'player') mark('esquivar');
+    }
+    if (view.modal && (view.modal.kind === 'inspect' || view.modal.kind === 'dialog')) mark('interagir');
+    if (store.done.length >= 5 && !store.done.includes('ferimentos')) mark('ferimentos');
+  });
+
+  // dicas contextuais únicas no Pesadelo
+  useEffect(() => {
+    if (view.phase !== 'nightmare' || view.modal) return;
+    if (view.threatPerceived) showHint('ameaca');
+    if (view.player.bleeding) showHint('sangrando');
+    for (const e of view.recentEvents) {
+      if (e.type === 'hit' && e.data?.['target'] === 'player') showHint('ferido');
+      if (e.type === 'actionRejected' && e.data?.['reason'] === 'stamina') showHint('folego');
+      if (e.type === 'miss') showHint('erro');
+    }
+    if (view.mapId === 'cisterna' && view.objects.some((o) => o.kind === 'brazier' && !o.lit)) showHint('escuro');
+  });
+
+  useEffect(() => {
+    if (!hint) return;
+    const t = setTimeout(() => setHint(null), 9000);
+    return () => clearTimeout(t);
+  }, [hint]);
+
+  if (!settings.hints) return null;
+  const showTutorial = view.phase === 'symptoms' && !store.finished && !view.modal;
+  return (
+    <>
+      {showTutorial && (
+        <aside className={`coach ${collapsed ? 'collapsed' : ''}`} aria-label="Treino">
+          <div className="coach-head">
+            <b>Treino na clínica</b>
+            <button className="mini" onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed}>{collapsed ? 'Abrir' : 'Recolher'}</button>
+            <button className="mini" onClick={() => setStore((s) => { const n = { ...s, finished: true }; saveStore(n); return n; })}>Pular</button>
+          </div>
+          {!collapsed && (
+            <ol>
+              {STEPS.map((st) => {
+                const ok = store.done.includes(st.id);
+                return (
+                  <li key={st.id} className={ok ? 'ok' : ''}>
+                    <span className="mark" aria-hidden>{ok ? '✓' : '○'}</span>
+                    <div><b>{st.title}</b>{!ok && <p>{st.how[device]}</p>}</div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {store.done.length >= STEPS.length && <p className="fine">Pronto. Quando quiser, deite-se no leito de observação.</p>}
+        </aside>
+      )}
+      {hint && !view.modal && (
+        <div className="hint" role="status">
+          <p>{HINTS[hint]}</p>
+          <button className="mini" onClick={() => setHint(null)}>Entendi</button>
+        </div>
+      )}
+    </>
+  );
+}

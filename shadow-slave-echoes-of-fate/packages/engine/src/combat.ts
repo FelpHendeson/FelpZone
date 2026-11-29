@@ -146,7 +146,7 @@ export function advanceAction(state: GameState, e: Entity): void {
   if (e.action === 'active' && e.attack) resolveHits(state, e);
   if (e.actionTicks > 0) {
     e.actionTicks--;
-    if (e.actionTicks === 0) transition(e);
+    if (e.actionTicks === 0) transition(state, e);
   }
   // stamina
   if (e.staminaDelay > 0) e.staminaDelay--;
@@ -161,7 +161,7 @@ export function effectiveStaminaMax(state: GameState, e: Entity): number {
   return e.staminaMax;
 }
 
-function transition(e: Entity): void {
+function transition(state: GameState, e: Entity): void {
   switch (e.action) {
     case 'windup': {
       const spec = e.attack?.kind === 'heavy' ? P.heavy : P.light;
@@ -169,6 +169,8 @@ function transition(e: Entity): void {
       break;
     }
     case 'active': {
+      // golpe do jogador que não tocou ninguém: feedback de erro (F4.1)
+      if (e.kind === 'player' && e.attack && e.attack.hit.length === 0) emit(state, 'miss', e.id, { kind: e.attack.kind });
       const spec = e.attack?.kind === 'heavy' ? P.heavy : P.light;
       setAction(e, 'recovery', e.kind === 'creature' ? CREATURE.recovery : spec.recovery);
       break;
@@ -261,6 +263,8 @@ function applyHit(state: GameState, attacker: Entity, target: Entity, kind: Atta
     }
   }
   target.hp = Math.max(0, Math.round((target.hp - damage) * 100) / 100);
+  // boneco de treino: nunca morre, recompõe ao se esgotar
+  if (target.training && target.hp <= target.hpMax * 0.2) target.hp = target.hpMax;
   if (attacker.kind === 'player') state.stats.hitsLanded++;
   if (target.kind === 'player') { state.stats.hitsTaken++; state.stats.damageTaken += damage; }
   emit(state, 'hit', attacker.id, { target: target.id, damage, kind });

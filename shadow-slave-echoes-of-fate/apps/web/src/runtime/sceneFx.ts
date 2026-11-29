@@ -1,0 +1,135 @@
+import Phaser from 'phaser';
+import { COMBAT, LIGHT_RADIUS, type PlayerView, type ViewEntity } from '@eof/engine';
+import { PALN } from '@eof/visual';
+
+/**
+ * Efeitos de apresentação F4.1 (arte procedural original). Nada aqui altera regras:
+ * só lê a PlayerView. Sinais essenciais (mira, alcance, saídas, telegraph) aparecem também em "low".
+ */
+
+/** Saco de treino da clínica: poste + saco de lona, balança ao ser atingido. */
+export class DummyRig {
+  readonly container: Phaser.GameObjects.Container;
+  private sack: Phaser.GameObjects.Graphics;
+  private lastHp = 1;
+  private swing = 0;
+  constructor(scene: Phaser.Scene) {
+    const shadow = scene.add.ellipse(0, 6, 30, 12, 0x000000, 0.35);
+    const post = scene.add.graphics();
+    post.fillStyle(0x3a3128, 1).fillRect(-3, -30, 6, 34);
+    post.fillStyle(0x56493a, 1).fillRect(-12, -32, 24, 4);
+    this.sack = scene.add.graphics();
+    this.sack.fillStyle(0x8a7a5c, 1).fillRoundedRect(-11, -26, 22, 30, 7);
+    this.sack.lineStyle(2, 0x5a4c38, 1).strokeRoundedRect(-11, -26, 22, 30, 7);
+    this.sack.lineStyle(1, 0x6c5d45, 1).lineBetween(-11, -12, 11, -12).lineBetween(-11, -2, 11, -2);
+    const label = scene.add.text(0, -44, 'treino', { fontFamily: 'Georgia, serif', fontSize: '9px', color: '#B7A078' }).setOrigin(0.5).setAlpha(0.8);
+    this.container = scene.add.container(0, 0, [shadow, post, this.sack, label]);
+  }
+  update(v: ViewEntity, dt: number, _t: number, reducedMotion: boolean): void {
+    this.container.setPosition(v.x, v.y).setDepth(v.y);
+    if (v.hpRatio < this.lastHp - 0.001 || v.hpRatio > this.lastHp + 0.5) this.swing = reducedMotion ? 0 : 1;
+    this.lastHp = v.hpRatio;
+    this.swing = Math.max(0, this.swing - dt / 400);
+    this.sack.setAngle(Math.sin(this.swing * 12) * 14 * this.swing);
+    this.sack.setAlpha(this.swing > 0.6 ? 0.75 : 1);
+  }
+  destroy(): void { this.container.destroy(); }
+}
+
+/** Marcadores de saída: soleira iluminada + nome do destino (ou "bloqueada"). */
+export function buildExitMarkers(scene: Phaser.Scene, v: PlayerView): Phaser.GameObjects.Container {
+  const c = scene.add.container(0, 0).setDepth(-5000);
+  for (const ex of v.exits) {
+    const g = scene.add.graphics();
+    const color = ex.blocked ? PALN.perigo : PALN.ouro;
+    g.fillStyle(color, ex.blocked ? 0.18 : 0.14).fillRect(ex.x, ex.y, ex.w, ex.h);
+    g.lineStyle(2, color, 0.7).strokeRect(ex.x + 1, ex.y + 1, ex.w - 2, ex.h - 2);
+    // chevrons apontando para fora do mapa
+    const cx = ex.x + ex.w / 2; const cy = ex.y + ex.h / 2;
+    const horizontal = ex.h > ex.w;
+    const dir = horizontal ? (ex.x <= 0 ? -1 : 1) : (ex.y <= 0 ? -1 : 1);
+    g.lineStyle(2, color, 0.9);
+    for (let i = 0; i < 2; i++) {
+      const o = (i * 7 - 3) * dir;
+      if (horizontal) g.lineBetween(cx + o - 4 * dir, cy - 6, cx + o, cy).lineBetween(cx + o, cy, cx + o - 4 * dir, cy + 6);
+      else g.lineBetween(cx - 6, cy + o - 4 * dir, cx, cy + o).lineBetween(cx, cy + o, cx + 6, cy + o - 4 * dir);
+    }
+    const label = scene.add.text(cx, horizontal ? cy - ex.h / 2 - 10 : cy + (dir < 0 ? 22 : -22), ex.blocked ? `${ex.toName} — bloqueada` : `→ ${ex.toName}`, {
+      fontFamily: 'Georgia, serif', fontSize: '10px', color: ex.blocked ? '#D47B72' : '#E7DFD0', stroke: '#101219', strokeThickness: 3,
+    }).setOrigin(0.5);
+    c.add([g, label]);
+  }
+  return c;
+}
+
+/**
+ * Leitura de combate do jogador: retícula de mira sempre visível e arco de alcance
+ * real (mesmos raio/ângulo da engine) durante a preparação/golpe.
+ */
+export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity): void {
+  g.clear();
+  if (p.action === 'dead') return;
+  const ang = Math.atan2(p.fy, p.fx);
+  // retícula: tique curto na direção da mira
+  g.lineStyle(2, PALN.marfim, 0.55);
+  g.lineBetween(p.x + p.fx * 20, p.y + p.fy * 20, p.x + p.fx * 30, p.y + p.fy * 30);
+  g.fillStyle(PALN.marfim, 0.7).fillCircle(p.x + p.fx * 34, p.y + p.fy * 34, 1.8);
+  if (p.action !== 'windup' && p.action !== 'active') return;
+  const heavy = p.attackKind === 'heavy';
+  const spec = heavy ? COMBAT.heavy : COMBAT.light;
+  const half = Math.acos(spec.cosHalf);
+  if (p.action === 'windup') {
+    // antecipação: contorno do alcance que vai crescendo
+    g.lineStyle(heavy ? 2 : 1.5, PALN.ouro, 0.25 + p.actionProgress * 0.5);
+    g.beginPath();
+    g.arc(p.x, p.y, spec.range * (0.6 + 0.4 * p.actionProgress), ang - half, ang + half, false);
+    g.strokePath();
+  } else {
+    // janela ativa: setor preenchido = área real de contato
+    g.fillStyle(heavy ? PALN.ouro : PALN.marfim, heavy ? 0.28 : 0.22);
+    g.slice(p.x, p.y, spec.range, ang - half, ang + half, false);
+    g.fillPath();
+  }
+}
+
+/** Faísca de impacto (anel que se abre) — curta e sem flash em redução de movimento. */
+export function spark(scene: Phaser.Scene, x: number, y: number, color: number, reducedMotion: boolean): void {
+  const ring = scene.add.circle(x, y, 6, color, 0).setStrokeStyle(2, color, 0.9).setDepth(99990);
+  scene.tweens.add({ targets: ring, scale: reducedMotion ? 1.4 : 2.6, alpha: 0, duration: reducedMotion ? 160 : 240, onComplete: () => ring.destroy() });
+}
+
+/**
+ * Iluminação localizada (perfil high): escuridão em RenderTexture fixa na câmera,
+ * com aberturas na lanterna do personagem e nos braseiros acesos. Crise intensifica a escuridão.
+ */
+export class Lighting {
+  private rt: Phaser.GameObjects.RenderTexture | null = null;
+  private brush: Phaser.GameObjects.Image | null = null;
+  constructor(private scene: Phaser.Scene) {}
+  ensure(): boolean {
+    const { width, height } = this.scene.scale;
+    if (width < 1 || height < 1) return false;
+    if (this.rt && this.rt.width === width && this.rt.height === height) return true;
+    this.rt?.destroy();
+    this.rt = this.scene.add.renderTexture(0, 0, width, height).setOrigin(0, 0).setScrollFactor(0).setDepth(90000);
+    this.brush ??= this.scene.make.image({ key: 'fx_aura', add: false });
+    return true;
+  }
+  draw(v: PlayerView, darkness: number, tint: number): void {
+    if (!this.ensure()) return;
+    const rt = this.rt!; const brush = this.brush!;
+    const cam = this.scene.cameras.main;
+    rt.clear();
+    rt.fill(tint, darkness);
+    const hole = (wx: number, wy: number, radius: number) => {
+      const sx = (wx - cam.worldView.x) * cam.zoom;
+      const sy = (wy - cam.worldView.y) * cam.zoom;
+      brush.setDisplaySize(radius * 2 * cam.zoom, radius * 2 * cam.zoom);
+      rt.erase(brush, sx, sy);
+    };
+    hole(v.player.x, v.player.y, 150);
+    hole(v.player.x, v.player.y, 90);
+    for (const o of v.objects) if (o.kind === 'brazier' && o.lit) { hole(o.x, o.y, LIGHT_RADIUS * 1.5); hole(o.x, o.y, LIGHT_RADIUS); }
+  }
+  destroy(): void { this.rt?.destroy(); this.rt = null; }
+}

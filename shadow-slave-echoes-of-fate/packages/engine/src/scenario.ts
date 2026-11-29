@@ -109,6 +109,7 @@ export function startInteraction(state: GameState, p: Entity): void {
   if (p.action !== 'idle' && p.action !== 'move' && p.action !== 'sprint') return;
   const target = findInteractable(state, p);
   if (!target) return;
+  if (state.phase === 'nightmare' && threatPerceived(state, p)) state.stats.actsUnderThreat = (state.stats.actsUnderThreat ?? 0) + 1;
   if (target.kind === 'npc') { openDialog(state, target.id); return; }
   const o = state.objects[target.id]!;
   const def = vigilia.objects.find((x) => x.id === o.id);
@@ -458,7 +459,7 @@ export function needsTick(state: GameState, p: Entity): void {
 
 export function threatPerceived(state: GameState, p: Entity): boolean {
   for (const e of Object.values(state.entities)) {
-    if (e.kind !== 'creature' || e.action === 'dead' || e.mapId !== p.mapId) continue;
+    if (e.kind !== 'creature' || e.training || e.action === 'dead' || e.mapId !== p.mapId) continue;
     if (dist(e.pos, p.pos) < 320 && (lineOfSight(state, p.mapId, p.pos, e.pos) || dist(e.pos, p.pos) < 120)) return true;
   }
   return false;

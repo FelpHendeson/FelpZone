@@ -21,7 +21,7 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4173', launchOptions, serviceWorkers: 'allow' },
   webServer: { command: 'npm run preview', port: 4173, reuseExistingServer: true, timeout: 60_000 },
   projects: [
-    { name: 'desktop-1440', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, launchOptions } },
+    { name: 'desktop-1280', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 }, launchOptions } },
     { name: 'mobile-retrato-390', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: devices['Pixel 7'].userAgent, launchOptions } },
     { name: 'mobile-paisagem-844', use: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: devices['Pixel 7'].userAgent, launchOptions } },
   ],

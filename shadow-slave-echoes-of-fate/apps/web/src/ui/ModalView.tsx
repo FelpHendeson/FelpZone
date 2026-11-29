@@ -19,23 +19,32 @@ export function ModalView({ view, runtime, onNewGame, onCheckpoint }: { view: Pl
       <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="eval-title">
         <div className="panel eval">
           <p className="kicker">O Feitiço avalia a prova</p>
-          <h2 id="eval-title">Prova concluída — {ev.score.toFixed(1)}</h2>
-          <p>{ev.resolution ? RESOLUTION_TEXT[ev.resolution] : 'Sem resolução'}</p>
+          <h2 id="eval-title">{ev.resolution ? RESOLUTION_TEXT[ev.resolution] : 'Sem resolução'}</h2>
+          {ev.insights && ev.insights.length > 0 && (
+            <>
+              <p className="fine">O Feitiço registra:</p>
+              <ul className="insights">{ev.insights.map((t) => <li key={t}>{t}</li>)}</ul>
+            </>
+          )}
+          <details className="numbers">
+            <summary data-nav>Detalhes da avaliação — nota {ev.score.toFixed(1)}</summary>
           <ul className="dims">
             {Object.entries(ev.dimensions).map(([k, v]) => (
               <li key={k}><span>{DIM_LABEL[k]}</span><div className="bar-track"><div className="bar-fill st" style={{ width: `${v * 100}%` }} /></div><b>{Math.round(v * 100)}%</b></li>
             ))}
           </ul>
+          <p className="fine">Risco mede exposição: tempo sob ameaça percebida e ações concluídas sob ela. Dano recebido não aumenta a nota.</p>
+          </details>
           <p>Sobreviventes: {ev.survivors.map(npcName).join(', ') || 'ninguém'}{ev.dead.length > 0 && <> · Mortos: {ev.dead.map(npcName).join(', ')}</>}</p>
           <div className="grant">
-            <p><b>Rank:</b> Adormecido</p>
-            <p><b>Aspecto:</b> {ev.aspectName} <small>({ev.aspectRankName})</small></p>
+            <p><b>Rank do personagem:</b> Adormecido</p>
+            <p><b>Aspecto:</b> {ev.aspectName} <small>(Rank do Aspecto: {ev.aspectRankName} — potencial, não o seu Rank)</small></p>
             <p><b>Primeira habilidade:</b> {ev.abilityName}</p>
             <p><b>Defeito — {ev.flawName}:</b> {ev.flawRule}</p>
             {ev.attributes.length > 0 && <p><b>Atributos:</b> {ev.attributes.join(', ')}</p>}
             <p><b>Estilhaços:</b> {ev.shards} {ev.memories.length > 0 && <>· <b>Memória:</b> Faca de Sal</>}</p>
           </div>
-          <p className="fine">A nota mede consequências simuladas, não mérito moral. Afinidades derivam do que você fez.</p>
+          <p className="fine">A nota não julga mérito moral. O Aspecto nasce das afinidades do que você fez nesta prova.</p>
           <button data-nav autoFocus onClick={() => runtime.command({ type: 'closeModal' })}>Despertar no Reino Desperto</button>
         </div>
       </div>
