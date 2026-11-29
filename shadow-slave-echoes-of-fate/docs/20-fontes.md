@@ -1,6 +1,6 @@
 # Fontes, proveniência e decisões pendentes
 
-**Shadow Slave: Echoes of Fate — v0.1 | 29/11/2026 | Proposta inicial**
+**Shadow Slave: Echoes of Fate — v0.2 | 29/11/2026 | Proposta revisada**
 
 ## Referências
 - Primária: Guiltythree, [Shadow Slave — The Nightmare Spell, capítulo auxiliar](https://www.webnovel.com/book/shadow-slave_22196546206090805/the-nightmare-spell_62497733776301988), consultado 2026-11-29. Fundamenta os conceitos básicos, hierarquia e etapas até Santo.
@@ -11,7 +11,11 @@ D-01 single-player narrativo; D-02 sem level scaling; D-03 cenário e personagen
 ## Glossário
 Gate = ruptura hostil; Gateway = portal de retorno/âncora; Rank = qualidade do núcleo; Classe = quantidade; Tier = categoria de Memória; estilhaço = item físico; fragmento = unidade de saturação proposta; essência = energia espiritual.
 ## Pendências
-P-01 verificar capítulos primários sobre Supremacia, Sacralidade, Divindade e ascensão natural; P-02 confirmar todas as exceções de múltiplos núcleos e restrições de Memórias; P-03 validar tradução pt-BR dos termos; P-04 decidir licença ou migração para IP própria; P-05 calibrar números com protótipo; P-06 decidir direção gráfica final. Nenhum documento confirma eventos futuros da novel ou reproduz seus capítulos.
+P-01 verificar capítulos primários sobre Supremacia, Sacralidade, Divindade e ascensão natural; P-02 confirmar todas as exceções de múltiplos núcleos e restrições de Memórias; P-03 validar tradução pt-BR dos termos; P-04 decidir licença ou migração para IP própria; P-05 calibrar números com protótipo; P-06 validar direção gráfica vetorial por protótipo. Nenhum documento confirma eventos futuros da novel ou reproduz seus capítulos.
 A marca [C] vale para conceitos explicitamente apoiados pelo compêndio, [I] para interpretação/fonte secundária, [O] para criação, [A] para mecanismo de jogo, [E] para extrapolação. Todos os números, personagens e cenários deste projeto são propostas de design salvo indicação contrária.
+
+## Decisões v0.2
+D-09: usuário definiu Claude como executor de desenvolvimento; assumir Claude Code como ambiente de trabalho, confirmar permissões e ferramentas no início. D-10: direção 2D vetorial/procedural no MVP, arte integrada desde F2; top-down livre é opcional. D-11: não exigir geração externa de imagens. D-12: combate visual por zonas e mapa de localidades. D-09 decorre do pedido do proprietário; D-10 a D-12 são decisões de design propostas para viabilizar execução autônoma.
+Referências de capacidade: [Claude Code — visão geral](https://code.claude.com/docs/en/overview), [como funciona](https://code.claude.com/docs/en/how-claude-code-works), [Claude pode produzir imagens?](https://support.claude.com/pt/articles/9002504-claude-pode-produzir-imagens). Anthropic distingue visuais HTML/SVG de geração nativa de fotos/ilustrações. Não pressupor acesso a ferramentas opcionais.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

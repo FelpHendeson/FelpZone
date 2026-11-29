@@ -5,7 +5,7 @@ Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, i
 ## Objetivo
 Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP termina ao retornar do Primeiro Pesadelo como Adormecido. O mundo não escala ao jogador e NPCs têm agência.
 
-## Documentação v0.1
+## Documentação v0.2
 - [00 — Visão e contrato criativo](docs/00-visao.md)
 - [01 — Game Design Document](docs/01-gdd.md)
 - [02 — World Design Document](docs/02-mundo.md)
@@ -27,6 +27,12 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [18 — Plano de qualidade e testes](docs/18-qa.md)
 - [19 — Roadmap e entregas](docs/19-roadmap.md)
 - [20 — Fontes, proveniência e decisões pendentes](docs/20-fontes.md)
+
+- [21 — Execução pelo Claude Code](docs/21-claude-execution.md)
+- [22 — Especificação visual procedural](docs/22-visual-procedural.md)
+
+## Desenvolvimento
+Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um RPG web 2D visual, narrativo e tático, com mapas de nós e cenas SVG em camadas; não é idle nem chat puro. Sem depender de spritesheets externas, APIs de geração de imagem ou serviços pagos. A exploração top-down livre é expansão opcional, não pré-requisito. A versão 0.2 é documentação, não um jogo já construído.
 
 ## Dados de conteúdo
 - [Catálogo JSON](data/catalog.json) — amostra original de conteúdo para a engine futura.

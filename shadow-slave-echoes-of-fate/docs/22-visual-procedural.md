@@ -1,0 +1,15 @@
+# Especificação visual procedural — MVP
+**v0.2 | 29/11/2026**
+## Componentes
+Portrait(appearance): viewBox 0 0 160 200; camadas fundo → torso → rosto → cabelo → olhos → acessórios → ferimentos → aura. Âncoras normalizadas: cabeça (80,66), olhos y=65, pescoço (80,115), ombros y=130. Três corpos, três cabelos, três paletas de pele, roupas de origem, armas e sinais de ferimento. seed visual própria e estável; diferenças não representam aptidão. NPCs nomeados usam seeds fixas. Não codificar cada combinação manualmente.
+Creature(species, state): viewBox 0 0 240 160; silhueta reconhecível, partes articuladas simples, estado normal/ameaça/ferido. Rastejante: corpo baixo segmentado, seis patas finas, placas de sal, cabeça sem olhos aparentes; vibração por linhas no piso e descrição. Não revelar habilidades desconhecidas.
+Scene(location, view): viewBox 0 0 960 600; horizonte e arquitetura; objetos clicáveis em overlay DOM com aria-label, foco, alternativa em lista; entidades renderizadas em posições predefinidas; neblina/ruído leves. Cenas têm geometria distinta: clínica (luzes e leitos), alojamento (beliches), corredor (arcos), cisterna (nível de água), torre (sino), portão (grades).
+MapView: grafo SVG/DOM com nós visitados/conhecidos, arestas e custo de deslocamento, bloqueios e seleção; não exibir local desconhecido. EncounterView: três zonas de profundidade, atores/obstáculos e cobertura, fila de iniciativa; ações abaixo; feedback visual e log. Não exigir pathfinding por pixel.
+SpellView: fundo escuro, moldura fina, sigilo geométrico original, tipografia serifada de sistema, títulos em alto contraste, informações por seções; Rank da alma separado do Rank do Aspecto; ocultar Nome Verdadeiro se indisponível.
+## Implementação
+Tokens CSS conforme docs/14-arte.md. SVG inline seguro (componentes React, IDs de máscaras por instância); gradientes e filtros limitados, evitar grandes blur em mobile. Animações CSS de 120–350ms em transformação/opacidade; respeitar prefers-reduced-motion. Visual não deve alterar RNG do jogo. Manifesto: id, tipo, fonte (procedural/manual), versão, licença/autor, seed quando aplicável. Sem imagens base64 grandes nem links externos de runtime.
+## Wireframe
+Desktop: barra de local/turno; cena 65%, ficha/ações 35%; rodapé com diário/mapa/inventário/Feitiço. Mobile: barra compacta, cena, status e ações, navegação inferior. No combate, arena substitui cena e mantém acesso ao log. Texto real em HTML, não rasterizado. Sem hover obrigatório.
+## Aceite visual
+Seis cenas reconhecíveis, cinco retratos, um inimigo com três estados, oito ícones (núcleo, essência, ferimento, água, ração, ferramenta, Memória, perigo); nenhum placeholder genérico na rota principal. Variantes determinísticas e sem sobreposição indevida. Screenshots de menu, criação, cisterna, combate, ficha e derrota em desktop/mobile, se ferramentas disponíveis. Testar contraste, overflow, teclado e redução de movimento. Se renderização avançada falhar, fallback SVG sem filtros; nunca bloquear o jogo.
+[Índice](../README.md)

@@ -1,6 +1,6 @@
 # Visão e contrato criativo
 
-**Shadow Slave: Echoes of Fate — v0.1 | 29/11/2026 | Proposta inicial**
+**Shadow Slave: Echoes of Fate — v0.2 | 29/11/2026 | Proposta revisada**
 
 ## Identidade
 RPG single-player de fantasia sombria, sobrevivência e simulação narrativa. O jogador controla apenas seu personagem, não o mundo. Nenhum protagonista canônico é necessário. A promessa é viver uma trajetória humana da infecção à apoteose, se sobreviver.
@@ -12,7 +12,7 @@ RPG single-player de fantasia sombria, sobrevivência e simulação narrativa. O
 - VIS-04: todo poder exige limites, custos ou condições; Defeitos são regras, não simples penalidades.
 - VIS-05: cada Rank muda possibilidades de ação, não apenas números.
 - VIS-06: cada partida possui seed, histórico e desfechos próprios.
-- VIS-07: interface narrativa primeiro; representação 2D opcional após validar sistemas.
+- VIS-07: interface visual 2D desde o MVP, com cenas vetoriais, mapa navegável, retratos e combate por turnos; movimentação livre top-down é expansão opcional.
 
 ## Escopo e exclusões
 MVP: criação, infecção, Primeiro Pesadelo, avaliação, retorno Adormecido e ficha do Feitiço. Não inclui mundo aberto completo, multiplayer, modelos pagos, geração ilimitada por IA, campanhas canônicas, nem Ranks superiores jogáveis. O produto completo prevê os sete Ranks, mas sua produção depende dos gates do roadmap.
