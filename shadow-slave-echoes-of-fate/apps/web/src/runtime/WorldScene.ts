@@ -1,0 +1,224 @@
+import Phaser from 'phaser';
+import { mapById } from '@eof/content';
+import { TILE, LIGHT_RADIUS, type PlayerView, type ViewEntity } from '@eof/engine';
+import { CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
+import type { GameRuntime } from './GameRuntime';
+
+type Rig = HumanRig | CrawlerRig;
+
+/**
+ * Apresentação pura: lê snapshots (PlayerView) e interpola; nunca aplica dano ou colisão (COM-06).
+ */
+export class WorldScene extends Phaser.Scene {
+  private rt!: GameRuntime;
+  private mapLayer: Phaser.GameObjects.Container | null = null;
+  private mapKey = '';
+  private rigs = new Map<string, Rig>();
+  private objs = new Map<string, Phaser.GameObjects.Image>();
+  private glows = new Map<string, Phaser.GameObjects.Image>();
+  private vignette: Phaser.GameObjects.Graphics | null = null;
+  private floaters: { text: Phaser.GameObjects.Text; life: number }[] = [];
+  private seen = new Set<string>();
+  private quality: 'low' | 'high' = 'high';
+  private camTarget = new Phaser.Math.Vector2();
+  private mapSize = { w: 0, h: 0 };
+
+  /** Limites da câmera: mapas menores que a viewport ficam centralizados (sem faixa vazia num lado). */
+  private applyBounds(): void {
+    const cam = this.cameras.main;
+    if (!this.mapSize.w) return;
+    const vw = cam.width / cam.zoom; const vh = cam.height / cam.zoom;
+    const bw = Math.max(this.mapSize.w + TILE * 4, vw); const bh = Math.max(this.mapSize.h + TILE * 4, vh);
+    cam.setBounds(this.mapSize.w / 2 - bw / 2, this.mapSize.h / 2 - bh / 2, bw, bh);
+  }
+  private shakeUntil = 0;
+
+  constructor() { super('world'); }
+
+  init(data: { runtime: GameRuntime }): void { this.rt = data.runtime; }
+
+  create(): void {
+    this.quality = this.rt.settings.quality;
+    registerTextures(this, this.quality);
+    this.cameras.main.setBackgroundColor(PALN.abismo ?? 0x101219);
+    this.vignette = this.add.graphics().setScrollFactor(0).setDepth(100000);
+    this.scale.on('resize', () => this.layoutCamera());
+    this.layoutCamera();
+    this.game.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.rt.pause('contextlost'); });
+    this.game.canvas.addEventListener('webglcontextrestored', () => { this.mapKey = ''; });
+  }
+
+  /** Zoom adaptável: não altera alcance (lógica é em unidades de mundo). */
+  private layoutCamera(): void {
+    const w = this.scale.width;
+    const h = this.scale.height;
+    const zoom = Phaser.Math.Clamp(Math.min(w / 560, h / 360), 0.85, 3);
+    this.cameras.main.setZoom(zoom);
+    this.applyBounds();
+    this.drawVignette();
+  }
+
+  private drawVignette(): void {
+    const g = this.vignette;
+    if (!g) return;
+    g.clear();
+    const w = this.scale.width; const h = this.scale.height;
+    const steps = this.quality === 'high' ? 10 : 4;
+    for (let i = 0; i < steps; i++) {
+      const t = i / steps;
+      g.lineStyle(Math.max(w, h) * 0.06, 0x101219, 0.05 + t * 0.04);
+      g.strokeEllipse(w / 2, h / 2, w * (1.25 - t * 0.04) + i * 30, h * (1.25 - t * 0.04) + i * 30);
+    }
+  }
+
+  private realmOf(mapId: string): Realm { return mapById[mapId]?.realm === 'desperto' ? 'desperto' : 'pesadelo'; }
+
+  private buildMap(v: PlayerView): void {
+    const def = mapById[v.mapId];
+    if (!def) return;
+    const openKey = v.objects.filter((o) => o.open).map((o) => o.id).join(',');
+    const key = `${v.mapId}|${openKey}|${v.collapsed}`;
+    if (key === this.mapKey) return;
+    const changedMap = !this.mapKey.startsWith(`${v.mapId}|`);
+    this.mapKey = key;
+    this.mapLayer?.destroy();
+    const realm = this.realmOf(v.mapId);
+    const c = this.add.container(0, 0).setDepth(-10000);
+    const grateOpen = v.objects.some((o) => o.kind === 'grate' && o.open);
+    const gateOpen = v.objects.some((o) => o.kind === 'gate' && o.open);
+    def.tiles.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x]!;
+        const k = tileKey(ch, realm, x, y, { open: ch === 'G' ? grateOpen : ch === 'P' ? gateOpen : false, collapsed: v.collapsed });
+        c.add(this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0));
+      }
+    });
+    this.mapLayer = c;
+    const w = def.tiles[0]!.length * TILE;
+    const h = def.tiles.length * TILE;
+    this.mapSize = { w, h };
+    this.applyBounds();
+    if (changedMap) {
+      for (const r of this.rigs.values()) r.destroy();
+      this.rigs.clear();
+      for (const o of this.objs.values()) o.destroy();
+      this.objs.clear();
+      for (const g of this.glows.values()) g.destroy();
+      this.glows.clear();
+      if (!this.rt.settings.reducedMotion) this.cameras.main.fadeIn(250, 16, 18, 25);
+      this.cameras.main.centerOn(v.player.x, v.player.y);
+    }
+  }
+
+  private syncObjects(v: PlayerView): void {
+    const live = new Set<string>();
+    for (const o of v.objects) {
+      if (o.kind === 'grate' || o.kind === 'gate') continue; // desenhados como tiles
+      live.add(o.id);
+      const k = objectKey(o.kind, { lit: o.lit, open: o.open });
+      let img = this.objs.get(o.id);
+      if (!img) { img = this.add.image(o.x, o.y, k); this.objs.set(o.id, img); }
+      if (img.texture.key !== k) img.setTexture(k);
+      img.setDepth(o.y - 8);
+      const prompt = v.interactPrompt?.objectId === o.id;
+      img.setTint(prompt ? 0xfff2c4 : 0xffffff);
+      if (o.kind === 'brazier') {
+        let g = this.glows.get(o.id);
+        if (o.lit && !g) {
+          g = this.add.image(o.x, o.y, 'fx_aura').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffb060).setDepth(o.y - 9);
+          g.setDisplaySize(LIGHT_RADIUS * 2, LIGHT_RADIUS * 2).setAlpha(0.35);
+          this.glows.set(o.id, g);
+          if (this.quality === 'high') {
+            const flame = this.add.image(o.x, o.y - 6, 'fx_flame').setDepth(o.y + 1).setBlendMode(Phaser.BlendModes.ADD);
+            this.tweens.add({ targets: flame, scaleY: { from: 0.85, to: 1.15 }, alpha: { from: 0.75, to: 1 }, duration: 260, yoyo: true, repeat: -1 });
+            this.glows.set(`${o.id}_flame`, flame);
+          }
+        }
+        if (g && this.quality === 'high' && !this.rt.settings.reducedMotion) g.setAlpha(0.3 + Math.sin(this.time.now / 180) * 0.04);
+      }
+    }
+    for (const [id, img] of this.objs) if (!live.has(id)) { img.destroy(); this.objs.delete(id); }
+  }
+
+  private interp(e: ViewEntity, alpha: number): ViewEntity {
+    const p = this.rt.prevPositions.get(e.id);
+    if (!p || Math.hypot(p.x - e.x, p.y - e.y) > 48) return e;
+    return { ...e, x: p.x + (e.x - p.x) * alpha, y: p.y + (e.y - p.y) * alpha };
+  }
+
+  private syncActors(v: PlayerView, dt: number): void {
+    const alpha = this.rt.loop.alpha;
+    const all: ViewEntity[] = [v.player, ...v.entities];
+    const live = new Set<string>();
+    for (const raw of all) {
+      if (raw.kind === 'player' && v.phase !== 'nightmare' && v.phase !== 'symptoms' && v.phase !== 'awakened' && v.phase !== 'ended') continue;
+      live.add(raw.id);
+      const e = this.interp(raw, alpha);
+      let rig = this.rigs.get(e.id);
+      if (!rig) {
+        rig = e.kind === 'creature'
+          ? new CrawlerRig(this, { quality: this.quality })
+          : new HumanRig(this, e.appearance ?? { body: 1, hair: 0, skin: 1, hairColor: 0 }, {
+            kind: e.kind === 'player' ? 'player' : 'npc',
+            weapon: e.kind === 'player' ? v.inventory.some((i) => i.itemId === 'cano') : e.id === 'neral',
+            quality: this.quality,
+          });
+        this.rigs.set(e.id, rig);
+      }
+      rig.update(e, dt, this.time.now, this.rt.settings.reducedMotion);
+    }
+    for (const [id, rig] of this.rigs) if (!live.has(id)) { rig.destroy(); this.rigs.delete(id); }
+  }
+
+  private handleEvents(v: PlayerView): void {
+    for (const ev of v.recentEvents) {
+      if (this.seen.has(ev.id)) continue;
+      this.seen.add(ev.id);
+      if (ev.type === 'hit') {
+        const target = ev.data?.['target'];
+        const ent = target === 'player' ? v.player : v.entities.find((x) => x.id === target);
+        if (!ent) continue;
+        const dmg = Number(ev.data?.['damage'] ?? 0);
+        const t = this.add.text(ent.x, ent.y - 26, dmg.toFixed(0), {
+          fontFamily: 'Georgia, serif', fontSize: '14px', color: target === 'player' ? '#D47B72' : '#E7DFD0', stroke: '#101219', strokeThickness: 3,
+        }).setOrigin(0.5).setDepth(99999);
+        this.floaters.push({ text: t, life: 700 });
+        if (target === 'player' && !this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + 120;
+      }
+      if (ev.type === 'blocked') {
+        const t = this.add.text(v.player.x, v.player.y - 30, 'bloqueado', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#B7A078', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
+        this.floaters.push({ text: t, life: 600 });
+      }
+      if (ev.type === 'hitEvaded') {
+        const t = this.add.text(v.player.x, v.player.y - 30, 'esquivou', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#8A9FC8', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
+        this.floaters.push({ text: t, life: 600 });
+      }
+    }
+    if (this.seen.size > 400) this.seen = new Set([...this.seen].slice(-150));
+  }
+
+  override update(_time: number, delta: number): void {
+    // agulha do mouse em coordenadas de mundo (mira independente)
+    const ptr = this.input.activePointer;
+    const cam = this.cameras.main;
+    const isTouch = (ptr?.event as PointerEvent | undefined)?.pointerType === 'touch' || ptr?.wasTouch;
+    const world = ptr && !isTouch ? cam.getWorldPoint(ptr.x, ptr.y) : null;
+    this.rt.frame(Math.min(delta, 250), world ? { x: world.x, y: world.y } : null);
+    const v = this.rt.view;
+    if (v.phase === 'creation') return;
+    this.buildMap(v);
+    this.syncObjects(v);
+    this.syncActors(v, delta);
+    this.handleEvents(v);
+    for (const f of this.floaters) { f.life -= delta; f.text.y -= delta * 0.03; f.text.setAlpha(Math.max(0, f.life / 700)); }
+    this.floaters = this.floaters.filter((f) => { if (f.life <= 0) { f.text.destroy(); return false; } return true; });
+    // câmera segue jogador com suavização; shake curto só sem redução de movimento
+    const alpha = this.rt.loop.alpha;
+    const p = this.interp(v.player, alpha);
+    this.camTarget.set(p.x, p.y);
+    const lerp = this.rt.settings.reducedMotion ? 1 : 0.18;
+    cam.scrollX += (this.camTarget.x - cam.width / 2 - cam.scrollX) * lerp;
+    cam.scrollY += (this.camTarget.y - cam.height / 2 - cam.scrollY) * lerp;
+    if (this.time.now < this.shakeUntil) { cam.scrollX += (Math.random() - 0.5) * 3; cam.scrollY += (Math.random() - 0.5) * 3; }
+  }
+}

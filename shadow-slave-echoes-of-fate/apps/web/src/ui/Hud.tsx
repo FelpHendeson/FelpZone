@@ -1,0 +1,120 @@
+import { useEffect, useRef } from 'react';
+import { mapById } from '@eof/content';
+import type { PlayerView } from '@eof/engine';
+import { iconDataUrl, type IconId } from '@eof/visual';
+import type { GameRuntime } from '../runtime/GameRuntime';
+import type { Settings } from '../runtime/settings';
+
+const icon = (id: IconId) => iconDataUrl(id, 32);
+
+function Bar({ id, label, value, max, tone }: { id: IconId; label: string; value: number; max: number; tone: string }) {
+  const pct = Math.max(0, Math.min(1, max > 0 ? value / max : 0));
+  return (
+    <div className="bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={Math.round(max)} aria-valuenow={Math.round(value)}>
+      <img src={icon(id)} alt="" width={18} height={18} />
+      <div className="bar-track"><div className={`bar-fill ${tone}`} style={{ width: `${pct * 100}%` }} /></div>
+      <span className="bar-num">{Math.round(value)}</span>
+    </div>
+  );
+}
+
+function Need({ id, label, value }: { id: IconId; label: string; value: number }) {
+  const level = value >= 100 ? 'crit' : value >= 70 ? 'warn' : 'ok';
+  return (
+    <div className={`need ${level}`} title={`${label}: ${Math.round(value)}/100`}>
+      <img src={icon(id)} alt="" width={16} height={16} />
+      <span>{label}</span>
+      <b>{Math.round(value)}</b>
+      {level !== 'ok' && <em>{level === 'crit' ? '!!' : '!'}</em>}
+    </div>
+  );
+}
+
+function Minimap({ view }: { view: PlayerView }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const def = mapById[view.mapId];
+    const c = ref.current;
+    if (!def || !c) return;
+    const w = def.tiles[0]!.length; const h = def.tiles.length;
+    const s = 3;
+    c.width = w * s; c.height = h * s;
+    const ctx = c.getContext('2d')!;
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (view.explored[y * w + x] !== '1') continue; // somente o conhecido
+      const ch = def.tiles[y]![x]!;
+      ctx.fillStyle = ch === '#' ? '#6d6874' : ch === '~' ? '#2c4a5e' : ch === '.' || ch === ',' ? '#2a2d38' : '#4c4652';
+      ctx.fillRect(x * s, y * s, s, s);
+    }
+    for (const o of view.objects) { ctx.fillStyle = '#B7A078'; ctx.fillRect(Math.floor(o.x / 32) * s, Math.floor(o.y / 32) * s, s, s); }
+    for (const e of view.entities) { ctx.fillStyle = e.kind === 'creature' ? '#D47B72' : '#8A9FC8'; ctx.fillRect(Math.floor(e.x / 32) * s - 1, Math.floor(e.y / 32) * s - 1, s + 1, s + 1); }
+    ctx.fillStyle = '#E7DFD0';
+    ctx.fillRect(Math.floor(view.player.x / 32) * s - 1, Math.floor(view.player.y / 32) * s - 1, s + 2, s + 2);
+  }, [view]);
+  return <canvas ref={ref} className="minimap" aria-label={`Mapa conhecido: ${view.mapName}`} />;
+}
+
+export function Hud({ view, runtime, settings, onPause, onSheet }: { view: PlayerView; runtime: GameRuntime; settings: Settings; onPause: () => void; onSheet: () => void }) {
+  const p = view.player;
+  const quick = view.inventory.filter((i) => i.usable);
+  const lastWarn = [...view.recentEvents].reverse().find((e) => e.type === 'warning' || e.type === 'scenarioEvent' || e.type === 'actionRejected');
+  const warnText = lastWarn?.type === 'warning' ? String(lastWarn.data?.['text'] ?? '')
+    : lastWarn?.type === 'scenarioEvent' ? SCENARIO_TEXT[String(lastWarn.data?.['effect'])] ?? ''
+      : lastWarn?.type === 'actionRejected' ? (lastWarn.data?.['reason'] === 'stamina' ? 'Fôlego insuficiente.' : 'Ação indisponível.') : '';
+  return (
+    <div className={`hud ${settings.leftHanded ? 'left-handed' : ''}`}>
+      <section className="hud-status" aria-label="Estado">
+        <div className="hud-name">{view.character?.name ?? ''} <small>{view.soulRank >= 1 ? 'Adormecido' : 'Humano'}</small></div>
+        <Bar id="vida" label="Vida" value={p.hp} max={p.hpMax} tone="hp" />
+        <Bar id="stamina" label="Stamina" value={p.stamina} max={p.staminaMax} tone="st" />
+        {p.essence !== null && <Bar id="essencia" label="Essência (controle bloqueado)" value={p.essence} max={p.essenceMax ?? 100} tone="es" />}
+        <div className="needs">
+          <Need id="agua" label="Sede" value={view.needs.thirst} />
+          <Need id="fadiga" label="Fadiga" value={view.needs.fatigue} />
+          {p.wounds.length > 0 && (
+            <div className={`need ${p.bleeding ? 'crit' : 'warn'}`} title="Ferimentos">
+              <img src={icon('ferimento')} alt="" width={16} height={16} />
+              <span>{p.bleeding ? 'Sangrando' : 'Ferido'}</span>
+              <b>{p.wounds.filter((w) => !w.treated).length}</b>
+            </div>
+          )}
+        </div>
+      </section>
+      <section className="hud-map" aria-label="Mapa e objetivos">
+        <div className="hud-place">{view.mapName}{view.scenarioMinute !== null && <span className="clock"> · min {view.scenarioMinute}/30</span>}</div>
+        <Minimap view={view} />
+        <ul className="objectives">{view.objectives.slice(0, 3).map((o) => <li key={o}>{o}</li>)}</ul>
+        {view.threatPerceived && <div className="threat" role="alert">Ameaça percebida</div>}
+      </section>
+      <div className="hud-top-buttons">
+        <button className="icon-btn" onClick={onSheet} aria-label="Ficha do Feitiço e inventário"><img src={icon('feitico')} alt="" width={24} height={24} /></button>
+        <button className="icon-btn" onClick={onPause} aria-label="Pausar">II</button>
+      </div>
+      {warnText && <div className="hud-warning" role="status">{warnText}</div>}
+      {view.interactPrompt && (
+        <button className="prompt" onClick={() => runtime.input.touch.pressedQueue.push('interact')}>
+          <kbd>{runtime.input.lastDevice === 'gamepad' ? 'A' : runtime.input.lastDevice === 'touch' ? 'Toque' : 'E'}</kbd> {view.interactPrompt.label}
+        </button>
+      )}
+      {quick.length > 0 && (
+        <div className="quickbar" aria-label="Itens rápidos">
+          {quick.map((i) => (
+            <button key={i.itemId} onClick={() => runtime.command({ type: 'useItem', payload: { itemId: i.itemId } })} title={`Usar ${i.name}`}>
+              {i.name.split(' ')[0]} <b>×{i.qty}</b>
+            </button>
+          ))}
+        </div>
+      )}
+      {runtime.saveError && <div className="hud-warning err">Falha ao salvar: {runtime.saveError}. Exporte o save pelo menu.</div>}
+      <div className="fps" aria-hidden>{runtime.fps} fps</div>
+    </div>
+  );
+}
+
+const SCENARIO_TEXT: Record<string, string> = {
+  patrol: 'Minuto 6 — o capitão começou a patrulhar a muralha.',
+  water_critical: 'Minuto 12 — a água chegou ao nível crítico.',
+  creature_attack: 'Minuto 18 — a criatura deixou a cisterna e caça pela vigília.',
+  structural_failure: 'Minuto 24 — a passagem da cisterna desabou.',
+};

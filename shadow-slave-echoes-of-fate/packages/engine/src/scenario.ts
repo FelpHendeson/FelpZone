@@ -1,0 +1,491 @@
+import { catalog, clueById, itemById, vigilia } from '@eof/content';
+import { SCENARIO_MINUTE_TICKS, TILE, msToTicks } from './constants';
+import { dist, type Vec } from './math';
+import { globalNoise, inLight, ringBell } from './ai';
+import { setAction } from './combat';
+import { emit } from './events';
+import { lineOfSight } from './world';
+import type { Entity, GameState, Modal } from './types';
+import { finishNightmare } from './evaluation';
+
+// ---------------------------------------------------------------- inventário
+
+export function hasItem(state: GameState, itemId: string, qty = 1): boolean {
+  return (state.inventory.find((s) => s.itemId === itemId)?.qty ?? 0) >= qty;
+}
+
+export function addItem(state: GameState, itemId: string, qty: number): void {
+  if (qty <= 0) return;
+  const s = state.inventory.find((x) => x.itemId === itemId);
+  if (s) s.qty += qty;
+  else state.inventory.push({ id: `inv_${itemId}`, itemId, qty });
+}
+
+/** Remove quantidade; rejeita se faltar (estoque nunca negativo — ECO/QA-14). */
+export function removeItem(state: GameState, itemId: string, qty: number): boolean {
+  const s = state.inventory.find((x) => x.itemId === itemId);
+  if (!s || s.qty < qty || qty <= 0) return false;
+  s.qty -= qty;
+  if (s.qty === 0) state.inventory = state.inventory.filter((x) => x !== s);
+  return true;
+}
+
+export function know(state: GameState, id: string): boolean {
+  return state.knowledge.includes(id);
+}
+
+function learn(state: GameState, id: string): void {
+  if (!state.knowledge.includes(id)) state.knowledge.push(id);
+}
+
+const minuteOf = (state: GameState) => Math.floor(Number(state.flags['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS);
+
+// ---------------------------------------------------------------- interação
+
+export function interactReach(state: GameState): number {
+  return state.character?.aptitude === 'atencao' ? 58 : 44;
+}
+
+export interface Interactable { kind: 'object' | 'npc'; id: string; label: string; pos: Vec }
+
+export function findInteractable(state: GameState, p: Entity): Interactable | null {
+  const reach = interactReach(state);
+  const score = (pos: Vec, d: number) => {
+    const dx = pos.x - p.pos.x; const dy = pos.y - p.pos.y; const l = Math.sqrt(dx * dx + dy * dy) || 1;
+    return d - 22 * ((dx * p.facing.x + dy * p.facing.y) / l);
+  };
+  let best: Interactable | null = null;
+  let bestD = Infinity;
+  for (const id of Object.keys(state.objects).sort()) {
+    const o = state.objects[id]!;
+    if (o.mapId !== p.mapId || o.removed) continue;
+    const pos = { x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2 };
+    const d = dist(pos, p.pos);
+    if (d > reach + 14) continue;
+    if (o.kind !== 'grate' && o.kind !== 'gate' && !lineOfSight(state, p.mapId, p.pos, pos)) continue;
+    const sc = score(pos, d);
+    if (sc < bestD) { bestD = sc; best = { kind: 'object', id, label: objectLabel(state, id), pos }; }
+  }
+  for (const id of Object.keys(state.entities).sort()) {
+    const n = state.entities[id]!;
+    if (n.kind !== 'npc' || n.mapId !== p.mapId || n.action === 'dead' || n.ai?.mode === 'escaped') continue;
+    const d = dist(n.pos, p.pos);
+    if (d > reach + 10) continue;
+    const sc = score(n.pos, d);
+    if (sc < bestD) { bestD = sc; best = { kind: 'npc', id, label: `Falar com ${n.name}`, pos: n.pos }; }
+  }
+  return best;
+}
+
+export function objectLabel(state: GameState, id: string): string {
+  const o = state.objects[id]!;
+  const def = vigilia.objects.find((x) => x.id === id);
+  const base = def?.label ?? id;
+  switch (o.kind) {
+    case 'brazier': return o.lit ? 'Braseiro aceso' : 'Acender braseiro';
+    case 'grate': return o.open ? 'Entrar no canal antigo' : 'Forçar a grade';
+    case 'gate': return o.open ? 'Atravessar o portão' : 'Abrir o portão';
+    case 'barrel': return `${base} (${o.stock ?? 0})`;
+    case 'bell': return 'Tocar o sino';
+    case 'clue': return `Examinar: ${base}`;
+    case 'item': return `Pegar: ${base}`;
+    default: return base;
+  }
+}
+
+function notice(state: GameState, title: string, lines: string[]): void {
+  state.modal = { kind: 'notice', title, lines, options: [{ id: 'close', label: 'Continuar' }] };
+}
+
+function channel(state: GameState, p: Entity, objectId: string, ms: number, noise: number): void {
+  const factor = state.character?.origin === 'manutencao' ? 0.75 : 1;
+  setAction(p, 'interact', msToTicks(ms * factor));
+  p.interactTarget = objectId;
+  p.noise = Math.max(p.noise, noise);
+}
+
+/** Inicia interação. Ações instantâneas resolvem aqui; canalizadas completam em completeChannel. */
+export function startInteraction(state: GameState, p: Entity): void {
+  if (p.action !== 'idle' && p.action !== 'move' && p.action !== 'sprint') return;
+  const target = findInteractable(state, p);
+  if (!target) return;
+  if (target.kind === 'npc') { openDialog(state, target.id); return; }
+  const o = state.objects[target.id]!;
+  const def = vigilia.objects.find((x) => x.id === o.id);
+  switch (o.kind) {
+    case 'poster':
+      state.modal = { kind: 'inspect', objectId: o.id, title: def?.label ?? 'Cartaz', lines: [def?.text ?? ''], options: [{ id: 'close', label: 'Fechar' }] };
+      break;
+    case 'barrel': {
+      if ((o.stock ?? 0) <= 0) { notice(state, 'Barril vazio', ['Não resta água aqui.']); break; }
+      o.stock = (o.stock ?? 0) - 1;
+      state.needs.thirst = Math.max(0, state.needs.thirst - 50);
+      emit(state, 'drink', p.id, { object: o.id, left: o.stock });
+      break;
+    }
+    case 'symptom_bed':
+      state.modal = {
+        kind: 'confirm', objectId: o.id, title: 'Leito de observação',
+        lines: ['A febre aperta as têmporas. Se você se deitar, o sono virá — e com ele a prova.', 'Esta escolha é irreversível.'],
+        options: [{ id: 'sleep', label: 'Deitar e ceder ao sono' }, { id: 'close', label: 'Ainda não' }],
+      };
+      break;
+    case 'clue': {
+      const clue = def?.clue ? clueById[def.clue] : undefined;
+      if (!clue) break;
+      const first = !know(state, clue.id);
+      learn(state, clue.id);
+      if (first) { state.stats.cluesInspected++; emit(state, 'clueFound', p.id, { clue: clue.id }); }
+      state.modal = { kind: 'inspect', objectId: o.id, title: clue.title, lines: [clue.text], options: [{ id: 'close', label: 'Guardar na memória' }] };
+      break;
+    }
+    case 'bed':
+      state.modal = {
+        kind: 'confirm', objectId: o.id, title: 'Descansar',
+        lines: ['Descansar avança 1 minuto de cenário (30 s de vigília). O mundo continua sem você.', 'Reduz fadiga. Rejeitado se houver ameaça percebida.'],
+        options: [{ id: 'rest', label: 'Descansar' }, { id: 'close', label: 'Cancelar' }],
+      };
+      break;
+    case 'item': {
+      if (o.removed) break; // idempotente
+      o.removed = true;
+      addItem(state, def!.item!, def!.qty ?? 1);
+      emit(state, 'itemPicked', p.id, { item: def!.item!, qty: def!.qty ?? 1, object: o.id });
+      break;
+    }
+    case 'grate': {
+      if (!o.open) {
+        if (!hasItem(state, 'pe_de_cabra')) { notice(state, 'Grade do canal', ['As barras estão emperradas pela ferrugem. Seria preciso uma alavanca.']); break; }
+        channel(state, p, o.id, 3000, 180);
+        break;
+      }
+      // grade aberta = entrada do canal antigo
+      if (!state.flags['evacuating']) {
+        notice(state, 'Canal antigo', ['O canal leva para fora da vigília. Fugir sozinho não resolve o cerco: as pessoas lá dentro continuariam presas.', 'Convença quem cuida da água a conduzir a evacuação.']);
+        break;
+      }
+      resolve(state, 'evacuate_cistern');
+      break;
+    }
+    case 'brazier':
+      if (o.lit) break;
+      if (!hasItem(state, 'pederneira')) { notice(state, 'Braseiro', ['Há carvão, mas nada para acendê-lo.']); break; }
+      channel(state, p, o.id, 1500, 40);
+      break;
+    case 'bell':
+      channel(state, p, o.id, 900, 400);
+      break;
+    case 'gate': {
+      if (o.open) { resolve(state, 'negotiate_exit'); break; }
+      if (!hasItem(state, 'chave_portao')) { notice(state, 'Portão selado', ['A fechadura exige a chave. Alguém a guardou.']); break; }
+      const neral = state.entities['neral'];
+      const blocking = neral && neral.action !== 'dead' && !state.flags['neral_yielded'] && neral.mapId === 'portao';
+      if (blocking) { notice(state, 'Neral', ['“Ninguém abre esse portão enquanto eu comandar a muralha.”', 'Ele vigia o portão. É preciso negociar o comando ou esperar que se afaste.']); break; }
+      state.flags['gate_opening'] = true;
+      channel(state, p, o.id, 4000, 260);
+      const c = state.entities['creature'];
+      if (!(c && c.ai?.mode === 'distracted')) globalNoise(state, { mapId: 'portao', x: o.x * TILE + 16, y: o.y * TILE + 16 });
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+export function completeChannel(state: GameState, p: Entity): void {
+  const id = p.interactTarget;
+  p.interactTarget = undefined;
+  if (!id) return;
+  const o = state.objects[id];
+  if (!o) return;
+  switch (o.kind) {
+    case 'grate':
+      o.open = true;
+      emit(state, 'grateOpened', p.id, undefined, true);
+      if (state.flags['iara_convinced'] && !state.flags['evacuating']) startEvacuation(state);
+      break;
+    case 'brazier': {
+      o.lit = true;
+      const lit = Object.values(state.objects).filter((x) => x.kind === 'brazier' && x.lit).length;
+      emit(state, 'braziersLit', p.id, { count: lit });
+      if (!state.stats.approaches.includes('luz')) state.stats.approaches.push('luz');
+      break;
+    }
+    case 'bell':
+      ringBell(state);
+      state.flags['bell_rung_tick'] = state.tick;
+      emit(state, 'bellRung', p.id);
+      if (!state.stats.approaches.includes('distracao')) state.stats.approaches.push('distracao');
+      break;
+    case 'gate':
+      o.open = true;
+      state.flags['gate_opening'] = false;
+      emit(state, 'gateOpened', p.id, undefined, true);
+      break;
+    default:
+      break;
+  }
+}
+
+function startEvacuation(state: GameState): void {
+  state.flags['evacuating'] = true;
+  emit(state, 'evacuation', 'iara', undefined, true);
+  if (!state.stats.approaches.includes('evacuacao')) state.stats.approaches.push('evacuacao');
+}
+
+// ---------------------------------------------------------------- diálogos (handlers tipados)
+
+interface DialogOption { id: string; label: string; available: (s: GameState) => boolean; apply: (s: GameState) => string[] }
+
+const trust = (s: GameState, id: string) => s.entities[id]?.ai?.trust ?? 0;
+const addTrust = (s: GameState, id: string, v: number) => {
+  const ai = s.entities[id]?.ai;
+  if (ai) ai.trust = Math.max(-100, Math.min(100, (ai.trust ?? 0) + v));
+};
+const once = (s: GameState, flag: string) => { if (s.flags[flag]) return false; s.flags[flag] = true; return true; };
+
+const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: DialogOption[] }> = {
+  dalva: {
+    greeting: (s) => s.phase === 'awakened'
+      ? '“Você voltou. A marca do Feitiço já aparece nos exames. Adormecido… agora começa a parte difícil.”'
+      : '“Sintomas do Feitiço. Desmaios, vozes, febre. Quando o sono vier, não lute — lute depois, lá dentro.”',
+    options: [
+      { id: 'dalva_ask', label: 'O que acontece quando eu dormir?', available: (s) => s.phase === 'symptoms',
+        apply: () => ['“Uma prova. Ninguém sabe qual. Alguns acordam mudados, outros não acordam.”', '“Observe tudo. Lá dentro, o que você sabe vale tanto quanto o que você carrega.”'] },
+      { id: 'dalva_after', label: 'E agora?', available: (s) => s.phase === 'awakened',
+        apply: () => ['“Agora você é Adormecido. Há um solstício pela frente, e um lugar onde os sonhos têm chão.”', '“Descanse enquanto pode. Seu registro do Feitiço está pronto para consulta.”'] },
+    ],
+  },
+  iara: {
+    greeting: (s) => minuteOf(s) >= 12
+      ? '“A água acabou de verdade. Se ficarmos, morremos de sede antes da criatura nos achar.”'
+      : '“A água acaba antes do amanhecer. Se você pretende esperar ordens, escolha onde quer ser enterrado.”',
+    options: [
+      { id: 'iara_ask', label: 'O que está acontecendo com a água?', available: () => true,
+        apply: (s) => { if (once(s, 'iara_ask')) addTrust(s, 'iara', 4); learn(s, 'k_agua'); return ['“O nível cai mais rápido do que bebemos. Alguém anota as cotas no livro do alojamento — ele não bate.”']; } },
+      { id: 'iara_evacuate', label: 'Há um canal antigo sob a cisterna. Podemos sair por ele.',
+        available: (s) => !s.flags['iara_convinced'] && (know(s, 'clue_pegadas') || !!s.flags['sela_canal']),
+        apply: (s) => {
+          const evidence = (know(s, 'clue_livro') ? 1 : 0) + (know(s, 'clue_pegadas') ? 1 : 0) + (s.flags['sela_canal'] ? 1 : 0);
+          if (evidence < 2 && trust(s, 'iara') < 20) { addTrust(s, 'iara', -2); return ['“Um canal? Sem prova, não levo ninguém para o escuro onde aquilo vive.”', '(Ela precisa de mais evidências: o livro, as pegadas ou alguém que conheça o canal.)']; }
+          s.flags['iara_convinced'] = true;
+          addTrust(s, 'iara', 10);
+          emit(s, 'promise', 'player', { npc: 'iara', promise: 'abrir_canal' });
+          if (s.objects['grade']?.open) { startEvacuation(s); return ['“Então vamos agora. Eu trago todos — você segura a criatura longe da grade.”']; }
+          return ['“Se a grade abrir, eu trago todos. Arranje uma alavanca e force aquela grade.”'];
+        } },
+      { id: 'iara_go', label: 'A grade está aberta. Traga todos.',
+        available: (s) => !!s.flags['iara_convinced'] && !s.flags['evacuating'] && !!s.objects['grade']?.open,
+        apply: (s) => { startEvacuation(s); return ['“Já estou indo. Não deixe aquela coisa chegar perto do canal.”']; } },
+      { id: 'iara_water', label: 'Pode me ceder um pouco de água?', available: (s) => !s.flags['iara_water'] && trust(s, 'iara') >= 10,
+        apply: (s) => { s.flags['iara_water'] = true; addItem(s, 'cantil', 1); addTrust(s, 'iara', -3); const ai = s.entities['iara']?.ai; if (ai) ai.debt = (ai.debt ?? 0) + 1; return ['“Tome. Você me deve isso.”']; } },
+    ],
+  },
+  neral: {
+    greeting: (s) => s.flags['neral_yielded'] ? '“Já disse: o portão é seu problema agora.”' : '“A muralha nos manteve vivos até hoje. Ela continua de pé enquanto ninguém sair correndo.”',
+    options: [
+      { id: 'neral_ask', label: 'Por que o portão está selado?', available: () => true,
+        apply: (s) => { if (once(s, 'neral_ask')) addTrust(s, 'neral', 3); return ['“Lá fora só há névoa e o que mora nela. Aqui dentro, pelo menos, conhecemos o inimigo.”']; } },
+      { id: 'neral_resist', label: 'Vamos caçar a criatura juntos.', available: (s) => !s.flags['resistance'] && !s.flags['neral_yielded'],
+        apply: (s) => {
+          const c = s.entities['creature'];
+          const ok = trust(s, 'neral') >= 8 || minuteOf(s) >= 12 || s.stats.hitsLanded > 0 || (c !== undefined && c.hp < c.hpMax);
+          if (!ok) { addTrust(s, 'neral', 2); return ['“Caçar? Você mal sabe segurar esse cano. Prove que ela sangra e eu vou.”']; }
+          s.flags['resistance'] = true;
+          if (!s.stats.approaches.includes('alianca')) s.stats.approaches.push('alianca');
+          emit(s, 'promise', 'player', { npc: 'neral', promise: 'resistencia' });
+          return ['“Certo. Fogo ajuda: aquela coisa odeia luz. Acenda os braseiros e eu a mantenho ocupada.”'];
+        } },
+      { id: 'neral_confront', label: 'O registro mostra sua ordem de selar o portão.', available: (s) => know(s, 'clue_toques') && !s.flags['neral_yielded'],
+        apply: (s) => {
+          if (hasItem(s, 'chave_portao') || know(s, 'clue_marca')) {
+            s.flags['neral_yielded'] = true;
+            addTrust(s, 'neral', -5);
+            if (!s.stats.approaches.includes('negociacao')) s.stats.approaches.push('negociacao');
+            emit(s, 'promise', 'player', { npc: 'neral', promise: 'rendicao' });
+            return ['“…Eu queria que ninguém morresse na névoa.”', '“Faça o que quiser com o portão. Não vou impedir. Só não diga que eu não avisei.”'];
+          }
+          addTrust(s, 'neral', -6);
+          return ['“Um registro não prova nada. Quem selou foi a mão de alguém — e não foi a minha.”', '(Falta ligar a ordem a quem executou o selo.)'];
+        } },
+    ],
+  },
+  tovin: {
+    greeting: (s) => s.flags['tovin_confessed'] ? '“Por favor, não conte pra ninguém que fui eu.”' : '“E-eu só estou arrumando as coisas. Não vi nada.”',
+    options: [
+      { id: 'tovin_ask', label: 'Você parece nervoso.', available: () => true,
+        apply: (s) => { if (once(s, 'tovin_ask')) addTrust(s, 'tovin', 2); return ['“Todo mundo está nervoso. Tem um bicho na cisterna e o capitão grita com qualquer um.”']; } },
+      { id: 'tovin_reassure', label: 'Ninguém vai te punir por dizer a verdade.', available: (s) => !s.flags['tovin_reassured'],
+        apply: (s) => { s.flags['tovin_reassured'] = true; addTrust(s, 'tovin', 8); emit(s, 'promise', 'player', { npc: 'tovin', promise: 'proteger' }); return ['“…Você promete?”', '(Você prometeu protegê-lo.)']; } },
+      { id: 'tovin_accuse', label: 'A trava foi forçada com uma ferramenta de aprendiz.', available: (s) => know(s, 'clue_marca') && !s.flags['tovin_confessed'],
+        apply: (s) => {
+          if (know(s, 'clue_toques') || trust(s, 'tovin') >= 15) {
+            s.flags['tovin_confessed'] = true;
+            addItem(s, 'chave_portao', 1);
+            learn(s, 'k_tovin_chave');
+            emit(s, 'dialog', 'tovin', { revealed: 'chave' });
+            return ['“Foi ordem do capitão! Três toques, ele disse, e ninguém sai.”', '“Tome a chave. Eu não aguento mais segurar isso.”'];
+          }
+          addTrust(s, 'tovin', -5);
+          const ai = s.entities['tovin']?.ai; if (ai) ai.fear = (ai.fear ?? 0) + 10;
+          return ['“Não fui eu! Qualquer um pega aquelas ferramentas!”', '(Ele tem medo de alguém. Talvez outra prova ou confiança o façam falar.)'];
+        } },
+    ],
+  },
+  sela: {
+    greeting: (s) => s.flags['sela_canal'] ? '“O canal ainda está lá. Se abrirem a grade, eu mostro o caminho.”' : '“Fique longe. Eu não pertenço à sua muralha.”',
+    options: [
+      { id: 'sela_ask', label: 'Como você entrou aqui?', available: () => true,
+        apply: (s) => { if (once(s, 'sela_ask')) addTrust(s, 'sela', 4); return ['“Do mesmo jeito que pretendo sair. Calada.”']; } },
+      { id: 'sela_canal', label: 'As pegadas no canal são suas, não são?', available: (s) => !s.flags['sela_canal'] && (know(s, 'clue_pegadas') || trust(s, 'sela') >= 8),
+        apply: (s) => { s.flags['sela_canal'] = true; addTrust(s, 'sela', 6); learn(s, 'k_canal'); return ['“São. O canal antigo sai além da muralha. A grade cede com uma alavanca — mas faz barulho, e aquilo ouve tudo.”']; } },
+      { id: 'sela_follow', label: 'Venha para o alojamento. Aqui é perigoso.', available: (s) => !s.flags['sela_follow'],
+        apply: (s) => { s.flags['sela_follow'] = true; s.stats.npcsProtected++; addTrust(s, 'sela', 5); return ['“…Por enquanto.”']; } },
+    ],
+  },
+};
+
+function npcTitle(id: string): string {
+  const def = vigilia.npcs.find((n) => n.id === id);
+  return def ? `${def.name} — ${def.role}` : id;
+}
+
+export function openDialog(state: GameState, npcId: string): void {
+  const d = DIALOGS[npcId];
+  if (!d) return;
+  state.stats.talks++;
+  state.modal = buildDialogModal(state, npcId, [d.greeting(state)]);
+}
+
+function buildDialogModal(state: GameState, npcId: string, lines: string[]): Modal {
+  const d = DIALOGS[npcId]!;
+  const options = d.options.filter((o) => o.available(state)).map((o) => ({ id: o.id, label: o.label }));
+  options.push({ id: 'close', label: 'Encerrar conversa' });
+  return { kind: 'dialog', npcId, title: npcTitle(npcId), lines, options };
+}
+
+/** Escolha de diálogo/confirmação. Opção indisponível é rejeitada sem efeito. */
+export function chooseOption(state: GameState, optionId: string): { ok: boolean; reason?: string } {
+  const m = state.modal;
+  if (!m) return { ok: false, reason: 'sem modal' };
+  if (!m.options.some((o) => o.id === optionId)) return { ok: false, reason: 'opção indisponível' };
+  if (optionId === 'close') { state.modal = undefined; return { ok: true }; }
+  if (m.kind === 'confirm') {
+    state.modal = undefined;
+    if (optionId === 'sleep') return { ok: true, reason: 'beginNightmare' };
+    if (optionId === 'rest') return { ok: true, reason: 'rest' };
+    return { ok: true };
+  }
+  if (m.kind === 'dialog' && m.npcId) {
+    const opt = DIALOGS[m.npcId]!.options.find((o) => o.id === optionId);
+    if (!opt || !opt.available(state)) return { ok: false, reason: 'opção indisponível' };
+    const lines = opt.apply(state);
+    emit(state, 'dialog', m.npcId, { option: optionId });
+    if (!state.stats.approaches.includes('dialogo')) state.stats.approaches.push('dialogo');
+    if (state.modal && state.modal.kind === 'dialog') state.modal = buildDialogModal(state, m.npcId, lines);
+    return { ok: true };
+  }
+  state.modal = undefined;
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- relógio e eventos
+
+const nightmare = catalog.nightmares.find((n) => n.id === 'nm_vigilia')!;
+/** [A] Extensão documentada: minuto 22 aviso de rachaduras, minuto 30 desabamento final (fracasso). */
+export const FINAL_COLLAPSE_MINUTE = 30;
+
+export function scenarioClock(state: GameState): void {
+  const t = Number(state.flags['scenarioTicks'] ?? 0) + 1;
+  state.flags['scenarioTicks'] = t;
+  if (t % SCENARIO_MINUTE_TICKS !== 0) return;
+  const minute = t / SCENARIO_MINUTE_TICKS;
+  for (const ev of nightmare.events) {
+    if (ev.atScenarioMinute !== minute || state.scenarioEventsFired.includes(ev.id)) continue;
+    state.scenarioEventsFired.push(ev.id);
+    applyScenarioEvent(state, ev.effect);
+    emit(state, 'scenarioEvent', undefined, { id: ev.id, effect: ev.effect, minute }, true);
+  }
+  if (minute === 22 && !state.flags['collapse']) emit(state, 'warning', undefined, { text: 'Rachaduras se espalham pelo teto da passagem da cisterna.' }, true);
+  if (minute >= FINAL_COLLAPSE_MINUTE && state.phase === 'nightmare') {
+    const p = state.entities['player'];
+    if (p && p.action !== 'dead') {
+      p.hp = 0;
+      setAction(p, 'dead', 0);
+      emit(state, 'death', 'player', { cause: 'A vigília desabou sem que o cerco fosse resolvido' }, true);
+    }
+  }
+}
+
+function applyScenarioEvent(state: GameState, effect: string): void {
+  switch (effect) {
+    case 'patrol':
+      state.flags['patrol'] = true;
+      break;
+    case 'water_critical':
+      state.flags['water_critical'] = true;
+      for (const o of Object.values(state.objects)) if (o.kind === 'barrel' && o.mapId !== 'clinica') o.stock = Math.max(0, (o.stock ?? 0) - 1);
+      break;
+    case 'creature_attack':
+      state.flags['creature_roams'] = true;
+      break;
+    case 'structural_failure': {
+      state.flags['collapse'] = true;
+      // entidades sobre o entulho são empurradas para o corredor (sem prender dentro de parede)
+      for (const e of Object.values(state.entities)) {
+        if (e.mapId === 'corredor' && e.pos.y > 10 * TILE - e.radius) e.pos = { x: e.pos.x, y: 9 * TILE + 8 };
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+/** Necessidades por segundo ativo (ECO-02). */
+export function needsTick(state: GameState, p: Entity): void {
+  if (state.tick % 60 !== 0 || p.action === 'dead') return;
+  const sprinting = p.action === 'sprint' ? 1.5 : 1;
+  const crit = state.flags['water_critical'] && state.phase === 'nightmare' ? 2 : 1;
+  const thirstRate = state.phase === 'nightmare' ? 0.2 : 0.05;
+  state.needs.thirst = Math.min(100, Math.round((state.needs.thirst + thirstRate * sprinting * crit) * 100) / 100);
+  state.needs.fatigue = Math.min(100, Math.round((state.needs.fatigue + (state.phase === 'nightmare' ? 0.06 : 0.02) * sprinting) * 100) / 100);
+  if (state.needs.thirst >= 100) {
+    p.hp = Math.max(0, Math.round((p.hp - 0.4) * 100) / 100);
+    if (p.hp <= 0) { setAction(p, 'dead', 0); emit(state, 'death', p.id, { cause: 'desidratação' }, true); }
+  }
+}
+
+export function threatPerceived(state: GameState, p: Entity): boolean {
+  for (const e of Object.values(state.entities)) {
+    if (e.kind !== 'creature' || e.action === 'dead' || e.mapId !== p.mapId) continue;
+    if (dist(e.pos, p.pos) < 320 && (lineOfSight(state, p.mapId, p.pos, e.pos) || dist(e.pos, p.pos) < 120)) return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------- resolução
+
+export function checkPassiveResolutions(state: GameState): void {
+  if (state.phase !== 'nightmare') return;
+  const c = state.entities['creature'];
+  if (c && (c.action === 'dead' || c.ai?.mode === 'escaped' || c.ai?.repelled) && !state.flags['resolved']) {
+    if (!state.stats.approaches.includes('confronto')) state.stats.approaches.push('confronto');
+    // a criatura afastada/derrotada encerra o cerco quando ela some de fato
+    if (c.action === 'dead' || c.ai?.mode === 'escaped') resolve(state, 'repel_creature');
+  }
+  // sneaking perto da ameaça (furtividade)
+  const p = state.entities['player'];
+  if (p && c && c.mapId === p.mapId && c.action !== 'dead' && p.action === 'move' && dist(p.pos, c.pos) < 200 && c.ai?.mode !== 'hunt') state.stats.sneakTicksNearThreat++;
+  void inLight;
+}
+
+export function resolve(state: GameState, resolutionId: string): void {
+  if (state.flags['resolved']) return; // encerramento atômico (GDD-05)
+  state.flags['resolved'] = true;
+  state.flags['resolution'] = resolutionId;
+  emit(state, 'resolution', 'player', { id: resolutionId }, true);
+  finishNightmare(state, resolutionId);
+}
+
+export { itemById };

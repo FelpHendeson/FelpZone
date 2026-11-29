@@ -1,6 +1,6 @@
 # Shadow Slave: Echoes of Fate
 
-Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida, sem jogo implementado.** Título e design provisórios.
+Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado (v0.4), aguardando revisão criativa — ver [relatório](docs/24-relatorio-mvp.md). Título e design provisórios.
 
 ## Objetivo
 Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP termina ao retornar do Primeiro Pesadelo como Adormecido. O mundo não escala ao jogador e NPCs têm agência.
@@ -32,9 +32,17 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [22 — Especificação visual procedural](docs/22-visual-procedural.md)
 
 - [23 — Cross-platform, controles e distribuição](docs/23-cross-platform.md)
+- [24 — Relatório de entrega do MVP (F1A–F4)](docs/24-relatorio-mvp.md)
 
 ## Desenvolvimento
-Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional. v0.3 é documentação, não jogo implementado.
+Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional.
+
+```
+npm install
+npm run dev      # http://localhost:5173
+npm run check    # conteúdo, lint, typecheck, testes, build
+npm run e2e      # Playwright
+```
 
 ## Dados de conteúdo
 - [Catálogo JSON](data/catalog.json) — amostra original de conteúdo para a engine futura.

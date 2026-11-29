@@ -2,6 +2,8 @@
 Trabalhe exclusivamente em shadow-slave-echoes-of-fate/. Usuário dirige a criação; Claude executa arquitetura, código, arte procedural, conteúdo, QA e integração. Preserve outros projetos e alterações existentes. Não pressupor autorização de deploy, serviços pagos ou lojas.
 ## Leitura
 README.md, docs/00-visao.md, docs/01-gdd.md, docs/06-progressao.md, docs/07-combate.md, docs/13-tdd.md, docs/14-arte.md, docs/15-ui-ux.md, docs/19-roadmap.md, docs/21-claude-execution.md, docs/22-visual-procedural.md, docs/23-cross-platform.md. Ler documentos específicos do sistema. v0.3 substitui decisões anteriores incompatíveis.
+## Estado e comandos
+v0.4: MVP F1A–F4 implementado; ver docs/24-relatorio-mvp.md. `npm run check` (conteúdo+lint+typecheck+vitest+build), `npm run e2e` (Playwright). Pacotes: packages/engine, packages/content, packages/visual, apps/web.
 ## Regras
 - Action RPG 2D top-down real-time: movimento livre, câmera, colisão, ataque, esquiva, exploração; sem turnos, arena por zonas, idle ou chat puro.
 - Phaser 3 + TS strict, React/Vite, engine fixed 60 Hz, RNG seedado, input abstrato, colisão/dano autoritativos na engine, Phaser renderiza snapshots, UI recebe PlayerView filtrada.

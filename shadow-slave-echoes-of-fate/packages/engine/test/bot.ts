@@ -1,0 +1,135 @@
+/**
+ * Bot de teste: joga apenas por InputFrame/Command, como um jogador real (sem tocar no estado).
+ */
+import {
+  buttonBit, createGame, dispatch, emptyInput, findPathLocal, getPlayerView, mapRoute, step, TILE,
+  type ActionButton, type CharacterCreation, type GameState, type InputFrame,
+} from '../src/index';
+import { exitCenter } from '../src/world';
+
+export const CREATION: CharacterCreation = {
+  name: 'Teste', appearance: { body: 1, hair: 0, skin: 1, hairColor: 2 }, origin: 'manutencao', aptitude: 'vigor',
+  experiences: ['exp_arquivo', 'exp_irmaos', 'exp_promessa'], mode: 'padrao',
+};
+
+let cmdSeq = 0;
+export const cid = () => `cmd${++cmdSeq}`;
+
+export function newNightmare(seed = 7): GameState {
+  const s = createGame({ seed });
+  expectOk(dispatch(s, { id: cid(), type: 'createCharacter', payload: CREATION }));
+  expectOk(dispatch(s, { id: cid(), type: 'beginNightmare' }));
+  expectOk(dispatch(s, { id: cid(), type: 'closeModal' }));
+  return s;
+}
+
+export function expectOk(r: { ok: boolean; reason?: string }): void {
+  if (!r.ok) throw new Error(`comando rejeitado: ${r.reason}`);
+}
+
+export function frame(s: GameState, opts: Partial<InputFrame> & { press?: ActionButton[]; hold?: ActionButton[] } = {}): InputFrame {
+  const f = emptyInput(s.tick + 1);
+  f.moveX = opts.moveX ?? 0;
+  f.moveY = opts.moveY ?? 0;
+  f.aimX = opts.aimX ?? 0;
+  f.aimY = opts.aimY ?? 0;
+  for (const b of opts.press ?? []) f.pressed |= buttonBit(b);
+  for (const b of opts.hold ?? []) f.held |= buttonBit(b);
+  return f;
+}
+
+export function idle(s: GameState, ticks: number): void {
+  for (let i = 0; i < ticks; i++) step(s, frame(s));
+}
+
+const player = (s: GameState) => s.entities['player']!;
+
+/** Caminha até um ponto (multi-mapa). Retorna true se chegou. */
+export function walkTo(s: GameState, goal: { mapId: string; x: number; y: number }, maxTicks = 4000, within = 10, sprint = false): boolean {
+  for (let t = 0; t < maxTicks; t++) {
+    const p = player(s);
+    if (p.action === 'dead' || s.phase !== 'nightmare') return false;
+    if (s.modal) dispatch(s, { id: cid(), type: 'closeModal' });
+    let target = goal as { x: number; y: number };
+    if (p.mapId !== goal.mapId) {
+      const route = mapRoute(s, p.mapId, goal.mapId);
+      if (!route || !route[0]) return false;
+      const c = exitCenter(p.mapId, route[0].exitId);
+      // atravessa a saída: alvo um pouco além do centro
+      target = c;
+    } else if (Math.hypot(p.pos.x - goal.x, p.pos.y - goal.y) <= within) return true;
+    const path = findPathLocal(s, p.mapId, p.pos, target, p.radius);
+    let next = path?.[0] ?? target;
+    if (path && path.length > 1 && Math.hypot(next.x - p.pos.x, next.y - p.pos.y) < 6) next = path[1]!;
+    const dx = next.x - p.pos.x;
+    const dy = next.y - p.pos.y;
+    const l = Math.hypot(dx, dy) || 1;
+    step(s, frame(s, { moveX: dx / l, moveY: dy / l, hold: sprint ? ['sprint'] : [] }));
+  }
+  return false;
+}
+
+export const tile = (mapId: string, tx: number, ty: number) => ({ mapId, x: tx * TILE + 16, y: ty * TILE + 16 });
+
+/** Interage com o objeto/NPC indicado: aproxima, pressiona interagir e aguarda canalização. */
+export function interactWith(s: GameState, id: string, maxTicks = 3000): boolean {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const o = s.objects[id];
+    const n = s.entities[id];
+    const goal = o ? tile(o.mapId, o.x, o.y) : n ? { mapId: n.mapId, x: n.pos.x, y: n.pos.y } : null;
+    if (!goal) return false;
+    walkTo(s, goal, maxTicks, o ? 30 : 30);
+    // aproximação fina
+    for (let i = 0; i < 40; i++) {
+      const v = getPlayerView(s);
+      if (v.interactPrompt?.objectId === id) break;
+      const p = player(s);
+      const tgt = s.objects[id] ? tile(s.objects[id]!.mapId, s.objects[id]!.x, s.objects[id]!.y) : { x: s.entities[id]!.pos.x, y: s.entities[id]!.pos.y };
+      const dx = tgt.x - p.pos.x; const dy = tgt.y - p.pos.y; const l = Math.hypot(dx, dy) || 1;
+      step(s, frame(s, { moveX: dx / l, moveY: dy / l }));
+    }
+    if (getPlayerView(s).interactPrompt?.objectId !== id) continue;
+    step(s, frame(s, { press: ['interact'] }));
+    // aguarda canalização
+    for (let i = 0; i < 400 && player(s).action === 'interact'; i++) step(s, frame(s));
+    return true;
+  }
+  return false;
+}
+
+export function talk(s: GameState, npcId: string, optionId: string): string[] {
+  if (!interactWith(s, npcId)) throw new Error(`não alcançou ${npcId}`);
+  if (s.modal?.npcId !== npcId) throw new Error(`modal errado: ${s.modal?.title}`);
+  const r = dispatch(s, { id: cid(), type: 'dialogChoice', payload: { optionId } });
+  if (!r.ok) throw new Error(`opção ${optionId} rejeitada: ${r.reason}`);
+  const lines = s.modal?.lines ?? [];
+  dispatch(s, { id: cid(), type: 'closeModal' });
+  return lines;
+}
+
+/** Combate simples: aproxima, ataca, esquiva no telegraph. */
+export function fightCreature(s: GameState, maxTicks = 9000): boolean {
+  for (let t = 0; t < maxTicks; t++) {
+    const p = player(s);
+    const c = s.entities['creature']!;
+    if (c.action === 'dead' || s.phase !== 'nightmare') return true;
+    if (p.action === 'dead') return false;
+    if (s.modal) dispatch(s, { id: cid(), type: 'closeModal' });
+    if (c.mapId !== p.mapId) { walkTo(s, { mapId: c.mapId, x: c.pos.x, y: c.pos.y }, 60, 40); continue; }
+    const dx = c.pos.x - p.pos.x; const dy = c.pos.y - p.pos.y; const d = Math.hypot(dx, dy) || 1;
+    if (c.action === 'windup' && d < 110) {
+      // esquiva lateral em relação à investida
+      step(s, frame(s, { moveX: -dy / d, moveY: dx / d, aimX: dx, aimY: dy, press: ['dodge'] }));
+      continue;
+    }
+    if (c.action === 'recovery' || c.action === 'stagger' || (d < 44 && c.action !== 'active')) {
+      if (d > 40) step(s, frame(s, { moveX: dx / d, moveY: dy / d, aimX: dx, aimY: dy }));
+      else step(s, frame(s, { aimX: dx, aimY: dy, press: [p.stamina > 40 ? 'attackHeavy' : 'attackLight'] }));
+      continue;
+    }
+    if (d > 100) { step(s, frame(s, { moveX: dx / d, moveY: dy / d, aimX: dx, aimY: dy })); continue; }
+    // mantém distância esperando o telegraph
+    step(s, frame(s, { aimX: dx, aimY: dy }));
+  }
+  return s.entities['creature']!.action === 'dead';
+}

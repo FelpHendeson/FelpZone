@@ -1,0 +1,184 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createGame, load, type CharacterCreation, type PlayerView } from '@eof/engine';
+import { GameRuntime } from '../runtime/GameRuntime';
+import { loadSettings, saveSettings, type Settings } from '../runtime/settings';
+import { latestSave, readImportFile, readSave, requestPersistence } from '../runtime/storage';
+import { onPwa, registerPwa, type PwaStatus } from '../runtime/pwa';
+import { GameCanvas } from './GameCanvas';
+import { Hud } from './Hud';
+import { TouchControls } from './TouchControls';
+import { ModalView } from './ModalView';
+import { PauseMenu } from './PauseMenu';
+import { SpellSheet } from './SpellSheet';
+import { Creation } from './Creation';
+import { SettingsPanel } from './SettingsPanel';
+import { useMenuNav } from './useMenuNav';
+
+type Screen = 'menu' | 'creation' | 'game';
+
+export function App() {
+  const [settings, setSettings] = useState<Settings>(() => loadSettings());
+  const [screen, setScreen] = useState<Screen>('menu');
+  const [runtime, setRuntime] = useState<GameRuntime | null>(null);
+  const [view, setView] = useState<PlayerView | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const [menuPanel, setMenuPanel] = useState<'main' | 'settings' | 'about'>('main');
+  const [hasSave, setHasSave] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pwa, setPwa] = useState<PwaStatus>({ online: true, updateReady: false, offlineReady: false });
+  const fileRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { registerPwa(); return onPwa(setPwa); }, []);
+  useEffect(() => { void requestPersistence(); }, []);
+  useEffect(() => {
+    latestSave('perfil-1').then((s) => setHasSave(s && s.envelope.state.phase !== 'ended' ? s.envelope.label : null)).catch(() => setHasSave(null));
+  }, [screen]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--text-scale', String(settings.textScale));
+    document.documentElement.style.setProperty('--hud-scale', String(settings.hudScale));
+    document.documentElement.classList.toggle('reduced-motion', settings.reducedMotion);
+    saveSettings(settings);
+    runtime?.applySettings(settings);
+  }, [settings, runtime]);
+
+  useEffect(() => {
+    if (!runtime) return;
+    runtime.attach();
+    const off = runtime.subscribe((v) => { setView(v); setPaused(runtime.paused && runtime.pauseReason !== null); });
+    runtime.input.onUi = (a) => {
+      if (a === 'pause') {
+        if (runtime.pauseReason) { setSheet(false); runtime.resume(); } else runtime.pause('menu');
+      }
+      if (a === 'spell' || a === 'inventory') {
+        setSheet((open) => {
+          if (open) { runtime.resume(); return false; }
+          runtime.pause('sheet');
+          return true;
+        });
+      }
+    };
+    runtime.onCheckpoint = () => setNotice('Checkpoint salvo (modo Crônica).');
+    return () => { off(); runtime.dispose(); };
+  }, [runtime]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 2600);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  const start = useCallback((rt: GameRuntime) => {
+    rt.audio.unlock();
+    setRuntime(rt);
+    setScreen('game');
+    setPaused(false);
+    setSheet(false);
+  }, []);
+
+  const newGame = () => setScreen('creation');
+  const onCreate = (c: CharacterCreation, seed: number) => {
+    const rt = new GameRuntime(createGame({ seed }), settings);
+    const r = rt.command({ type: 'createCharacter', payload: c });
+    if (!r.ok) { setNotice(r.reason ?? 'criação inválida'); return; }
+    start(rt);
+  };
+
+  const continueGame = async () => {
+    const s = await latestSave('perfil-1');
+    if (!s) return;
+    if (s.fromBackup) setNotice('Save principal corrompido: backup restaurado.');
+    start(new GameRuntime(load(JSON.stringify(s.envelope.state)), settings));
+  };
+
+  const importFile = async (f: File | undefined) => {
+    if (!f) return;
+    const r = await readImportFile(f);
+    if (!r.ok) { setNotice(`Arquivo rejeitado: ${r.issues.map((i) => `${i.path} ${i.message}`).join('; ')}`); return; }
+    const st = r.envelope.state;
+    const ok = window.confirm(`Importar "${st.character?.name ?? 'sem nome'}" — fase ${st.phase}, tick ${st.tick}, salvo em ${new Date(r.envelope.savedAt).toLocaleString()}?\nO jogo atual (se houver) será substituído; o autosave atual vira backup.`);
+    if (!ok) return;
+    if (runtime && screen === 'game') { runtime.replaceState(load(JSON.stringify(st))); void runtime.save('auto'); setNotice('Save importado.'); return; }
+    const rt = new GameRuntime(load(JSON.stringify(st)), settings);
+    void rt.save('auto');
+    start(rt);
+  };
+
+  const toMenu = async () => {
+    if (runtime) await runtime.save('auto');
+    runtime?.dispose();
+    setRuntime(null);
+    setView(null);
+    setScreen('menu');
+    setMenuPanel('main');
+  };
+
+  const loadCheckpoint = async () => {
+    if (!runtime) return;
+    const s = await readSave(runtime.profile, 'checkpoint');
+    if (!s) { setNotice('Nenhum checkpoint disponível.'); return; }
+    runtime.replaceState(load(JSON.stringify(s.envelope.state)));
+    runtime.resume();
+  };
+
+  useMenuNav(rootRef, screen !== 'game' || paused || sheet || !!view?.modal || view?.phase === 'evaluation' || view?.phase === 'ended');
+
+  return (
+    <div className="app" ref={rootRef}>
+      {screen === 'game' && runtime && (
+        <>
+          <GameCanvas runtime={runtime} quality={settings.quality} />
+          {view && <Hud view={view} runtime={runtime} settings={settings} onPause={() => runtime.pause('menu')} onSheet={() => { runtime.pause('sheet'); setSheet(true); }} />}
+          {view && !paused && !sheet && <TouchControls runtime={runtime} settings={settings} view={view} />}
+          {view && <ModalView view={view} runtime={runtime} onNewGame={toMenu} onCheckpoint={loadCheckpoint} />}
+          {sheet && view && <SpellSheet view={view} runtime={runtime} onClose={() => { setSheet(false); runtime.resume(); }} />}
+          {paused && !sheet && (
+            <PauseMenu
+              runtime={runtime}
+              reason={runtime.pauseReason}
+              settings={settings}
+              setSettings={setSettings}
+              pwa={pwa}
+              onResume={() => runtime.resume()}
+              onMenu={toMenu}
+              onImport={() => fileRef.current?.click()}
+              notify={setNotice}
+            />
+          )}
+        </>
+      )}
+      {screen === 'menu' && (
+        <main className="menu">
+          <div className="menu-card">
+            <p className="kicker">Projeto de fã não oficial</p>
+            <h1>Echoes of Fate</h1>
+            <p className="subtitle">A Vigília Partida</p>
+            {menuPanel === 'main' && (
+              <nav className="menu-actions">
+                {hasSave && <button data-nav autoFocus onClick={continueGame}>Continuar<small>{hasSave}</small></button>}
+                <button data-nav autoFocus={!hasSave} onClick={newGame}>Nova trajetória</button>
+                <button data-nav onClick={() => fileRef.current?.click()}>Importar save</button>
+                <button data-nav onClick={() => setMenuPanel('settings')}>Configurações</button>
+                <button data-nav onClick={() => setMenuPanel('about')}>Sobre</button>
+              </nav>
+            )}
+            {menuPanel === 'settings' && <SettingsPanel settings={settings} setSettings={setSettings} onBack={() => setMenuPanel('main')} />}
+            {menuPanel === 'about' && (
+              <div className="about">
+                <p>Action RPG 2D top-down de sobrevivência inspirado nos conceitos de <em>Shadow Slave</em>, de Guiltythree. Projeto de fã não oficial, sem licença presumida e sem fins comerciais. Personagens, cenário, textos, arte e sons são originais e procedurais.</p>
+                <p>Controles: WASD/setas move, mouse mira, clique esquerdo ataque leve, direito pesado, Ctrl bloqueia, Espaço esquiva, Shift corre, E interage, Tab ficha, Esc pausa. Gamepad e toque suportados.</p>
+                <button data-nav onClick={() => setMenuPanel('main')}>Voltar</button>
+              </div>
+            )}
+            <p className={`net ${pwa.online ? '' : 'off'}`}>{pwa.online ? (pwa.offlineReady ? 'Disponível offline' : 'Online') : 'Offline'}</p>
+          </div>
+        </main>
+      )}
+      {screen === 'creation' && <Creation onCreate={onCreate} onBack={() => setScreen('menu')} />}
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = ''; }} />
+      {notice && <div className="toast" role="status">{notice}</div>}
+    </div>
+  );
+}

@@ -1,0 +1,214 @@
+{
+  "summary": {
+    "seeds": 24,
+    "conclusao": 0.625,
+    "porEstrategia": {
+      "evacuacao": {
+        "taxa": 1,
+        "n": 6
+      },
+      "confronto": {
+        "taxa": 0.5,
+        "n": 6
+      },
+      "negociacao": {
+        "taxa": 1,
+        "n": 6
+      },
+      "passivo": {
+        "taxa": 0,
+        "n": 6
+      }
+    },
+    "causasDeMorte": {
+      "sangramento": 2,
+      "desidratação": 5,
+      "Rastejante de Sal": 2
+    },
+    "resolucoes": {
+      "evacuate_cistern": 6,
+      "morte": 9,
+      "negotiate_exit": 6,
+      "repel_creature": 3
+    }
+  },
+  "rows": [
+    {
+      "seed": 1000,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115
+    },
+    {
+      "seed": 1001,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "sangramento",
+      "hp": 0
+    },
+    {
+      "seed": 1002,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115
+    },
+    {
+      "seed": 1003,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0
+    },
+    {
+      "seed": 1004,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115
+    },
+    {
+      "seed": 1005,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 39
+    },
+    {
+      "seed": 1006,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115
+    },
+    {
+      "seed": 1007,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0
+    },
+    {
+      "seed": 1008,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115
+    },
+    {
+      "seed": 1009,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 21
+    },
+    {
+      "seed": 1010,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115
+    },
+    {
+      "seed": 1011,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0
+    },
+    {
+      "seed": 1012,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115
+    },
+    {
+      "seed": 1013,
+      "strat": "confronto",
+      "outcome": "repel_creature",
+      "minute": 1,
+      "hp": 21
+    },
+    {
+      "seed": 1014,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115
+    },
+    {
+      "seed": 1015,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 20,
+      "cause": "Rastejante de Sal",
+      "hp": 0
+    },
+    {
+      "seed": 1016,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115
+    },
+    {
+      "seed": 1017,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "Rastejante de Sal",
+      "hp": 0
+    },
+    {
+      "seed": 1018,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115
+    },
+    {
+      "seed": 1019,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0
+    },
+    {
+      "seed": 1020,
+      "strat": "evacuacao",
+      "outcome": "evacuate_cistern",
+      "minute": 1,
+      "hp": 115
+    },
+    {
+      "seed": 1021,
+      "strat": "confronto",
+      "outcome": "morte",
+      "minute": 0,
+      "cause": "sangramento",
+      "hp": 0
+    },
+    {
+      "seed": 1022,
+      "strat": "negociacao",
+      "outcome": "negotiate_exit",
+      "minute": 3,
+      "hp": 115
+    },
+    {
+      "seed": 1023,
+      "strat": "passivo",
+      "outcome": "morte",
+      "minute": 24,
+      "cause": "desidratação",
+      "hp": 0
+    }
+  ]
+}

@@ -18,6 +18,6 @@
 | F10 | expansão, otimização, wrapper opcional | paridade |
 F1A fixa contratos, F1B paralelo após snapshot/input; F2–F4 integram touch/gamepad desde início. F5+ após revisão F4. F10 não é início de arte 2D.
 Backlog EP-01 estado/tick, EP-02 input/replay, EP-03 colisão/navegação, EP-04 rig/mapas, EP-05 criação/sintomas, EP-06 combate/NPC, EP-07 avaliação, EP-08 HUD/PWA/saves, EP-09 QA/playtest.
-Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), determinismo (fixed tick), iOS/storage (teste real/export), IP (autorização distribuição), cânone tardio (extrapolação). Sem estimativa inventada. Ver [execução](21-claude-execution.md). Nenhuma fase de implementação concluída.
+Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), determinismo (fixed tick), iOS/storage (teste real/export), IP (autorização distribuição), cânone tardio (extrapolação). Sem estimativa inventada. Ver [execução](21-claude-execution.md). Estado em 29/11/2026: F1A–F4 implementadas e testadas (ver [relatório](24-relatorio-mvp.md)); F5 bloqueada até revisão criativa.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

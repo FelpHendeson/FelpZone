@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "provenance": "[O] Conteúdo original do projeto. Nenhum trecho da novel é reproduzido.",
+  "items": [
+    { "id": "cano", "name": "Cano de ferro (arma improvisada)", "kind": "weapon", "usable": false },
+    { "id": "pe_de_cabra", "name": "Pé-de-cabra", "kind": "tool", "usable": false },
+    { "id": "pederneira", "name": "Pederneira", "kind": "tool", "usable": false },
+    { "id": "chave_portao", "name": "Chave do portão", "kind": "key", "usable": false },
+    { "id": "cantil", "name": "Cantil de água", "kind": "consumable", "usable": true },
+    { "id": "racao", "name": "Ração seca", "kind": "consumable", "usable": true },
+    { "id": "bandagem", "name": "Bandagem", "kind": "consumable", "usable": true },
+    { "id": "estilhaco", "name": "Estilhaço de alma", "kind": "shard", "usable": false }
+  ],
+  "clues": [
+    { "id": "clue_livro", "title": "Livro de distribuição", "text": "As cotas de água anotadas não batem com o nível da cisterna. Alguém registrou perdas que não vieram do consumo: a água está escoando por algum lugar abaixo." },
+    { "id": "clue_pegadas", "title": "Pegadas junto ao canal", "text": "Pegadas descalças e recentes entram e saem pela grade do canal antigo. A passagem é estreita, mas alguém a usa." },
+    { "id": "clue_marca", "title": "Marca na trava", "text": "A trava do portão foi forçada com uma ferramenta de ponta chata e dentes gastos — o mesmo desgaste das ferramentas dos aprendizes." },
+    { "id": "clue_toques", "title": "Registro de toques", "text": "Na noite em que o portão foi selado, três toques foram anotados com a rubrica do capitão: 'ninguém sai até a muralha cair'." }
+  ],
+  "objects": [
+    { "id": "poster_1", "map": "clinica", "kind": "poster", "x": 5, "y": 5, "label": "Cartaz de triagem", "text": "TRIAGEM — Infectados devem permanecer em observação. Desmaios e visões são esperados. Não resista ao sono." },
+    { "id": "poster_2", "map": "clinica", "kind": "poster", "x": 14, "y": 2, "label": "Aviso de controles", "text": "Mova-se livremente, mire, ataque, esquive. Em menus e diálogos o tempo para. A pausa congela tudo." },
+    { "id": "water_clinica", "map": "clinica", "kind": "barrel", "x": 1, "y": 11, "label": "Bebedouro", "stock": 99 },
+    { "id": "symptom_bed", "map": "clinica", "kind": "symptom_bed", "x": 11, "y": 9, "label": "Leito de observação" },
+
+    { "id": "livro", "map": "alojamento", "kind": "clue", "clue": "clue_livro", "x": 14, "y": 3, "label": "Livro de distribuição" },
+    { "id": "barril_alo", "map": "alojamento", "kind": "barrel", "x": 12, "y": 5, "label": "Barril de água", "stock": 3 },
+    { "id": "cama_alo", "map": "alojamento", "kind": "bed", "x": 8, "y": 9, "label": "Catre (descansar)" },
+    { "id": "item_pederneira", "map": "alojamento", "kind": "item", "item": "pederneira", "qty": 1, "x": 5, "y": 6, "label": "Pederneira" },
+    { "id": "item_racao_alo", "map": "alojamento", "kind": "item", "item": "racao", "qty": 1, "x": 20, "y": 2, "label": "Ração seca" },
+    { "id": "item_bandagem_alo", "map": "alojamento", "kind": "item", "item": "bandagem", "qty": 2, "x": 7, "y": 12, "label": "Bandagens" },
+
+    { "id": "caixote_ferramentas", "map": "corredor", "kind": "item", "item": "pe_de_cabra", "qty": 1, "x": 14, "y": 6, "label": "Pé-de-cabra no caixote" },
+    { "id": "item_cantil_cor", "map": "corredor", "kind": "item", "item": "cantil", "qty": 1, "x": 25, "y": 8, "label": "Cantil" },
+
+    { "id": "pegadas", "map": "cisterna", "kind": "clue", "clue": "clue_pegadas", "x": 18, "y": 16, "label": "Pegadas no lodo" },
+    { "id": "grade", "map": "cisterna", "kind": "grate", "x": 22, "y": 17, "label": "Grade do canal" },
+    { "id": "braseiro_1", "map": "cisterna", "kind": "brazier", "x": 4, "y": 6, "label": "Braseiro" },
+    { "id": "braseiro_2", "map": "cisterna", "kind": "brazier", "x": 9, "y": 12, "label": "Braseiro" },
+    { "id": "item_bandagem_cis", "map": "cisterna", "kind": "item", "item": "bandagem", "qty": 1, "x": 25, "y": 2, "label": "Bandagem" },
+
+    { "id": "sino", "map": "torre", "kind": "bell", "x": 8, "y": 7, "label": "Sino da vigília" },
+    { "id": "registro", "map": "torre", "kind": "clue", "clue": "clue_toques", "x": 7, "y": 8, "label": "Registro de toques" },
+    { "id": "braseiro_torre", "map": "torre", "kind": "brazier", "x": 13, "y": 4, "label": "Braseiro" },
+    { "id": "item_racao_torre", "map": "torre", "kind": "item", "item": "racao", "qty": 1, "x": 3, "y": 9, "label": "Ração seca" },
+
+    { "id": "trava", "map": "portao", "kind": "clue", "clue": "clue_marca", "x": 14, "y": 1, "label": "Trava do portão" },
+    { "id": "portao_selado", "map": "portao", "kind": "gate", "x": 11, "y": 1, "label": "Portão selado" },
+    { "id": "item_cantil_por", "map": "portao", "kind": "item", "item": "cantil", "qty": 1, "x": 3, "y": 11, "label": "Cantil" }
+  ],
+  "npcs": [
+    { "id": "iara", "name": "Iara", "role": "Responsável pela água", "map": "alojamento", "spawn": "iara", "trust": 10, "goal": "evacuar", "appearance": { "body": 0, "hair": 2, "skin": 2, "hairColor": 0 } },
+    { "id": "neral", "name": "Neral", "role": "Capitão da muralha", "map": "corredor", "spawn": "neral", "trust": 0, "goal": "manter_muralha", "appearance": { "body": 2, "hair": 0, "skin": 1, "hairColor": 3 } },
+    { "id": "tovin", "name": "Tovin", "role": "Aprendiz", "map": "alojamento", "spawn": "tovin", "trust": 5, "goal": "esconder_chave", "appearance": { "body": 1, "hair": 1, "skin": 0, "hairColor": 1 } },
+    { "id": "sela", "name": "Sela", "role": "Refugiada", "map": "cisterna", "spawn": "sela", "trust": 0, "goal": "sobreviver", "appearance": { "body": 0, "hair": 0, "skin": 1, "hairColor": 2 } },
+    { "id": "dalva", "name": "Dalva", "role": "Enfermeira de triagem", "map": "clinica", "spawn": "start", "trust": 20, "goal": "observar", "appearance": { "body": 1, "hair": 2, "skin": 0, "hairColor": 2 } }
+  ],
+  "creation": {
+    "origins": [
+      { "id": "manutencao", "name": "Técnica(o) de bombas", "text": "Conserta bombas e comportas do Cinturão. Interações com ferramentas são 25% mais rápidas.", "affinities": ["investigacao", "protecao"] },
+      { "id": "triagem", "name": "Auxiliar de triagem", "text": "Trabalhou nos postos de triagem. Bandagens recuperam mais vida.", "affinities": ["protecao", "juramento"] },
+      { "id": "mensageiro", "name": "Mensageira(o) do terminal", "text": "Corre entre plataformas e abrigos. Corrida gasta menos fôlego.", "affinities": ["movimento", "furtividade"] }
+    ],
+    "aptitudes": [
+      { "id": "vigor", "name": "Vigor", "text": "+15 de vida máxima." },
+      { "id": "folego", "name": "Fôlego", "text": "+20 de stamina máxima." },
+      { "id": "atencao", "name": "Atenção", "text": "Alcance de interação e percepção maior." }
+    ],
+    "experiences": [
+      { "id": "exp_enchente", "text": "Atravessou sozinha(o) uma enchente noturna.", "affinity": "isolamento" },
+      { "id": "exp_promessa", "text": "Cumpriu uma promessa que custou caro.", "affinity": "juramento" },
+      { "id": "exp_irmaos", "text": "Criou irmãos mais novos no abrigo.", "affinity": "protecao" },
+      { "id": "exp_arquivo", "text": "Organizou registros que ninguém queria ler.", "affinity": "investigacao" },
+      { "id": "exp_telhados", "text": "Conhece os telhados melhor que as ruas.", "affinity": "movimento" },
+      { "id": "exp_silencio", "text": "Aprendeu a não ser notada(o) nas filas de ração.", "affinity": "furtividade" }
+    ]
+  }
+}

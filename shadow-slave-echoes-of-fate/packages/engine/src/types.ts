@@ -1,0 +1,314 @@
+import type { RngState } from './rng';
+import type { Vec } from './math';
+
+// ---------------------------------------------------------------- Input
+
+export type ActionButton =
+  | 'attackLight' | 'attackHeavy' | 'block' | 'dodge' | 'sprint' | 'interact'
+  | 'skill1' | 'skill2' | 'skill3' | 'skill4'
+  | 'memory1' | 'memory2' | 'memory3' | 'memory4';
+
+export const ACTION_BUTTONS: readonly ActionButton[] = [
+  'attackLight', 'attackHeavy', 'block', 'dodge', 'sprint', 'interact',
+  'skill1', 'skill2', 'skill3', 'skill4', 'memory1', 'memory2', 'memory3', 'memory4',
+];
+
+/** Frame de input abstrato por tick (TDD Contratos). Bits: ordem de ACTION_BUTTONS. */
+export interface InputFrame {
+  tick: number;
+  actorId: string;
+  moveX: number;
+  moveY: number;
+  /** direção de mira (não precisa ser unitária; 0,0 = manter) */
+  aimX: number;
+  aimY: number;
+  pressed: number;
+  held: number;
+  released: number;
+  sequence: number;
+}
+
+export function buttonBit(b: ActionButton): number {
+  return 1 << ACTION_BUTTONS.indexOf(b);
+}
+
+export function emptyInput(tick: number, actorId = 'player'): InputFrame {
+  return { tick, actorId, moveX: 0, moveY: 0, aimX: 0, aimY: 0, pressed: 0, held: 0, released: 0, sequence: 0 };
+}
+
+// ---------------------------------------------------------------- Commands / Events
+
+export type Command =
+  | { id: string; type: 'createCharacter'; payload: CharacterCreation; expectedRevision?: number }
+  | { id: string; type: 'beginNightmare'; payload?: undefined; expectedRevision?: number }
+  | { id: string; type: 'dialogChoice'; payload: { optionId: string }; expectedRevision?: number }
+  | { id: string; type: 'closeModal'; payload?: undefined; expectedRevision?: number }
+  | { id: string; type: 'useItem'; payload: { itemId: string }; expectedRevision?: number }
+  | { id: string; type: 'rest'; payload?: undefined; expectedRevision?: number }
+  | { id: string; type: 'finishMvp'; payload?: undefined; expectedRevision?: number };
+
+export type CommandType = Command['type'];
+
+export interface CommandResult {
+  ok: boolean;
+  reason?: string;
+  duplicate?: boolean;
+}
+
+export interface GameEvent {
+  id: string;
+  tick: number;
+  type: string;
+  actorId?: string;
+  data?: Record<string, string | number | boolean | null>;
+  causeId?: string;
+}
+
+// ---------------------------------------------------------------- Character
+
+export type Origin = 'manutencao' | 'triagem' | 'mensageiro';
+export type Aptitude = 'vigor' | 'folego' | 'atencao';
+export type Affinity = 'protecao' | 'juramento' | 'investigacao' | 'movimento' | 'isolamento' | 'furtividade';
+
+export interface Appearance {
+  body: number; // 0..2
+  hair: number; // 0..2
+  skin: number; // 0..2
+  hairColor: number; // 0..3
+}
+
+export interface CharacterCreation {
+  name: string;
+  appearance: Appearance;
+  origin: Origin;
+  aptitude: Aptitude;
+  experiences: string[]; // exatamente 3 ids
+  mode: 'padrao' | 'cronica';
+}
+
+// ---------------------------------------------------------------- Entities
+
+export type ActionState =
+  | 'idle' | 'move' | 'sprint'
+  | 'windup' | 'active' | 'recovery'
+  | 'dodge' | 'block' | 'stagger' | 'interact' | 'cast' | 'dead';
+
+export type AttackKind = 'light' | 'heavy' | 'creature';
+
+export interface AttackInstance {
+  /** id único da instância: um alvo é atingido no máximo uma vez por instância */
+  id: string;
+  kind: AttackKind;
+  hit: string[];
+}
+
+export type EntityKind = 'player' | 'npc' | 'creature';
+
+export interface Wound { severity: 'leve' | 'grave' | 'critico'; bleedPerSec: number; treated: boolean }
+
+export interface Entity {
+  id: string;
+  kind: EntityKind;
+  name: string;
+  mapId: string;
+  pos: Vec;
+  facing: Vec;
+  vel: Vec;
+  radius: number;
+  action: ActionState;
+  /** ticks restantes do estado de ação atual */
+  actionTicks: number;
+  /** ticks totais do estado (para animação) */
+  actionTotal: number;
+  attack?: AttackInstance;
+  hp: number;
+  hpMax: number;
+  stamina: number;
+  staminaMax: number;
+  staminaDelay: number;
+  protection: number;
+  /** multiplicador de rank (R) — nunca escala com o jogador */
+  rankCoef: number;
+  wounds: Wound[];
+  /** buffer de input (ticks restantes) */
+  buffered?: { button: ActionButton; ticks: number };
+  sprintToggle?: boolean;
+  /** i-frames restantes */
+  invuln: number;
+  /** ruído emitido no último tick (raio em unidades) */
+  noise: number;
+  dodgeDir?: Vec;
+  interactTarget?: string;
+  appearance?: Appearance;
+  ai?: AiState;
+}
+
+export type AiMode =
+  | 'idle' | 'wander' | 'investigate' | 'hunt' | 'telegraph' | 'lunge' | 'recover' | 'flee' | 'distracted'
+  | 'goto' | 'fight' | 'evacuate' | 'escaped';
+
+export interface AiState {
+  mode: AiMode;
+  targetId?: string;
+  goal?: { mapId: string; x: number; y: number };
+  path?: { mapId: string; x: number; y: number }[];
+  pathGoalKey?: string;
+  /** mapa para onde a navegação atual se dirige (autoriza atravessar portas) */
+  navMap?: string;
+  lastHeard?: { mapId: string; x: number; y: number; tick: number };
+  timer: number;
+  /** NPC: agenda/intenção atual (rótulo de utilidade) */
+  intent?: string;
+  /** NPC: relacionamento com jogador (NPC-01) */
+  trust?: number;
+  fear?: number;
+  debt?: number;
+  affinity?: number;
+  repelled?: boolean;
+}
+
+// ---------------------------------------------------------------- World
+
+export interface MapExit { id: string; x: number; y: number; w: number; h: number; to: string; spawn: string; blockedByFlag?: string }
+
+export interface MapObjectState {
+  id: string;
+  kind: string;
+  mapId: string;
+  x: number;
+  y: number;
+  used: number;
+  stock?: number;
+  lit?: boolean;
+  open?: boolean;
+  removed?: boolean;
+}
+
+export interface ItemStack { id: string; itemId: string; qty: number }
+
+export interface MemoryInstance { id: string; memoryId: string; ownerId: string; state: 'selada' | 'invocada' | 'danificada' }
+
+export type NightmarePhase = 'creation' | 'symptoms' | 'nightmare' | 'evaluation' | 'awakened' | 'ended';
+
+export interface Evaluation {
+  resolution: string | null;
+  score: number;
+  dimensions: { objetivo: number; adaptacao: number; risco: number; impacto: number; descoberta: number };
+  survivors: string[];
+  dead: string[];
+  aspectId: string;
+  aspectRank: number;
+  flawId: string;
+  affinityScores: Record<Affinity, number>;
+  shards: number;
+  memories: string[];
+  attributes: string[];
+}
+
+export interface Modal {
+  kind: 'dialog' | 'inspect' | 'notice' | 'confirm';
+  npcId?: string;
+  objectId?: string;
+  title: string;
+  lines: string[];
+  options: { id: string; label: string }[];
+}
+
+export interface Stats {
+  hitsLanded: number;
+  hitsTaken: number;
+  damageTaken: number;
+  dodges: number;
+  blocks: number;
+  sprintTicks: number;
+  sneakTicksNearThreat: number;
+  cluesInspected: number;
+  talks: number;
+  promisesKept: number;
+  npcsProtected: number;
+  approaches: string[];
+}
+
+export interface GameState {
+  schemaVersion: number;
+  contentVersion: string;
+  seed: number;
+  rngState: RngState;
+  tick: number;
+  revision: number;
+  phase: NightmarePhase;
+  mode: 'padrao' | 'cronica';
+  character?: CharacterCreation;
+  entities: Record<string, Entity>;
+  objects: Record<string, MapObjectState>;
+  inventory: ItemStack[];
+  memories: MemoryInstance[];
+  needs: { thirst: number; fatigue: number };
+  flags: Record<string, boolean | number | string>;
+  knowledge: string[];
+  explored: Record<string, string>; // mapId -> bitstring (base36 chunk) de tiles vistos
+  scenarioEventsFired: string[];
+  processedCommands: string[];
+  eventLog: GameEvent[];
+  chronicle: GameEvent[];
+  stats: Stats;
+  modal?: Modal;
+  evaluation?: Evaluation;
+  deathCause?: string;
+  nextId: number;
+  checkpoint?: string;
+}
+
+// ---------------------------------------------------------------- PlayerView
+
+export interface ViewEntity {
+  id: string;
+  kind: EntityKind;
+  name: string;
+  x: number;
+  y: number;
+  fx: number;
+  fy: number;
+  radius: number;
+  action: ActionState;
+  actionProgress: number;
+  attackKind?: AttackKind;
+  hpRatio: number;
+  appearance?: Appearance;
+  speciesId?: string;
+  intentLabel?: string;
+}
+
+export interface ViewObject { id: string; kind: string; x: number; y: number; lit?: boolean; open?: boolean; label: string }
+
+export interface PlayerView {
+  tick: number;
+  phase: NightmarePhase;
+  mapId: string;
+  mapName: string;
+  player: ViewEntity & {
+    hp: number; hpMax: number; stamina: number; staminaMax: number;
+    essence: number | null; essenceMax: number | null;
+    wounds: { severity: string; treated: boolean }[];
+    bleeding: boolean;
+  };
+  entities: ViewEntity[];
+  objects: ViewObject[];
+  interactPrompt: { objectId: string; label: string } | null;
+  needs: { thirst: number; fatigue: number };
+  inventory: { itemId: string; name: string; qty: number; usable: boolean }[];
+  memories: { id: string; name: string; state: string }[];
+  knowledge: { id: string; title: string; text: string }[];
+  scenarioMinute: number | null;
+  objectives: string[];
+  modal?: Modal;
+  evaluation?: Evaluation & { aspectName: string; flawName: string; flawRule: string; abilityName: string; aspectRankName: string };
+  character?: { name: string; origin: Origin; aptitude: Aptitude; appearance: Appearance; mode: 'padrao' | 'cronica' };
+  soulRank: number;
+  deathCause?: string;
+  explored: string;
+  recentEvents: GameEvent[];
+  threatPerceived: boolean;
+  /** estado físico visível do mapa atual (entulho após ruptura) */
+  collapsed: boolean;
+}

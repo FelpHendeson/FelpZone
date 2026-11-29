@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@eof/engine": ["./packages/engine/src/index.ts"],
+      "@eof/content": ["./packages/content/src/index.ts"],
+      "@eof/visual": ["./packages/visual/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/test", "apps/web/src", "apps/web/e2e", "apps/web/*.ts", "scripts", "vitest.config.ts"]
+}
