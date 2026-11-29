@@ -16,6 +16,26 @@ Herdeiro do Vazio (Sagrado): detectar ausências, suprimir presença, abrir fend
 Legado Guardião: proteger três passagens sob ameaças distintas e descobrir significado de acolhimento; desbloqueia marca de abrigo duradoura. Não conceder automaticamente por Rank.
 Aceite: mesma seed/histórico gera mesmo resultado; tentativa proibida não consome recursos; efeitos de memória não apagam logs objetivos; poderes sem essência suficiente falham antes de execução.
 
+## Habilidades Rank 1 implementadas — F4.3 (v0.4.3)
+Estado real do código (`packages/engine/src/abilities.ts`). Usáveis só como Adormecido (Rank da alma 1, fase pós-Pesadelo), pela entrada `skill1` (Q, X/Quadrado ou botão **Habilidade** no arco mobile). Nenhuma tem projétil, cone de dano ou preview de alcance: são contextuais.
+
+Validação, nesta ordem, sempre **antes** de iniciar o cast: Rank da alma ≥ 1 → Aspecto concedido → ator livre (parado/andando) → recarga → custo (Adormecido não controla essência: custo > 0 é rejeitado) → alvo válido. Rejeição emite `actionRejected` com motivo e não consome tempo, recarga nem recurso. Execução válida: cast de 0,5 s (30 ticks), recarga própria, evento `abilityUsed` na Crônica.
+
+| Habilidade (Aspecto) | Efeito implementado | Recarga | Rejeições próprias |
+|---|---|---|---|
+| Marca do Limiar (Guardião) | Grava uma marca na passagem mais próxima a até 3 tiles (portas declaradas em `maps.json → passages` e saídas do mapa). **Criaturas hostis não atravessam a marca**; pessoas, jogador e boneco de treino passam. Quem já está sobre a marca pode sair. Uma marca por vez; nova marca substitui a anterior. Persiste no save. | 2 s | `sem_passagem` |
+| Memorizar Rota (Cartógrafo) | Completa o mapa conhecido da área atual (inclusive onde não se passou). | 2 s | `rota_memorizada` (área já completa) |
+| Sentir Ausência (Herdeiro do Vazio) | Raio de 8 tiles, através de paredes: revela no mapa os **lugares vazios** (piso livre) e sinaliza **objetos fora da linha de visão** por 10 s (mundo + minimapa). Não revela pessoas nem criaturas. | 12 s | — |
+
+Adaptações [A] desta entrega (menor solução coerente; revisar na revisão criativa):
+- "Passagem" = porta/limiar declarado no conteúdo ou saída física; a clínica tem uma (Porta da sala norte). O efeito protetor de Rank 1 foi definido como barreira contra criaturas hostis, sem dano nem alarme — "sentir violação" continua sendo a habilidade de Desperto.
+- Sentir Ausência interpreta "objetos ocultos" como objetos fora de vista (o MVP não tem objetos ocultos por regra) e "lugares vazios" como piso livre no raio. Não é uso "profundo": o Defeito Vínculos Efêmeros não é acionado em Rank 1.
+- Defeitos Hospitalidade Maldita e Fome de Segredos não interagem com estas habilidades no Adormecido (não há acolhimento nem descanso fora do Pesadelo nesta fase); continuam documentados para fases seguintes.
+- Recargas, raio e alcance são valores iniciais de balanceamento ([17](17-balanceamento.md)), definidos em `ABILITY_RULES`.
+- Habilidades de Rank ≥ 2 (sentir violação, ouvir trajetos, suprimir presença…) não foram implementadas: dependem de controle de essência (Desperto, F5+).
+
+Compatibilidade: o estado fica no campo opcional `GameState.abilities`; saves v0.4.2 (sem o campo) carregam sem migração e o `schemaVersion` não mudou.
+
 ## Habilidades action
 Definir inputSlot, windupMs, activeMs, recoveryMs, cooldownMs, custo, alcance, alvo e efeito. Validar Defeito na intenção e na aplicação, inclusive AoE/Eco. Custo cobrado no início da ação válida; interrupção posterior não reembolsa automaticamente. Passivas reagem a eventos; transformação muda rig e colisão conforme regra.
 

@@ -8,6 +8,7 @@ BAL-01: dano=max(0,potência*R*qualidade*modificadores−proteção); contato po
 BAL-02 essência 100*R*núcleos como proposta, controle por Rank; saturação inicial 1000 por núcleo não regra universal; drops Memória 0,08/Eco 0,005 por espécie, sem reroll por reload.
 BAL-03 distribuição Aspectos 48%,27%,14%,7%,3%,0,9%,0,1%, condicionada a candidatos; Rank alto não garante dano. Defeito deve permitir ao menos uma rota.
 BAL-04 simular mil seeds/headless e playtest: sobrevivência, estratégias, causas de morte, consumo, hit rate e latência por input. Meta inicial 30–70% conclusão, duas rotas usadas, sem softlock. Comparar PC/touch/gamepad sem alterar stats por plataforma. BAL-05 FPS/qualidade não alteram velocidades, cooldown, drops ou relógio. Telegraph não depende só de áudio.
+BAL-06 (F4.3, valores iniciais em `ABILITY_RULES`): cast de habilidade 0,5 s; Marca do Limiar alcance 3 tiles e recarga 2 s; Memorizar Rota recarga 2 s; Sentir Ausência raio 8 tiles, percepção 10 s e recarga 12 s. Custo de essência 0 no Rank 1. Revisar em playtest.
 Aceite: monotonicidade básica, probabilidades válidas, sem overflow, contatos consistentes a 30/60 FPS, pausa sem exploits.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

@@ -1,6 +1,6 @@
 # Shadow Slave: Echoes of Fate
 
-Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado; v0.4.2 integra a consolidação F4.1 e o novo HUD mobile com ataque analógico — ver [revisão e validação](docs/27-revisao-hud-mobile.md). F5 aguarda revisão criativa. Título e design provisórios.
+Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado. **Versão atual: v0.4.3 (etapa F4.3)** — as habilidades Rank 1 do Aspecto agora têm efeito real (Marca do Limiar bloqueia criaturas numa passagem; Memorizar Rota completa o mapa; Sentir Ausência revela vazios e objetos fora de vista), com feedback no HUD, tutorial e compatibilidade com saves v0.4.2 — ver [relatório mais recente](docs/28-relatorio-f4-3-habilidades.md). Inclui a consolidação F4.1 e o HUD mobile de dois polegares da F4.2 ([revisão](docs/27-revisao-hud-mobile.md)). Jogo publicado: https://echoes-of-fate-game.vercel.app (versão servida em `/version.json`). F5 aguarda revisão criativa; estado e pendências em [roadmap](docs/19-roadmap.md#estado-atual-29112026). Título e design provisórios.
 
 ## Objetivo
 Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP termina ao retornar do Primeiro Pesadelo como Adormecido. O mundo não escala ao jogador e NPCs têm agência.
@@ -36,6 +36,7 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [25 — Playtest independente no Work e prioridades F4.1](docs/25-playtest-work-f4-1.md)
 - [26 — Relatório F4.1: consolidação da experiência jogável](docs/26-relatorio-f4-1.md)
 - [27 — Revisão do Claude e novo HUD mobile v0.4.2](docs/27-revisao-hud-mobile.md)
+- [28 — Relatório F4.3: habilidades funcionais v0.4.3](docs/28-relatorio-f4-3-habilidades.md)
 
 ## Desenvolvimento
 Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional.

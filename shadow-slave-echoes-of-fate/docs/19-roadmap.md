@@ -12,6 +12,7 @@
 | F4 | avaliação, Aspecto, Feitiço, PWA e saves | MVP/offline/portabilidade |
 | F4.1 | checkpoints, tutorial, orientação, atmosfera, Feitiço | regressão; relatório 26 |
 | F4.2 | revisão do HUD: ataque analógico, setor real e ações em arco | dois polegares, cancelamento e regressão; relatório 27 |
+| F4.3 | habilidades Rank 1 funcionais (Marca do Limiar, Memorizar Rota, Sentir Ausência), feedback, tutorial e saves | efeito observável, rejeição/cancelamento sem custo, saves v0.4.2, regressão; relatório 28 |
 | F5 | solstício, Bacia, Gateway | Desperto |
 | F6 | coortes/facções/comércio/2º Pesadelo | Ascendente |
 | F7 | 3º Pesadelo/transformação | Transcendente |
@@ -20,6 +21,19 @@
 | F10 | expansão, otimização, wrapper opcional | paridade |
 F1A fixa contratos, F1B paralelo após snapshot/input; F2–F4 integram touch/gamepad desde início. F5+ após revisão F4. F10 não é início de arte 2D.
 Backlog EP-01 estado/tick, EP-02 input/replay, EP-03 colisão/navegação, EP-04 rig/mapas, EP-05 criação/sintomas, EP-06 combate/NPC, EP-07 avaliação, EP-08 HUD/PWA/saves, EP-09 QA/playtest.
-Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), determinismo (fixed tick), iOS/storage (teste real/export), IP (autorização distribuição), cânone tardio (extrapolação). Sem estimativa inventada. Ver [execução](21-claude-execution.md). Estado em 29/11/2026: F1A–F4 implementadas e testadas (ver [relatório](24-relatorio-mvp.md)); F5 bloqueada até revisão criativa.
+Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), determinismo (fixed tick), iOS/storage (teste real/export), IP (autorização distribuição), cânone tardio (extrapolação). Sem estimativa inventada. Ver [execução](21-claude-execution.md).
+
+## Estado atual (29/11/2026)
+| Pergunta | Resposta |
+|---|---|
+| Versão implementada | **v0.4.3** (F4.3) na `main` |
+| Versão publicada | ver [relatório 28 § Publicação](28-relatorio-f4-3-habilidades.md#publicação); produção expõe versão+commit em `/version.json` |
+| Etapa | F4.3 concluída em código e testes automatizados; aguardando playtest/revisão do proprietário |
+| Concluído | F1A–F4 (MVP), F4.1 (consolidação), F4.2 (HUD mobile de dois polegares), F4.3 (habilidades Rank 1 com efeito real) |
+| Incompleto / não validado | aparelhos físicos Android/iOS, Safari real, gamepad físico, playtest humano contínuo e por toque do MVP inteiro; habilidades de Rank ≥ 2; Aspectos de Rank 1 no catálogo (Herdeiro do Vazio, Rank 6, é raríssimo) |
+| Próxima etapa | revisão criativa do proprietário sobre F4.1–F4.3 (tom, arte, regras adaptadas das habilidades) → só então F5 |
+| Depende do proprietário | aprovar ou ajustar as adaptações [A] das habilidades ([Aspectos](05-aspectos.md)); liberar F5; autorizar distribuição (IP) |
+
+Gate da F5: revisão criativa explícita. Nenhuma tarefa de F5 (solstício, Bacia, Gateway, Desperto) foi iniciada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
