@@ -66,9 +66,22 @@ export function buildExitMarkers(scene: Phaser.Scene, v: PlayerView): Phaser.Gam
  * Leitura de combate do jogador: retícula de mira sempre visível e arco de alcance
  * real (mesmos raio/ângulo da engine) durante a preparação/golpe.
  */
-export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity): void {
+export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity, preview?: { x: number; y: number; heavy: boolean; cancelled: boolean }): void {
   g.clear();
   if (p.action === 'dead') return;
+  if (preview && !preview.cancelled) {
+    const angle = Math.atan2(preview.y, preview.x);
+    const spec = preview.heavy ? COMBAT.heavy : COMBAT.light;
+    const half = Math.acos(spec.cosHalf);
+    // Full real reach while aiming, before committing a heavy attack; no fake ranged area.
+    g.lineStyle(1, 0x88d9e0, 0.3).strokeCircle(p.x, p.y, spec.range);
+    g.fillStyle(0x88d9e0, 0.14).slice(p.x, p.y, spec.range, angle - half, angle + half, false).fillPath();
+    g.lineStyle(1.5, 0xb8f1ed, 0.9);
+    g.beginPath(); g.arc(p.x, p.y, spec.range, angle - half, angle + half, false); g.strokePath();
+    g.lineBetween(p.x, p.y, p.x + Math.cos(angle - half) * spec.range, p.y + Math.sin(angle - half) * spec.range);
+    g.lineBetween(p.x, p.y, p.x + Math.cos(angle + half) * spec.range, p.y + Math.sin(angle + half) * spec.range);
+    g.fillStyle(0xb8f1ed, 1).fillCircle(p.x + preview.x * spec.range, p.y + preview.y * spec.range, 2.5);
+  }
   const ang = Math.atan2(p.fy, p.fx);
   // retícula: tique curto na direção da mira
   g.lineStyle(2, PALN.marfim, 0.55);

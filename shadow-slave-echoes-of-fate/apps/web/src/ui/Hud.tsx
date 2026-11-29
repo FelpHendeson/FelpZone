@@ -155,6 +155,7 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
         <section className="objectives-panel" aria-label="Objetivos">
           <h3>Objetivos</h3>
           <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
+          <p className="map-help">Mapa: claro = você; azul = pessoas; vermelho = ameaça; dourado = objetos; losango = saída. Apenas áreas conhecidas.</p>
         </section>
       )}
       <AreaBanner view={view} />

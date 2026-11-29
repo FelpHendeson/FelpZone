@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import './styles.css';
 import './f41.css';
+import './mobile-combat.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

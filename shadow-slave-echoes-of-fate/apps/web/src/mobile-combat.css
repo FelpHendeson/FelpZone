@@ -1,0 +1,121 @@
+/* Combat deck: original icons and thumb arcs, shared rules with every input device. */
+.combat-touch {
+  --control-scale: clamp(0.9, var(--hud-scale), 1.15);
+  --deck-edge: max(14px, var(--sar));
+  font-family: system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.combat-touch .tbtn {
+  position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  width: max(48px, calc(56px * var(--control-scale))); height: max(48px, calc(56px * var(--control-scale)));
+  padding: 3px; min-width: 48px; min-height: 48px; border-radius: 50%;
+  border: 1px solid rgba(186, 200, 210, 0.45); color: #e5e9e9;
+  background: radial-gradient(circle at 38% 25%, rgba(58, 73, 85, 0.9), rgba(18, 26, 36, 0.85) 75%);
+  box-shadow: inset 0 0 0 3px rgba(9, 15, 23, 0.65), 0 3px 12px #0006;
+  font: 500 9px/1.1 system-ui, sans-serif; letter-spacing: 0.02em; touch-action: none;
+}
+.combat-touch .tbtn svg { width: 23px; height: 23px; flex: none; }
+.combat-touch .tbtn.engaged, .combat-touch .tbtn.on { border-color: #acddd9; color: #c5f5ed; background: #284449eb; }
+.combat-hub {
+  position: absolute; right: var(--deck-edge); bottom: max(20px, var(--sab));
+  width: calc(200px * var(--control-scale)); height: calc(208px * var(--control-scale));
+  pointer-events: none;
+}
+.combat-hub > button { pointer-events: auto; }
+.combat-touch .basic-attack {
+  right: 0; bottom: 0; width: calc(84px * var(--control-scale)); height: calc(84px * var(--control-scale));
+  border: 2px solid #c4b78b; color: #f0e4c5;
+  background: radial-gradient(circle at 40% 32%, #65664ac9, #2c3334eb 70%);
+  box-shadow: inset 0 0 0 4px #141d24b3, 0 0 0 3px #b7a07826, 0 5px 20px #0007;
+}
+.basic-attack .aim-knob svg { width: 32px; height: 32px; }
+.combat-touch .heavy-attack { right: calc(96px * var(--control-scale)); bottom: calc(74px * var(--control-scale)); }
+.combat-touch .dodge-btn { right: calc(104px * var(--control-scale)); bottom: 0; border-color: #90bfc9; }
+.combat-touch .block-btn { right: calc(98px * var(--control-scale)); bottom: calc(148px * var(--control-scale)); }
+.combat-touch .skill-btn {
+  right: calc(18px * var(--control-scale)); bottom: calc(116px * var(--control-scale));
+  width: calc(62px * var(--control-scale)); height: calc(62px * var(--control-scale));
+  color: #c4d7ff; border-color: #91a8d7; background: radial-gradient(circle at 38% 25%, #4b507cde, #1b2337eb);
+}
+.aim-button .action-label { position: absolute; bottom: 8px; pointer-events: none; }
+.aim-knob { display: grid; place-items: center; pointer-events: none; margin-bottom: 8px; }
+.aim-ring { position: absolute; inset: 5px; border: 1px solid #d2e7df30; border-radius: 50%; pointer-events: none; }
+.aim-button.engaged .aim-ring { inset: -8px; border-color: #ade8dfaa; border-style: dashed; }
+.aim-cancel {
+  position: absolute; right: calc(14px * var(--control-scale)); bottom: calc(214px * var(--control-scale));
+  width: 62px; height: 62px; border: 1px dashed #d69996; border-radius: 50%; color: #ffd5cd;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 9px; background: #281b25dd; opacity: 0; pointer-events: none;
+}
+.aim-cancel b { font-size: 24px; font-weight: 300; line-height: 1; }
+.combat-hub.aiming .aim-cancel { opacity: 1; }
+.combat-hub.cancelling .aim-cancel { background: #803d49ee; border-style: solid; }
+.combat-touch .aim-button.cancelled { border-color: #e49898; opacity: 0.65; }
+.combat-touch .stick-move {
+  left: max(18px, var(--sal)); bottom: max(24px, var(--sab));
+  width: calc(116px * var(--control-scale)); height: calc(116px * var(--control-scale));
+  border: 1px solid #d4e5dd45; background: radial-gradient(circle, #2735405e 42%, #111b2570 43%, #1b293440);
+  box-shadow: inset 0 0 0 7px #adc6cf09; pointer-events: auto;
+}
+.combat-touch .knob { width: 43%; height: 43%; border: 1px solid #c3d1c275; background: radial-gradient(circle at 40% 28%, #829686a8, #344944af); box-shadow: 0 2px 10px #0005; }
+.stick-cross::before, .stick-cross::after { content: ''; position: absolute; top: 50%; left: 50%; background: #e2ece422; transform: translate(-50%, -50%); }
+.stick-cross::before { width: 72%; height: 1px; }
+.stick-cross::after { height: 72%; width: 1px; }
+.move-label { position: absolute; bottom: 9px; width: 100%; text-align: center; color: #c1cfcf88; font-size: 8px; letter-spacing: 0.2em; }
+.combat-touch .sprint-btn { left: max(20px, var(--sal)); bottom: calc(160px * var(--control-scale) + var(--sab)); }
+.combat-touch .interact-btn { right: calc(100px * var(--control-scale) + var(--deck-edge)); bottom: calc(238px * var(--control-scale) + var(--sab)); border-color: #ccbe8a; }
+.touch-guide { position: absolute; right: var(--deck-edge); bottom: max(4px, calc(var(--sab) - 16px)); font-size: 8px; letter-spacing: 0.04em; color: #d1dfdf99; pointer-events: none; }
+.combat-touch.mirrored .combat-hub { right: auto; left: max(14px, var(--sal)); }
+.combat-touch.mirrored .stick-move { left: auto; right: max(18px, var(--sar)); }
+.combat-touch.mirrored .sprint-btn { left: auto; right: max(20px, var(--sar)); }
+.combat-touch.mirrored .interact-btn { right: auto; left: calc(100px * var(--control-scale) + 14px + var(--sal)); }
+.combat-touch.mirrored .touch-guide { right: auto; left: max(14px, var(--sal)); }
+
+/* Compact information at the edges; the middle remains the playing field. */
+.app:has(.combat-touch) .hud { font-family: system-ui, sans-serif; }
+.app:has(.combat-touch) .hud-status { width: 190px; padding: 7px 9px; background: #111b24c4; border-color: #97adba29; border-radius: 6px; }
+.app:has(.combat-touch) .hud-name { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app:has(.combat-touch) .bar { grid-template-columns: 14px 1fr 24px; gap: 5px; }
+.app:has(.combat-touch) .bar img { width: 13px; height: 13px; }
+.app:has(.combat-touch) .bar-num { font-size: 10px; }
+.app:has(.combat-touch) .bar-track { height: 6px; }
+.app:has(.combat-touch) .needs { gap: 3px; }
+.app:has(.combat-touch) .need { font-size: 9px; padding: 2px 3px; border: 0; }
+.app:has(.combat-touch) .need img { width: 11px; height: 11px; }
+.app:has(.combat-touch) .hud-map { width: 128px; right: max(8px, var(--sar)); padding: 5px; }
+.app:has(.combat-touch) .hud-place { font-size: 9px; line-height: 1.2; }
+.app:has(.combat-touch) .minimap { display: block; max-height: 60px; }
+.app:has(.combat-touch) .legend { display: none; }
+.app:has(.combat-touch) .threat { font-size: 9px; }
+.app:has(.combat-touch) .hud-top-buttons { flex-direction: row; right: calc(146px + var(--sar)); gap: 5px; }
+.app:has(.combat-touch) .icon-btn { width: 48px; height: 48px; border-radius: 50%; background: #14212bd6; }
+.app:has(.combat-touch) .objectives-panel { top: 64px; right: calc(146px + var(--sar)); width: min(300px, 58vw); }
+.map-help { font-size: 0.72em; line-height: 1.45; color: #a7b6c3; border-top: 1px solid #a7b6c326; padding-top: 8px; }
+.app:has(.combat-touch) .prompt { bottom: calc(246px + var(--sab)); max-width: min(360px, 55vw); font: 12px/1.3 system-ui, sans-serif; }
+.app:has(.combat-touch) .quickbar { top: auto; bottom: calc(230px + var(--sab)); left: max(16px, var(--sal)); flex-direction: row; max-width: 140px; flex-wrap: wrap; }
+.app:has(.combat-touch) .quickbar button { width: 52px; height: 48px; padding: 3px; font: 10px/1.2 system-ui, sans-serif; }
+.app:has(.combat-touch) .hud-warning:not(.err) { top: 68px; bottom: auto; font: 11px/1.25 system-ui, sans-serif; max-width: 40vw; }
+@media (max-width: 520px) {
+  .combat-touch { --control-scale: clamp(0.9, var(--hud-scale), 1); }
+  .app:has(.combat-touch) .hud-status { width: 158px; }
+  .app:has(.combat-touch) .hud-map { width: 108px; }
+  .app:has(.combat-touch) .hud-top-buttons { top: calc(126px + var(--sat)); right: max(8px, var(--sar)); }
+  .app:has(.combat-touch) .objectives-panel { top: calc(180px + var(--sat)); right: max(8px, var(--sar)); width: min(300px, 86vw); }
+  .app:has(.combat-touch) .prompt { left: 50%; transform: translateX(-50%); bottom: calc(306px + var(--sab)); max-width: 88vw; }
+  .app:has(.combat-touch) .coach { top: 182px; max-height: calc(100dvh - 494px); overflow: auto; width: 88vw; font-size: 11px; }
+  .app:has(.combat-touch) .hint { bottom: calc(310px + var(--sab)); top: auto; width: 90vw; font-size: 11px; }
+  .app:has(.combat-touch) .hud-warning:not(.err) { top: auto; bottom: calc(298px + var(--sab)); max-width: 88vw; }
+}
+@media (max-height: 460px) and (min-width: 521px) {
+  .combat-touch { --control-scale: clamp(0.9, var(--hud-scale), 1); }
+  .app:has(.combat-touch) .hud-status { width: 174px; }
+  .app:has(.combat-touch) .hud-map { width: 108px; }
+  .app:has(.combat-touch) .hud-top-buttons { right: calc(124px + var(--sar)); }
+  .app:has(.combat-touch) .objectives-panel { right: calc(124px + var(--sar)); max-height: 60vh; }
+  .app:has(.combat-touch) .prompt { bottom: 18px; max-width: 33vw; }
+  .app:has(.combat-touch) .coach { left: 195px; top: 66px; width: min(310px, 40vw); max-height: calc(100dvh - 140px); }
+  .app:has(.combat-touch) .hint { top: 68px; width: min(400px, 48vw); font-size: 11px; }
+  .app:has(.combat-touch) .area-banner { top: 32%; max-width: 44vw; }
+  .app:has(.combat-touch) .area-banner b { font-size: 1rem; }
+  .app:has(.combat-touch) .area-banner span { font-size: 0.7rem; }
+}

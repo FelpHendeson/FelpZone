@@ -12,8 +12,8 @@ type StepId = 'mover' | 'mirar' | 'golpear' | 'esquivar' | 'interagir' | 'ferime
 
 const STEPS: { id: StepId; title: string; how: Record<Device, string> }[] = [
   { id: 'mover', title: 'Mover', how: { keyboard: 'WASD ou setas. Shift corre (gasta fôlego e faz barulho).', gamepad: 'Analógico esquerdo. L3 alterna corrida.', touch: 'Arraste o círculo da esquerda. "Correr" alterna a corrida.' } },
-  { id: 'mirar', title: 'Mirar', how: { keyboard: 'Aponte com o mouse: a marca clara à frente do corpo mostra a mira.', gamepad: 'Analógico direito.', touch: 'Arraste o círculo tracejado; sem ele, você mira para onde anda.' } },
-  { id: 'golpear', title: 'Golpear o saco de treino', how: { keyboard: 'Clique esquerdo (leve) ou direito (pesado). O arco mostra o alcance real; "errou" indica golpe no vazio.', gamepad: 'RT leve, LT pesado.', touch: 'Atacar (leve) e Pesado.' } },
+  { id: 'mirar', title: 'Mirar', how: { keyboard: 'Aponte com o mouse: a marca clara à frente do corpo mostra a mira.', gamepad: 'Analógico direito.', touch: 'Arraste o botão Atacar: o setor azul mostra a direção e o alcance real. Pesado permite mirar sem atacar até soltar.' } },
+  { id: 'golpear', title: 'Golpear o saco de treino', how: { keyboard: 'Clique esquerdo (leve) ou direito (pesado). O arco mostra o alcance real; "errou" indica golpe no vazio.', gamepad: 'RT leve, LT pesado.', touch: 'Toque em Atacar para um golpe; segure para repetir, arrastando para mirar. Pesado e Habilidade usam ao soltar; arraste até × para cancelar.' } },
   { id: 'esquivar', title: 'Esquivar', how: { keyboard: 'Espaço. No meio do movimento você fica intocável por um instante — paredes continuam sólidas.', gamepad: 'B / Círculo.', touch: 'Esquiva.' } },
   { id: 'interagir', title: 'Interagir', how: { keyboard: 'Aproxime-se até o aviso dourado e aperte E.', gamepad: 'Botão A / Cruz.', touch: 'Toque no aviso dourado ou em Interagir.' } },
   { id: 'ferimentos', title: 'Ferimentos e fuga', how: {
@@ -58,7 +58,7 @@ export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: 
     start.current ??= { x: p.x, y: p.y, fx: p.fx, fy: p.fy };
     const s0 = start.current;
     if (Math.hypot(p.x - s0.x, p.y - s0.y) > 64) mark('mover');
-    if (Math.abs(p.fx - s0.fx) + Math.abs(p.fy - s0.fy) > 0.6 && runtime.input.mouseAim !== null || runtime.input.touch.aiming) mark('mirar');
+    if ((Math.abs(p.fx - s0.fx) + Math.abs(p.fy - s0.fy) > 0.6 && runtime.input.mouseAim !== null) || (runtime.input.touch.aiming && runtime.input.touch.manualAim)) mark('mirar');
     for (const e of view.recentEvents) {
       if (e.type === 'hit' && e.data?.['target'] === 'dummy') mark('golpear');
       if (e.type === 'dodge' && e.actorId === 'player') mark('esquivar');

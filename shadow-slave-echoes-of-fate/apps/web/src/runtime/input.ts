@@ -1,4 +1,4 @@
-import { buttonBit, clampUnit, emptyInput, normalize, type ActionButton, type InputFrame } from '@eof/engine';
+import { COMBAT, buttonBit, clampUnit, emptyInput, normalize, type ActionButton, type InputFrame } from '@eof/engine';
 
 /** Ações de UI que não vão para o motor (InputAdapter da doc 23). */
 export type UiAction = 'pause' | 'inventory' | 'map' | 'spell';
@@ -19,6 +19,8 @@ export const DEFAULT_BINDINGS: Binding = {
 export interface TouchState {
   moveX: number; moveY: number;
   aimX: number; aimY: number; aiming: boolean;
+  aimAction: 'attackLight' | 'attackHeavy' | 'skill1' | null;
+  aimCancelled: boolean; manualAim: boolean; aimCommit: boolean;
   held: Set<ActionButton>;
   pressedQueue: ActionButton[];
   sprintToggle: boolean;
@@ -68,7 +70,8 @@ export class InputAdapter {
   onGamepadLost: (() => void) | null = null;
   onUi: ((a: UiAction) => void) | null = null;
   enabled = true;
-  readonly touch: TouchState = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, aiming: false, held: new Set(), pressedQueue: [], sprintToggle: false };
+  private nextTouchAttackTick = 0;
+  readonly touch: TouchState = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, aiming: false, aimAction: null, aimCancelled: false, manualAim: false, aimCommit: false, held: new Set(), pressedQueue: [], sprintToggle: false };
 
   constructor(public settings: InputSettings) {}
 
@@ -135,6 +138,9 @@ export class InputAdapter {
     this.touch.held.clear();
     this.touch.pressedQueue.length = 0;
     this.touch.moveX = 0; this.touch.moveY = 0; this.touch.aiming = false;
+    this.touch.aimX = 0; this.touch.aimY = 0; this.touch.aimAction = null;
+    this.touch.aimCancelled = false; this.touch.manualAim = false; this.touch.aimCommit = false;
+    this.touch.sprintToggle = false; this.nextTouchAttackTick = 0;
     this.lastHeldMask = 0;
   }
 
@@ -194,20 +200,28 @@ export class InputAdapter {
 
     // touch
     const t = this.touch;
-    if (t.moveX !== 0 || t.moveY !== 0 || t.held.size > 0 || t.pressedQueue.length > 0) this.lastDevice = 'touch';
+    if (t.moveX !== 0 || t.moveY !== 0 || t.aiming || t.aimCommit || t.held.size > 0 || t.pressedQueue.length > 0) this.lastDevice = 'touch';
     if (t.moveX !== 0 || t.moveY !== 0) { kx = t.moveX; ky = t.moveY; }
     for (const a of t.held) held |= buttonBit(a);
     for (const a of t.pressedQueue) pressed |= buttonBit(a);
+    // Repetition belongs to the adapter, at the weapon cadence; damage stays in the engine.
+    // Deliberately no per-tick spam while the weapon is recovering or stamina is empty.
+    if (t.pressedQueue.includes('attackLight')) this.nextTouchAttackTick = tick + COMBAT.light.windup + COMBAT.light.active + COMBAT.light.recovery;
+    else if (t.held.has('attackLight') && !t.aimCancelled && tick >= this.nextTouchAttackTick) {
+      pressed |= buttonBit('attackLight');
+      this.nextTouchAttackTick = tick + COMBAT.light.windup + COMBAT.light.active + COMBAT.light.recovery;
+    }
     t.pressedQueue.length = 0;
     if (t.sprintToggle && (t.moveX !== 0 || t.moveY !== 0)) held |= buttonBit('sprint');
-    if (t.aiming && (t.aimX !== 0 || t.aimY !== 0)) { ax = t.aimX; ay = t.aimY; }
+    const touchAim = t.aiming || t.aimCommit;
+    if (touchAim && (t.aimX !== 0 || t.aimY !== 0)) { ax = t.aimX; ay = t.aimY; }
 
     const mv = clampUnit(kx, ky);
     f.moveX = mv.x; f.moveY = mv.y;
 
     // mira assistida opcional: cone limitado, só alvos visíveis na PlayerView (COM-05)
     const wantsAttack = (pressed & (buttonBit('attackLight') | buttonBit('attackHeavy'))) !== 0;
-    if (this.settings.aimAssist && player && wantsAttack && this.lastDevice !== 'keyboard') {
+    if (this.settings.aimAssist && player && wantsAttack && this.lastDevice !== 'keyboard' && !(touchAim && t.manualAim)) {
       const base = ax !== 0 || ay !== 0 ? normalize(ax, ay) : (mv.x !== 0 || mv.y !== 0 ? normalize(mv.x, mv.y) : { x: player.fx, y: player.fy });
       let best: { x: number; y: number } | null = null;
       let bestD = 130;
@@ -225,6 +239,7 @@ export class InputAdapter {
     f.pressed = pressed;
     f.released = this.lastHeldMask & ~held;
     this.lastHeldMask = held;
+    t.aimCommit = false;
     return f;
   }
 }

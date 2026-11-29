@@ -4,6 +4,8 @@
 
 Esta fase responde ao [playtest do Work](25-playtest-work-f4-1.md). A F5 **não** foi iniciada e nada foi mesclado no `main` nem publicado em produção. Todo texto, arte e cena novos são originais, sem conteúdo da novel.
 
+> Registro histórico da entrega do Claude. Posteriormente, o proprietário rejeitou o esquema de controles mobile e autorizou revisão e integração direta na main. A revisão v0.4.2, seus testes e a substituição do layout de três dedos estão em [27-revisao-hud-mobile.md](27-revisao-hud-mobile.md).
+
 ## Commits
 | Commit | Conteúdo |
 |---|---|

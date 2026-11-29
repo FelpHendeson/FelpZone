@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createCharacter, enterNightmare, interact, readState, talk, closeModal } from './ui-bot';
 
-const OUT = '../../docs/evidencias/f4-1';
+const OUT = './test-results/f41-regression';
 
 async function touchOn(page: Page) {
   await page.getByRole('button', { name: 'Configurações' }).click();
@@ -40,7 +40,7 @@ async function noTouchOverlap(page: Page) {
   expect(overlaps).toEqual([]);
 }
 
-test('multitouch simultâneo: mover + mirar + atacar com três dedos (eventos de toque reais via CDP)', async ({ page }, info) => {
+test('multitouch simultâneo: mover + ataque analógico com dois dedos (eventos de toque via CDP)', async ({ page }, info) => {
   test.skip(!info.project.name.startsWith('mobile'), 'requer viewport com toque');
   await page.goto('/?debug=1');
   await touchOn(page);
@@ -51,22 +51,20 @@ test('multitouch simultâneo: mover + mirar + atacar com três dedos (eventos de
   await noTouchOverlap(page);
   const cdp = await page.context().newCDPSession(page);
   const move = await center(page, '.stick-move');
-  const aim = await center(page, '.stick-aim');
-  const atk = await center(page, '.touch-attack button');
+  const atk = await center(page, '.basic-attack');
   const s0 = await readState(page);
   const p0 = s0.entities['player']!;
   const st0 = p0.stamina;
   const pts = (m: number, a: number) => [
     { x: move.x + m, y: move.y, id: 1, radiusX: 8, radiusY: 8, force: 1 },
-    { x: aim.x, y: aim.y - a, id: 2, radiusX: 8, radiusY: 8, force: 1 },
+    { x: atk.x, y: atk.y - a, id: 2, radiusX: 8, radiusY: 8, force: 1 },
   ];
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(0, 0) });
-  for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(i * 9, i * 8) }); await page.waitForTimeout(30); }
-  // terceiro dedo toca Atacar enquanto os dois analógicos seguem pressionados
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [...pts(54, 48), { x: atk.x, y: atk.y, id: 3, radiusX: 8, radiusY: 8, force: 1 }] });
-  await page.waitForTimeout(120);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: pts(54, 48) });
-  await page.waitForTimeout(500);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pts(0, 0)[0]!] });
+  for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pts(i * 9, 0)[0]!] }); await page.waitForTimeout(30); }
+  await page.waitForTimeout(300);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(54, 0) });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(54, 38) });
+  await page.waitForTimeout(1000);
   const mid = await readState(page);
   const p1 = mid.entities['player']!;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

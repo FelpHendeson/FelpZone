@@ -1,6 +1,6 @@
 # Shadow Slave: Echoes of Fate
 
-Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado (v0.4), aguardando revisão criativa — ver [relatório](docs/24-relatorio-mvp.md). Título e design provisórios.
+Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado; v0.4.2 integra a consolidação F4.1 e o novo HUD mobile com ataque analógico — ver [revisão e validação](docs/27-revisao-hud-mobile.md). F5 aguarda revisão criativa. Título e design provisórios.
 
 ## Objetivo
 Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP termina ao retornar do Primeiro Pesadelo como Adormecido. O mundo não escala ao jogador e NPCs têm agência.
@@ -35,6 +35,7 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [24 — Relatório de entrega do MVP (F1A–F4)](docs/24-relatorio-mvp.md)
 - [25 — Playtest independente no Work e prioridades F4.1](docs/25-playtest-work-f4-1.md)
 - [26 — Relatório F4.1: consolidação da experiência jogável](docs/26-relatorio-f4-1.md)
+- [27 — Revisão do Claude e novo HUD mobile v0.4.2](docs/27-revisao-hud-mobile.md)
 
 ## Desenvolvimento
 Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional.

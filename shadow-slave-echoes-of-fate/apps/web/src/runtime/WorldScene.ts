@@ -58,7 +58,8 @@ export class WorldScene extends Phaser.Scene {
   private layoutCamera(): void {
     const w = this.scale.width;
     const h = this.scale.height;
-    const zoom = Phaser.Math.Clamp(Math.min(w / 560, h / 360), 0.85, 3);
+    // Portrait is a cropped playing field, not a miniature of the entire desktop map.
+    const zoom = w < h ? Phaser.Math.Clamp(w / 260, 1.1, 2.2) : Phaser.Math.Clamp(Math.min(w / 560, h / 360), 0.85, 3);
     this.cameras.main.setZoom(zoom);
     this.applyBounds();
     this.drawVignette();
@@ -236,7 +237,12 @@ export class WorldScene extends Phaser.Scene {
     this.syncObjects(v);
     this.syncActors(v, delta);
     this.handleEvents(v);
-    if (this.combatFx) drawCombatOverlay(this.combatFx, this.interp(v.player, this.rt.loop.alpha));
+    if (this.combatFx) {
+      const t = this.rt.input.touch;
+      const preview = t.aimAction && t.aimAction !== 'skill1'
+        ? { x: t.aimX, y: t.aimY, heavy: t.aimAction === 'attackHeavy', cancelled: t.aimCancelled } : undefined;
+      drawCombatOverlay(this.combatFx, this.interp(v.player, this.rt.loop.alpha), preview);
+    }
     if (this.lighting) {
       const night = v.phase === 'nightmare';
       const m = v.scenarioMinute ?? 0;

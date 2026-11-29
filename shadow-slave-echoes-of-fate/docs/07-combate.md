@@ -12,6 +12,8 @@ COM-06: colisão autoritativa na engine (círculos/AABB, hitbox orientada), Phas
 ## Parâmetros provisórios
 Leve 180/100/260ms, stamina 12, alcance 48u, arco 100°; pesado 400/140/500ms, custo 25, alcance 58u; esquiva 220ms, i-frames 100ms centrais, custo 20, distância 64u; bloqueio arco 110°; regen 15/s após 700ms; mover 110u/s, sprint 165u/s. Converter tempos a ticks com arredondamento documentado; calibrar. Primeiro Pesadelo usa arma improvisada; combate não é única solução.
 ## Input/aceite
+F4.2 mobile: movimento + ataque analógico com dois polegares. Toque inicia básico, segurar repete na soma dos ticks da arma; arrastar mira. Pesado confirma ao soltar e pode cancelar por ×. A adaptação ocorre no InputAdapter, sem alterar custos/hitboxes/tempos da engine. Setor de preview usa estes mesmos parâmetros; detalhes em [UI/UX](15-ui-ux.md).
+
 Teclado/mouse, touch multitouch, gamepad convergem a Move/Aim/Attack/Dodge/Block/Skill/Interact. Pausa congela IA, timers e projéteis. Contato fora de alcance não causa dano; uma instância não repete hit; esquiva não atravessa parede; bloqueio traseiro falha; loot único; replay por tick; lógica igual a 30/60 FPS render; touch completa combate e fuga. Ver [balanceamento](17-balanceamento.md) e [cross-platform](23-cross-platform.md).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

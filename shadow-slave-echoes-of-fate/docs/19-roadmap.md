@@ -10,6 +10,8 @@
 | F2 | criação, sintomas, seis mapas, HUD | PC/mobile jogáveis |
 | F3 | Vigília Partida, NPCs, combate | três rotas, fuga, morte |
 | F4 | avaliação, Aspecto, Feitiço, PWA e saves | MVP/offline/portabilidade |
+| F4.1 | checkpoints, tutorial, orientação, atmosfera, Feitiço | regressão; relatório 26 |
+| F4.2 | revisão do HUD: ataque analógico, setor real e ações em arco | dois polegares, cancelamento e regressão; relatório 27 |
 | F5 | solstício, Bacia, Gateway | Desperto |
 | F6 | coortes/facções/comércio/2º Pesadelo | Ascendente |
 | F7 | 3º Pesadelo/transformação | Transcendente |

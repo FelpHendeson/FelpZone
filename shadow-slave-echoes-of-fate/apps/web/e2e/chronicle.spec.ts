@@ -28,7 +28,7 @@ test('Crônica: morrer após transição restaura o último checkpoint do mesmo 
   await expect(page.getByText('Trajetória encerrada')).toBeVisible();
   // QA-F41-02: minuto de cenário preservado no encerramento
   await expect(page.getByText(/Minuto de cenário: \d+/)).toBeVisible();
-  await page.screenshot({ path: '../../docs/evidencias/f4-1/depois-morte-com-minuto.png' });
+  await page.screenshot({ path: './test-results/f41-regression/morte-com-minuto.png' });
   expect(minuteAtDeath).toBeGreaterThanOrEqual(0);
   await page.getByRole('button', { name: /Voltar ao último checkpoint/ }).click();
   await expect(page.getByText('Trajetória encerrada')).toBeHidden({ timeout: 5000 });
@@ -37,7 +37,7 @@ test('Crônica: morrer após transição restaura o último checkpoint do mesmo 
   expect(s.entities['player']!.action).not.toBe('dead');
   expect(s.character?.name).toBe('Cronista');
   expect(s.entities['player']!.mapId).toBe('cisterna'); // último checkpoint = entrada da cisterna
-  await page.screenshot({ path: '../../docs/evidencias/f4-1/depois-cronica-recuperada.png' });
+  await page.screenshot({ path: './test-results/f41-regression/cronica-recuperada.png' });
   const traj = s.trajectoryId;
   // persistência: recarregar e continuar traz a mesma trajetória viva
   await page.waitForTimeout(800);
