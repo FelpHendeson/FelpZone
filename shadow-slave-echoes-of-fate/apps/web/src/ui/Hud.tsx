@@ -107,7 +107,7 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
         </div>
       )}
       {runtime.saveError && <div className="hud-warning err">Falha ao salvar: {runtime.saveError}. Exporte o save pelo menu.</div>}
-      <div className="fps" aria-hidden>{runtime.fps} fps</div>
+      {settings.diagnostics && <div className="fps" aria-hidden>{runtime.fps} fps · tick {view.tick}</div>}
     </div>
   );
 }

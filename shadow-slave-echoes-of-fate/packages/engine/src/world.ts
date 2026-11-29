@@ -139,12 +139,25 @@ export function findPathLocal(state: GameState, mapId: string, from: Vec, to: Ve
   const g = grid(mapId);
   const sx = clampI(Math.floor(from.x / TILE), 0, g.w - 1);
   const sy = clampI(Math.floor(from.y / TILE), 0, g.h - 1);
-  const gx = clampI(Math.floor(to.x / TILE), 0, g.w - 1);
-  const gy = clampI(Math.floor(to.y / TILE), 0, g.h - 1);
+  let gx = clampI(Math.floor(to.x / TILE), 0, g.w - 1);
+  let gy = clampI(Math.floor(to.y / TILE), 0, g.h - 1);
   const idx = (x: number, y: number) => y * g.w + x;
   const prev = new Int32Array(g.w * g.h).fill(-2);
   const passable = (x: number, y: number) => x >= 0 && y >= 0 && x < g.w && y < g.h && !isSolidTile(state, mapId, x, y)
     && (radius <= 12 || !circleBlocked(state, mapId, x * TILE + TILE / 2, y * TILE + TILE / 2, Math.min(radius, 15)));
+  // alvo sólido (objeto/móvel): mira o vizinho caminhável mais próximo da origem
+  let retargeted = false;
+  if (!passable(gx, gy)) {
+    let best = -1; let bestD = Infinity;
+    for (const [ddx, ddy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as [number, number][]) {
+      const nx = gx + ddx; const ny = gy + ddy;
+      if (!passable(nx, ny)) continue;
+      const d = (nx * TILE + 16 - from.x) ** 2 + (ny * TILE + 16 - from.y) ** 2;
+      if (d < bestD) { bestD = d; best = idx(nx, ny); }
+    }
+    if (best < 0) return null;
+    gx = best % g.w; gy = (best - gx) / g.w; retargeted = true;
+  }
   const queue: number[] = [idx(sx, sy)];
   prev[idx(sx, sy)] = -1;
   const dirs: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -176,7 +189,7 @@ export function findPathLocal(state: GameState, mapId: string, from: Vec, to: Ve
   }
   out.reverse();
   // ponto final exato
-  if (out.length > 0) out[out.length - 1] = { x: to.x, y: to.y };
+  if (out.length > 0 && !retargeted) out[out.length - 1] = { x: to.x, y: to.y };
   return out;
 }
 

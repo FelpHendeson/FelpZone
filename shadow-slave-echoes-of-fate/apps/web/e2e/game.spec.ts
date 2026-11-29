@@ -12,7 +12,7 @@ const probe = (page: Page) => page.evaluate((): RtProbe => {
 });
 
 async function createCharacter(page: Page, name = 'Ravi') {
-  await page.goto('/');
+  await page.goto('/?debug=1');
   await page.getByRole('button', { name: 'Nova trajetória' }).click();
   await page.getByLabel('Nome').fill(name);
   const boxes = page.locator('input[type="checkbox"]');
@@ -43,7 +43,7 @@ async function hudInsideViewport(page: Page) {
 test('menu, criação, sintomas e controles do dispositivo', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?debug=1');
   await page.screenshot({ path: `${SHOTS}/${info.project.name}-01-menu.png` });
   await createCharacter(page);
   await page.waitForTimeout(600);

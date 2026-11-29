@@ -257,6 +257,8 @@ export interface GameState {
   deathCause?: string;
   nextId: number;
   checkpoint?: string;
+  /** identidade da trajetória (personagem): checkpoints/saves só restauram a mesma trajetória */
+  trajectoryId?: string;
 }
 
 // ---------------------------------------------------------------- PlayerView

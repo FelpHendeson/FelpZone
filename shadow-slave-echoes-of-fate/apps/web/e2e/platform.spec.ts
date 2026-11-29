@@ -22,7 +22,7 @@ test('gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / 
     (window as unknown as { __pad: typeof pad }).__pad = pad;
     Object.defineProperty(navigator, 'getGamepads', { value: () => [pad.connected ? pad : null, null, null, null] });
   });
-  await page.goto('/');
+  await page.goto('/?debug=1');
   await quickStart(page, 'Pad');
   await page.waitForTimeout(300);
   const x0 = await page.evaluate(() => (window as unknown as W).__eof.runtime.state.entities['player']!.pos.x);
@@ -52,7 +52,7 @@ test('gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / 
 
 test('offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)', async ({ page, context }, info) => {
   test.skip(info.project.name === 'mobile-paisagem-844', 'um cenário mobile basta');
-  await page.goto('/');
+  await page.goto('/?debug=1');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -79,7 +79,7 @@ test('export no "PC" e import no "celular" preservam o estado (XP-06 / QA-22)', 
   test.skip(info.project.name !== 'desktop-1440', 'executa o par PC→mobile uma vez');
   const pc = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const p1 = await pc.newPage();
-  await p1.goto('/');
+  await p1.goto('/?debug=1');
   await quickStart(p1, 'Portavel');
   await p1.waitForTimeout(800);
   await p1.getByRole('button', { name: 'Pausar' }).click();
@@ -92,7 +92,7 @@ test('export no "PC" e import no "celular" preservam o estado (XP-06 / QA-22)', 
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const p2 = await mobile.newPage();
-  await p2.goto('/');
+  await p2.goto('/?debug=1');
   p2.once('dialog', (d) => d.accept());
   await p2.locator('input[type="file"]').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(json)) });
   await p2.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
@@ -103,7 +103,7 @@ test('export no "PC" e import no "celular" preservam o estado (XP-06 / QA-22)', 
 
   // arquivo adulterado é rejeitado com caminho
   const bad = { ...json, state: { ...json.state, tick: json.state.tick + 1 } };
-  await p2.goto('/');
+  await p2.goto('/?debug=1');
   await p2.locator('input[type="file"]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bad)) });
   await expect(p2.getByText(/Arquivo rejeitado: \$\.hash/)).toBeVisible();
   await mobile.close();

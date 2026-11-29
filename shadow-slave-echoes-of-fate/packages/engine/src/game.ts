@@ -32,7 +32,7 @@ function makeEntity(partial: Partial<Entity> & Pick<Entity, 'id' | 'kind' | 'nam
   };
 }
 
-export interface GameConfig { seed?: number | string }
+export interface GameConfig { seed?: number | string; trajectoryId?: string }
 
 /** createGame(config, seed) — estado inicial na fase de criação (GDD-01: criação seedada). */
 export function createGame(config: GameConfig = {}): GameState {
@@ -60,6 +60,7 @@ export function createGame(config: GameConfig = {}): GameState {
     chronicle: [],
     stats: emptyStats(),
     nextId: 0,
+    trajectoryId: config.trajectoryId ?? `t-${seed.toString(36)}`,
   };
   for (const o of vigilia.objects) {
     state.objects[o.id] = { id: o.id, kind: o.kind, mapId: o.map, x: o.x, y: o.y, used: 0, ...(o.stock !== undefined ? { stock: o.stock } : {}), ...(o.kind === 'brazier' ? { lit: false } : {}), ...(o.kind === 'grate' || o.kind === 'gate' ? { open: false } : {}) };
@@ -337,6 +338,8 @@ function onPlayerDeath(state: GameState): void {
   state.flags['playerDead'] = true;
   const ev = [...state.chronicle].reverse().find((e) => e.type === 'death' && e.actorId === 'player');
   state.deathCause = String(ev?.data?.['cause'] ?? 'ferimentos');
+  // QA-F41-02: minuto terminal preservado no resultado (o relógio não volta a correr após o fim)
+  if (state.flags['terminalMinute'] === undefined) state.flags['terminalMinute'] = Math.floor(Number(state.flags['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS);
   state.phase = 'ended';
   state.modal = undefined;
   emit(state, 'trajectoryEnded', 'player', { cause: state.deathCause, mode: state.mode }, true);
@@ -492,7 +495,8 @@ export function getPlayerView(state: GameState): PlayerView {
     inventory: state.inventory.map((s) => ({ itemId: s.itemId, name: itemById[s.itemId]?.name ?? s.itemId, qty: s.qty, usable: itemById[s.itemId]?.usable ?? false })),
     memories: state.memories.map((m) => ({ id: m.id, name: catalog.memories.find((x) => x.id === m.memoryId)?.name ?? m.memoryId, state: m.state })),
     knowledge: state.knowledge.filter((k) => clueById[k]).map((k) => ({ id: k, title: clueById[k]!.title, text: clueById[k]!.text })),
-    scenarioMinute: state.phase === 'nightmare' ? Math.floor(Number(state.flags['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS) : null,
+    scenarioMinute: state.phase === 'nightmare' ? Math.floor(Number(state.flags['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS)
+      : state.phase === 'ended' && typeof state.flags['terminalMinute'] === 'number' ? state.flags['terminalMinute'] as number : null,
     objectives: OBJECTIVES(state),
     soulRank,
     explored: state.explored[mapId] ?? '',
@@ -539,6 +543,8 @@ export function serialize(state: GameState): string {
 export function load(snapshot: string): GameState {
   const s = JSON.parse(snapshot) as GameState;
   if (s.schemaVersion !== SCHEMA_VERSION) throw new Error(`schemaVersion ${String(s.schemaVersion)} não suportada`);
+  // saves v0.4 sem identidade: derivação estável (seed + nome), sem alterar outros campos
+  if (!s.trajectoryId) s.trajectoryId = `legacy-${s.seed.toString(36)}-${hashValue(s.character?.name ?? '')}`;
   return s;
 }
 

@@ -37,6 +37,7 @@ export function SettingsPanel({ settings, setSettings, onBack }: { settings: Set
           </select>
         </label>
         <label className="check"><input data-nav type="checkbox" checked={settings.reducedMotion} onChange={(e) => set('reducedMotion', e.target.checked)} /> Reduzir movimento (sem tremor/flash)</label>
+        <label className="check"><input data-nav type="checkbox" checked={settings.diagnostics} onChange={(e) => set('diagnostics', e.target.checked)} /> Diagnóstico (FPS e ferramentas de depuração)</label>
         <label>Tamanho do texto <input data-nav type="range" min={0.85} max={1.5} step={0.05} value={settings.textScale} onChange={(e) => set('textScale', Number(e.target.value))} /></label>
         <label>Escala do HUD/toque <input data-nav type="range" min={0.8} max={1.4} step={0.05} value={settings.hudScale} onChange={(e) => set('hudScale', Number(e.target.value))} /></label>
       </fieldset>

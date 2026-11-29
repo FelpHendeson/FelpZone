@@ -9,6 +9,8 @@ export interface Settings {
   hudScale: number;
   leftHanded: boolean;
   touchControls: 'auto' | 'on' | 'off';
+  /** Diagnóstico: contador de FPS e handle de depuração (window.__eof). Desligado por padrão. */
+  diagnostics: boolean;
   volume: { master: number; sfx: number; ambient: number; muted: boolean };
   bindings: Binding;
 }
@@ -25,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hudScale: 1,
   leftHanded: false,
   touchControls: 'auto',
+  diagnostics: false,
   volume: { master: 0.7, sfx: 0.8, ambient: 0.5, muted: false },
   bindings: DEFAULT_BINDINGS,
 };

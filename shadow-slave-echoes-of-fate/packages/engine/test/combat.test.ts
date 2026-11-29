@@ -186,10 +186,12 @@ describe('morte, relógio e PlayerView (QA-02 / QA-08 / QA-15)', () => {
   it('sem resolução, o desabamento final encerra a prova', () => {
     const s = newNightmare(10);
     const p = s.entities['player']!;
-    // personagem escondido(a), hidratado(a), aguarda o fim
+    // isola o relógio: criatura fora do mapa (testado em outros casos); personagem hidratado(a) aguarda o fim
+    const c = s.entities['creature']!; c.mapId = '__fora'; delete c.ai;
     for (let m = 0; m < 31 && s.phase === 'nightmare'; m++) { s.needs.thirst = 0; idle(s, 1800); if (p.hp < 50) p.hp = p.hpMax; }
     expect(s.phase).toBe('ended');
     expect(s.flags['collapse']).toBe(true);
+    expect(s.deathCause).toMatch(/desabou/);
   });
 
   it('PlayerView não expõe segredos nem entidades fora da percepção', () => {

@@ -33,8 +33,11 @@ function openDb(): Promise<IDBDatabase> {
 const keyOf = (profile: string, slot: Slot, backup = false) => `${profile}:${slot}${backup ? ':bak' : ''}`;
 
 export async function writeSave(profile: string, slot: Slot, state: GameState, label: string): Promise<void> {
+  // Snapshot síncrono ANTES de qualquer await: o jogo continua mutando o estado enquanto o
+  // IndexedDB abre/clona. Sem isso o hash não bate com o conteúdo gravado (causa do QA-F41-01).
+  const snapshot = JSON.parse(JSON.stringify(state)) as GameState;
+  const envelope = makeEnvelope(snapshot, profile, label);
   const db = await openDb();
-  const envelope = makeEnvelope(state, profile, label);
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
@@ -71,7 +74,7 @@ export async function latestSave(profile: string): Promise<{ slot: Slot; envelop
   let best: { slot: Slot; envelope: SaveEnvelope; fromBackup: boolean } | null = null;
   for (const slot of ['manual', 'auto', 'checkpoint'] as Slot[]) {
     const r = await readSave(profile, slot).catch(() => null);
-    if (r && (!best || r.envelope.savedAt > best.envelope.savedAt)) best = { slot, ...r };
+    if (r && r.envelope.state.phase !== 'ended' && (!best || r.envelope.savedAt > best.envelope.savedAt)) best = { slot, ...r };
   }
   return best;
 }

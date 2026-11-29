@@ -1,9 +1,9 @@
 import {
-  createGame, dispatch, FixedLoop, getPlayerView, step, type Command, type CommandResult, type GameState, type PlayerView,
+  createGame, dispatch, FixedLoop, getPlayerView, load, step, type Command, type CommandResult, type GameState, type PlayerView,
 } from '@eof/engine';
 import { InputAdapter } from './input';
 import { AudioBus } from './audio';
-import { writeSave, type Slot } from './storage';
+import { readSave, writeSave, type Slot } from './storage';
 import type { Settings } from './settings';
 
 export type PauseReason = 'menu' | 'blur' | 'hidden' | 'gamepad' | 'contextlost' | 'sheet' | null;
@@ -31,6 +31,8 @@ export class GameRuntime {
   private lastPhase = '';
   private lastAutosaveTick = 0;
   private seenEvents = new Set<string>();
+  /** cursor sobre o eventLog autoritativo do motor (ids ev<n> crescentes) */
+  private eventCursor = 0;
   private detach: (() => void) | null = null;
   profile = 'perfil-1';
   saveError: string | null = null;
@@ -45,6 +47,7 @@ export class GameRuntime {
     this.audio = new AudioBus(settings.volume);
     this.view = getPlayerView(this.state);
     this.lastPhase = this.state.phase;
+    this.eventCursor = this.state.nextId;
   }
 
   attach(): void {
@@ -149,8 +152,10 @@ export class GameRuntime {
       if (this.seenEvents.has(e.id)) continue;
       this.seenEvents.add(e.id);
       this.audio.onEvent(e);
-      if (e.type === 'checkpoint' && this.state.mode === 'cronica') { void this.save('checkpoint'); this.onCheckpoint?.(); }
     }
+    // Eventos de sistema (checkpoint) vêm do log autoritativo, não da PlayerView filtrada:
+    // a view só expõe eventos perceptíveis e nunca incluía 'checkpoint' (causa do QA-F41-01).
+    this.processSystemEvents();
     if (this.seenEvents.size > 500) this.seenEvents = new Set([...this.seenEvents].slice(-200));
     const modalKey = this.state.modal ? `${this.state.modal.title}|${this.state.modal.lines.join('|')}` : '';
     const phaseChanged = this.state.phase !== this.lastPhase;
@@ -163,6 +168,32 @@ export class GameRuntime {
     if (this.state.tick - this.lastAutosaveTick >= 1800) { this.lastAutosaveTick = this.state.tick; void this.save('auto'); }
     this.emit(force || modalKey !== this.lastModalKey || phaseChanged);
     this.lastModalKey = modalKey;
+  }
+
+  private processSystemEvents(): void {
+    let max = this.eventCursor;
+    for (const e of this.state.eventLog) {
+      const n = Number(e.id.slice(2));
+      if (!(n > this.eventCursor)) continue;
+      if (n > max) max = n;
+      if (e.type === 'checkpoint' && this.state.mode === 'cronica' && this.state.phase === 'nightmare') {
+        void this.save('checkpoint').then((ok) => { if (ok) this.onCheckpoint?.(); });
+      }
+    }
+    this.eventCursor = max;
+  }
+
+  /** Restaura o último checkpoint da MESMA trajetória. */
+  async restoreCheckpoint(): Promise<{ ok: true } | { ok: false; reason: string }> {
+    const s = await readSave(this.profile, 'checkpoint').catch(() => null);
+    if (!s) return { ok: false, reason: 'Nenhum checkpoint disponível.' };
+    const st = load(JSON.stringify(s.envelope.state));
+    if (st.trajectoryId !== this.state.trajectoryId) return { ok: false, reason: 'O checkpoint salvo pertence a outra trajetória.' };
+    if (st.phase !== 'nightmare' || st.entities['player']?.action === 'dead') return { ok: false, reason: 'Checkpoint inválido para retomada.' };
+    this.replaceState(st);
+    this.resume();
+    void this.save('auto');
+    return { ok: true };
   }
 
   async save(slot: Slot): Promise<boolean> {
@@ -182,6 +213,7 @@ export class GameRuntime {
   replaceState(s: GameState): void {
     this.state = s;
     this.seenEvents = new Set(s.eventLog.map((e) => e.id));
+    this.eventCursor = s.nextId;
     this.lastPhase = s.phase;
     this.lastAutosaveTick = s.tick;
     this.prevPositions.clear();

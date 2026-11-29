@@ -9,6 +9,6 @@ export { ReplayRecorder, replay, type ReplayLog } from './replay';
 export { makeEnvelope, validateEnvelope, migrate, MAX_IMPORT_BYTES, SAVE_FORMAT, type SaveEnvelope, type SaveIssue } from './save';
 export { P as COMBAT, CREATURE, computeDamage } from './combat';
 export { LIGHT_RADIUS } from './ai';
-export { grid, tileAt, isSolidTile, circleBlocked, moveCircle, lineOfSight, findPathLocal, mapRoute, spawnPoint } from './world';
+export { grid, tileAt, isSolidTile, circleBlocked, moveCircle, lineOfSight, findPathLocal, mapRoute, spawnPoint, exitCenter } from './world';
 export { affinityScores, computeEvaluation, ASPECT_RANK_DIST } from './evaluation';
 export { FINAL_COLLAPSE_MINUTE } from './scenario';

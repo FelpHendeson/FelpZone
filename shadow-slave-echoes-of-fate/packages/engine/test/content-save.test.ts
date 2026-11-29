@@ -75,3 +75,36 @@ describe('saves portáveis (TDD-03 / QA-13 / QA-22)', () => {
     expect(s.phase).toBe('symptoms');
   });
 });
+
+describe('F4.1 — trajetória e minuto terminal (QA-F41-01/02)', () => {
+  it('morte preserva o minuto terminal e o relógio não volta a correr', async () => {
+    const { idle } = await import('./bot');
+    const { getPlayerView } = await import('../src/index');
+    const s = newNightmare(31);
+    idle(s, 1800 * 3 + 30);
+    const p = s.entities['player']!;
+    p.hp = 0.5;
+    p.wounds.push({ severity: 'grave', bleedPerSec: 2, treated: false });
+    idle(s, 120);
+    expect(s.phase).toBe('ended');
+    expect(s.flags['terminalMinute']).toBe(3);
+    expect(getPlayerView(s).scenarioMinute).toBe(3);
+    const ticks = s.flags['scenarioTicks'];
+    idle(s, 600);
+    expect(s.flags['scenarioTicks']).toBe(ticks);
+  });
+
+  it('save v0.4 sem trajectoryId recebe identidade estável no load', async () => {
+    const { load, serialize } = await import('../src/index');
+    const s = newNightmare(32);
+    delete s.trajectoryId;
+    const a = load(serialize(s));
+    const b = load(serialize(s));
+    expect(a.trajectoryId).toMatch(/^legacy-/);
+    expect(a.trajectoryId).toBe(b.trajectoryId);
+    const other = newNightmare(32);
+    other.character!.name = 'Outra';
+    delete other.trajectoryId;
+    expect(load(serialize(other)).trajectoryId).not.toBe(a.trajectoryId);
+  });
+});

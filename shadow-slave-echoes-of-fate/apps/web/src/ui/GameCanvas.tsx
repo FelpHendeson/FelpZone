@@ -2,6 +2,11 @@ import { useEffect, useRef } from 'react';
 import Phaser from 'phaser';
 import { WorldScene } from '../runtime/WorldScene';
 import type { GameRuntime } from '../runtime/GameRuntime';
+import { exitCenter, findPathLocal, mapRoute } from '@eof/engine';
+
+export function debugEnabled(runtime: GameRuntime): boolean {
+  return new URLSearchParams(window.location.search).has('debug') || runtime.settings.diagnostics;
+}
 
 /** Phaser renderiza o mundo; WebGL com fallback Canvas, DPR limitado a 2 (doc 23). */
 export function GameCanvas({ runtime, quality }: { runtime: GameRuntime; quality: 'low' | 'high' }) {
@@ -25,8 +30,11 @@ export function GameCanvas({ runtime, quality }: { runtime: GameRuntime; quality
       scene: [],
     } as Phaser.Types.Core.GameConfig);
     game.scene.add('world', WorldScene, true, { runtime });
-    (window as unknown as { __eof?: unknown }).__eof = { runtime, game };
-    return () => { game.destroy(true); };
+    // Handle de diagnóstico: somente com ?debug=1 ou "Diagnóstico" ligado em Configurações.
+    // Expõe leitura de estado e pathfinding para QA/E2E; jogo single-player sem servidor.
+    const w = window as unknown as { __eof?: unknown };
+    if (debugEnabled(runtime)) w.__eof = { runtime, game, debug: { findPathLocal, mapRoute, exitCenter } };
+    return () => { game.destroy(true); if (w.__eof) delete w.__eof; };
   }, [runtime, quality]);
   return <div className="game-canvas" ref={host} aria-label="Mundo do jogo" />;
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createGame, load, type CharacterCreation, type PlayerView } from '@eof/engine';
 import { GameRuntime } from '../runtime/GameRuntime';
 import { loadSettings, saveSettings, type Settings } from '../runtime/settings';
-import { latestSave, readImportFile, readSave, requestPersistence } from '../runtime/storage';
+import { latestSave, readImportFile, requestPersistence } from '../runtime/storage';
 import { onPwa, registerPwa, type PwaStatus } from '../runtime/pwa';
 import { GameCanvas } from './GameCanvas';
 import { Hud } from './Hud';
@@ -80,7 +80,8 @@ export function App() {
 
   const newGame = () => setScreen('creation');
   const onCreate = (c: CharacterCreation, seed: number) => {
-    const rt = new GameRuntime(createGame({ seed }), settings);
+    const trajectoryId = `t-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+    const rt = new GameRuntime(createGame({ seed, trajectoryId }), settings);
     const r = rt.command({ type: 'createCharacter', payload: c });
     if (!r.ok) { setNotice(r.reason ?? 'criação inválida'); return; }
     start(rt);
@@ -117,10 +118,9 @@ export function App() {
 
   const loadCheckpoint = async () => {
     if (!runtime) return;
-    const s = await readSave(runtime.profile, 'checkpoint');
-    if (!s) { setNotice('Nenhum checkpoint disponível.'); return; }
-    runtime.replaceState(load(JSON.stringify(s.envelope.state)));
-    runtime.resume();
+    const r = await runtime.restoreCheckpoint();
+    if (!r.ok) setNotice(r.reason);
+    else setNotice('Checkpoint restaurado.');
   };
 
   useMenuNav(rootRef, screen !== 'game' || paused || sheet || !!view?.modal || view?.phase === 'evaluation' || view?.phase === 'ended');
