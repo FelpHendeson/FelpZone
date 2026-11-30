@@ -27,9 +27,9 @@ Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), de
 ## Estado atual (29/11/2026)
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.4.4** (F4.4, Campo de testes), código e testes concluídos para a `main` |
-| Versão publicada | **v0.4.3** em https://echoes-of-fate-game.vercel.app (verificado por `/version.json`: `0.4.3+d99166b`; ver [relatório 28 § Publicação](28-relatorio-f4-3-habilidades.md#publicação)) |
-| Etapa | F4.4 validada; publicação em acompanhamento. Revisão criativa pendente. O campo torna a barreira testável sem iniciar F5 |
+| Versão implementada | **v0.4.4** (F4.4, Campo de testes) na `main`, commit de implementação `6be7c57` |
+| Versão publicada | **v0.4.4** em https://echoes-of-fate-game.vercel.app, confirmada por `/version.json` (`0.4.4+6be7c57.2026-11-30`, data UTC do build) e inspeção do Campo na build publicada; ver [relatório 29](29-campo-testes.md#publicação) |
+| Etapa | **F4.4 concluída e publicada**. Aguardando revisão criativa do proprietário. O campo torna a barreira testável sem iniciar F5 |
 | Concluído | F1A–F4 (MVP), F4.1 (consolidação), F4.2 (HUD mobile de dois polegares), F4.3 (habilidades Rank 1 com efeito real), F4.4 (Campo de testes isolado) |
 | Incompleto / não validado | aparelhos físicos Android/iOS, Safari real, gamepad físico, playtest humano contínuo e por toque do MVP inteiro; habilidades de Rank ≥ 2; Aspectos de Rank 1 no catálogo (Herdeiro do Vazio, Rank 6, é raríssimo) |
 | Próxima etapa | revisão criativa do proprietário sobre F4.1–F4.4 (tom, arte, controles e regras das habilidades), usando o Campo de testes → só então F5 |

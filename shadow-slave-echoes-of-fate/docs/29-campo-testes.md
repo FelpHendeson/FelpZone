@@ -50,7 +50,12 @@ Chromium, build de produção local. Capturas mobile são emulação, não apare
 
 ## Publicação
 
-Código, testes, documentação e capturas preparados para envio direto à main. Deploy automático existente da Vercel; confirmação de produção pendente nesta revisão do relatório. Não houve mudança na infraestrutura.
+- Implementação, testes, documentação e capturas enviados diretamente à main no commit **`6be7c57`**. Deploy automático existente da Vercel, sem mudança de infraestrutura.
+- Deploy `dpl_F69RT7AZP9ER7oaG6U2pU8dLJUDq` confirmado **READY**, target production, repo FelpHendeson/FelpZone, branch main e SHA `6be7c57b62d16e34d642787797eea7ca64efdd98`, com alias `echoes-of-fate-game.vercel.app`.
+- Endpoint público `/version.json` respondeu HTTP 200 com build **`0.4.4+6be7c57.2026-11-30`**. A data é UTC; a validação ocorreu em 29/11 no fuso de Fortaleza. O campo `version` do endpoint é hash de cache; a versão do jogo está em `build`.
+- Conferência no navegador Work da mesma build publicada, usando seu hostname imutável para uma origem sem save prévio: menu → Campo → Retomar → Q gravou a Marca do Limiar; reabertura do painel e saída para menu sem surgir Continuar. O hostname imutável exigiu acesso temporário da conta Vercel conectada; nenhum dado da campanha de produção foi importado ou alterado.
+- A origem pública já aberta no navegador ainda servia a versão anterior pelo service worker. Para receber a atualização sem mexer nos dados: fechar todas as abas/janelas/PWA do jogo e reabrir; ou usar o botão de atualização na Pausa de uma partida quando disponível. Não é necessário apagar os dados do navegador. Essa conferência não alterou o mecanismo de atualização existente.
+- Este registro de publicação é uma atualização documental posterior ao commit de implementação; próximos builds da main podem ter outro SHA mantendo v0.4.4 e o mesmo código jogável.
 
 ## Limites e próxima etapa
 
