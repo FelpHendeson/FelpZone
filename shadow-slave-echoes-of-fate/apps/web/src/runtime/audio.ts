@@ -44,13 +44,13 @@ export class AudioBus {
   suspend(): void { void this.ctx?.suspend(); }
   resume(): void { void this.ctx?.resume(); }
 
-  /** Drone ambiente por reino: pesadelo grave e dissonante; desperto mais claro. */
-  setAmbient(realm: 'pesadelo' | 'desperto' | null): void {
+  /** Drone ambiente por reino: pesadelo grave e dissonante; desperto mais claro; sonhos (F5) oco, com batimento lento. */
+  setAmbient(realm: 'pesadelo' | 'desperto' | 'sonhos' | null): void {
     if (!this.ctx || !this.ambient) return;
     for (const o of this.drone) { try { o.stop(); } catch { /* já parado */ } }
     this.drone = [];
     if (!realm) return;
-    const freqs = realm === 'pesadelo' ? [55, 58.3, 110.5] : [98, 147, 196.2];
+    const freqs = realm === 'pesadelo' ? [55, 58.3, 110.5] : realm === 'sonhos' ? [73.4, 74.1, 146.8] : [98, 147, 196.2];
     for (const f of freqs) {
       const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -120,6 +120,13 @@ export class AudioBus {
       case 'death': this.tone(140, 1.2, 'sine', 0.25, -100); break;
       case 'scenarioEvent': case 'warning': this.tone(220, 0.9, 'triangle', 0.12, -40); break;
       case 'abilityUsed': this.tone(440, 0.8, 'sine', 0.15, 440); break;
+      // F5: marcos de Veyr (dois toques graves), chamado da matilha, linha sentida, Defeito, Gateway
+      case 'markerRung': this.tone(196, 2.2, 'sine', 0.28); this.tone(196, 1.6, 'sine', 0.2, -8); break;
+      case 'packCall': if (this.ready('pack', 900)) { this.tone(262, 1.1, 'triangle', 0.12, -40); this.tone(277, 1.1, 'triangle', 0.08, -40); } break;
+      case 'lineSensed': if (this.ready('line', 400)) this.tone(988, 0.35, 'sine', 0.12, -200); break;
+      case 'flawWarning': case 'flawTriggered': this.tone(180, 1.4, 'sine', 0.18, -60); break;
+      case 'bridgeFixed': case 'farolOpened': this.noise(0.5, 0.3, 400); this.tone(110, 0.5, 'triangle', 0.1); break;
+      case 'gatewayCrossed': this.tone(392, 3, 'sine', 0.2, 392); this.tone(588, 3, 'sine', 0.1, 588); break;
       case 'actionRejected': if (this.ready('rej', 300)) this.tone(150, 0.12, 'square', 0.08); break;
       default: break;
     }

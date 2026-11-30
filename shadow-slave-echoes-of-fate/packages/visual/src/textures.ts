@@ -3,10 +3,10 @@ import { capsule, ellipse, ensureTexture, hatch, noiseRect, roundRect, type Ctx 
 import { PAL, hash2, mix, rgb, rnd, seqRng, shade } from './palette';
 
 export type Quality = 'low' | 'high';
-export type Realm = 'desperto' | 'pesadelo';
+export type Realm = 'desperto' | 'pesadelo' | 'sonhos';
 
 export const TILE = 32;
-export const REALMS: readonly Realm[] = ['desperto', 'pesadelo'];
+export const REALMS: readonly Realm[] = ['desperto', 'pesadelo', 'sonhos'];
 
 interface Theme {
   floor: string;
@@ -22,6 +22,8 @@ interface Theme {
 const THEMES: Record<Realm, Theme> = {
   desperto: { floor: '#3B4351', grout: '#232933', wall: '#262D39', wallTop: '#5E6B7E', water: '#182634', accent: '#B5853F', wood: '#5C4B3A', metal: '#6F7C8F' },
   pesadelo: { floor: '#3A3641', grout: '#1F1C24', wall: '#25212B', wallTop: '#58515F', water: '#161C20', accent: '#7A3B30', wood: '#4A3A31', metal: '#4F4A52' },
+  // F5 — Bacia dos Sinos: lodo musgoso, pedra de Veyr esverdeada, água parada; bronze dos sinos como acento
+  sonhos: { floor: '#3A4440', grout: '#222A27', wall: '#2A322F', wallTop: '#5E6B63', water: '#17262A', accent: '#9C8456', wood: '#594A3A', metal: '#7C7466' },
 };
 
 // ------------------------------------------------------------------ keys
@@ -46,11 +48,17 @@ export function tileKey(ch: string, realm: Realm, x: number, y: number, state?: 
     case 'G': return tk(realm, state?.open ? 'grate_open' : 'grate_closed');
     case 'P': return tk(realm, state?.open ? 'gate_open' : 'gate_closed');
     case 'R': return state?.collapsed ? tk(realm, 'rubble') : tk(realm, 'floor', v);
+    // F5
+    case 'r': return tk(realm, 'reeds', v);
+    case 'H': return tk(realm, 'shelter');
+    case '=': return tk(realm, 'planks', v & 1);
+    case 'X': return tk(realm, state?.open ? 'gap_plank' : 'gap');
+    case 'D': return tk(realm, state?.open ? 'cgate_open' : 'cgate_closed');
     default: return tk(realm, 'floor', v);
   }
 }
 
-export const OBJECT_KINDS = ['poster', 'barrel', 'symptom_bed', 'clue', 'bed', 'item', 'grate', 'canal_exit', 'brazier', 'bell', 'gate'] as const;
+export const OBJECT_KINDS = ['poster', 'barrel', 'symptom_bed', 'clue', 'bed', 'item', 'grate', 'canal_exit', 'brazier', 'bell', 'gate', 'marker', 'shelter', 'gateway', 'dossier'] as const;
 
 export function objectKey(kind: string, opts?: { lit?: boolean; open?: boolean }): string {
   switch (kind) {
@@ -67,7 +75,9 @@ export function allTileKeys(): string[] {
   const out: string[] = [];
   for (const r of REALMS) {
     for (const n of ['floor', 'wet', 'wall', 'water']) for (let v = 0; v < 4; v++) out.push(tk(r, n, v));
-    for (const n of ['bed', 'crate', 'table', 'pillar', 'grate_open', 'grate_closed', 'gate_open', 'gate_closed', 'rubble']) out.push(tk(r, n));
+    for (const n of ['bed', 'crate', 'table', 'pillar', 'grate_open', 'grate_closed', 'gate_open', 'gate_closed', 'rubble', 'shelter', 'gap', 'gap_plank', 'cgate_open', 'cgate_closed']) out.push(tk(r, n));
+    for (let v = 0; v < 4; v++) out.push(tk(r, 'reeds', v));
+    for (let v = 0; v < 2; v++) out.push(tk(r, 'planks', v));
   }
   return out;
 }
@@ -518,6 +528,50 @@ function drawObject(ctx: Ctx, kind: string, q: Quality): void {
       ctx.fillStyle = PAL.ruinas; ctx.globalAlpha = 0.5; ellipse(ctx, 20, 20, 3, 2); ctx.fill(); ctx.globalAlpha = 1;
       break;
     }
+    case 'marker': {
+      // marco acústico de Veyr: pedra oca em forma de sino, sobre base quadrada, com dois sulcos (dois toques)
+      const S = THEMES.sonhos;
+      ctx.fillStyle = rgb(5, 6, 10, 0.45); ellipse(ctx, 18, 20, 12, 9); ctx.fill();
+      ctx.fillStyle = shade(S.wall, 1.2); ctx.fillRect(6, 8, 20, 18);
+      ctx.strokeStyle = PAL.abismo; ctx.lineWidth = 1; ctx.strokeRect(6.5, 8.5, 19, 17);
+      const g = ctx.createRadialGradient(13, 12, 1, 16, 16, 10);
+      g.addColorStop(0, shade(S.accent, 1.35)); g.addColorStop(1, shade(S.accent, 0.6));
+      ctx.fillStyle = g; ellipse(ctx, 16, 16, 9, 9); ctx.fill();
+      ctx.strokeStyle = PAL.abismo; ctx.stroke();
+      ctx.strokeStyle = shade(S.accent, 0.45); ellipse(ctx, 16, 16, 5.5, 5.5); ctx.stroke();
+      ctx.fillStyle = PAL.marfim; ctx.fillRect(12, 4, 2, 4); ctx.fillRect(18, 4, 2, 4);
+      break;
+    }
+    case 'shelter': {
+      // escada encostada na plataforma (forma: degraus)
+      ctx.strokeStyle = shade(THEMES.sonhos.wood, 1.25); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(10, 4); ctx.lineTo(10, 28); ctx.moveTo(22, 4); ctx.lineTo(22, 28); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      for (let y = 7; y < 28; y += 5) { ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(22, y); ctx.stroke(); }
+      ctx.fillStyle = PAL.marfim; ctx.fillRect(25, 4, 1, 6); ctx.fillRect(22, 7, 7, 1);
+      break;
+    }
+    case 'gateway': {
+      // âncora: anel de pedra com luz parada no centro (forma de anel, não de rasgo)
+      const g = ctx.createRadialGradient(16, 16, 1, 16, 16, 14);
+      g.addColorStop(0, rgb(232, 236, 246, 0.95)); g.addColorStop(0.55, rgb(138, 159, 200, 0.6)); g.addColorStop(1, rgb(138, 159, 200, 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, TILE, TILE);
+      ctx.strokeStyle = PAL.abismo; ctx.lineWidth = 5; ellipse(ctx, 16, 16, 12, 12); ctx.stroke();
+      ctx.strokeStyle = THEMES.sonhos.wallTop; ctx.lineWidth = 3.5; ellipse(ctx, 16, 16, 12, 12); ctx.stroke();
+      for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; ctx.fillStyle = PAL.marfim; ctx.fillRect(16 + Math.cos(a) * 12 - 1, 16 + Math.sin(a) * 12 - 1, 2, 2); }
+      break;
+    }
+    case 'dossier': {
+      // arquivo de aço com gavetas e etiquetas
+      ctx.fillStyle = rgb(5, 6, 10, 0.4); ctx.fillRect(9, 7, 18, 23);
+      ctx.fillStyle = THEMES.desperto.metal; ctx.fillRect(7, 4, 18, 24);
+      ctx.strokeStyle = PAL.abismo; ctx.lineWidth = 1; ctx.strokeRect(7.5, 4.5, 17, 23);
+      for (let k = 0; k < 3; k++) {
+        ctx.strokeRect(9.5, 6.5 + k * 7, 13, 6);
+        ctx.fillStyle = PAL.marfim; ctx.fillRect(13, 8 + k * 7, 6, 2);
+      }
+      break;
+    }
     case 'gate':
     case 'gate_open':
       if (kind === 'gate_open') {
@@ -531,6 +585,73 @@ function drawObject(ctx: Ctx, kind: string, q: Quality): void {
     default:
       break;
   }
+}
+
+// ------------------------------------------------------------------ F5: Bacia dos Sinos
+
+function drawReeds(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
+  drawWet(ctx, realm, v, q);
+  const r = seqRng(700 + v * 17);
+  const th = THEMES[realm];
+  for (let k = 0; k < (q === 'high' ? 11 : 6); k++) {
+    const x = 3 + r() * 26; const y = 6 + r() * 24; const h = 7 + r() * 9; const lean = (r() - 0.5) * 5;
+    ctx.strokeStyle = mix(PAL.ruinas, th.accent, r() * 0.35); ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + lean * 0.4, y - h * 0.6, x + lean, y - h); ctx.stroke();
+    ctx.fillStyle = shade(th.accent, 0.8); ellipse(ctx, x + lean, y - h, 1, 2.2); ctx.fill();
+  }
+}
+
+function drawShelter(ctx: Ctx, realm: Realm, q: Quality): void {
+  // plataforma de pedra elevada: bloco claro com borda e sombra projetada (lê-se "acima do lodo")
+  const th = THEMES[realm];
+  noiseRect(ctx, 0, 0, TILE, TILE, shade(th.wallTop, 0.95), q === 'high' ? 10 : 4, 811, 2, 0.4);
+  ctx.strokeStyle = rgb(5, 6, 10, 0.35); ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
+  ctx.fillStyle = rgb(5, 6, 10, 0.25); ctx.fillRect(0, 28, TILE, 4);
+  ctx.strokeStyle = shade(th.wallTop, 1.25); ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(TILE, 16); ctx.moveTo(16, 0); ctx.lineTo(16, TILE); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+}
+
+function drawPlanks(ctx: Ctx, realm: Realm, v: number): void {
+  const th = THEMES[realm];
+  ctx.fillStyle = th.water; ctx.fillRect(0, 0, TILE, TILE);
+  for (let k = 0; k < 4; k++) {
+    ctx.fillStyle = shade(th.wallTop, 0.85 + ((k + v) % 3) * 0.08);
+    ctx.fillRect(0, k * 8, TILE, 7);
+    ctx.fillStyle = rgb(5, 6, 10, 0.45); ctx.fillRect(0, k * 8 + 7, TILE, 1);
+  }
+  ctx.fillStyle = rgb(5, 6, 10, 0.3); ctx.fillRect(((v * 13) % 24) + 2, 3, 3, 2);
+}
+
+function drawGap(ctx: Ctx, realm: Realm, q: Quality, plank: boolean): void {
+  // vão: água funda correndo entre bordas quebradas; com a prancha, tábuas atravessam
+  drawWater(ctx, realm, 2, q);
+  const th = THEMES[realm];
+  ctx.fillStyle = shade(th.wallTop, 0.7);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, 0); ctx.lineTo(4, 10); ctx.lineTo(8, 20); ctx.lineTo(3, 32); ctx.lineTo(0, 32); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(26, 0); ctx.lineTo(29, 12); ctx.lineTo(25, 22); ctx.lineTo(29, 32); ctx.lineTo(32, 32); ctx.fill();
+  ctx.strokeStyle = PAL.perigo; ctx.globalAlpha = plank ? 0 : 0.5; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+  ctx.strokeRect(1.5, 1.5, 29, 29); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  if (plank) {
+    ctx.fillStyle = rgb(5, 6, 10, 0.4); ctx.fillRect(0, 9, TILE, 15);
+    ctx.fillStyle = th.wood; ctx.fillRect(0, 8, TILE, 14);
+    ctx.strokeStyle = shade(th.wood, 0.55); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(TILE, 15); ctx.stroke();
+    ctx.fillStyle = PAL.abismo; ctx.fillRect(4, 10, 2, 2); ctx.fillRect(26, 18, 2, 2);
+  }
+}
+
+function drawCitadelGate(ctx: Ctx, realm: Realm, open: boolean): void {
+  const th = THEMES[realm];
+  if (open) {
+    noiseRect(ctx, 0, 0, TILE, TILE, th.floor, 6, 912);
+    ctx.fillStyle = shade(th.accent, 0.8); ctx.fillRect(0, 0, TILE, 3); ctx.fillRect(0, 29, TILE, 3);
+    return;
+  }
+  ctx.fillStyle = th.wood; ctx.fillRect(0, 0, TILE, TILE);
+  ctx.strokeStyle = shade(th.wood, 0.5); ctx.lineWidth = 1;
+  for (let x = 4; x < TILE; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, TILE); ctx.stroke(); }
+  ctx.fillStyle = th.accent; ctx.fillRect(0, 6, TILE, 4); ctx.fillRect(0, 22, TILE, 4);
+  ctx.fillStyle = PAL.abismo; for (const x of [5, 16, 27]) { ctx.fillRect(x, 7, 2, 2); ctx.fillRect(x, 23, 2, 2); }
 }
 
 // ------------------------------------------------------------------ fx / rig base
@@ -579,6 +700,14 @@ export function registerTextures(scene: Phaser.Scene, quality: Quality): void {
     ensureTexture(scene, tk(realm, 'gate_closed'), TILE, TILE, (c) => drawGate(c, realm, q, false));
     ensureTexture(scene, tk(realm, 'gate_open'), TILE, TILE, (c) => drawGate(c, realm, q, true));
     ensureTexture(scene, tk(realm, 'rubble'), TILE, TILE, (c) => drawRubble(c, realm, q));
+    // F5 — juncos, abrigo elevado, tabuleiro da ponte, vão e portão da Cidadela
+    for (let v = 0; v < 4; v++) ensureTexture(scene, tk(realm, 'reeds', v), TILE, TILE, (c) => drawReeds(c, realm, v, q));
+    ensureTexture(scene, tk(realm, 'shelter'), TILE, TILE, (c) => drawShelter(c, realm, q));
+    for (let v = 0; v < 2; v++) ensureTexture(scene, tk(realm, 'planks', v), TILE, TILE, (c) => drawPlanks(c, realm, v));
+    ensureTexture(scene, tk(realm, 'gap'), TILE, TILE, (c) => drawGap(c, realm, q, false));
+    ensureTexture(scene, tk(realm, 'gap_plank'), TILE, TILE, (c) => drawGap(c, realm, q, true));
+    ensureTexture(scene, tk(realm, 'cgate_closed'), TILE, TILE, (c) => drawCitadelGate(c, realm, false));
+    ensureTexture(scene, tk(realm, 'cgate_open'), TILE, TILE, (c) => drawCitadelGate(c, realm, true));
   }
   for (const k of OBJECT_KINDS) ensureTexture(scene, `obj_${k}`, TILE, TILE, (c) => drawObject(c, k, q));
   ensureTexture(scene, 'obj_brazier_lit', TILE, TILE, (c) => drawObject(c, 'brazier_lit', q));

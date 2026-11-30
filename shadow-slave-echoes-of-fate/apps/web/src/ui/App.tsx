@@ -38,7 +38,7 @@ export function App() {
   useEffect(() => { registerPwa(); return onPwa(setPwa); }, []);
   useEffect(() => { void requestPersistence(); }, []);
   useEffect(() => {
-    latestSave('perfil-1').then((s) => setHasSave(s && s.envelope.state.phase !== 'ended' ? s.envelope.label : null)).catch(() => setHasSave(null));
+    latestSave('perfil-1').then((s) => setHasSave(s ? s.envelope.label : null)).catch(() => setHasSave(null));
   }, [screen]);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export function App() {
       setView(v);
       setPaused(runtime.paused && runtime.pauseReason !== null);
       // véu escuro na passagem para o Pesadelo e no retorno (curto; estático com redução de movimento)
-      if (lastPhase.current && lastPhase.current !== v.phase && (v.phase === 'nightmare' || v.phase === 'awakened')) setVeil(Date.now());
+      if (lastPhase.current && lastPhase.current !== v.phase && (v.phase === 'nightmare' || v.phase === 'awakened' || v.phase === 'dream' || v.phase === 'desperto')) setVeil(Date.now());
       lastPhase.current = v.phase;
     });
     runtime.input.onUi = (a) => {

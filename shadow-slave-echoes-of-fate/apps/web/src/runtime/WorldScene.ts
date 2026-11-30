@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { mapById } from '@eof/content';
-import { TILE, LIGHT_RADIUS, type PlayerView, type ViewEntity } from '@eof/engine';
-import { CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
+import { TILE, LIGHT_RADIUS, LIVE_PHASES, type PlayerView, type ViewEntity } from '@eof/engine';
+import { BellRig, CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
 import type { GameRuntime } from './GameRuntime';
 import { DummyRig, Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, spark } from './sceneFx';
 
-type Rig = HumanRig | CrawlerRig | DummyRig;
+type Rig = HumanRig | CrawlerRig | DummyRig | BellRig;
 
 /**
  * Apresentação pura: lê snapshots (PlayerView) e interpola; nunca aplica dano ou colisão (COM-06).
@@ -41,6 +41,10 @@ export class WorldScene extends Phaser.Scene {
   private fade = new Map<string, number>();
   private senseFx: Phaser.GameObjects.Graphics | null = null;
   private abilityLabels = new Map<string, Phaser.GameObjects.Text>();
+  /** F5: ondas dos marcos, chamados da matilha e marcas de voz roubada (sinais visuais, nunca só áudio) */
+  private f5Fx: Phaser.GameObjects.Graphics | null = null;
+  private waves: { x: number; y: number; dx: number; dy: number; t0: number; mapId: string }[] = [];
+  private calls: { x: number; y: number; t0: number; mapId: string }[] = [];
 
   constructor() { super('world'); }
 
@@ -86,7 +90,7 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  private realmOf(mapId: string): Realm { return mapById[mapId]?.realm === 'desperto' ? 'desperto' : 'pesadelo'; }
+  private realmOf(mapId: string): Realm { const r = mapById[mapId]?.realm; return r === 'desperto' ? 'desperto' : r === 'sonhos' ? 'sonhos' : 'pesadelo'; }
 
   private buildMap(v: PlayerView): void {
     const def = mapById[v.mapId];
@@ -101,10 +105,13 @@ export class WorldScene extends Phaser.Scene {
     const c = this.add.container(0, 0).setDepth(-10000);
     const grateOpen = v.objects.some((o) => o.kind === 'grate' && o.open);
     const gateOpen = v.objects.some((o) => o.kind === 'gate' && o.open);
+    const gapOpen = v.objects.some((o) => o.kind === 'gap' && o.open);
+    const citadelOpen = v.objects.some((o) => o.kind === 'citadel_gate' && o.open);
     def.tiles.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
         const ch = row[x]!;
-        const k = tileKey(ch, realm, x, y, { open: ch === 'G' ? grateOpen : ch === 'P' ? gateOpen : false, collapsed: v.collapsed });
+        const open = ch === 'G' ? grateOpen : ch === 'P' ? gateOpen : ch === 'X' ? gapOpen : ch === 'D' ? citadelOpen : false;
+        const k = tileKey(ch, realm, x, y, { open, collapsed: v.collapsed });
         c.add(this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0));
       }
     });
@@ -146,7 +153,7 @@ export class WorldScene extends Phaser.Scene {
   private syncObjects(v: PlayerView): void {
     const live = new Set<string>();
     for (const o of v.objects) {
-      if (o.kind === 'grate' || o.kind === 'gate') continue; // desenhados como tiles
+      if (o.kind === 'grate' || o.kind === 'gate' || o.kind === 'gap' || o.kind === 'citadel_gate') continue; // desenhados como tiles
       live.add(o.id);
       const k = objectKey(o.kind, { lit: o.lit, open: o.open });
       let img = this.objs.get(o.id);
@@ -155,6 +162,16 @@ export class WorldScene extends Phaser.Scene {
       img.setDepth(o.y - 8);
       const prompt = v.interactPrompt?.objectId === o.id;
       img.setTint(prompt ? 0xfff2c4 : 0xffffff);
+      if (o.kind === 'gateway') {
+        // F5: luz parada da âncora (pulsa devagar só sem redução de movimento)
+        let g = this.glows.get(o.id);
+        if (!g) {
+          g = this.add.image(o.x, o.y, 'fx_aura').setBlendMode(Phaser.BlendModes.ADD).setTint(0xb9c8ec).setDepth(o.y - 9);
+          g.setDisplaySize(140, 140).setAlpha(0.45);
+          this.glows.set(o.id, g);
+        }
+        if (!this.rt.settings.reducedMotion) g.setAlpha(0.38 + Math.sin(this.time.now / 900) * 0.08);
+      }
       if (o.kind === 'brazier') {
         let g = this.glows.get(o.id);
         if (o.lit && !g) {
@@ -185,18 +202,20 @@ export class WorldScene extends Phaser.Scene {
     const live = new Set<string>();
     this.drawHeard(v);
     for (const raw of all) {
-      if (raw.kind === 'player' && v.phase !== 'nightmare' && v.phase !== 'symptoms' && v.phase !== 'awakened' && v.phase !== 'ended') continue;
+      if (raw.kind === 'player' && !LIVE_PHASES.includes(v.phase) && v.phase !== 'ended') continue;
       live.add(raw.id);
       const e = this.interp(raw, alpha);
       let rig = this.rigs.get(e.id);
       if (!rig) {
         rig = e.speciesId === 'dummy'
           ? new DummyRig(this)
+          : e.speciesId === 'cre_bell'
+          ? new BellRig(this, { quality: this.quality })
           : e.kind === 'creature'
           ? new CrawlerRig(this, { quality: this.quality })
           : new HumanRig(this, e.appearance ?? { body: 1, hair: 0, skin: 1, hairColor: 0 }, {
             kind: e.kind === 'player' ? 'player' : 'npc',
-            weapon: e.kind === 'player' ? v.inventory.some((i) => i.itemId === 'cano') : e.id === 'neral',
+            weapon: e.kind === 'player' ? v.inventory.some((i) => i.itemId === 'cano' || i.itemId === 'haste') : e.id === 'neral' || e.id === 'brann',
             quality: this.quality,
           });
         this.rigs.set(e.id, rig);
@@ -264,12 +283,59 @@ export class WorldScene extends Phaser.Scene {
         this.floaters.push({ text: t, life: 900 });
         spark(this, v.player.x, v.player.y - 8, 0xa9c4f0, this.rt.settings.reducedMotion);
       }
+      if (ev.type === 'markerRung' && typeof ev.data?.['x'] === 'number') {
+        this.waves.push({ x: Number(ev.data['x']), y: Number(ev.data['y']), dx: Number(ev.data['dx'] ?? 0), dy: Number(ev.data['dy'] ?? 0), t0: this.time.now, mapId: v.mapId });
+      }
+      if (ev.type === 'packCall' && ev.data?.['map'] === v.mapId) {
+        this.calls.push({ x: Number(ev.data['x']), y: Number(ev.data['y']), t0: this.time.now, mapId: v.mapId });
+      }
+      if (ev.type === 'lineSensed') {
+        const t = this.add.text(v.player.x, v.player.y - 40, ev.data?.['who'] === 'criatura' ? 'a linha foi tocada' : 'alguém cruzou a linha', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#EDE7D8', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
+        this.floaters.push({ text: t, life: 1100 });
+      }
       if (ev.type === 'hitEvaded') {
         const t = this.add.text(v.player.x, v.player.y - 30, 'esquivou', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#8A9FC8', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
         this.floaters.push({ text: t, life: 600 });
       }
     }
     if (this.seen.size > 400) this.seen = new Set([...this.seen].slice(-150));
+  }
+
+  /**
+   * F5 — sinais da Bacia, só leitura da PlayerView/eventos:
+   *  - marco tocado: anéis concêntricos no marco + uma "onda" que corre ~6 tiles na direção do caminho (forma, não só som);
+   *  - chamado da matilha: anéis vermelhos no ponto aproximado de onde veio o badalo;
+   *  - voz roubada: círculo tracejado com barra sobre quem está calado.
+   * Estáticos (última fase) com redução de movimento.
+   */
+  private drawF5Fx(v: PlayerView): void {
+    const g = this.f5Fx ??= this.add.graphics().setDepth(99940);
+    g.clear();
+    const now = this.time.now; const reduced = this.rt.settings.reducedMotion;
+    this.waves = this.waves.filter((w) => now - w.t0 < 4200 && w.mapId === v.mapId);
+    for (const w of this.waves) {
+      const k = reduced ? 0.6 : (now - w.t0) / 4200;
+      for (let i = 0; i < 3; i++) g.lineStyle(2, 0xe9d9a8, 0.6 * (1 - k)).strokeCircle(w.x, w.y, 14 + i * 10 + k * 26);
+      if (w.dx !== 0 || w.dy !== 0) {
+        for (let i = 0; i < 5; i++) {
+          const d = 40 + ((reduced ? i * 0.2 : (k * 1.6 + i * 0.2) % 1)) * 190;
+          const px = w.x + w.dx * d; const py = w.y + w.dy * d;
+          const nx = -w.dy; const ny = w.dx;
+          g.lineStyle(3, 0xe9d9a8, 0.75 * (1 - k * 0.7));
+          g.beginPath(); g.moveTo(px + nx * 10 - w.dx * 6, py + ny * 10 - w.dy * 6); g.lineTo(px, py); g.lineTo(px - nx * 10 - w.dx * 6, py - ny * 10 - w.dy * 6); g.strokePath();
+        }
+      }
+    }
+    this.calls = this.calls.filter((c) => now - c.t0 < 1600 && c.mapId === v.mapId);
+    for (const c of this.calls) {
+      const k = reduced ? 0.5 : (now - c.t0) / 1600;
+      for (let i = 0; i < 2; i++) g.lineStyle(2, 0xd47b72, 0.7 * (1 - k)).strokeCircle(c.x, c.y, 16 + i * 14 + k * 40);
+    }
+    for (const e of v.entities) {
+      if (!e.muted || e.perception !== 'seen') continue;
+      g.lineStyle(1.5, 0x8a9fc8, 0.9).strokeCircle(e.x, e.y - 26, 7);
+      g.lineBetween(e.x - 5, e.y - 21, e.x + 5, e.y - 31);
+    }
   }
 
   /**
@@ -347,9 +413,10 @@ export class WorldScene extends Phaser.Scene {
     this.syncActors(v, delta);
     this.handleEvents(v);
     this.drawAbilityFx(v);
+    this.drawF5Fx(v);
     if (this.combatFx) {
       const t = this.rt.input.touch;
-      const preview = t.aimAction && t.aimAction !== 'skill1'
+      const preview = t.aimAction && t.aimAction !== 'skill1' && t.aimAction !== 'skill2'
         ? { x: t.aimX, y: t.aimY, heavy: t.aimAction === 'attackHeavy', cancelled: t.aimCancelled } : undefined;
       drawCombatOverlay(this.combatFx, this.interp(v.player, this.rt.loop.alpha), preview);
     }
@@ -367,9 +434,14 @@ export class WorldScene extends Phaser.Scene {
     if (this.lighting) {
       const night = v.phase === 'nightmare';
       const m = v.scenarioMinute ?? 0;
-      const dark = night ? Math.min(0.72, 0.5 + (m >= 18 ? 0.1 : 0) + (m >= 24 ? 0.08 : 0)) : v.phase === 'symptoms' ? 0.22 : 0.12;
-      const tint = night ? (m >= 18 ? 0x1a0c10 : 0x0b0c14) : 0x10141e;
-      this.lighting.draw(v, dark, tint, this.interp(v.player, alpha));
+      if (v.realm === 'sonhos') {
+        // F5: neblina clara (Bacia) ou escuridão (aqueduto); a abertura acompanha o alcance de visão da área
+        this.lighting.draw(v, v.dark ? 0.8 : 0.5, v.dark ? 0x06070b : 0x5d6770, this.interp(v.player, alpha), v.dark ? v.sight * 0.8 : v.sight * 0.7);
+      } else {
+        const dark = night ? Math.min(0.72, 0.5 + (m >= 18 ? 0.1 : 0) + (m >= 24 ? 0.08 : 0)) : v.phase === 'symptoms' ? 0.22 : 0.12;
+        const tint = night ? (m >= 18 ? 0x1a0c10 : 0x0b0c14) : 0x10141e;
+        this.lighting.draw(v, dark, tint, this.interp(v.player, alpha));
+      }
     }
     pinToScreen(this.vignette, cam);
   }

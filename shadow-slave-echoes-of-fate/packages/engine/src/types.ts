@@ -404,6 +404,9 @@ export interface PlayerView {
   dark: boolean;
   /** F5: capítulo concluído (Despertar e treino) */
   chapterComplete: boolean;
+  /** F5: fragmentos de alma absorvidos (saturação, adaptação) e vozes apagadas pelo Defeito (registro do próprio personagem) */
+  soulFragments: number;
+  forgottenVoices: string[];
   /** efeitos de habilidade no mapa atual: linha de sal (px, fração restante), rastros lidos, silêncio (fração restante) */
   abilityFx: {
     marks: { x: number; y: number; w: number; h: number; name: string; ratio: number }[];

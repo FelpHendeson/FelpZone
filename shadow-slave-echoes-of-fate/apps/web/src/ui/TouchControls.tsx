@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject, type PointerEvent as RPointerEvent } from 'react';
-import type { ActionButton, PlayerView } from '@eof/engine';
+import { LIVE_PHASES, type ActionButton, type PlayerView } from '@eof/engine';
 import type { GameRuntime } from '../runtime/GameRuntime';
 import { isTouchDevice, type Settings } from '../runtime/settings';
 
-type AimAction = 'attackLight' | 'attackHeavy' | 'skill1';
+type AimAction = 'attackLight' | 'attackHeavy' | 'skill1' | 'skill2';
 type Glyph = 'sword' | 'heavy' | 'dodge' | 'shield' | 'skill' | 'run' | 'hand';
 
 function CombatIcon({ glyph }: { glyph: Glyph }) {
@@ -34,7 +34,7 @@ export function TouchControls({ runtime, settings, view }: { runtime: GameRuntim
     };
   }, [runtime]);
   const visible = settings.touchControls === 'on' || (settings.touchControls === 'auto' && detected);
-  const blocked = !visible || !!view.modal || !['symptoms', 'nightmare', 'awakened'].includes(view.phase);
+  const blocked = !visible || !!view.modal || !LIVE_PHASES.includes(view.phase);
   useEffect(() => { if (blocked) runtime.input.clear(); }, [blocked, runtime]);
   if (blocked) return null;
   const t = runtime.input.touch;
@@ -50,8 +50,11 @@ export function TouchControls({ runtime, settings, view }: { runtime: GameRuntim
         <AimButton runtime={runtime} action="attackHeavy" label="Pesado" glyph="heavy" className="heavy-attack" cancel={cancel} />
         <ActionButtonView runtime={runtime} action="dodge" label="Esquiva" glyph="dodge" className="dodge-btn" />
         <ActionButtonView runtime={runtime} action="block" label="Bloquear" glyph="shield" className="block-btn" hold />
-        {view.phase === 'awakened' && view.ability && <AimButton runtime={runtime} action="skill1" label="Habilidade" visibleLabel={view.ability.name} glyph="skill" className="skill-btn" cancel={cancel}
+        {view.ability && <AimButton runtime={runtime} action="skill1" label="Habilidade" visibleLabel={view.ability.name} glyph="skill" className="skill-btn" cancel={cancel}
           cooldown={view.ability.cooldownRatio} detail={`${view.ability.name}: ${view.ability.hint}. Solte para usar; arraste até Cancelar para desistir.`} />}
+        {view.ability2 && <AimButton runtime={runtime} action="skill2" label="Desperto" visibleLabel={view.ability2.name} glyph="skill" className="skill2-btn" cancel={cancel}
+          cooldown={view.ability2.affordable ? view.ability2.cooldownRatio : 1}
+          detail={`${view.ability2.name}: custa ${view.ability2.cost} de essência; ${view.ability2.affordable ? view.ability2.hint : 'essência insuficiente'}. Solte para usar; arraste até Cancelar para desistir.`} />}
         <div ref={cancel} className="aim-cancel" aria-hidden><b>×</b><span>Cancelar</span></div>
       </div>
       {view.interactPrompt && <ActionButtonView runtime={runtime} action="interact" label="Interagir" glyph="hand" className="interact-btn" detail={view.interactPrompt.label} />}

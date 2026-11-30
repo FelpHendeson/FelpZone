@@ -1,5 +1,5 @@
 import {
-  createGame, createTestField, controlTestField, dispatch, FixedLoop, getPlayerView, load, step, type TestAspect, type Command, type CommandResult, type GameState, type PlayerView,
+  createGame, createTestField, controlTestField, dispatch, FixedLoop, getPlayerView, load, step, LIVE_PHASES, type TestAspect, type Command, type CommandResult, type GameState, type PlayerView,
 } from '@eof/engine';
 import { InputAdapter } from './input';
 import { AudioBus } from './audio';
@@ -57,7 +57,7 @@ export class GameRuntime {
       if (document.visibilityState === 'hidden') { this.pause('hidden'); void this.save('auto'); }
     };
     const onBlur = () => { if (!this.loop.isPaused) this.pause('blur'); };
-    this.input.onGamepadLost = () => { if (this.state.phase === 'nightmare' || this.state.phase === 'awakened' || this.state.phase === 'symptoms') this.pause('gamepad'); };
+    this.input.onGamepadLost = () => { if (LIVE_PHASES.includes(this.state.phase)) this.pause('gamepad'); };
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('blur', onBlur);
     window.addEventListener('pagehide', onVis);
@@ -123,7 +123,7 @@ export class GameRuntime {
     this.fpsAcc += deltaMs; this.fpsFrames++;
     if (this.fpsAcc >= 1000) { this.fps = Math.round((this.fpsFrames * 1000) / this.fpsAcc); this.fpsAcc = 0; this.fpsFrames = 0; }
     this.input.mouseAim = aimWorld;
-    if (this.state.modal || !['symptoms', 'nightmare', 'awakened'].includes(this.state.phase)) {
+    if (this.state.modal || !LIVE_PHASES.includes(this.state.phase)) {
       // diálogos/menus pausam o mundo: o accumulator não guarda backlog
       this.loop.pause(); if (!this.pauseReason) this.loop.resume();
       this.input.clear();
@@ -162,7 +162,8 @@ export class GameRuntime {
     const phaseChanged = this.state.phase !== this.lastPhase;
     if (phaseChanged) {
       this.lastPhase = this.state.phase;
-      this.audio.setAmbient(this.state.phase === 'nightmare' ? 'pesadelo' : this.state.phase === 'symptoms' || this.state.phase === 'awakened' ? 'desperto' : null);
+      const ph = this.state.phase;
+      this.audio.setAmbient(ph === 'nightmare' ? 'pesadelo' : ph === 'dream' ? 'sonhos' : ph === 'symptoms' || ph === 'awakened' || ph === 'desperto' ? 'desperto' : null);
       void this.save('auto');
     }
     // autosave a cada 30 s de jogo ativo
@@ -177,7 +178,8 @@ export class GameRuntime {
       const n = Number(e.id.slice(2));
       if (!(n > this.eventCursor)) continue;
       if (n > max) max = n;
-      if (e.type === 'checkpoint' && this.state.mode === 'cronica' && this.state.phase === 'nightmare') {
+      // Crônica: checkpoints sinalizados no Pesadelo e, na F5, no Reino dos Sonhos (chegada, troca de área, abrigo)
+      if (e.type === 'checkpoint' && this.state.mode === 'cronica' && (this.state.phase === 'nightmare' || this.state.phase === 'dream')) {
         void this.save('checkpoint').then((ok) => { if (ok) this.onCheckpoint?.(); });
       }
     }
@@ -191,7 +193,7 @@ export class GameRuntime {
     if (!s) return { ok: false, reason: 'Nenhum checkpoint disponível.' };
     const st = load(JSON.stringify(s.envelope.state));
     if (st.trajectoryId !== this.state.trajectoryId) return { ok: false, reason: 'O checkpoint salvo pertence a outra trajetória.' };
-    if (st.phase !== 'nightmare' || st.entities['player']?.action === 'dead') return { ok: false, reason: 'Checkpoint inválido para retomada.' };
+    if ((st.phase !== 'nightmare' && st.phase !== 'dream') || st.entities['player']?.action === 'dead') return { ok: false, reason: 'Checkpoint inválido para retomada.' };
     this.replaceState(st);
     this.resume();
     void this.save('auto');

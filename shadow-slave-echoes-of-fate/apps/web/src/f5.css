@@ -1,0 +1,19 @@
+/*
+ * F5 — Desperto: essência viva, segunda habilidade (chip no desktop, botão "Desperto" no arco de toque) e aviso do Defeito.
+ * O botão da segunda habilidade fica ACIMA do botão de Habilidade, na coluna direita do arco; o arco cresce só quando ele
+ * existe (--hub-h), e as faixas reservadas do HUD (coluna central, pílula de interação) acompanham pela mesma variável.
+ */
+.bar-fill.es.live { opacity: 1; background: linear-gradient(90deg, #5b6fa3, #b9c8ec); }
+.ability-chip.second { border-color: #b9c8ec; }
+.ability-chip.second kbd { border-color: #b9c8ec; color: #e1e8fa; }
+.ability-chip.second b { color: #e1e8fa; }
+.hud-warning.flaw { background: rgba(36, 22, 40, 0.92); border-color: #b48ad7; color: #ecdffa; }
+
+.combat-touch .skill2-btn {
+  right: calc(4px * var(--control-scale)); bottom: calc(186px * var(--control-scale));
+  width: calc(56px * var(--control-scale)); height: calc(56px * var(--control-scale)); min-width: 48px; min-height: 48px;
+  color: #e1e8fa; border-color: #b9c8ec; background: radial-gradient(circle at 38% 25%, #5d6a9ade, #1f2740eb);
+}
+.combat-touch .skill2-btn .action-label { font-size: 8px; max-width: 90%; text-align: center; }
+.app:has(.combat-touch .skill2-btn) { --hub-h: calc(252px * var(--s)); }
+.app:has(.combat-touch.mirrored .skill2-btn) .combat-touch .skill2-btn { right: auto; left: calc(4px * var(--control-scale)); }

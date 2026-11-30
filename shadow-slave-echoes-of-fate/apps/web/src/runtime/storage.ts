@@ -1,4 +1,4 @@
-import { makeEnvelope, validateEnvelope, type GameState, type SaveEnvelope, type SaveIssue } from '@eof/engine';
+import { isContinuable, makeEnvelope, validateEnvelope, type GameState, type SaveEnvelope, type SaveIssue } from '@eof/engine';
 
 /**
  * Persistência local em IndexedDB (por origem e perfil). Escrita atômica por transação:
@@ -74,7 +74,8 @@ export async function latestSave(profile: string): Promise<{ slot: Slot; envelop
   let best: { slot: Slot; envelope: SaveEnvelope; fromBackup: boolean } | null = null;
   for (const slot of ['manual', 'auto', 'checkpoint'] as Slot[]) {
     const r = await readSave(profile, slot).catch(() => null);
-    if (r && r.envelope.state.phase !== 'ended' && (!best || r.envelope.savedAt > best.envelope.savedAt)) best = { slot, ...r };
+    // F5: trajetória viva — ou encerrada só pelo antigo "fim do MVP", que continua no solstício. Morte não aparece.
+    if (r && isContinuable(r.envelope.state) && (!best || r.envelope.savedAt > best.envelope.savedAt)) best = { slot, ...r };
   }
   return best;
 }

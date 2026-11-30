@@ -161,3 +161,95 @@ export function SpellAppraisal({ view, runtime }: { view: PlayerView; runtime: G
     </div>
   );
 }
+
+// ================================================================ F5 — travessia, Despertar e conclusão
+
+const SECOND_NAME: Record<string, string> = { asp_guardiao: 'Ouvir a Linha', asp_cartografo: 'Rastro Antigo', asp_vazio: 'Roubar a Voz' };
+
+/**
+ * Travessia do solstício [O sobre C]: diferente da entrada do Pesadelo — não há reconstrução do passado, papel nem
+ * avaliação. O Adormecido cai de verdade num lugar que existe e acorda como ele mesmo, na neblina. Mundo pausado.
+ */
+export function DreamCrossing({ view, runtime }: { view: PlayerView; runtime: GameRuntime }) {
+  const reduced = runtime.settings.reducedMotion;
+  const steps: Step[] = [
+    { key: 'solsticio', hold: 2600, body: <><Spell>Solstício de inverno.</Spell><p className="fine">O sono vem sem febre desta vez. Ninguém reconstrói nada para você: o Feitiço só leva.</p></> },
+    { key: 'queda', hold: 3800, body: <><Spell>Você não tem papel, nem noite histórica.</Spell><p className="fine">Cai como você é: com seu nome, seu corpo e o que o Feitiço já lhe deu. A mochila ficou na clínica.</p></> },
+    { key: 'neblina', hold: 4200, body: <><Spell>{view.modal?.lines[0] ?? 'Reino dos Sonhos.'}</Spell>
+      <p className="fine">Lodo frio nas mãos. Juncos mais altos que você. Ao longe, um sino de pedra responde a outro.</p></> },
+    { key: 'controle', hold: 0, body: <>
+      {(view.modal?.lines ?? []).slice(1).map((l) => <p key={l}>{l}</p>)}
+      <p className="fine">Não há relógio de cerco nem avaliação aqui. A neblina limita a visão de todos; descanse em abrigos elevados.</p>
+    </> },
+  ];
+  const { i, next, skip, last } = useSteps(steps, reduced);
+  const s = steps[i]!;
+  return (
+    <div className={`passage crossing step-${s.key} ${reduced ? 'still' : ''}`} role="dialog" aria-modal="true" aria-labelledby="crossing-title">
+      <div className="passage-veil" aria-hidden />
+      <div className="passage-card">
+        <p className="kicker" id="crossing-title">Primeira jornada ao Reino dos Sonhos</p>
+        <div className="passage-body" aria-live="polite">{s.body}</div>
+        <div className="passage-actions">
+          {!last && <button data-nav onClick={skip}>Pular apresentação</button>}
+          {!last && reduced && <button data-nav autoFocus className="primary" onClick={next}>Continuar</button>}
+          {last && <button data-nav autoFocus className="primary" onClick={() => runtime.command({ type: 'closeModal' })}>{view.modal?.options[0]?.label ?? 'Levantar-se'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Despertar pelo Gateway [O sobre C]: a promoção já foi gravada; esta sequência só apresenta. Pular ou recarregar não repete nada. */
+export function Awakening({ view, runtime }: { view: PlayerView; runtime: GameRuntime }) {
+  const reduced = runtime.settings.reducedMotion;
+  const ev = view.evaluation;
+  const second = view.ability2?.name ?? (ev ? SECOND_NAME[ev.aspectId] : undefined) ?? '—';
+  const steps: Step[] = [
+    { key: 'anel', hold: 2600, body: <><Spell>Você atravessou o Gateway.</Spell><p className="fine">A luz parada do anel se fecha atrás de você. Do outro lado, o cheiro de sal da clínica.</p></> },
+    { key: 'rank', hold: 4200, body: <>
+      <Spell>Rank da alma: Desperto.</Spell>
+      <Spell>{ev?.aspectName ?? 'Aspecto'} — segunda habilidade: {second}.</Spell>
+      <p className="fine">Pela primeira vez você sente a essência: uma segunda respiração, que enche devagar e esvazia quando você pede demais.</p>
+    </> },
+    { key: 'relato', hold: 0, body: <>
+      {(view.modal?.lines ?? []).map((l) => <p key={l}>{l}</p>)}
+      <p className="fine">De agora em diante, cada vez que dormir, você acorda no Reino dos Sonhos, perto do Gateway do Farol Mudo.</p>
+    </> },
+  ];
+  const { i, next, skip, last } = useSteps(steps, reduced);
+  const s = steps[i]!;
+  return (
+    <div className={`passage awakening step-${s.key} ${reduced ? 'still' : ''}`} role="dialog" aria-modal="true" aria-labelledby="awakening-title">
+      <div className="passage-veil" aria-hidden />
+      <div className="awakening-ring" aria-hidden />
+      <div className="passage-card">
+        <p className="kicker" id="awakening-title">Despertar</p>
+        <div className="passage-body" aria-live="polite">{s.body}</div>
+        <div className="passage-actions">
+          {!last && <button data-nav onClick={skip}>Pular apresentação</button>}
+          {!last && reduced && <button data-nav autoFocus className="primary" onClick={next}>Continuar</button>}
+          {last && <button data-nav autoFocus className="primary" onClick={() => runtime.command({ type: 'closeModal' })}>{view.modal?.options[0]?.label ?? 'Abrir os olhos'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Conclusão do capítulo (F5): persistida pela engine; fechar deixa o jogo livre na clínica. */
+export function ChapterEnd({ view, runtime, onMenu }: { view: PlayerView; runtime: GameRuntime; onMenu: () => void }) {
+  return (
+    <div className="passage conclusion" role="dialog" aria-modal="true" aria-labelledby="conclusion-title">
+      <div className="passage-veil" aria-hidden />
+      <div className="passage-card">
+        <p className="kicker" id="conclusion-title">Fim do primeiro capítulo</p>
+        <h2>{view.modal?.title ?? 'Desperto'}</h2>
+        <div className="passage-body">{(view.modal?.lines ?? []).map((l) => <p key={l}>{l}</p>)}</div>
+        <div className="passage-actions">
+          <button data-nav onClick={() => { runtime.command({ type: 'closeModal' }); onMenu(); }}>Voltar ao menu</button>
+          <button data-nav autoFocus className="primary" onClick={() => runtime.command({ type: 'closeModal' })}>{view.modal?.options[0]?.label ?? 'Continuar'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

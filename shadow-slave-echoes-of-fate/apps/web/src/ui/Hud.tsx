@@ -44,7 +44,9 @@ function Minimap({ view }: { view: PlayerView }) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (view.explored[y * w + x] !== '1') continue; // somente o conhecido
       const ch = def.tiles[y]![x]!;
-      ctx.fillStyle = ch === '#' ? '#6d6874' : ch === '~' ? '#2c4a5e' : ch === '.' || ch === ',' ? '#2a2d38' : '#4c4652';
+      // F5: juncos, abrigo elevado, tabuleiro da ponte, vão e portão da Cidadela com tons próprios
+      ctx.fillStyle = ch === '#' ? '#6d6874' : ch === '~' ? '#2c4a5e' : ch === '.' || ch === ',' || ch === 'r' ? '#2a2d38'
+        : ch === 'H' ? '#5a5f4c' : ch === '=' ? '#5c4b3a' : ch === 'X' ? '#14181f' : ch === 'D' ? '#8a6d3f' : '#4c4652';
       ctx.fillRect(x * s, y * s, s, s);
     }
     // saídas: losango dourado (bloqueada: vermelho) — não depende só de cor: forma própria
@@ -81,6 +83,11 @@ const MAP_FLAVOR: Record<string, string> = {
   cisterna: 'Água rasa, sal nas paredes. Algo raspa a pedra longe da luz.',
   torre: 'Cordas tensas sobem até o sino. Cada passo ecoa duas vezes.',
   portao: 'O portão está frio ao toque. Do outro lado, só névoa.',
+  baixio: 'Lodo até o tornozelo, juncos mais altos que você e uma neblina que engole o próprio som.',
+  torres: 'Torres de sino tombadas como árvores. Uma plataforma de pedra se ergue acima do lodo.',
+  aqueduto: 'Água parada e escuridão. A pedra vibra a cada passo — e alguma coisa sente.',
+  ponte: 'O rio corre fundo e largo. A ponte de pedra atravessa a névoa e some no meio.',
+  farol: 'Muralhas antigas, uma luz parada lá dentro. Ninguém toca sino aqui.',
 };
 
 function AreaBanner({ view }: { view: PlayerView }) {
@@ -122,21 +129,22 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
   // objetivos abertos por padrão em telas largas; recolhíveis em qualquer orientação
   const [objOpen, setObjOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerHeight >= 600);
   const quick = view.inventory.filter((i) => i.usable);
-  const lastWarn = [...view.recentEvents].reverse().find((e) => e.type === 'warning' || e.type === 'scenarioEvent' || e.type === 'actionRejected' || (e.type === 'abilityUsed' && e.actorId === 'player'));
+  const lastWarn = [...view.recentEvents].reverse().find((e) => WARN_EVENTS.has(e.type) || (e.type === 'abilityUsed' && e.actorId === 'player'));
   const warnText = lastWarn?.type === 'warning' ? String(lastWarn.data?.['text'] ?? '')
     : lastWarn?.type === 'scenarioEvent' ? SCENARIO_TEXT[String(lastWarn.data?.['effect'])] ?? ''
-      : lastWarn?.type === 'actionRejected' ? REJECT_TEXT[String(lastWarn.data?.['reason'])] ?? 'Ação indisponível.'
-        : lastWarn?.type === 'abilityUsed' ? abilityText(lastWarn.data ?? {}) : '';
-  const warnTone = lastWarn?.type === 'abilityUsed' ? 'ability' : '';
+      : lastWarn?.type === 'actionRejected' ? rejectText(lastWarn.data ?? {})
+        : lastWarn?.type === 'abilityUsed' ? abilityText(lastWarn.data ?? {})
+          : lastWarn ? f5Text(lastWarn.type, lastWarn.data ?? {}) : '';
+  const warnTone = lastWarn?.type === 'abilityUsed' || lastWarn?.type === 'lineSensed' ? 'ability' : lastWarn?.type === 'flawWarning' || lastWarn?.type === 'flawTriggered' ? 'flaw' : '';
   const ab = view.ability;
   const abKey = runtime.input.lastDevice === 'gamepad' ? 'X' : runtime.input.lastDevice === 'touch' ? 'Habilidade' : 'Q';
   return (
     <div className={`hud ${settings.leftHanded ? 'left-handed' : ''}`}>
       <section className="hud-status" aria-label="Estado">
-        <div className="hud-name">{view.character?.name ?? ''} <small>{view.soulRank >= 1 ? 'Adormecido' : 'Humano'}</small></div>
+        <div className="hud-name">{view.character?.name ?? ''} <small>{view.soulRank >= 2 ? 'Desperto' : view.soulRank >= 1 ? 'Adormecido' : 'Humano'}</small></div>
         <Bar id="vida" label="Vida" value={p.hp} max={p.hpMax} tone="hp" />
         <Bar id="stamina" label="Stamina" value={p.stamina} max={p.staminaMax} tone="st" />
-        {p.essence !== null && <Bar id="essencia" label="Essência (controle bloqueado)" value={p.essence} max={p.essenceMax ?? 100} tone="es" />}
+        {p.essence !== null && <Bar id="essencia" label={view.soulRank >= 2 ? 'Essência' : 'Essência (controle bloqueado)'} value={p.essence} max={p.essenceMax ?? 100} tone={view.soulRank >= 2 ? 'es live' : 'es'} />}
         <div className="needs">
           <Need id="agua" label="Sede" value={view.needs.thirst} />
           <Need id="fadiga" label="Fadiga" value={view.needs.fatigue} />
@@ -152,6 +160,14 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
           <div className={`ability-chip ${ab.cooldownRatio > 0 ? 'cooling' : 'ready'}`} role="status" aria-label={`Habilidade ${ab.name}: ${ab.cooldownRatio > 0 ? 'recompondo' : 'pronta'}, ${ab.hint}`}>
             <kbd>{abKey}</kbd><b>{ab.name}</b><span>{ab.cooldownRatio > 0 ? 'recompondo…' : ab.hint}</span>
             <i className="ability-cd" style={{ width: `${(1 - ab.cooldownRatio) * 100}%` }} aria-hidden />
+          </div>
+        )}
+        {view.ability2 && (
+          <div className={`ability-chip second ${view.ability2.cooldownRatio > 0 || !view.ability2.affordable ? 'cooling' : 'ready'}`} role="status"
+            aria-label={`Segunda habilidade ${view.ability2.name}: custa ${view.ability2.cost} de essência, ${view.ability2.affordable ? view.ability2.hint : 'essência insuficiente'}`}>
+            <kbd>{runtime.input.lastDevice === 'gamepad' ? 'Y' : runtime.input.lastDevice === 'touch' ? 'Desperto' : 'R'}</kbd><b>{view.ability2.name}</b>
+            <span>{view.ability2.cooldownRatio > 0 ? 'recompondo…' : view.ability2.affordable ? `${view.ability2.cost} de essência · ${view.ability2.hint}` : `precisa de ${view.ability2.cost} de essência`}</span>
+            <i className="ability-cd" style={{ width: `${(1 - view.ability2.cooldownRatio) * 100}%` }} aria-hidden />
           </div>
         )}
       </section>
@@ -195,6 +211,29 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
   );
 }
 
+const WARN_EVENTS = new Set(['warning', 'scenarioEvent', 'actionRejected', 'markerRung', 'packCall', 'lineSensed', 'flawWarning', 'flawTriggered', 'bridgeFixed', 'farolOpened', 'loot']);
+
+function rejectText(d: Record<string, string | number | boolean | null>): string {
+  const reason = String(d['reason'] ?? '');
+  if (d['button'] === 'skill2' && reason === 'rank') return 'Segunda habilidade: só depois de Despertar. Adormecidos ainda não controlam essência.';
+  return REJECT_TEXT[reason] ?? 'Ação indisponível.';
+}
+
+/** Mensagens dos acontecimentos da F5 (texto sempre presente: nenhuma pista depende só de som). */
+function f5Text(type: string, d: Record<string, string | number | boolean | null>): string {
+  switch (type) {
+    case 'markerRung': return `O marco ressoa. A vibração corre na direção de ${String(d['to'] || 'algum lugar')} — e o som chama o que caça na névoa.`;
+    case 'packCall': return 'Um badalo grave na névoa: um Sineiro achou alguma coisa e chama os outros.';
+    case 'lineSensed': return `Ouvir a Linha: ${d['who'] === 'criatura' ? 'uma criatura esbarrou' : 'alguém atravessou'} a ${String(d['line'] ?? 'linha').toLowerCase()}.`;
+    case 'flawWarning': return `Defeito — ${String(d['text'] ?? '')}`;
+    case 'flawTriggered': return `Vozes que se Apagam: você não consegue mais lembrar ${String(d['bond'] ?? 'uma voz')}.`;
+    case 'bridgeFixed': return 'A prancha cobre o vão. O caminho para a outra margem está aberto.';
+    case 'farolOpened': return 'O portão do Farol se abre.';
+    case 'loot': return d['fragments'] ? `A criatura se desfaz. Você absorve ${String(d['fragments'])} fragmentos de alma${d['memory'] ? ' — e uma Memória responde ao seu chamado' : ''}.` : '';
+    default: return '';
+  }
+}
+
 const REJECT_TEXT: Record<string, string> = {
   stamina: 'Fôlego insuficiente.',
   rank: 'O Feitiço ainda não lhe concedeu uma habilidade.',
@@ -203,6 +242,9 @@ const REJECT_TEXT: Record<string, string> = {
   essencia_bloqueada: 'Adormecidos não controlam essência: esta habilidade ainda não responde.',
   sem_passagem: 'Não há porta estreita ao alcance para riscar o sal.',
   sem_rastro: 'Nenhum rastro recente por perto. Espere alguém passar.',
+  essencia: 'Essência insuficiente. Ela volta devagar enquanto você respira.',
+  sem_linha: 'Ouvir a Linha precisa de uma Linha de Sal ativa.',
+  sem_alvo: 'Ninguém à sua frente, ao alcance, para calar.',
 };
 
 function abilityText(d: Record<string, string | number | boolean | null>): string {
@@ -213,6 +255,9 @@ function abilityText(d: Record<string, string | number | boolean | null>): strin
     return `O chão conta: ${p ? `${p} rastro(s) de gente` : 'nenhuma pessoa'}${c ? ` e ${c} de criatura` : ''} nos últimos segundos.`;
   }
   if (effect === 'swallow_sound') return `Você engole o próprio som por ${String(d['seconds'] ?? 6)} s. Não corra nem ataque.`;
+  if (effect === 'hear_the_line') return `Você escuta a ${String(d['target'] ?? 'linha').toLowerCase()}: quem a cruzar será sentido. (−${String(d['cost'])} de essência)`;
+  if (effect === 'old_tracks') return `Rastro Antigo: ${String(d['trails'] ?? 0)} trilha(s) dos últimos minutos aparecem no chão. (−${String(d['cost'])} de essência)`;
+  if (effect === 'steal_voice') return `Você rouba a voz de ${d['target'] === 'criatura' ? 'uma criatura' : 'alguém'} por 6 s. (−${String(d['cost'])} de essência)`;
   return `${String(d['name'] ?? 'Habilidade')} usada.`;
 }
 

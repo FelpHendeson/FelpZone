@@ -23,7 +23,7 @@ const STEPS: { id: StepId; title: string; how: Record<Device, string> }[] = [
   } },
 ];
 
-type HintId = 'ameaca' | 'ferido' | 'sangrando' | 'folego' | 'erro' | 'escuro' | 'habilidade';
+type HintId = 'ameaca' | 'ferido' | 'sangrando' | 'folego' | 'erro' | 'escuro' | 'habilidade' | 'neblina' | 'abrigo' | 'desperto';
 const HINTS: Record<HintId, string> = {
   ameaca: 'Ela caça pelo som e pela vista. Andar faz menos barulho que correr; paredes cortam a visão. Quando a linha vermelha surgir, esquive para o lado.',
   ferido: 'Você foi atingido. Vida perdida não volta sozinha aqui dentro — escolha suas lutas.',
@@ -32,6 +32,16 @@ const HINTS: Record<HintId, string> = {
   erro: 'Golpe no vazio. O setor claro mostra o alcance real do ataque — aproxime-se antes de golpear.',
   escuro: 'Os braseiros espantam a criatura. Com uma pederneira, a luz vira ferramenta.',
   habilidade: '',
+  neblina: 'Na neblina todos enxergam pouco — você e o que caça você. Ondas no chão são sons de algo fora de vista. Ande em vez de correr.',
+  abrigo: 'Abrigos elevados são seguros: o que caça na névoa não sobe neles. Descanse ali para recuperar o fôlego (e, na Crônica, salvar um checkpoint).',
+  desperto: '',
+};
+
+/** Dica única do Desperto: a segunda habilidade custa essência (texto por efeito e dispositivo). */
+const SECOND_HINT: Record<string, Record<Device, string>> = {
+  hear_the_line: { keyboard: 'Ouvir a Linha: risque o sal (Q) numa porta e aperte R. Quem cruzar a linha será sentido, mesmo fora de vista. Custa 8 de essência.', gamepad: 'Ouvir a Linha: risque o sal (X) e aperte Y.', touch: 'Ouvir a Linha: risque o sal (Habilidade) e use o botão Desperto.' },
+  old_tracks: { keyboard: 'Rastro Antigo: aperte R para ler rastros de até 10 minutos. Custa 8 de essência.', gamepad: 'Rastro Antigo: aperte Y.', touch: 'Rastro Antigo: use o botão Desperto.' },
+  steal_voice: { keyboard: 'Roubar a Voz: de frente para alguém, a até 5 passos, aperte R. Custa 10 de essência — e cada terceira voz roubada apaga uma lembrança.', gamepad: 'Roubar a Voz: de frente para o alvo, aperte Y.', touch: 'Roubar a Voz: de frente para o alvo, use o botão Desperto.' },
 };
 
 /** Dica única do Adormecido: como e onde a primeira habilidade age (texto por efeito e dispositivo). */
@@ -87,14 +97,22 @@ export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: 
     if (store.done.length >= 5 && !store.done.includes('ferimentos')) mark('ferimentos');
   });
 
-  // dica única da habilidade no Adormecido
+  // dica única da habilidade no Adormecido; da segunda habilidade no Desperto (F5)
   useEffect(() => {
     if (view.phase === 'awakened' && !view.modal && view.ability) showHint('habilidade');
+    if (view.phase === 'desperto' && !view.modal && view.ability2) showHint('desperto');
   });
 
-  // dicas contextuais únicas no Pesadelo
+  // F5: dicas únicas na Bacia dos Sinos
   useEffect(() => {
-    if (view.phase !== 'nightmare' || view.modal) return;
+    if (view.phase !== 'dream' || view.modal) return;
+    showHint('neblina');
+    if (view.interactPrompt?.label.startsWith('Descansar no abrigo')) showHint('abrigo');
+  });
+
+  // dicas contextuais únicas no Pesadelo e no Reino dos Sonhos
+  useEffect(() => {
+    if ((view.phase !== 'nightmare' && view.phase !== 'dream') || view.modal) return;
     if (view.threatPerceived) showHint('ameaca');
     if (view.player.bleeding) showHint('sangrando');
     for (const e of view.recentEvents) {
@@ -140,7 +158,7 @@ export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: 
       )}
       {hint && !view.modal && (
         <div className="hint" role="status">
-          <p>{hint === 'habilidade' ? ABILITY_HINT[view.ability?.effect ?? '']?.[device] ?? '' : HINTS[hint]}</p>
+          <p>{hint === 'habilidade' ? ABILITY_HINT[view.ability?.effect ?? '']?.[device] ?? '' : hint === 'desperto' ? SECOND_HINT[view.ability2?.effect ?? '']?.[device] ?? '' : HINTS[hint]}</p>
           <button className="mini" onClick={() => setHint(null)}>Entendi</button>
         </div>
       )}

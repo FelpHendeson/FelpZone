@@ -55,3 +55,26 @@
 .passage.still.entry.step-tempo .passage-veil { backdrop-filter: grayscale(0.6) sepia(0.4) brightness(0.55); }
 .reduced-motion .passage * { animation: none !important; }
 @media (max-height: 460px) { .passage-card { padding: 10px 14px; font-size: 0.85rem; } .passage-body { min-height: 0; } }
+
+/* F5 — travessia do solstício: queda escura que vira neblina (sem sépia, sem tempo reverso, sem estrelas) */
+.crossing .passage-veil { background: #05060a; }
+.crossing.step-queda .passage-veil { background: linear-gradient(180deg, #05060a 0%, #0d1214 60%, #1a2224 100%); background-size: 100% 300%; animation: fall 3.8s ease-in forwards; }
+@keyframes fall { from { background-position: 0 0; } to { background-position: 0 100%; } }
+.crossing.step-neblina .passage-veil {
+  background: radial-gradient(ellipse at 30% 60%, #8d999c55, transparent 60%), radial-gradient(ellipse at 75% 35%, #a7b2b444, transparent 55%), #2a3335;
+  animation: mist 6s ease-in-out infinite alternate;
+}
+@keyframes mist { from { background-position: 0 0, 0 0; } to { background-position: 40px -10px, -30px 8px; } }
+.crossing.step-controle .passage-veil { background: rgba(80, 92, 96, 0.35); }
+.crossing .passage-card { border-color: #4b5a5c; }
+
+/* F5 — Despertar: anel de luz que se abre (âncora, não rasgo) */
+.awakening .passage-veil { background: radial-gradient(circle at 50% 50%, #0b0f18 0%, #05060a 70%); }
+.awakening-ring {
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: 46vmin; height: 46vmin; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 3px solid #b9c8ec; box-shadow: 0 0 40px #8a9fc880, inset 0 0 50px #e8ecf640; animation: ring-open 2.6s ease-out both; pointer-events: none;
+}
+@keyframes ring-open { from { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.awakening.step-relato .awakening-ring { opacity: 0.35; }
+.conclusion .passage-veil { background: rgba(5, 6, 10, 0.72); }
+.conclusion h2 { margin: 0.2em 0 0.4em; font-family: Georgia, serif; }

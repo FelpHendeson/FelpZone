@@ -252,6 +252,7 @@ export function completeF5Channel(state: GameState, p: Entity, o: MapObjectState
   if (o.kind === 'gap') {
     if (state.flags['bridge_fixed'] || !removeItem(state, 'prancha', 1)) return true;
     state.flags['bridge_fixed'] = true;
+    o.open = true; // a apresentação desenha a prancha sobre o vão
     emit(state, 'bridgeFixed', p.id, { map: o.mapId }, true);
     return true;
   }
@@ -403,6 +404,7 @@ function openFarol(s: GameState, how: string): void {
   if (s.flags['farol_open']) return;
   s.flags['farol_open'] = true;
   s.flags['farol_how'] = how;
+  const g = s.objects['portao_farol']; if (g) g.open = true;
   emit(s, 'farolOpened', 'brann', { how }, true);
 }
 

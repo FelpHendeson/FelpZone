@@ -565,6 +565,8 @@ export function getPlayerView(state: GameState): PlayerView {
     sight,
     dark: mdef?.dark === true,
     chapterComplete: state.flags['chapterComplete'] === true,
+    soulFragments: Number(state.flags['fragments'] ?? 0),
+    forgottenVoices: [...(state.abilities?.forgottenVoices ?? [])],
     ...abilityView(state, mapId),
   };
   if (state.modal) view.modal = state.modal;

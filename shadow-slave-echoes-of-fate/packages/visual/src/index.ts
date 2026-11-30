@@ -6,6 +6,7 @@ export type { Quality, Realm } from './textures';
 export { registerTextures, tileKey, objectKey } from './textures';
 export { HumanRig } from './human';
 export { CrawlerRig } from './crawler';
+export { BellRig } from './bell';
 export type { IconId } from './icons';
 export { iconDataUrl, portraitDataUrl } from './icons';
 export { ASSET_MANIFEST } from './manifest';

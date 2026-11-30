@@ -2,35 +2,28 @@ import { vigilia } from '@eof/content';
 import type { PlayerView } from '@eof/engine';
 import { portraitDataUrl } from '@eof/visual';
 import type { GameRuntime } from '../runtime/GameRuntime';
-import { NightmareEntry, SpellAppraisal } from './SpellPassage';
+import { Awakening, ChapterEnd, DreamCrossing, NightmareEntry, SpellAppraisal } from './SpellPassage';
 
 
-/** Diálogos, inspeções, avaliação, morte e fim do MVP. Tudo isso pausa o mundo. */
+/** Diálogos, inspeções, avaliação, passagens (Pesadelo, travessia, Despertar, conclusão) e morte. Tudo isso pausa o mundo. */
 export function ModalView({ view, runtime, onNewGame, onCheckpoint }: { view: PlayerView; runtime: GameRuntime; onNewGame: () => void; onCheckpoint: () => void }) {
   if (view.phase === 'evaluation' && view.evaluation) return <SpellAppraisal view={view} runtime={runtime} />;
   if (view.modal?.sequence === 'entrada') return <NightmareEntry view={view} runtime={runtime} />;
+  if (view.modal?.sequence === 'travessia') return <DreamCrossing view={view} runtime={runtime} />;
+  if (view.modal?.sequence === 'despertar') return <Awakening view={view} runtime={runtime} />;
+  if (view.modal?.sequence === 'conclusao') return <ChapterEnd view={view} runtime={runtime} onMenu={onNewGame} />;
   if (view.phase === 'ended') {
-    const mvp = view.recentEvents.some((e) => e.type === 'mvpComplete') || !view.deathCause;
-    if (mvp) {
-      return (
-        <div className="overlay" role="dialog" aria-modal="true">
-          <div className="panel">
-            <p className="kicker">Fim desta versão</p>
-            <h2>Adormecido</h2>
-            <p>{view.character?.name} sobreviveu ao Primeiro Pesadelo e voltou ao mundo desperto. O que vem depois — o solstício e a primeira jornada ao Reino dos Sonhos — ainda não está neste jogo.</p>
-            <p className="fine">Você pode experimentar os três Aspectos e repetir o confronto com a criatura no <b>Campo de testes</b>, no menu principal. Sua trajetória fica salva.</p>
-            <button data-nav autoFocus onClick={onNewGame}>Voltar ao menu</button>
-          </div>
-        </div>
-      );
-    }
+    // F5: o antigo "fim do MVP" é reaberto no carregamento; aqui só resta a morte (nunca revertida no modo Padrão)
+    const dream = view.realm === 'sonhos';
     return (
       <div className="overlay death" role="dialog" aria-modal="true">
         <div className="panel">
           <p className="kicker">Trajetória encerrada</p>
           <h2>{view.character?.name} morreu</h2>
           <p>Causa: {view.deathCause}.</p>
-          <p className="fine">Minuto de cenário: {view.scenarioMinute ?? '—'}. Pistas conhecidas: {view.knowledge.length}/4.</p>
+          {dream
+            ? <p className="fine">No Reino dos Sonhos a morte é real. Lugar: {view.mapName}.</p>
+            : <p className="fine">Minuto de cenário: {view.scenarioMinute ?? '—'}. Pistas conhecidas: {view.knowledge.length}/4.</p>}
           {view.character?.mode === 'cronica'
             ? <button data-nav autoFocus onClick={onCheckpoint}>Voltar ao último checkpoint (Crônica)</button>
             : <p className="fine">Modo padrão: a morte é definitiva.</p>}

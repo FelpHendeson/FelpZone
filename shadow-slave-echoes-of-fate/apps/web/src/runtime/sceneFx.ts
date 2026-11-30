@@ -128,7 +128,8 @@ export class Lighting {
     this.brush ??= this.scene.make.image({ key: 'fx_aura', add: false });
     return true;
   }
-  draw(v: PlayerView, darkness: number, tint: number, player: { x: number; y: number } = v.player): void {
+  /** reach (F5): raio da abertura em volta do personagem — neblina/escuridão do Reino dos Sonhos limitam a visão. */
+  draw(v: PlayerView, darkness: number, tint: number, player: { x: number; y: number } = v.player, reach = 150): void {
     if (!this.ensure()) return;
     const rt = this.rt!; const brush = this.brush!;
     const cam = this.scene.cameras.main;
@@ -145,8 +146,8 @@ export class Lighting {
       brush.setDisplaySize(radius * 2 * cam.zoom, radius * 2 * cam.zoom);
       rt.erase(brush, sx, sy);
     };
-    hole(player.x, player.y, 150);
-    hole(player.x, player.y, 90);
+    hole(player.x, player.y, reach);
+    hole(player.x, player.y, reach * 0.6);
     for (const o of v.objects) if (o.kind === 'brazier' && o.lit) { hole(o.x, o.y, LIGHT_RADIUS * 1.5); hole(o.x, o.y, LIGHT_RADIUS); }
   }
   destroy(): void { this.rt?.destroy(); this.rt = null; }

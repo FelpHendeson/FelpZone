@@ -1,7 +1,7 @@
 import { ICON_IDS } from './icons';
 import { TELEGRAPH_LEN, TILE, allObjectKeys, allTileKeys } from './textures';
 
-export const VISUAL_VERSION = '0.4.0';
+export const VISUAL_VERSION = '0.5.0';
 
 export interface AssetEntry {
   id: string;
@@ -30,6 +30,8 @@ export const ASSET_MANIFEST: AssetEntry[] = [
   e('rig_pipe', 'weapon', [6 / 52, 0.5], [26, 5]),
   e('rig_human', 'rig', [0.5, 0.5], [48, 48]),
   e('rig_crawler', 'rig', [0.5, 0.5], [40, 26]),
+  e('rig_bell', 'rig', [0.5, 0.5], [44, 40]),
+  e('fx_sweep', 'fx', [0.5, 0.5], [140, 140]),
   ...ICON_IDS.map((id) => e(`icon_${id}`, 'icon', [0.5, 0.5], [32, 32])),
   e('portrait_bust', 'portrait', [0.5, 0.5], [64, 64]),
 ];

@@ -19,7 +19,7 @@ export const DEFAULT_BINDINGS: Binding = {
 export interface TouchState {
   moveX: number; moveY: number;
   aimX: number; aimY: number; aiming: boolean;
-  aimAction: 'attackLight' | 'attackHeavy' | 'skill1' | null;
+  aimAction: 'attackLight' | 'attackHeavy' | 'skill1' | 'skill2' | null;
   aimCancelled: boolean; manualAim: boolean; aimCommit: boolean;
   held: Set<ActionButton>;
   pressedQueue: ActionButton[];

@@ -9,6 +9,8 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
   const ev = view.evaluation;
   const effect = view.ability?.effect;
   const abText = effect ? ABILITY_NAMES[effect] : undefined;
+  const ab2 = view.ability2 ? ABILITY_NAMES[view.ability2.effect] : undefined;
+  const rankName = view.soulRank >= 2 ? 'Desperto' : view.soulRank >= 1 ? 'Adormecido' : 'Humano infectado (sem Rank)';
   const info = ev ? ASPECT_INFO[ev.aspectId] : undefined;
   const origin = vigilia.creation.origins.find((o) => o.id === c?.origin);
   return (
@@ -27,10 +29,10 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
           <section>
             <h3>Alma</h3>
             <dl>
-              <dt>Rank</dt><dd>{view.soulRank >= 1 ? 'Adormecido' : 'Humano infectado (sem Rank)'}</dd>
+              <dt>Rank</dt><dd>{rankName}</dd>
               <dt>Classe</dt><dd>{view.soulRank >= 1 ? '1 núcleo' : '—'}</dd>
-              <dt>Essência</dt><dd>{view.player.essence === null ? '—' : `${view.player.essence}/${view.player.essenceMax} · controle consciente bloqueado`}</dd>
-              <dt>Fragmentos</dt><dd>{view.soulRank >= 1 ? '0 / 1000' : '—'}</dd>
+              <dt>Essência</dt><dd>{view.player.essence === null ? '—' : view.soulRank >= 2 ? `${view.player.essence}/${view.player.essenceMax} · controle consciente: enche devagar com o tempo` : `${view.player.essence}/${view.player.essenceMax} · controle consciente bloqueado (Adormecido percebe o núcleo, não a essência)`}</dd>
+              <dt>Fragmentos</dt><dd>{view.soulRank >= 1 ? `${view.soulFragments} / 1000` : '—'}</dd>
             </dl>
             <h3>Aspecto</h3>
             {ev ? (
@@ -38,8 +40,9 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
                 <dt>Nome</dt><dd>{ev.aspectName} <small>(Rank do Aspecto: {ev.aspectRankName})</small></dd>
                 {info && <><dt>Natureza</dt><dd><i>{info.flavor}</i></dd></>}
                 <dt>Habilidade</dt><dd>{abText ? <><b>{abText.name}</b>{abText.flavor && <> — <i>{abText.flavor}</i></>}<br />{abText.text}</> : '—'}</dd>
-                {info && <><dt>Limites</dt><dd>{info.limits} Adormecido: sem controle consciente de essência.</dd></>}
-                <dt>Defeito</dt><dd><b>{ev.flawName}</b>: {ev.flawRule}</dd>
+                {info && <><dt>Limites</dt><dd>{info.limits} {view.soulRank >= 2 ? 'Desperto: controla essência.' : 'Adormecido: sem controle consciente de essência.'}</dd></>}
+                {ab2 && view.ability2 && <><dt>Desperto</dt><dd><b>{ab2.name}</b>{ab2.flavor && <> — <i>{ab2.flavor}</i></>}<br />{ab2.text}</dd></>}
+                <dt>Defeito</dt><dd><b>{ev.flawName}</b>: {ev.flawRule}{view.forgottenVoices.length > 0 && <><br /><small>Vozes esquecidas: {view.forgottenVoices.join('; ')}.</small></>}</dd>
                 <dt>Atributos</dt><dd>{ev.attributes.join(', ') || '—'}</dd>
               </dl>
             ) : <p className="fine">Desconhecido. O Feitiço ainda não se pronunciou.</p>}
@@ -68,9 +71,7 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
             <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
           </section>
         </div>
-        {view.phase === 'awakened' && !runtime.isTestField && (
-          <button data-nav className="primary" onClick={() => { runtime.command({ type: 'finishMvp' }); onClose(); }}>Encerrar sessão (fim do MVP)</button>
-        )}
+
       </div>
     </div>
   );
