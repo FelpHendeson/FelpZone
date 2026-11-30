@@ -12,6 +12,7 @@ export const DISTRACTION_TICKS = msToTicks(40000);
 const VISION = 170;
 const NPC_SPEED = 80 / 60;
 const NPC_FLEE_SPEED = 125 / 60;
+const NPC_FOLLOW_SPEED = 105 / 60;
 
 export function litBraziers(state: GameState, mapId: string): Vec[] {
   const out: Vec[] = [];
@@ -42,7 +43,7 @@ export function navigate(state: GameState, e: Entity, goal: { mapId: string; x: 
   if (dist(e.pos, target) < 6 && goal.mapId === e.mapId) return true;
   const key = `${e.mapId}:${Math.floor(target.x / TILE)},${Math.floor(target.y / TILE)}`;
   if (!ai.path || ai.pathGoalKey !== key || (state.tick + hashId(e.id)) % 120 === 0) {
-    const local = findPathLocal(state, e.mapId, e.pos, target, e.radius);
+    const local = findPathLocal(state, e.mapId, e.pos, target, e.radius, isWarded(e));
     ai.path = local ? local.map((p) => ({ mapId: e.mapId, x: p.x, y: p.y })) : [];
     ai.pathGoalKey = key;
   }
@@ -262,11 +263,16 @@ function npcOptions(state: GameState, n: Entity): Option[] {
     tovin: at('alojamento', 'tovin'),
     sela: at('cisterna', 'sela'),
     dalva: tileGoal('clinica', 15, 7),
+    oren: tileGoal('clinica', 15, 2),
+    ilse: at('torres', 'ilse'),
+    brann: at('farol', 'brann'),
   };
   opts.push({ intent: 'rotina', utility: 1, goal: home[n.id] });
 
-  if (threat && !(n.id === 'neral' && f['resistance'])) opts.push({ intent: 'fugir', utility: 9 - (hurt ? 0 : 1), goal: at('alojamento', 'iara') });
-  if (hurt) opts.push({ intent: 'buscar_cuidado', utility: 4, goal: tileGoal('alojamento', 12, 6) });
+  // F5: no Reino dos Sonhos não há alojamento — quem foge volta ao próprio refúgio (abrigo elevado, muralha do Farol)
+  const dreamer = state.phase === 'dream';
+  if (threat && !(n.id === 'neral' && f['resistance'])) opts.push({ intent: 'fugir', utility: 9 - (hurt ? 0 : 1), goal: dreamer ? home[n.id] : at('alojamento', 'iara') });
+  if (hurt && state.phase === 'nightmare') opts.push({ intent: 'buscar_cuidado', utility: 4, goal: tileGoal('alojamento', 12, 6) });
 
   switch (n.id) {
     case 'iara':
@@ -293,12 +299,31 @@ function npcOptions(state: GameState, n: Entity): Option[] {
       if (f['evacuating']) opts.push({ intent: 'evacuar', utility: 6.5, goal: tileGoal('cisterna', 21, 15) });
       break;
     case 'dalva':
-      // F4.5: no Adormecido a enfermeira faz rondas entre os leitos (clínica viva; há passos recentes para ler)
-      if (state.phase === 'awakened') {
+      // F4.5: no Adormecido (e no Desperto, F5) a enfermeira faz rondas entre os leitos (há passos recentes para ler)
+      if (state.phase === 'awakened' || state.phase === 'desperto') {
         const round = [tileGoal('clinica', 5, 8), tileGoal('clinica', 16, 8), tileGoal('clinica', 16, 11), tileGoal('clinica', 5, 11)];
         opts.push({ intent: 'ronda', utility: 2, goal: round[Math.floor(state.tick / 600) % round.length] });
       }
       break;
+    case 'oren':
+      // F5: no Desperto, Oren atravessa a porta da sala norte a cada 12 s (treino de Ouvir a Linha; passos para ler)
+      if (state.phase === 'desperto') {
+        const drill = [tileGoal('clinica', 15, 2), tileGoal('clinica', 13, 7)];
+        opts.push({ intent: 'treino', utility: 2, goal: drill[Math.floor(state.tick / 720) % drill.length] });
+      }
+      break;
+    case 'ilse': {
+      // F5: Adormecida ferida no abrigo. Só anda com a perna enfaixada; segue o jogador se ele pedir;
+      // sozinha, só tenta o Farol quando a ponte tiver passagem. Pode morrer no caminho (sem proteção de roteiro).
+      const p = state.entities['player'];
+      if (!f['ilse_treated']) { opts.push({ intent: 'esconder', utility: 5, goal: home['ilse'] }); break; }
+      if (n.ai?.follow && p && p.action !== 'dead' && state.phase === 'dream') {
+        opts.push({ intent: 'acompanhar', utility: 6, goal: { mapId: p.mapId, x: p.pos.x - p.facing.x * 34, y: p.pos.y - p.facing.y * 34 } });
+      } else if (f['bridge_fixed'] || f['farol_open']) {
+        opts.push({ intent: 'ir_ao_farol', utility: 4, goal: f['farol_open'] ? tileGoal('farol', 16, 7) : tileGoal('farol', 16, 12) });
+      }
+      break;
+    }
     case 'sela':
       if (f['sela_follow'] || minute >= 18) opts.push({ intent: 'abrigar_se', utility: 4, goal: tileGoal('alojamento', 4, 8) });
       if (f['evacuating']) opts.push({ intent: 'evacuar', utility: 6.8, goal: tileGoal('cisterna', 22, 16) });
@@ -346,7 +371,8 @@ export function npcAct(state: GameState, n: Entity): void {
     }
     if (n.ai.timer > 0) n.ai.timer--;
   }
-  const speed = n.ai.mode === 'flee' ? NPC_FLEE_SPEED : NPC_SPEED;
+  // F5: quem acompanha o jogador anda no passo dele (perna enfaixada: um pouco mais lento que 110)
+  const speed = n.ai.mode === 'flee' ? NPC_FLEE_SPEED : n.ai.intent === 'acompanhar' ? NPC_FOLLOW_SPEED : NPC_SPEED;
   const arrived = navigate(state, n, goal, speed);
   n.noise = arrived ? 0 : 60;
   if (arrived) {

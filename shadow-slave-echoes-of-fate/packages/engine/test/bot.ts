@@ -46,9 +46,11 @@ const player = (s: GameState) => s.entities['player']!;
 
 /** Caminha até um ponto (multi-mapa). Retorna true se chegou. */
 export function walkTo(s: GameState, goal: { mapId: string; x: number; y: number }, maxTicks = 4000, within = 10, sprint = false): boolean {
+  // para quando a fase muda (fim da prova, morte); F5: vale para qualquer fase viva (nightmare, dream, awakened…)
+  const phase0 = s.phase === 'evaluation' || s.phase === 'ended' ? 'nightmare' : s.phase;
   for (let t = 0; t < maxTicks; t++) {
     const p = player(s);
-    if (p.action === 'dead' || s.phase !== 'nightmare') return false;
+    if (p.action === 'dead' || s.phase !== phase0) return false;
     if (s.modal) dispatch(s, { id: cid(), type: 'closeModal' });
     let target = goal as { x: number; y: number };
     if (p.mapId !== goal.mapId) {

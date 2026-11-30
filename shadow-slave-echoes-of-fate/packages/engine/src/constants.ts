@@ -19,7 +19,7 @@ export function msToTicks(ms: number): number {
 }
 
 export const SCHEMA_VERSION = 1;
-export const CONTENT_VERSION = '0.4.0';
+export const CONTENT_VERSION = '0.5.0';
 
 /** Cosseno pré-calculado (evita trigonometria na lógica para reprodutibilidade entre runtimes). */
 export const COS = {

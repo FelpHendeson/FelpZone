@@ -1,4 +1,4 @@
-import { catalog, clueById, itemById, vigilia } from '@eof/content';
+import { catalog, clueById, itemById, npcDefById, objectDefById } from '@eof/content';
 import { SCENARIO_MINUTE_TICKS, TILE, msToTicks } from './constants';
 import { dist, type Vec } from './math';
 import { globalNoise, inLight, ringBell } from './ai';
@@ -7,6 +7,7 @@ import { emit } from './events';
 import { lineOfSight } from './world';
 import type { Entity, GameState, Modal } from './types';
 import { finishNightmare } from './evaluation';
+import { F5_DIALOGS, buildF5Dialog, completeF5Channel, f5Choice, f5ObjectLabel, openF5Dialog, startF5Interaction } from './dream';
 
 // ---------------------------------------------------------------- inventário
 
@@ -34,7 +35,7 @@ export function know(state: GameState, id: string): boolean {
   return state.knowledge.includes(id);
 }
 
-function learn(state: GameState, id: string): void {
+export function learn(state: GameState, id: string): void {
   if (!state.knowledge.includes(id)) state.knowledge.push(id);
 }
 
@@ -62,7 +63,8 @@ export function findInteractable(state: GameState, p: Entity): Interactable | nu
     const pos = { x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2 };
     const d = dist(pos, p.pos);
     if (d > reach + 14) continue;
-    if (o.kind !== 'grate' && o.kind !== 'gate' && !lineOfSight(state, p.mapId, p.pos, pos)) continue;
+    // grades, portões e o vão da ponte ficam no próprio obstáculo: a linha de visão termina neles
+    if (o.kind !== 'grate' && o.kind !== 'gate' && o.kind !== 'citadel_gate' && o.kind !== 'gap' && !lineOfSight(state, p.mapId, p.pos, pos)) continue;
     const sc = score(pos, d);
     if (sc < bestD) { bestD = sc; best = { kind: 'object', id, label: objectLabel(state, id), pos }; }
   }
@@ -79,9 +81,12 @@ export function findInteractable(state: GameState, p: Entity): Interactable | nu
 
 export function objectLabel(state: GameState, id: string): string {
   const o = state.objects[id]!;
-  const def = vigilia.objects.find((x) => x.id === id);
+  const def = objectDefById[id];
   const base = def?.label ?? o.label ?? id;
+  const f5 = f5ObjectLabel(state, o);
+  if (f5) return f5;
   switch (o.kind) {
+    case 'symptom_bed': return state.phase === 'awakened' ? 'Dormir até o solstício' : base;
     case 'brazier': return o.lit ? 'Braseiro aceso' : 'Acender braseiro';
     case 'grate': return o.open ? 'Entrar no canal antigo' : 'Forçar a grade';
     case 'gate': return o.open ? 'Atravessar o portão' : 'Abrir o portão';
@@ -112,11 +117,12 @@ export function startInteraction(state: GameState, p: Entity): void {
   if (state.phase === 'nightmare' && threatPerceived(state, p)) state.stats.actsUnderThreat = (state.stats.actsUnderThreat ?? 0) + 1;
   if (target.kind === 'npc') { openDialog(state, target.id); return; }
   const o = state.objects[target.id]!;
-  const def = vigilia.objects.find((x) => x.id === o.id);
+  const def = objectDefById[o.id];
   if (state.flags['testField'] === true && o.label) {
     state.modal = { kind: 'inspect', objectId: o.id, title: o.label, lines: ['Objeto do campo de testes. Serve de referência de posição para comparar alcance e linha de visão.'], options: [{ id: 'close', label: 'Fechar' }] };
     return;
   }
+  if (startF5Interaction(state, p, o)) return;
   switch (o.kind) {
     case 'poster':
       state.modal = { kind: 'inspect', objectId: o.id, title: def?.label ?? 'Cartaz', lines: [def?.text ?? ''], options: [{ id: 'close', label: 'Fechar' }] };
@@ -228,6 +234,7 @@ export function completeChannel(state: GameState, p: Entity): void {
       emit(state, 'gateOpened', p.id, undefined, true);
       break;
     default:
+      completeF5Channel(state, p, o);
       break;
   }
 }
@@ -251,16 +258,20 @@ const once = (s: GameState, flag: string) => { if (s.flags[flag]) return false; 
 
 const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: DialogOption[] }> = {
   dalva: {
-    greeting: (s) => s.phase === 'awakened'
-      ? '“Você voltou. O exame já mostra a marca do Feitiço. Até o solstício você fica em observação aqui — regra da triagem, não minha.”'
-      : '“Febre, tontura, vozes? É o Feitiço. Quando o sono vier, deixa vir. A briga é do outro lado.”',
+    greeting: (s) => s.phase === 'desperto'
+      ? '“Desperto. Vi pouca gente voltar com esse olhar.”'
+      : s.phase === 'awakened'
+        ? '“Você voltou. O exame já mostra a marca do Feitiço. Tem um homem da Diretoria na sala norte: fale com ele antes do solstício.”'
+        : '“Febre, tontura, vozes? É o Feitiço. Quando o sono vier, deixa vir. A briga é do outro lado.”',
     options: [
       { id: 'dalva_ask', label: 'O que acontece quando eu dormir?', available: (s) => s.phase === 'symptoms',
         apply: () => ['“Uma prova. Cada um tem a sua. Uns acordam diferentes. Outros não acordam.”', '“Presta atenção em tudo lá dentro. O que você descobre pesa mais do que o que você carrega.”'] },
       { id: 'dalva_after', label: 'E agora?', available: (s) => s.phase === 'awakened',
-        apply: () => ['“Agora você espera. No solstício o sono leva você de novo — e dessa vez pra um lugar que existe de verdade.”', '“Até lá, descansa. Se quiser entender o que trouxe de lá, o registro do Feitiço tá na sua ficha.”'] },
+        apply: () => ['“Agora você se prepara. No solstício o sono leva você de novo — e dessa vez pra um lugar que existe de verdade.”', '“Oren sabe mais do que eu sobre o outro lado. E o registro do Feitiço tá na sua ficha.”'] },
       { id: 'dalva_exit', label: 'Posso sair da clínica?', available: (s) => s.phase === 'awakened',
-        apply: () => ['“Não antes do solstício. Porta de triagem só abre com ordem médica, e a minha ordem é você ficar.”', '(Esta versão do jogo termina aqui. No menu principal, o Campo de testes deixa experimentar os três Aspectos e repetir o confronto.)'] },
+        apply: () => ['“Não antes do solstício. Porta de triagem só abre com ordem médica, e a minha ordem é você ficar.”'] },
+      { id: 'dalva_others', label: 'Mais alguém do meu solstício voltou?', available: (s) => s.phase === 'desperto',
+        apply: (s) => [s.flags['ilseOutcome'] === 'farol' ? '“Uma moça chamada Ilse acordou na ala leste, pouco depois de você. Perguntou se você estava bem.”' : '“Do seu turno, ninguém mais acordou. Ainda.”'] },
     ],
   },
   iara: {
@@ -353,11 +364,12 @@ const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: Dia
 };
 
 function npcTitle(id: string): string {
-  const def = vigilia.npcs.find((n) => n.id === id);
+  const def = npcDefById[id];
   return def ? `${def.name} — ${def.role}` : id;
 }
 
 export function openDialog(state: GameState, npcId: string): void {
+  if (F5_DIALOGS[npcId]) { openF5Dialog(state, npcId); return; }
   const d = DIALOGS[npcId];
   if (!d) return;
   state.stats.talks++;
@@ -378,9 +390,20 @@ export function chooseOption(state: GameState, optionId: string): { ok: boolean;
   if (!m.options.some((o) => o.id === optionId)) return { ok: false, reason: 'opção indisponível' };
   if (optionId === 'close') { state.modal = undefined; return { ok: true }; }
   if (m.kind === 'confirm') {
+    const f5 = f5Choice(state, optionId);
+    if (f5) return f5;
     state.modal = undefined;
     if (optionId === 'sleep') return { ok: true, reason: 'beginNightmare' };
     if (optionId === 'rest') return { ok: true, reason: 'rest' };
+    return { ok: true };
+  }
+  if (m.kind === 'dialog' && m.npcId && F5_DIALOGS[m.npcId]) {
+    const opt = F5_DIALOGS[m.npcId]!.options.find((o) => o.id === optionId);
+    if (!opt || !opt.available(state)) return { ok: false, reason: 'opção indisponível' };
+    const lines = opt.apply(state);
+    emit(state, 'dialog', m.npcId, { option: optionId });
+    // a opção pode ter aberto outra apresentação (conclusão do capítulo); só reconstrói o diálogo se ele continuar aberto
+    if (state.modal && state.modal.kind === 'dialog') state.modal = buildF5Dialog(state, m.npcId, lines.length ? lines : [F5_DIALOGS[m.npcId]!.greeting(state)]);
     return { ok: true };
   }
   if (m.kind === 'dialog' && m.npcId) {
@@ -454,9 +477,11 @@ export function needsTick(state: GameState, p: Entity): void {
   if (state.tick % 60 !== 0 || p.action === 'dead') return;
   const sprinting = p.action === 'sprint' ? 1.5 : 1;
   const crit = state.flags['water_critical'] && state.phase === 'nightmare' ? 2 : 1;
-  const thirstRate = state.phase === 'nightmare' ? 0.2 : 0.05;
+  // F5: no Reino dos Sonhos a sede e o cansaço pesam (menos que no cerco, mais que na clínica)
+  const thirstRate = state.phase === 'nightmare' ? 0.2 : state.phase === 'dream' ? 0.1 : 0.05;
+  const fatigueRate = state.phase === 'nightmare' ? 0.06 : state.phase === 'dream' ? 0.05 : 0.02;
   state.needs.thirst = Math.min(100, Math.round((state.needs.thirst + thirstRate * sprinting * crit) * 100) / 100);
-  state.needs.fatigue = Math.min(100, Math.round((state.needs.fatigue + (state.phase === 'nightmare' ? 0.06 : 0.02) * sprinting) * 100) / 100);
+  state.needs.fatigue = Math.min(100, Math.round((state.needs.fatigue + fatigueRate * sprinting) * 100) / 100);
   if (state.needs.thirst >= 100) {
     p.hp = Math.max(0, Math.round((p.hp - 0.4) * 100) / 100);
     if (p.hp <= 0) { setAction(p, 'dead', 0); emit(state, 'death', p.id, { cause: 'desidratação' }, true); }

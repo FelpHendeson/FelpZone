@@ -2,6 +2,7 @@ import { ABILITY_NAMES, catalog, mapById } from '@eof/content';
 import { TILE } from './constants';
 import { emit } from './events';
 import { setAction } from './combat';
+import { seesBody } from './world';
 import type { AbilityState, Entity, GameState, PlayerView } from './types';
 
 /**
@@ -19,12 +20,16 @@ export const ABILITY_RULES = {
   salt_line: { reachPx: 3 * TILE, durationTicks: 45 * 60, cooldownTicks: 3 * 60 },
   fresh_tracks: { radiusPx: 7 * TILE, minAgeTicks: 2 * 60, maxAgeTicks: 25 * 60, showTicks: 10 * 60, cooldownTicks: 8 * 60, sampleTicks: 30 },
   swallow_sound: { durationTicks: 6 * 60, cooldownTicks: 15 * 60 },
+  // F5 — segundas habilidades (Desperto; custo em essência vem do catálogo)
+  hear_the_line: { cooldownTicks: 2 * 60, repeatTicks: 3 * 60 },
+  old_tracks: { radiusPx: 9 * TILE, minAgeTicks: 25 * 60, maxAgeTicks: 600 * 60, showTicks: 12 * 60, cooldownTicks: 6 * 60, sampleTicks: 120 },
+  steal_voice: { reachPx: 5 * TILE, durationTicks: 6 * 60, cooldownTicks: 12 * 60, flawThreshold: 3 },
 } as const;
 
 /** Efeitos da F4.3 (saves antigos guardam só o Aspecto; o catálogo define o efeito atual). */
 export const LEGACY_EFFECTS: Record<string, string> = { mark_passage: 'salt_line', memorize_route: 'fresh_tracks', sense_absence: 'swallow_sound' };
 
-export type AbilityRejection = 'rank' | 'sem_aspecto' | 'recarga' | 'essencia_bloqueada' | 'sem_passagem' | 'sem_rastro';
+export type AbilityRejection = 'rank' | 'sem_aspecto' | 'recarga' | 'essencia_bloqueada' | 'sem_passagem' | 'sem_rastro' | 'essencia' | 'sem_linha' | 'sem_alvo';
 
 export interface Passage { id: string; mapId: string; x: number; y: number; w: number; h: number; name: string }
 
@@ -69,8 +74,119 @@ export function rankOneAbility(state: GameState): { effect: string; cost: number
   return { effect: LEGACY_EFFECTS[ab.effect] ?? ab.effect, cost: ab.cost };
 }
 
-function reject(state: GameState, p: Entity, reason: AbilityRejection): void {
-  emit(state, 'actionRejected', p.id, { reason, button: 'skill1' });
+function reject(state: GameState, p: Entity, reason: AbilityRejection, button: 'skill1' | 'skill2' = 'skill1'): void {
+  emit(state, 'actionRejected', p.id, { reason, button });
+}
+
+/** F5: habilidade de Rank 2 do Aspecto (só utilizável a partir do Desperto). */
+export function rankTwoAbility(state: GameState): { effect: string; cost: number } | undefined {
+  const ev = state.evaluation;
+  if (!ev) return undefined;
+  const ab = catalog.aspects.find((a) => a.id === ev.aspectId)?.abilities.find((a) => a.rank === 2);
+  return ab ? { effect: ab.effect, cost: ab.cost } : undefined;
+}
+
+/**
+ * F5 — segunda habilidade (Desperto). Mesma ordem de validação antes do cast: Rank da alma (≥ Desperto) → Aspecto →
+ * ator livre → recarga → essência → alvo. Recusa não consome essência, recarga nem tempo. Custo cobrado no início válido.
+ */
+export function castSkill2(state: GameState, p: Entity): boolean {
+  if (Number(state.flags['soulRank'] ?? 0) < 2) { reject(state, p, 'rank', 'skill2'); return false; }
+  const ab = rankTwoAbility(state);
+  if (!ab) { reject(state, p, 'sem_aspecto', 'skill2'); return false; }
+  if (p.action !== 'idle' && p.action !== 'move') return false;
+  const st = abilities(state);
+  if (state.tick < (st.cooldown2Until ?? 0)) { reject(state, p, 'recarga', 'skill2'); return false; }
+  const es = state.essence;
+  if (!es || es.value < ab.cost) { reject(state, p, 'essencia', 'skill2'); return false; }
+  const name = ABILITY_NAMES[ab.effect]?.name ?? ab.effect;
+  let data: Record<string, string | number | boolean | null> = {};
+  let cooldown = 0;
+  if (ab.effect === 'hear_the_line') {
+    const mk = st.mark;
+    if (!mk || (mk.until !== undefined && state.tick >= mk.until)) { reject(state, p, 'sem_linha', 'skill2'); return false; }
+    st.listenUntil = mk.until ?? state.tick + ABILITY_RULES.salt_line.durationTicks;
+    st.heard = {};
+    cooldown = ABILITY_RULES.hear_the_line.cooldownTicks;
+    data = { target: mk.name };
+  } else if (ab.effect === 'old_tracks') {
+    const R = ABILITY_RULES.old_tracks;
+    const points = readTrail(state, p, st.oldTrail, R.minAgeTicks, R.maxAgeTicks, R.radiusPx);
+    if (points.length === 0) { reject(state, p, 'sem_rastro', 'skill2'); return false; }
+    st.tracks = { mapId: p.mapId, until: state.tick + R.showTicks, points };
+    cooldown = R.cooldownTicks;
+    data = { trails: new Set(points.map((x) => x.trail)).size };
+  } else if (ab.effect === 'steal_voice') {
+    const t = voiceTarget(state, p);
+    if (!t) { reject(state, p, 'sem_alvo', 'skill2'); return false; }
+    t.mutedUntil = state.tick + ABILITY_RULES.steal_voice.durationTicks;
+    t.noise = 0;
+    cooldown = ABILITY_RULES.steal_voice.cooldownTicks;
+    data = { target: t.kind === 'creature' ? 'criatura' : 'pessoa' };
+  } else { reject(state, p, 'sem_aspecto', 'skill2'); return false; }
+  es.value -= ab.cost;
+  setAction(p, 'cast', ABILITY_RULES.castTicks);
+  st.cooldown2Until = state.tick + cooldown;
+  emit(state, 'abilityUsed', p.id, { rank: 2, effect: ab.effect, name, cost: ab.cost, x: p.pos.x, y: p.pos.y, ...data }, true);
+  if (ab.effect === 'steal_voice') voiceFlaw(state, p, st);
+  return true;
+}
+
+/** Alvo de Roubar a Voz: pessoa ou criatura viva (não o boneco), à frente, visível e a até 5 passos. */
+function voiceTarget(state: GameState, p: Entity): Entity | undefined {
+  let best: Entity | undefined; let bestD = Infinity;
+  for (const id of Object.keys(state.entities).sort()) {
+    const e = state.entities[id]!;
+    if (e.id === 'player' || e.training || e.action === 'dead' || e.mapId !== p.mapId) continue;
+    const dx = e.pos.x - p.pos.x; const dy = e.pos.y - p.pos.y; const d = Math.hypot(dx, dy);
+    if (d > ABILITY_RULES.steal_voice.reachPx + e.radius) continue;
+    if (d > 1 && (dx * p.facing.x + dy * p.facing.y) / d < 0.5) continue;
+    if (!seesBody(state, p.mapId, p.pos, e.pos, e.radius)) continue;
+    if (d < bestD) { best = e; bestD = d; }
+  }
+  return best;
+}
+
+/** Vínculos que o Defeito Vozes que se Apagam pode apagar (vêm da criação). Registros objetivos nunca são apagados. */
+function bondsOf(state: GameState): string[] {
+  const exp = state.character?.experiences ?? [];
+  const out: string[] = [];
+  if (exp.includes('exp_irmaos')) out.push('a voz dos irmãos que você criou');
+  if (exp.includes('exp_promessa')) out.push('a voz de quem ouviu a sua promessa');
+  out.push('a voz de quem cuidou de você no abrigo', 'a voz de quem dividia a fila da ração com você');
+  return out;
+}
+
+/** Defeito (ASP-03): aviso explícito no uso anterior ao limiar; no limiar, uma voz querida é esquecida. */
+function voiceFlaw(state: GameState, p: Entity, st: AbilityState): void {
+  const n = (st.voiceUses ?? 0) + 1;
+  st.voiceUses = n;
+  const T = ABILITY_RULES.steal_voice.flawThreshold;
+  if (n % T === T - 1) emit(state, 'flawWarning', p.id, { flaw: 'flaw_vinculos', text: 'Mais uma voz roubada e você vai esquecer a voz de alguém que ama.' }, true);
+  if (n % T === 0) {
+    const forgotten = st.forgottenVoices ??= [];
+    const bond = bondsOf(state).find((b) => !forgotten.includes(b));
+    if (bond) { forgotten.push(bond); emit(state, 'flawTriggered', p.id, { flaw: 'flaw_vinculos', bond }, true); }
+  }
+}
+
+/** Ouvir a Linha: quem esbarra na linha (criatura) ou a atravessa (pessoa) é sentido, mesmo fora de vista ou de área. */
+function listenLine(state: GameState): void {
+  const st = state.abilities;
+  if (!st?.listenUntil) return;
+  const mk = st.mark;
+  if (!mk || state.tick >= st.listenUntil) { delete st.listenUntil; delete st.heard; return; }
+  const x0 = mk.x * TILE; const y0 = mk.y * TILE; const x1 = x0 + mk.w * TILE; const y1 = y0 + mk.h * TILE;
+  const heard = st.heard ??= {};
+  for (const id of Object.keys(state.entities).sort()) {
+    const e = state.entities[id]!;
+    if (e.id === 'player' || e.mapId !== mk.mapId || e.action === 'dead' || e.training) continue;
+    const m = e.radius + 6;
+    if (e.pos.x < x0 - m || e.pos.x > x1 + m || e.pos.y < y0 - m || e.pos.y > y1 + m) continue;
+    if (heard[id] !== undefined && state.tick - heard[id]! < ABILITY_RULES.hear_the_line.repeatTicks) continue;
+    heard[id] = state.tick;
+    emit(state, 'lineSensed', 'player', { who: e.kind === 'creature' ? 'criatura' : 'pessoa', line: mk.name, map: mapById[mk.mapId]?.name ?? mk.mapId }, true);
+  }
 }
 
 /** Tenta usar a habilidade Rank 1. Retorna true se ela foi executada. */
@@ -130,6 +246,18 @@ export function recordTrails(state: GameState): void {
   if (state.tick % ABILITY_RULES.fresh_tracks.sampleTicks !== 0) return;
   if (rankOneAbility(state)?.effect !== 'fresh_tracks') return;
   const st = abilities(state);
+  // F5: Rastro Antigo — amostras esparsas (2 s) por 10 min, só a partir do Desperto (mantém o save enxuto)
+  if (Number(state.flags['soulRank'] ?? 0) >= 2 && state.tick % ABILITY_RULES.old_tracks.sampleTicks === 0) {
+    const old = st.oldTrail ??= {};
+    for (const id of Object.keys(state.entities).sort()) {
+      const e = state.entities[id]!;
+      if (e.kind === 'player' || e.training || e.action === 'dead' || e.mapId.startsWith('__')) continue;
+      const list = old[id] ??= [];
+      const last = list[list.length - 1];
+      if (!last || last.m !== e.mapId || Math.hypot(last.x - e.pos.x, last.y - e.pos.y) >= 10) list.push({ m: e.mapId, x: Math.round(e.pos.x), y: Math.round(e.pos.y), t: state.tick });
+      while (list.length && state.tick - list[0]!.t > ABILITY_RULES.old_tracks.maxAgeTicks) list.shift();
+    }
+  }
   const trail = st.trail ??= {};
   for (const id of Object.keys(state.entities).sort()) {
     const e = state.entities[id]!;
@@ -145,8 +273,14 @@ export function recordTrails(state: GameState): void {
 
 function readTracks(state: GameState, p: Entity): NonNullable<AbilityState['tracks']>['points'] {
   const R = ABILITY_RULES.fresh_tracks;
+  return readTrail(state, p, state.abilities?.trail, R.minAgeTicks, R.maxAgeTicks, R.radiusPx);
+}
+
+/** Lê amostras de rastro com idade entre min e max, no raio; nunca a posição atual de quem passou. */
+function readTrail(state: GameState, p: Entity, source: AbilityState['trail'], minAgeTicks: number, maxAgeTicks: number, radiusPx: number): NonNullable<AbilityState['tracks']>['points'] {
+  const R = { minAgeTicks, maxAgeTicks, radiusPx };
   const out: NonNullable<AbilityState['tracks']>['points'] = [];
-  for (const [id, list] of Object.entries(state.abilities?.trail ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
+  for (const [id, list] of Object.entries(source ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
     const e = state.entities[id];
     const kind = e?.kind === 'creature' ? 'criatura' : 'pessoa';
     for (let i = 0; i < list.length; i++) {
@@ -198,6 +332,7 @@ export function tickAbilities(state: GameState): void {
   if (st.mark && st.mark.until === undefined) st.mark.until = state.tick + ABILITY_RULES.salt_line.durationTicks; // linha de save F4.3
   if (st.mark && state.tick >= st.mark.until!) { emit(state, 'abilityEnded', 'player', { effect: 'salt_line', reason: 'tempo' }); delete st.mark; }
   if (st.tracks && state.tick >= st.tracks.until) delete st.tracks;
+  listenLine(state);
   if ('sensed' in st) delete (st as { sensed?: unknown }).sensed;
 }
 
@@ -218,7 +353,7 @@ function cooldownFor(effect: string): number {
 }
 
 /** Fatia de PlayerView: somente o que o próprio personagem fez/percebeu no mapa atual. */
-export function abilityView(state: GameState, mapId: string): Pick<PlayerView, 'ability' | 'abilityFx'> {
+export function abilityView(state: GameState, mapId: string): Pick<PlayerView, 'ability' | 'abilityFx' | 'ability2'> {
   const ab = rankOneAbility(state);
   const st = state.abilities;
   const cdTotal = ab ? cooldownFor(ab.effect) : 0;
@@ -235,8 +370,21 @@ export function abilityView(state: GameState, mapId: string): Pick<PlayerView, '
   const mk = st?.mark && st.mark.mapId === mapId ? st.mark : undefined;
   const marks = mk ? [{ x: mk.x * TILE, y: mk.y * TILE, w: mk.w * TILE, h: mk.h * TILE, name: mk.name, ratio: mk.until ? Math.max(0, (mk.until - state.tick) / ABILITY_RULES.salt_line.durationTicks) : 1 }] : [];
   const tr = st?.tracks && st.tracks.mapId === mapId && state.tick < st.tracks.until ? st.tracks : undefined;
+  const a2 = rankTwoAbility(state);
+  const awake = Number(state.flags['soulRank'] ?? 0) >= 2;
+  const cd2Total = a2?.effect === 'hear_the_line' ? ABILITY_RULES.hear_the_line.cooldownTicks : a2?.effect === 'old_tracks' ? ABILITY_RULES.old_tracks.cooldownTicks : ABILITY_RULES.steal_voice.cooldownTicks;
+  const rem2 = st ? Math.max(0, (st.cooldown2Until ?? 0) - state.tick) : 0;
+  const listening = !!st?.listenUntil && state.tick < st.listenUntil;
+  const ability2 = a2 && awake ? {
+    effect: a2.effect, name: ABILITY_NAMES[a2.effect]?.name ?? a2.effect, cost: a2.cost,
+    cooldownRatio: Math.min(1, rem2 / cd2Total),
+    affordable: (state.essence?.value ?? 0) >= a2.cost,
+    hint: a2.effect === 'hear_the_line' ? (listening ? 'escutando a linha' : st?.mark ? 'escuta a sua linha' : 'precisa de uma Linha de Sal ativa')
+      : a2.effect === 'old_tracks' ? 'lê rastros de até 10 min' : 'cala alguém à sua frente por 6 s',
+  } : null;
   return {
     ability,
+    ability2,
     abilityFx: {
       marks,
       tracks: tr ? tr.points.map(({ x, y, kind, age, dx, dy, trail }) => ({ x, y, kind, age, dx, dy, trail })) : [],

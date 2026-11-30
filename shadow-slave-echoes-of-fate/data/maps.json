@@ -12,7 +12,12 @@
     "o": "pilar (sólido)",
     "G": "grade do canal (sólida enquanto fechada)",
     "P": "portão (sólido enquanto fechado)",
-    "R": "entulho (sólido após ruptura estrutural)"
+    "R": "entulho (sólido após ruptura estrutural)",
+    "r": "juncos (piso, só visual)",
+    "H": "abrigo elevado (piso; criaturas hostis não sobem)",
+    "=": "tabuleiro da ponte (piso)",
+    "X": "vão da ponte (sólido até a prancha ser posta; não bloqueia a visão)",
+    "D": "portão da Cidadela do Farol (sólido e opaco enquanto fechado)"
   },
   "maps": [
     {
@@ -35,7 +40,7 @@
         "#....................#",
         "######################"
       ],
-      "spawns": { "start": [17, 10], "awake": [11, 7] },
+      "spawns": { "start": [17, 10], "awake": [11, 7], "oren": [15, 2], "dalva": [6, 11] },
       "exits": [],
       "passages": [
         { "id": "porta_sala_norte", "x": 12, "y": 4, "w": 2, "h": 1, "name": "Porta da sala norte" }
@@ -62,7 +67,9 @@
         "########################"
       ],
       "spawns": { "start": [6, 8], "fromCorredor": [21, 10], "iara": [16, 2], "tovin": [2, 11] },
-      "exits": [{ "id": "alo_cor", "x": 23, "y": 9, "w": 1, "h": 2, "to": "corredor", "spawn": "fromAlojamento" }]
+      "exits": [
+        { "id": "alo_cor", "x": 23, "y": 9, "w": 1, "h": 2, "to": "corredor", "spawn": "fromAlojamento" }
+      ]
     },
     {
       "id": "corredor",
@@ -82,13 +89,7 @@
         "#############RR###############",
         "#############..###############"
       ],
-      "spawns": {
-        "fromAlojamento": [1, 4],
-        "fromTorre": [4, 1],
-        "fromCisterna": [13, 9],
-        "fromPortao": [28, 5],
-        "neral": [16, 4]
-      },
+      "spawns": { "fromAlojamento": [1, 4], "fromTorre": [4, 1], "fromCisterna": [13, 9], "fromPortao": [28, 5], "neral": [16, 4] },
       "exits": [
         { "id": "cor_alo", "x": 0, "y": 4, "w": 1, "h": 2, "to": "alojamento", "spawn": "fromCorredor" },
         { "id": "cor_tor", "x": 4, "y": 0, "w": 2, "h": 1, "to": "torre", "spawn": "fromCorredor" },
@@ -121,7 +122,9 @@
         "######################GG####"
       ],
       "spawns": { "fromCorredor": [13, 1], "sela": [21, 15], "creature": [6, 10], "lair": [6, 10] },
-      "exits": [{ "id": "cis_cor", "x": 13, "y": 0, "w": 2, "h": 1, "to": "corredor", "spawn": "fromCisterna" }]
+      "exits": [
+        { "id": "cis_cor", "x": 13, "y": 0, "w": 2, "h": 1, "to": "corredor", "spawn": "fromCisterna" }
+      ]
     },
     {
       "id": "torre",
@@ -146,7 +149,9 @@
         "#######....#######"
       ],
       "spawns": { "fromCorredor": [8, 14] },
-      "exits": [{ "id": "tor_cor", "x": 7, "y": 15, "w": 4, "h": 1, "to": "corredor", "spawn": "fromTorre" }]
+      "exits": [
+        { "id": "tor_cor", "x": 7, "y": 15, "w": 4, "h": 1, "to": "corredor", "spawn": "fromTorre" }
+      ]
     },
     {
       "id": "portao",
@@ -169,7 +174,9 @@
         "########################"
       ],
       "spawns": { "fromCorredor": [1, 6] },
-      "exits": [{ "id": "por_cor", "x": 0, "y": 5, "w": 1, "h": 4, "to": "corredor", "spawn": "fromPortao" }]
+      "exits": [
+        { "id": "por_cor", "x": 0, "y": 5, "w": 1, "h": 4, "to": "corredor", "spawn": "fromPortao" }
+      ]
     },
     {
       "id": "campo_testes",
@@ -193,30 +200,174 @@
         "#...........#..........#",
         "########################"
       ],
-      "spawns": {
-        "start": [
-          10,
-          6
-        ],
-        "hostile": [
-          15,
-          6
-        ],
-        "dummy": [
-          5,
-          11
-        ]
-      },
+      "spawns": { "start": [10, 6], "hostile": [15, 6], "dummy": [5, 11] },
       "exits": [],
       "passages": [
-        {
-          "id": "passagem_testes",
-          "name": "Passagem de teste",
-          "x": 12,
-          "y": 6,
-          "w": 1,
-          "h": 2
-        }
+        { "id": "passagem_testes", "name": "Passagem de teste", "x": 12, "y": 6, "w": 1, "h": 2 }
+      ]
+    },
+    {
+      "id": "baixio",
+      "name": "Baixio dos Juncos — Bacia dos Sinos",
+      "realm": "sonhos",
+      "sight": 300,
+      "tiles": [
+        "##############..##############",
+        "#~~~~,,.....rr......,,,,~~~~~#",
+        "#~~~,,..rr.....o.....rr..,~~~#",
+        "#~~,,..rrr..........r.....,~~#",
+        "#~,,.......................,~#",
+        "#,,....~~~~........rr.......,#",
+        "#.....~~~~~~.......rr..o.....#",
+        "#....,~~~~~~,..c............r#",
+        "#....,,~~~~,,...............r#",
+        "#rr....,,,,.......o.....~~~..#",
+        "#rrr.................~~~~~~..#",
+        "#.r......rr..........,~~~~,..#",
+        "#.......,,,..............,,..#",
+        "#......,~~~,.....rr.........r#",
+        "#~.....,~~~,..c..............#",
+        "#~~.........r.........r......#",
+        "#~~~~...................~~~~~#",
+        "##############################"
+      ],
+      "spawns": { "arrival": [6, 15], "fromTorres": [14, 1], "sineiro_a": [20, 10] },
+      "exits": [
+        { "id": "bai_tor", "x": 14, "y": 0, "w": 2, "h": 1, "to": "torres", "spawn": "fromBaixio" }
+      ]
+    },
+    {
+      "id": "torres",
+      "name": "Campo das Torres — Bacia dos Sinos",
+      "realm": "sonhos",
+      "sight": 300,
+      "tiles": [
+        "##..############################",
+        "#....#.....o..........o........#",
+        "#....#........................r#",
+        "#...##.....###......###.......r#",
+        "#..........#o#......#o#........#",
+        "#..........###......###........#",
+        "#..............................#",
+        "#.HHHHHH.......................#",
+        "#.HHHHHH.............,,.........",
+        "#.HHHHHH.......o.....,,.........",
+        "#.HHHHHH.......................#",
+        "#.HHHHHH........###............#",
+        "#...............#o#.....rr.....#",
+        "#.....rr.......###.....rrr.....#",
+        "#....rrr.......................#",
+        "#..~~~~.................,,.....#",
+        "#.~~~~~~.......o..........~~~..#",
+        "#..~~~~....................~~~.#",
+        "#..............................#",
+        "##############..################"
+      ],
+      "spawns": { "fromBaixio": [14, 18], "fromPonte": [30, 8], "fromAqueduto": [2, 1], "ilse": [4, 9], "sineiro_b": [22, 14] },
+      "exits": [
+        { "id": "tor_bai", "x": 14, "y": 19, "w": 2, "h": 1, "to": "baixio", "spawn": "fromTorres" },
+        { "id": "tor_pon", "x": 31, "y": 8, "w": 1, "h": 2, "to": "ponte", "spawn": "fromTorres" },
+        { "id": "tor_aqu", "x": 2, "y": 0, "w": 2, "h": 1, "to": "aqueduto", "spawn": "fromTorres" }
+      ]
+    },
+    {
+      "id": "aqueduto",
+      "name": "Aqueduto de Veyr",
+      "realm": "sonhos",
+      "sight": 210,
+      "dark": true,
+      "tiles": [
+        "##############################",
+        "#######.......#####.......####",
+        "#######.~~~~~..#####.~~~~..###",
+        "#.....##.~~~~...........~~..##",
+        "..........,,,......o.....,,..#",
+        "...........,,..........,,.....",
+        "#.....##.................~....",
+        "#######..~~~...o.....~~~..####",
+        "#######..~~~~~.....~~~~~..####",
+        "##########..............######",
+        "##########..............######",
+        "##############################"
+      ],
+      "spawns": { "fromTorres": [2, 4], "fromFarol": [27, 5], "rastejante": [15, 9] },
+      "exits": [
+        { "id": "aqu_tor", "x": 0, "y": 4, "w": 1, "h": 2, "to": "torres", "spawn": "fromAqueduto" },
+        { "id": "aqu_far", "x": 29, "y": 5, "w": 1, "h": 2, "to": "farol", "spawn": "fromAqueduto" }
+      ],
+      "passages": [
+        { "id": "aqu_boca_oeste", "x": 6, "y": 4, "w": 1, "h": 2, "name": "Estreito oeste do aqueduto" },
+        { "id": "aqu_boca_leste", "x": 28, "y": 4, "w": 1, "h": 3, "name": "Estreito leste do aqueduto" }
+      ]
+    },
+    {
+      "id": "ponte",
+      "name": "Ponte Quebrada — Bacia dos Sinos",
+      "realm": "sonhos",
+      "sight": 300,
+      "tiles": [
+        "################################",
+        "#........,~~~~~~~~~~~~~~~~~~~~~#",
+        "#....o...,~~~~~~~~~~~~~~~~~~~~~#",
+        "#........,,~~~~~~~~~~~~~~~~~~~~#",
+        "#...rr....,~~~~~~~~~~~~~~~~~~~~#",
+        "#...rr.....~~~~~~~~~~~~~~~~~~~~#",
+        "#........o.~~~~~~~~~~~~~~~~~~~~#",
+        "#.........========XX===========.",
+        "#.........========XX===========.",
+        "#..........~~~~~~~~~~~~~~~~~~~~#",
+        "#...o......~~~~~~~~~~~~~~~~~~~~#",
+        "...........,~~~~~~~~~~~~~~~~~~~#",
+        ".....rr.....,~~~~~~~~~~~~~~~~~~#",
+        "#.........c..,~~~~~~~~~~~~~~~~~#",
+        "#.............,~~~~~~~~~~~~~~~~#",
+        "################################"
+      ],
+      "spawns": { "fromTorres": [1, 11], "fromFarol": [30, 7], "sineiro_c": [6, 4], "sineiro_d": [8, 2] },
+      "exits": [
+        { "id": "pon_tor", "x": 0, "y": 11, "w": 1, "h": 2, "to": "torres", "spawn": "fromPonte" },
+        { "id": "pon_far", "x": 31, "y": 7, "w": 1, "h": 2, "to": "farol", "spawn": "fromPonte", "requiresFlag": "bridge_fixed" }
+      ],
+      "passages": [
+        { "id": "pon_cabeceira", "x": 10, "y": 7, "w": 1, "h": 2, "name": "Cabeceira da ponte" }
+      ]
+    },
+    {
+      "id": "farol",
+      "name": "Portão do Farol Mudo",
+      "realm": "sonhos",
+      "sight": 360,
+      "tiles": [
+        "############################",
+        "####....................####",
+        "####.......o....o.......####",
+        "####....................####",
+        "####.......o....o.......####",
+        "####....................####",
+        "####..t..............t..####",
+        "####....................####",
+        "####....................####",
+        "####....................####",
+        "#############DD#############",
+        "#..........................#",
+        "#....r.....................#",
+        "#...rr...........,,........#",
+        "#..........................#",
+        "...........................#",
+        "...........................#",
+        "#.....,,.............~~~~..#",
+        "#~~........................#",
+        "#~~~~......................#",
+        "#~~~~~~..............~..~~~#",
+        "##################..########"
+      ],
+      "spawns": { "fromPonte": [1, 15], "fromAqueduto": [18, 20], "brann": [13, 9], "inside": [14, 8], "gateway": [14, 5] },
+      "exits": [
+        { "id": "far_pon", "x": 0, "y": 15, "w": 1, "h": 2, "to": "ponte", "spawn": "fromFarol" },
+        { "id": "far_aqu", "x": 18, "y": 21, "w": 2, "h": 1, "to": "aqueduto", "spawn": "fromFarol" }
+      ],
+      "passages": [
+        { "id": "far_portao", "x": 13, "y": 11, "w": 2, "h": 1, "name": "Soleira do portão do Farol" }
       ]
     }
   ]

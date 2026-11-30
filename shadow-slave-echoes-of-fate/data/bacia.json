@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "provenance": "[O] Conteúdo original do projeto (F5). Bacia dos Sinos, Confederação de Veyr, Farol Mudo e personagens são criações do projeto; regras de solstício, Gateway e Despertar seguem o compêndio da novel (ver docs/20-fontes.md). Nenhum trecho da novel é reproduzido.",
+  "items": [
+    { "id": "haste", "name": "Haste de ferro de Veyr (arma improvisada)", "kind": "weapon", "usable": false },
+    { "id": "raiz_junco", "name": "Raiz de junco", "kind": "consumable", "usable": true },
+    { "id": "prancha", "name": "Prancha de madeira", "kind": "tool", "usable": false }
+  ],
+  "clues": [
+    { "id": "dos_marcos", "title": "Pasta: marcos acústicos", "text": "Relato de um batedor da triagem: na Bacia dos Sinos, pedras ocas de Veyr respondem umas às outras. Bata num marco e observe para onde a vibração corre: ela segue o caminho até o próximo marco, e a última linha leva ao Farol. O som também chama o que caça pelo ouvido. Bata e saia de perto." },
+    { "id": "dos_bestiario", "title": "Pasta: bestiário da Bacia", "text": "Sineiro da Névoa: Besta Adormecida que caça em pequenos grupos. Enxerga mal na neblina e escuta muito bem. Ao achar uma presa, a cabeça em forma de sino vibra e chama os outros. Antes de golpear, ergue os braços, a cabeça brilha e o golpe varre um arco à frente: recue para fora do arco ou passe por trás. Não sobe em abrigos elevados. Rastejantes de Sal vivem nos aquedutos: caçam pela vibração do chão e evitam luz forte." },
+    { "id": "dos_rotas", "title": "Pasta: rotas para o Farol", "text": "Relato de travessia: o Farol Mudo fica na margem leste. A ponte de pedra caiu no meio; batedores antigos levavam pranchas do Campo das Torres para cobrir o vão. A outra rota é o velho aqueduto de Veyr, que passa por baixo do rio: escuro, estreito e habitado." },
+    { "id": "dos_protocolo", "title": "Pasta: protocolo do Farol", "text": "Protocolo da Diretoria de Triagem com os Vigias do Farol: Adormecidos que chegam ao portão devem dizer \"viemos pelo sal e voltamos pela âncora\". A frase prova que a pessoa foi preparada na triagem do Cinturão de Sal, e não que é uma imitação." },
+    { "id": "clue_contrassenha", "title": "Placa dos vigias de Veyr", "text": "Bronze gasto, letras fundas: \"O oco imita o primeiro toque, nunca a resposta. A quem bater no portão, o vigia pergunta pelo sino grave; quem é gente responde: dois toques e o silêncio.\"" },
+    { "id": "clue_diario", "title": "Diário encharcado", "text": "Páginas de um batedor que não voltou: \"Terceiro dia. Os sinos tocam três vezes à noite e nada responde. Não sigo. Os marcos de pedra tocam duas, e o eco vai para o leste.\"" },
+    { "id": "clue_aqueduto", "title": "Inscrição do aqueduto", "text": "Na parede, em letras de Veyr: \"Quando os sinais se calaram, fechamos os canais para que nada subisse por eles.\" Alguém riscou por cima: \"mentira\". Não há como saber quem tinha razão." },
+    { "id": "k_gateway", "title": "Gate e Gateway", "text": "Oren: um Gate é um rasgo, por onde as criaturas do Reino dos Sonhos invadem o nosso mundo. Um Gateway é uma âncora: é por ele que um Adormecido volta, e é voltando que se Desperta. A Cidadela do Farol Mudo foi erguida em volta de um Gateway." },
+    { "id": "k_ilse", "title": "O que Ilse viu", "text": "Ilse chegou com o mesmo solstício. Viu uma luz parada no leste, além da ponte, e ouviu sinos tocarem três vezes no escuro. Não seguiu esses sinos." }
+  ],
+  "objects": [
+    { "id": "arquivo_triagem", "map": "clinica", "kind": "dossier", "x": 18, "y": 2, "label": "Arquivo da triagem" },
+    { "id": "haste_baixio", "map": "baixio", "kind": "item", "x": 4, "y": 14, "label": "Haste de ferro", "item": "haste", "qty": 1 },
+    { "id": "raiz_baixio", "map": "baixio", "kind": "item", "x": 12, "y": 2, "label": "Raízes de junco", "item": "raiz_junco", "qty": 2 },
+    { "id": "bolsa_batedor", "map": "baixio", "kind": "item", "x": 25, "y": 12, "label": "Bolsa de um batedor", "item": "bandagem", "qty": 1 },
+    { "id": "diario_baixio", "map": "baixio", "kind": "clue", "x": 22, "y": 7, "label": "Diário encharcado", "clue": "clue_diario" },
+    { "id": "poca_baixio", "map": "baixio", "kind": "barrel", "x": 3, "y": 12, "label": "Poça de chuva", "stock": 3 },
+    { "id": "marco_1", "map": "baixio", "kind": "marker", "x": 15, "y": 4, "label": "Marco acústico" },
+    { "id": "abrigo_torres", "map": "torres", "kind": "shelter", "x": 3, "y": 8, "label": "Abrigo elevado" },
+    { "id": "marco_2", "map": "torres", "kind": "marker", "x": 16, "y": 10, "label": "Marco acústico" },
+    { "id": "placa_veyr", "map": "torres", "kind": "clue", "x": 12, "y": 6, "label": "Placa de bronze", "clue": "clue_contrassenha" },
+    { "id": "prancha_torres", "map": "torres", "kind": "item", "x": 22, "y": 6, "label": "Prancha", "item": "prancha", "qty": 1 },
+    { "id": "poca_torres", "map": "torres", "kind": "barrel", "x": 25, "y": 14, "label": "Poça de chuva", "stock": 3 },
+    { "id": "raiz_torres", "map": "torres", "kind": "item", "x": 7, "y": 14, "label": "Raízes de junco", "item": "raiz_junco", "qty": 1 },
+    { "id": "inscricao_aqueduto", "map": "aqueduto", "kind": "clue", "x": 19, "y": 3, "label": "Inscrição na parede", "clue": "clue_aqueduto" },
+    { "id": "marco_3", "map": "ponte", "kind": "marker", "x": 8, "y": 13, "label": "Marco acústico" },
+    { "id": "vao_ponte", "map": "ponte", "kind": "gap", "x": 18, "y": 7, "label": "Vão da ponte" },
+    { "id": "portao_farol", "map": "farol", "kind": "citadel_gate", "x": 13, "y": 10, "label": "Portão do Farol" },
+    { "id": "poca_farol", "map": "farol", "kind": "barrel", "x": 24, "y": 13, "label": "Cisterna dos vigias", "stock": 4 },
+    { "id": "gateway_farol", "map": "farol", "kind": "gateway", "x": 14, "y": 3, "label": "Gateway do Farol Mudo" }
+  ],
+  "npcs": [
+    { "id": "oren", "name": "Oren", "role": "Desperto da Diretoria de Triagem", "map": "clinica", "spawn": "oren", "trust": 5, "goal": "preparar_adormecidos", "appearance": { "body": 2, "hair": 1, "skin": 1, "hairColor": 2 } },
+    { "id": "ilse", "name": "Ilse", "role": "Adormecida do mesmo solstício", "map": "torres", "spawn": "ilse", "trust": 0, "goal": "chegar_ao_farol", "appearance": { "body": 0, "hair": 0, "skin": 0, "hairColor": 3 } },
+    { "id": "brann", "name": "Brann", "role": "Vigia do Farol Mudo", "map": "farol", "spawn": "brann", "trust": 0, "goal": "guardar_o_portao", "appearance": { "body": 2, "hair": 2, "skin": 2, "hairColor": 1 } }
+  ]
+}

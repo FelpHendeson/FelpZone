@@ -1,14 +1,20 @@
 import catalogJson from '../../../data/catalog.json' with { type: 'json' };
 import mapsJson from '../../../data/maps.json' with { type: 'json' };
 import vigiliaJson from '../../../data/vigilia.json' with { type: 'json' };
+import baciaJson from '../../../data/bacia.json' with { type: 'json' };
 
 export interface MapDef {
   id: string;
   name: string;
   realm: string;
+  /** F5: alcance de visão (px) — a neblina da Bacia reduz a visão de todos */
+  sight?: number;
+  /** F5: área escura (aqueduto) */
+  dark?: boolean;
   tiles: string[];
   spawns: Record<string, [number, number]>;
-  exits: { id: string; x: number; y: number; w: number; h: number; to: string; spawn: string; blockedByFlag?: string }[];
+  /** blockedByFlag: fechada quando a flag é verdadeira; requiresFlag: aberta só quando a flag é verdadeira (F5) */
+  exits: { id: string; x: number; y: number; w: number; h: number; to: string; spawn: string; blockedByFlag?: string; requiresFlag?: string }[];
   /** passagens internas (portas) usadas por habilidades contextuais; coordenadas em tiles */
   passages?: { id: string; x: number; y: number; w: number; h: number; name: string }[];
 }
@@ -83,14 +89,30 @@ export interface Vigilia {
   };
 }
 
+/** F5: preparação na clínica e primeira jornada ao Reino dos Sonhos (Bacia dos Sinos, Farol Mudo). */
+export interface Bacia {
+  schemaVersion: number;
+  provenance: string;
+  items: ItemDef[];
+  clues: ClueDef[];
+  objects: ObjectDef[];
+  npcs: NpcDef[];
+}
+
 export const catalog = catalogJson as unknown as Catalog;
 export const maps = (mapsJson as unknown as { maps: MapDef[] }).maps;
 export const vigilia = vigiliaJson as unknown as Vigilia;
-export const rawContent = { catalog: catalogJson, maps: mapsJson, vigilia: vigiliaJson };
+export const bacia = baciaJson as unknown as Bacia;
+export const rawContent = { catalog: catalogJson, maps: mapsJson, vigilia: vigiliaJson, bacia: baciaJson };
 
 export const mapById: Record<string, MapDef> = Object.fromEntries(maps.map((m) => [m.id, m]));
-export const itemById: Record<string, ItemDef> = Object.fromEntries(vigilia.items.map((i) => [i.id, i]));
-export const clueById: Record<string, ClueDef> = Object.fromEntries(vigilia.clues.map((c) => [c.id, c]));
+export const itemById: Record<string, ItemDef> = Object.fromEntries([...vigilia.items, ...bacia.items].map((i) => [i.id, i]));
+export const clueById: Record<string, ClueDef> = Object.fromEntries([...vigilia.clues, ...bacia.clues].map((c) => [c.id, c]));
+/** Todos os objetos declarados. Os da F5 são instanciados sob demanda (saves anteriores não os têm). */
+export const objectDefs: ObjectDef[] = [...vigilia.objects, ...bacia.objects];
+export const objectDefById: Record<string, ObjectDef> = Object.fromEntries(objectDefs.map((o) => [o.id, o]));
+export const npcDefs: NpcDef[] = [...vigilia.npcs, ...bacia.npcs];
+export const npcDefById: Record<string, NpcDef> = Object.fromEntries(npcDefs.map((n) => [n.id, n]));
 
 export const SOUL_RANK_NAMES = ['Humano', 'Adormecido', 'Desperto', 'Ascendente', 'Transcendente', 'Supremo', 'Sagrado', 'Divino'] as const;
 export const ASPECT_RANK_NAMES = ['', 'Adormecido', 'Desperto', 'Ascendente', 'Transcendente', 'Supremo', 'Sagrado', 'Divino'] as const;
@@ -101,14 +123,14 @@ export const ASPECT_RANK_NAMES = ['', 'Adormecido', 'Desperto', 'Ascendente', 'T
  */
 export const ABILITY_NAMES: Record<string, { name: string; text: string; flavor?: string }> = {
   salt_line: { name: 'Linha de Sal', flavor: 'O sal da muralha lembra para quem foi posto.', text: 'Risca sal numa porta ou passagem estreita a até 3 passos. Criaturas hostis não a cruzam por 45 s; pessoas passam. Uma linha por vez. Recarga 3 s.' },
-  hear_the_line: { name: 'Ouvir a Linha', text: 'Sente quando alguém cruza uma linha sua, onde quer que você esteja (Desperto, não implementado).' },
+  hear_the_line: { name: 'Ouvir a Linha', flavor: 'O sal lembra quem passou por ele e conta a quem o riscou.', text: 'Desperto · 8 de essência. Enquanto sua Linha de Sal durar, você sente cada pessoa que a atravessa e cada criatura que esbarra nela, mesmo fora de vista ou em outra área. Exige uma linha ativa. Recarga 2 s.' },
   salt_wall: { name: 'Muro de Sal', text: 'Ergue uma barreira física curta (Ascendente, não implementado).' },
   sentinel_form: { name: 'Forma de Sentinela', text: 'Transformação defensiva (Transcendente, não implementado).' },
   sworn_refuge: { name: 'Refúgio Jurado', text: 'Um lugar inteiro sob juramento (Supremo, especulação).' },
   fresh_tracks: { name: 'Pegadas Frescas', flavor: 'Todo chão guarda quem passou. Quase ninguém sabe ler.', text: 'Mostra por 10 s os rastros deixados por pessoas e criaturas a até 7 passos, de 2 a 25 s atrás, com a direção em que seguiram. Nunca mostra onde alguém está agora. Recarga 8 s.' },
-  old_tracks: { name: 'Rastro Antigo', text: 'Lê rastros de horas atrás (Desperto, não implementado).' },
+  old_tracks: { name: 'Rastro Antigo', flavor: 'O chão esquece devagar. Você aprendeu a ler o que ele quase esqueceu.', text: 'Desperto · 8 de essência. Mostra por 12 s rastros deixados de 25 s a 10 min atrás, a até 9 passos, com a direção. Nunca mostra onde alguém está agora. Recarga 6 s.' },
   swallow_sound: { name: 'Engolir o Som', flavor: 'Você aprende a guardar o barulho que faz, como quem prende o fôlego.', text: 'Por 6 s, andar, parar e bloquear não fazem som — o que caça pela vibração não ouve você. Correr, atacar, esquivar, interagir ou ser ferido quebram o silêncio. Recarga 15 s.' },
-  steal_voice: { name: 'Roubar a Voz', text: 'Cala um som alheio por instantes (Desperto, não implementado; usos profundos acionam o Defeito).' },
+  steal_voice: { name: 'Roubar a Voz', flavor: 'Você aprendeu a guardar o barulho dos outros. Toda voz guardada pesa.', text: 'Desperto · 10 de essência. Cala por 6 s uma pessoa ou criatura à sua frente, a até 5 passos: ela não faz barulho e não consegue chamar outras. Aciona o Defeito: no terceiro uso você esquece a voz de alguém que ama (há aviso antes). Recarga 12 s.' },
 };
 
 /** Identidade dos Aspectos (F4.5) [O]: o que o portador é, poder perceptível e limite. */

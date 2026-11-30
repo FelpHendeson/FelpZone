@@ -37,6 +37,23 @@ export const CREATURE = {
   hitRadius: 14,
 } as const;
 
+/** F5: perfil de ataque por espécie (catálogo). Sem espécie = Rastejante de Sal, com os mesmos números de antes. */
+export interface CreatureSpec { windup: number; active: number; recovery: number; reach: number; damage: number; dashPerTick: number; hitRadius: number; sweep: boolean; speed: number }
+const SPECS: Record<string, CreatureSpec> = {};
+for (const cre of catalog.creatures) {
+  const prof = catalog.combatProfiles.find((p) => p.id === cre.combatProfileId);
+  const atk = prof?.attacks[0];
+  if (!prof || !atk) continue;
+  const sweep = cre.behavior === 'hunt_sound_pack';
+  SPECS[cre.id] = {
+    windup: msToTicks(atk.windupMs), active: msToTicks(atk.activeMs), recovery: msToTicks(atk.recoveryMs), reach: atk.reach, damage: atk.damage,
+    dashPerTick: sweep ? 0 : 4, hitRadius: 14, sweep, speed: prof.moveSpeed / 60,
+  };
+}
+export function creatureSpec(e: Entity): CreatureSpec {
+  return SPECS[e.species ?? 'cre_salt'] ?? SPECS['cre_salt']!;
+}
+
 const has = (mask: number, b: ActionButton) => (mask & buttonBit(b)) !== 0;
 
 /** Valida e inicia ação; custo cobrado uma única vez no início válido (COM-01). */
@@ -166,14 +183,14 @@ function transition(state: GameState, e: Entity): void {
   switch (e.action) {
     case 'windup': {
       const spec = e.attack?.kind === 'heavy' ? P.heavy : P.light;
-      setAction(e, 'active', e.kind === 'creature' ? CREATURE.active : spec.active);
+      setAction(e, 'active', e.kind === 'creature' ? creatureSpec(e).active : spec.active);
       break;
     }
     case 'active': {
       // golpe do jogador que não tocou ninguém: feedback de erro (F4.1)
       if (e.kind === 'player' && e.attack && e.attack.hit.length === 0) emit(state, 'miss', e.id, { kind: e.attack.kind });
       const spec = e.attack?.kind === 'heavy' ? P.heavy : P.light;
-      setAction(e, 'recovery', e.kind === 'creature' ? CREATURE.recovery : spec.recovery);
+      setAction(e, 'recovery', e.kind === 'creature' ? creatureSpec(e).recovery : spec.recovery);
       break;
     }
     case 'recovery':
@@ -202,7 +219,10 @@ function resolveHits(state: GameState, attacker: Entity): void {
     if (atk.hit.includes(t.id)) continue;
     if (!hostile(attacker, t)) continue;
     let touching: boolean;
-    if (attacker.kind === 'creature') {
+    if (attacker.kind === 'creature' && creatureSpec(attacker).sweep) {
+      // F5 Sineiro: varredura em arco à frente (120°), alcance do perfil
+      touching = inArc(attacker.pos, attacker.facing, t.pos, creatureSpec(attacker).reach, t.radius, COS.deg60);
+    } else if (attacker.kind === 'creature') {
       // investida: hitbox circular à frente do corpo
       const hx = attacker.pos.x + attacker.facing.x * (attacker.radius + 2);
       const hy = attacker.pos.y + attacker.facing.y * (attacker.radius + 2);
@@ -224,7 +244,7 @@ export function hostile(a: Entity, b: Entity): boolean {
 }
 
 export function potencyOf(attacker: Entity, kind: AttackKind): number {
-  if (kind === 'creature') return CREATURE.damage;
+  if (kind === 'creature') return creatureSpec(attacker).damage;
   return kind === 'heavy' ? P.heavy.potency : P.light.potency;
 }
 
@@ -281,7 +301,7 @@ function applyHit(state: GameState, attacker: Entity, target: Entity, kind: Atta
     emit(state, 'wound', target.id, { severity });
   }
   if (target.hp <= 0) {
-    kill(state, target, attacker.kind === 'creature' ? 'Rastejante de Sal' : attacker.name);
+    kill(state, target, attacker.kind === 'creature' ? (attacker.species ? attacker.name : 'Rastejante de Sal') : attacker.name);
     return;
   }
   // stagger conforme vulnerabilidade

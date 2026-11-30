@@ -73,8 +73,10 @@ describe('A Vigília Partida — três rotas', () => {
     // QA-07: Adormecido não opera controle consciente de essência
     expect(getPlayerView(s).player.essence).toBe(0);
     idle(s, 30);
-    expect(dispatch(s, { id: cid(), type: 'finishMvp' }).ok).toBe(true);
-    expect(s.phase).toBe('ended');
+    // F5: o antigo fim do MVP foi substituído pela preparação para o solstício
+    expect(dispatch(s, { id: cid(), type: 'finishMvp' }).ok).toBe(false);
+    expect(s.phase).toBe('awakened');
+    expect(s.entities['oren']?.mapId).toBe('clinica');
     expect(stateHash(s)).toMatch(/^[0-9a-f]{8}$/);
   });
 });

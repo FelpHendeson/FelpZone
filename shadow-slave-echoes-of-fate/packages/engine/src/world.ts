@@ -35,6 +35,9 @@ export function isSolidTile(state: GameState, mapId: string, tx: number, ty: num
   if (ch === 'G') return !state.objects['grade']?.open;
   if (ch === 'P') return !state.objects['portao_selado']?.open;
   if (ch === 'R') return state.flags['collapse'] === true;
+  // F5: vão da ponte (aberto com a prancha) e portão da Cidadela do Farol
+  if (ch === 'X') return state.flags['bridge_fixed'] !== true;
+  if (ch === 'D') return state.flags['farol_open'] !== true;
   // fora da grade = sólido, exceto aberturas de saída (tratadas como piso)
   return false;
 }
@@ -43,6 +46,7 @@ export const tileCenter = (tx: number, ty: number): Vec => ({ x: tx * TILE + TIL
 
 /** Círculo colide com algum tile sólido? */
 export function circleBlocked(state: GameState, mapId: string, x: number, y: number, r: number, ward = false): boolean {
+  // ward = ator é criatura hostil: Linha de Sal e abrigos elevados (H) a bloqueiam
   if (ward && wardBlocks(state, mapId, x, y, r)) return true;
   const g = grid(mapId);
   const minX = Math.floor((x - r) / TILE);
@@ -59,7 +63,7 @@ export function circleBlocked(state: GameState, mapId: string, x: number, y: num
         }
         continue;
       }
-      if (!isSolidTile(state, mapId, tx, ty)) continue;
+      if (!isSolidTile(state, mapId, tx, ty) && !(ward && tileAt(mapId, tx, ty) === 'H')) continue;
       if (rectCircle(tx * TILE, ty * TILE, TILE, TILE, x, y, r)) return true;
     }
   }
@@ -76,9 +80,16 @@ function rectCircle(rx: number, ry: number, rw: number, rh: number, cx: number, 
   return dx * dx + dy * dy < r * r - 1e-6;
 }
 
+/** Saída utilizável agora: blockedByFlag fecha quando verdadeira; requiresFlag (F5) só abre quando verdadeira. */
+export function exitOpen(state: GameState, e: { blockedByFlag?: string; requiresFlag?: string }): boolean {
+  if (e.blockedByFlag && state.flags[e.blockedByFlag] === true) return false;
+  if (e.requiresFlag && state.flags[e.requiresFlag] !== true) return false;
+  return true;
+}
+
 export function exitAtTile(state: GameState, mapId: string, tx: number, ty: number) {
   for (const e of grid(mapId).def.exits) {
-    if (e.blockedByFlag && state.flags[e.blockedByFlag] === true) continue;
+    if (!exitOpen(state, e)) continue;
     if (tx >= e.x && tx < e.x + e.w && ty >= e.y && ty < e.y + e.h) return e;
   }
   return undefined;
@@ -129,7 +140,7 @@ export function lineOfSight(state: GameState, mapId: string, a: Vec, b: Vec): bo
     const tx = Math.floor(x / TILE);
     const ty = Math.floor(y / TILE);
     const ch = tileAt(mapId, tx, ty);
-    if (ch === '#' || ch === 'o' || ch === 'G' && isSolidTile(state, mapId, tx, ty) || ch === 'P' && isSolidTile(state, mapId, tx, ty) || ch === 'R' && isSolidTile(state, mapId, tx, ty)) return false;
+    if (ch === '#' || ch === 'o' || ch === 'G' && isSolidTile(state, mapId, tx, ty) || ch === 'P' && isSolidTile(state, mapId, tx, ty) || ch === 'R' && isSolidTile(state, mapId, tx, ty) || ch === 'D' && isSolidTile(state, mapId, tx, ty)) return false;
   }
   return true;
 }
@@ -147,7 +158,7 @@ export function sightLine(state: GameState, mapId: string, a: Vec, b: Vec): bool
     const tx = Math.floor((a.x + (dx * i) / steps) / TILE);
     const ty = Math.floor((a.y + (dy * i) / steps) / TILE);
     const ch = tileAt(mapId, tx, ty);
-    if (ch === '#' || ch === 'o' || ch === 'P' && isSolidTile(state, mapId, tx, ty) || ch === 'R' && isSolidTile(state, mapId, tx, ty)) return false;
+    if (ch === '#' || ch === 'o' || (ch === 'P' || ch === 'R' || ch === 'D') && isSolidTile(state, mapId, tx, ty)) return false;
   }
   return true;
 }
@@ -165,7 +176,7 @@ export function seesBody(state: GameState, mapId: string, from: Vec, to: Vec, ra
 export interface Waypoint { mapId: string; x: number; y: number }
 
 /** BFS em grade (4-conexo + diagonais livres). Retorna centros de tile, sem o inicial. */
-export function findPathLocal(state: GameState, mapId: string, from: Vec, to: Vec, radius: number): Vec[] | null {
+export function findPathLocal(state: GameState, mapId: string, from: Vec, to: Vec, radius: number, hostile = false): Vec[] | null {
   const g = grid(mapId);
   const sx = clampI(Math.floor(from.x / TILE), 0, g.w - 1);
   const sy = clampI(Math.floor(from.y / TILE), 0, g.h - 1);
@@ -173,7 +184,7 @@ export function findPathLocal(state: GameState, mapId: string, from: Vec, to: Ve
   let gy = clampI(Math.floor(to.y / TILE), 0, g.h - 1);
   const idx = (x: number, y: number) => y * g.w + x;
   const prev = new Int32Array(g.w * g.h).fill(-2);
-  const passable = (x: number, y: number) => x >= 0 && y >= 0 && x < g.w && y < g.h && !isSolidTile(state, mapId, x, y)
+  const passable = (x: number, y: number) => x >= 0 && y >= 0 && x < g.w && y < g.h && !isSolidTile(state, mapId, x, y) && !(hostile && tileAt(mapId, x, y) === 'H')
     && (radius <= 12 || !circleBlocked(state, mapId, x * TILE + TILE / 2, y * TILE + TILE / 2, Math.min(radius, 15)));
   // alvo sólido (objeto/móvel): mira o vizinho caminhável mais próximo da origem
   let retargeted = false;
@@ -231,7 +242,7 @@ export function mapRoute(state: GameState, from: string, to: string): { mapId: s
   while (queue.length) {
     const cur = queue.shift()!;
     for (const e of grid(cur).def.exits) {
-      if (e.blockedByFlag && state.flags[e.blockedByFlag] === true) continue;
+      if (!exitOpen(state, e)) continue;
       if (e.to in prev) continue;
       prev[e.to] = { from: cur, exitId: e.id };
       if (e.to === to) {

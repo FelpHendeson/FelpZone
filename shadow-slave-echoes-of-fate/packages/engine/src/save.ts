@@ -1,6 +1,6 @@
 import { CONTENT_VERSION, SCHEMA_VERSION } from './constants';
 import { hashValue } from './hash';
-import type { GameState } from './types';
+import { PHASES, type GameState } from './types';
 
 export const SAVE_FORMAT = 'eof-save';
 export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
@@ -51,7 +51,7 @@ export function validateEnvelope(raw: string): { ok: true; envelope: SaveEnvelop
   else st.inventory.forEach((it, i) => {
     if (!isObj(it) || !Number.isInteger(it.qty) || (it.qty as number) < 0) issues.push({ path: `$.state.inventory[${i}].qty`, message: 'quantidade inválida' });
   });
-  if (!['creation', 'symptoms', 'nightmare', 'evaluation', 'awakened', 'ended'].includes(String(st.phase))) issues.push({ path: '$.state.phase', message: 'fase inválida' });
+  if (!(PHASES as readonly string[]).includes(String(st.phase))) issues.push({ path: '$.state.phase', message: 'fase inválida' });
   if (issues.length === 0 && hashValue(st) !== data.hash) issues.push({ path: '$.hash', message: 'integridade falhou (arquivo alterado ou corrompido)' });
   if (issues.length) return { ok: false, issues };
   return { ok: true, envelope: data as unknown as SaveEnvelope };

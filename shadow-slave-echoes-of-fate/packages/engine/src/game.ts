@@ -1,11 +1,14 @@
-import { ABILITY_NAMES, ASPECT_RANK_NAMES, catalog, clueById, itemById, mapById, vigilia } from '@eof/content';
+import { ABILITY_NAMES, ASPECT_RANK_NAMES, catalog, clueById, itemById, mapById, objectDefById, vigilia } from '@eof/content';
 import { CONTENT_VERSION, SCENARIO_MINUTE_TICKS, SCHEMA_VERSION, TILE } from './constants';
 import { dist } from './math';
 import { rngInit, seedFromString } from './rng';
 import { advanceAction, bleed, effectiveStaminaMax, playerControl } from './combat';
 import { creatureAct, creatureThink, npcAct, npcThink, shouldThink } from './ai';
 import { emit } from './events';
-import { lineOfSight, exitAtTile, seesBody, spawnPoint, tileCenter } from './world';
+import { lineOfSight, exitAtTile, seesBody, spawnPoint } from './world';
+import { spawnCreature, spawnDummy, spawnNpc, spawnPlayer } from './entities';
+import { dreamCreatureAct, dreamCreatureThink, isDreamCreature } from './dreamAi';
+import { despertoObjectives, dreamLoot, dreamObjectives, essenceTick, isContinuable, prepObjectives, setupClinicPrep, upgradeState } from './dream';
 
 /** Alcance de visão do jogador em px de mundo (cobre a área de tela nas câmeras atuais). */
 export const SIGHT_RANGE = 600;
@@ -15,7 +18,7 @@ import {
 } from './scenario';
 import { rollCreatureLoot } from './evaluation';
 import { hashValue } from './hash';
-import { abilityView, applySilence, castSkill1, rankOneAbility, recordTrails, tickAbilities } from './abilities';
+import { abilityView, applySilence, castSkill1, castSkill2, rankOneAbility, recordTrails, tickAbilities } from './abilities';
 import { isWarded } from './ward';
 import type {
   CharacterCreation, Command, CommandResult, Entity, GameState, InputFrame, PlayerView, ViewEntity,
@@ -26,15 +29,6 @@ const EXPERIENCE_IDS = new Set(vigilia.creation.experiences.map((e) => e.id));
 
 function emptyStats(): GameState['stats'] {
   return { hitsLanded: 0, hitsTaken: 0, damageTaken: 0, dodges: 0, blocks: 0, sprintTicks: 0, sneakTicksNearThreat: 0, cluesInspected: 0, talks: 0, promisesKept: 0, npcsProtected: 0, approaches: [] };
-}
-
-function makeEntity(partial: Partial<Entity> & Pick<Entity, 'id' | 'kind' | 'name' | 'mapId' | 'pos'>): Entity {
-  return {
-    facing: { x: 0, y: 1 }, vel: { x: 0, y: 0 }, radius: 12, action: 'idle', actionTicks: 0, actionTotal: 0,
-    hp: 100, hpMax: 100, stamina: 100, staminaMax: 100, staminaDelay: 0, protection: 0, rankCoef: 0.55,
-    wounds: [], invuln: 0, noise: 0,
-    ...partial,
-  };
 }
 
 export interface GameConfig { seed?: number | string; trajectoryId?: string }
@@ -84,46 +78,6 @@ export function validateCreation(c: CharacterCreation): string | null {
   return null;
 }
 
-function spawnPlayer(state: GameState, mapId: string, spawn: string): void {
-  const c = state.character!;
-  const hpMax = 100 + (c.aptitude === 'vigor' ? 15 : 0);
-  const stMax = 100 + (c.aptitude === 'folego' ? 20 : 0);
-  const prev = state.entities['player'];
-  state.entities['player'] = makeEntity({
-    id: 'player', kind: 'player', name: c.name.trim(), mapId, pos: spawnPoint(mapId, spawn),
-    hp: prev?.hp ?? hpMax, hpMax, stamina: stMax, staminaMax: stMax, appearance: c.appearance, wounds: prev?.wounds ?? [],
-  });
-}
-
-function spawnNpc(state: GameState, id: string, overrideMap?: string, overrideSpawn?: string): void {
-  const def = vigilia.npcs.find((n) => n.id === id)!;
-  const mapId = overrideMap ?? def.map;
-  state.entities[id] = makeEntity({
-    id, kind: 'npc', name: def.name, mapId, pos: spawnPoint(mapId, overrideSpawn ?? def.spawn),
-    hp: id === 'neral' ? 90 : 60, hpMax: id === 'neral' ? 90 : 60, appearance: def.appearance,
-    ai: { mode: 'goto', timer: 0, trust: def.trust, fear: 0, debt: 0, affinity: 0 },
-  });
-}
-
-function spawnCreature(state: GameState): void {
-  const cre = catalog.creatures.find((c) => c.id === 'cre_salt')!;
-  const prof = catalog.combatProfiles.find((p) => p.id === cre.combatProfileId)!;
-  state.entities['creature'] = makeEntity({
-    id: 'creature', kind: 'creature', name: cre.name, mapId: 'cisterna', pos: spawnPoint('cisterna', 'creature'),
-    radius: prof.colliderRadius, hp: 70, hpMax: 70, stamina: 100, staminaMax: 100, protection: 7,
-    rankCoef: 2.5 ** (cre.rank - 1), facing: { x: 1, y: 0 },
-    ai: { mode: 'wander', timer: 0 },
-  });
-}
-
-
-/** Boneco de treino (saco de areia da fisioterapia): alvo seguro para praticar golpes. */
-function spawnDummy(state: GameState): void {
-  state.entities['dummy'] = makeEntity({
-    id: 'dummy', kind: 'creature', name: 'Saco de treino', mapId: 'clinica', pos: tileCenter(6, 9),
-    radius: 13, hp: 200, hpMax: 200, protection: 0, rankCoef: 0, facing: { x: 0, y: -1 }, training: true,
-  });
-}
 
 function beginSymptoms(state: GameState): void {
   state.phase = 'symptoms';
@@ -181,6 +135,8 @@ function beginAwakened(state: GameState): void {
   p.wounds = [];
   spawnNpc(state, 'dalva', 'clinica', 'start');
   spawnDummy(state);
+  // F5: preparação para o solstício (Oren e o arquivo da triagem)
+  setupClinicPrep(state);
   state.needs = { thirst: 20, fatigue: 30 };
   emit(state, 'phase', 'player', { phase: 'awakened' }, true);
 }
@@ -232,10 +188,8 @@ function applyCommand(state: GameState, cmd: Command): CommandResult {
     case 'rest':
       return rest(state);
     case 'finishMvp':
-      if (state.phase !== 'awakened') return { ok: false, reason: 'fase inválida' };
-      state.phase = 'ended';
-      emit(state, 'mvpComplete', 'player', undefined, true);
-      return { ok: true };
+      // F5: o antigo encerramento do MVP foi substituído pela preparação para o solstício (saves que o usaram são reabertos no load)
+      return { ok: false, reason: 'substituído pela continuação (F5)' };
     default:
       return { ok: false, reason: 'comando desconhecido' };
   }
@@ -261,10 +215,11 @@ function consumeItem(state: GameState, itemId: string): CommandResult {
   return { ok: true };
 }
 
-/** Descanso confirmado: avança 1 minuto de cenário; rejeitado com ameaça percebida (ECO). */
+/** Descanso confirmado: avança 1 minuto de cenário (Pesadelo) ou meio minuto no abrigo (F5); rejeitado com ameaça percebida (ECO). */
 function rest(state: GameState): CommandResult {
   const p = state.entities['player'];
-  if (!p || state.phase !== 'nightmare') return { ok: false, reason: 'fase inválida' };
+  if (!p || (state.phase !== 'nightmare' && state.phase !== 'dream')) return { ok: false, reason: 'fase inválida' };
+  const phase = state.phase;
   if (threatPerceived(state, p)) {
     state.modal = { kind: 'notice', title: 'Impossível descansar', lines: ['Há uma ameaça por perto.'], options: [{ id: 'close', label: 'Continuar' }] };
     return { ok: false, reason: 'ameaça percebida' };
@@ -272,16 +227,20 @@ function rest(state: GameState): CommandResult {
   const hpBefore = p.hp;
   for (let i = 0; i < SCENARIO_MINUTE_TICKS; i++) {
     step(state, emptyInput(state.tick));
-    if (p.hp < hpBefore || p.action === 'dead' || state.phase !== 'nightmare') break;
+    if (p.hp < hpBefore || p.action === 'dead' || state.phase !== phase) break;
   }
+  if (p.action === 'dead' || state.phase !== phase) return { ok: true };
   state.needs.fatigue = Math.max(0, state.needs.fatigue - 40);
+  if (phase === 'dream' && p.hp >= hpBefore) p.hp = Math.min(p.hpMax, p.hp + 15);
   emit(state, 'rested', 'player');
+  // F5: o abrigo elevado é um ponto seguro — checkpoint sinalizado no modo Crônica
+  if (phase === 'dream' && state.mode === 'cronica') emit(state, 'checkpoint', 'player', { map: p.mapId });
   return { ok: true };
 }
 
 // ---------------------------------------------------------------- step
 
-const RANK_SOUL_STEP = new Set(['nightmare', 'symptoms', 'awakened']);
+const RANK_SOUL_STEP = new Set(['nightmare', 'symptoms', 'awakened', 'dream', 'desperto']);
 
 /**
  * Avança exatamente um tick fixo. Não avança com modal aberto (diálogo/inspeção pausam — UX-06)
@@ -312,13 +271,15 @@ export function step(state: GameState, input: InputFrame): void {
   const ids = Object.keys(state.entities).sort().filter((id) => !state.entities[id]!.mapId.startsWith('__'));
   for (const id of ids) {
     const e = state.entities[id]!;
-    if (e.kind === 'creature' && shouldThink(state, id)) creatureThink(state, e);
+    if (e.kind === 'creature' && shouldThink(state, id)) { if (isDreamCreature(e)) dreamCreatureThink(state, e); else creatureThink(state, e); }
     if (e.kind === 'npc' && shouldThink(state, id)) npcThink(state, e);
   }
   for (const id of ids) {
     const e = state.entities[id]!;
-    if (e.kind === 'creature') creatureAct(state, e);
+    if (e.kind === 'creature') { if (isDreamCreature(e)) dreamCreatureAct(state, e); else creatureAct(state, e); }
     if (e.kind === 'npc') npcAct(state, e);
+    // F5: voz roubada — sem som próprio enquanto durar
+    if ((e.mutedUntil ?? 0) > state.tick) e.noise = 0;
   }
   for (const id of ids) advanceAction(state, state.entities[id]!);
   separate(state, ids);
@@ -332,6 +293,7 @@ export function step(state: GameState, input: InputFrame): void {
     const ev = [...state.chronicle].reverse().find((e) => e.type === 'death' && e.actorId === 'creature');
     rollCreatureLoot(state, ev?.id ?? `death_creature_${state.tick}`);
   }
+  if (state.phase === 'dream') dreamLoot(state);
 
   if (state.phase === 'nightmare') {
     scenarioClock(state);
@@ -346,10 +308,13 @@ export function step(state: GameState, input: InputFrame): void {
     if (t === 60 * 150) {
       state.modal = { kind: 'confirm', title: 'Os sintomas vencem', lines: ['Suas pernas cedem. Não há mais como resistir ao sono.'], options: [{ id: 'sleep', label: 'Fechar os olhos' }] };
     }
-  } else if (state.phase === 'awakened') {
+  } else if (state.phase === 'awakened' || state.phase === 'dream' || state.phase === 'desperto') {
     needsTick(state, p);
     if (input.pressed & buttonBit('skill1')) castSkill1(state, p);
+    // segunda habilidade: recusada (sem custo) antes do Despertar
+    if (input.pressed & buttonBit('skill2')) castSkill2(state, p);
     recordTrails(state);
+    essenceTick(state);
   }
   tickAbilities(state);
   applySilence(state, p, hpBefore);
@@ -364,7 +329,8 @@ function onPlayerDeath(state: GameState): void {
   const ev = [...state.chronicle].reverse().find((e) => e.type === 'death' && e.actorId === 'player');
   state.deathCause = String(ev?.data?.['cause'] ?? 'ferimentos');
   // QA-F41-02: minuto terminal preservado no resultado (o relógio não volta a correr após o fim)
-  if (state.flags['terminalMinute'] === undefined) state.flags['terminalMinute'] = Math.floor(Number(state.flags['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS);
+  if (state.flags['terminalMinute'] === undefined && state.phase === 'nightmare') state.flags['terminalMinute'] = Math.floor(Number(state.flags['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS);
+  state.flags['deathPhase'] = state.phase;
   state.phase = 'ended';
   state.modal = undefined;
   emit(state, 'trajectoryEnded', 'player', { cause: state.deathCause, mode: state.mode }, true);
@@ -414,6 +380,8 @@ function transfer(state: GameState, e: Entity): void {
   if (e.ai) { e.ai.path = undefined; e.ai.pathGoalKey = undefined; }
   emit(state, 'mapTransfer', e.id, { from, to: exit.to });
   if (e.kind === 'player') {
+    // F5: por onde chegou ao Farol (relato do Despertar)
+    if (exit.to === 'farol' && state.flags['farolVia'] === undefined) state.flags['farolVia'] = from;
     e.action = e.action === 'sprint' || e.action === 'move' ? e.action : 'idle';
     if (state.mode === 'cronica') emit(state, 'checkpoint', 'player', { map: exit.to });
   }
@@ -456,6 +424,8 @@ const OBJECTIVES = (s: GameState): string[] => {
   ];
   if (s.phase === 'symptoms') return ['Pratique no saco de treino e leia os cartazes.', 'Quando estiver pronto(a), deite-se no leito de observação.'];
   if (s.phase === 'awakened') return awakenedObjectives(s);
+  if (s.phase === 'dream') return dreamObjectives(s);
+  if (s.phase === 'desperto') return despertoObjectives(s);
   if (s.phase !== 'nightmare') return [];
   const k = (id: string) => s.knowledge.includes(id);
   const has = (id: string) => s.inventory.some((i) => i.itemId === id);
@@ -483,35 +453,34 @@ const OBJECTIVES = (s: GameState): string[] => {
 };
 
 /**
- * Objetivos do Adormecido (F4.5): como usar a habilidade sorteada e onde esta versão termina.
+ * Objetivos do Adormecido: preparação para o solstício (F5) e como usar a habilidade sorteada.
  * A clínica fica fechada por regra do mundo (observação até o solstício), não por porta quebrada.
  */
 function awakenedObjectives(s: GameState): string[] {
-  const out = ['Seu registro do Feitiço (estrela ou Tab) mostra o Aspecto que você trouxe da prova.'];
   const effect = rankOneAbility(s)?.effect;
   const used = s.chronicle.some((e) => e.type === 'abilityUsed');
   const st = s.abilities;
+  let line: string | null = null;
   if (effect === 'salt_line') {
-    out.push(st?.mark ? `Linha de Sal na ${st.mark.name.toLowerCase()}: criaturas hostis não a cruzam enquanto o sal durar.`
-      : 'Linha de Sal: pare junto a uma porta estreita (há uma ao norte do salão) e use Q / Habilidade.');
+    line = st?.mark ? `Linha de Sal na ${st.mark.name.toLowerCase()}: criaturas hostis não a cruzam enquanto o sal durar.`
+      : 'Linha de Sal: pare junto a uma porta estreita (há uma ao norte do salão) e use Q / Habilidade.';
   } else if (effect === 'fresh_tracks') {
-    out.push(used ? 'Pegadas Frescas mostra por onde alguém passou nos últimos segundos — nunca onde está agora.' : 'Pegadas Frescas: depois que alguém andar por perto, use Q / Habilidade para ler o chão.');
+    line = used ? 'Pegadas Frescas mostra por onde alguém passou nos últimos segundos — nunca onde está agora.' : 'Pegadas Frescas: depois que alguém andar por perto, use Q / Habilidade para ler o chão.';
   } else if (effect === 'swallow_sound') {
-    out.push(used ? 'Engolir o Som cala seus passos por 6 s; correr, atacar ou ser ferido quebram o silêncio.' : 'Engolir o Som: use Q / Habilidade e ande — por alguns segundos você não faz barulho.');
+    line = used ? 'Engolir o Som cala seus passos por 6 s; correr, atacar ou ser ferido quebram o silêncio.' : 'Engolir o Som: use Q / Habilidade e ande — por alguns segundos você não faz barulho.';
   }
-  out.push('A história desta versão termina aqui: você fica em observação até o solstício.');
-  out.push('Para experimentar os três Aspectos e repetir o confronto, abra o Campo de testes no menu principal.');
-  return out;
+  return prepObjectives(s, line);
 }
 
-function viewEntity(e: Entity): ViewEntity {
+function viewEntity(e: Entity, tick = 0): ViewEntity {
   const v: ViewEntity = {
     id: e.id, kind: e.kind, name: e.name, x: e.pos.x, y: e.pos.y, fx: e.facing.x, fy: e.facing.y, radius: e.radius,
     action: e.action, actionProgress: e.actionTotal > 0 ? 1 - e.actionTicks / e.actionTotal : 0, hpRatio: e.hpMax > 0 ? e.hp / e.hpMax : 0,
   };
   if (e.attack) v.attackKind = e.attack.kind;
   if (e.appearance) v.appearance = e.appearance;
-  if (e.kind === 'creature') v.speciesId = e.training ? 'dummy' : 'cre_salt';
+  if (e.kind === 'creature') v.speciesId = e.training ? 'dummy' : (e.species ?? 'cre_salt');
+  if ((e.mutedUntil ?? 0) > tick) v.muted = true;
   return v;
 }
 
@@ -519,6 +488,9 @@ function viewEntity(e: Entity): ViewEntity {
 export function getPlayerView(state: GameState): PlayerView {
   const p = state.entities['player'];
   const mapId = p?.mapId ?? 'clinica';
+  const mdef = mapById[mapId];
+  // F5: neblina/escuridão limitam o alcance de visão da área
+  const sight = mdef?.sight ?? SIGHT_RANGE;
   const entities: ViewEntity[] = [];
   let threat = false;
   for (const id of Object.keys(state.entities).sort()) {
@@ -526,7 +498,7 @@ export function getPlayerView(state: GameState): PlayerView {
     if (!p || e.id === 'player' || e.mapId !== mapId) continue;
     const d = dist(e.pos, p.pos);
     // F4.5: alcance cobre a área visível na tela; parte do corpo visível basta; perto (≤ 60) é sentido
-    const visible = d <= 60 || (d <= SIGHT_RANGE && seesBody(state, mapId, p.pos, e.pos, e.radius));
+    const visible = d <= 60 || (d <= sight && seesBody(state, mapId, p.pos, e.pos, e.radius));
     const heard = !visible && e.noise > 0 && d <= Math.max(e.noise, 90);
     if (!visible && !heard) continue;
     if (heard) {
@@ -535,7 +507,7 @@ export function getPlayerView(state: GameState): PlayerView {
       if (e.kind === 'creature' && e.action !== 'dead' && !e.training) threat = true;
       continue;
     }
-    const v = viewEntity(e);
+    const v = viewEntity(e, state.tick);
     v.perception = 'seen';
     if (e.kind === 'npc' && e.ai?.intent) v.intentLabel = INTENT_LABEL[e.ai.intent] ?? undefined;
     if (e.kind === 'creature' && e.action !== 'dead' && !e.training) threat = true;
@@ -556,7 +528,9 @@ export function getPlayerView(state: GameState): PlayerView {
     player: {
       ...viewEntity(base),
       hp: base.hp, hpMax: base.hpMax, stamina: base.stamina, staminaMax: p ? effectiveStaminaMax(state, p) : 1,
-      essence: soulRank >= 1 ? 0 : null, essenceMax: soulRank >= 1 ? 100 : null,
+      // Adormecido percebe o núcleo, não a essência (cânone): barra travada. Desperto (F5): reserva real.
+      essence: soulRank >= 2 ? Math.floor(state.essence?.value ?? 0) : soulRank >= 1 ? 0 : null,
+      essenceMax: soulRank >= 2 ? (state.essence?.max ?? 0) : soulRank >= 1 ? 100 : null,
       wounds: base.wounds.map((w) => ({ severity: w.severity, treated: w.treated })),
       bleeding: base.wounds.some((w) => !w.treated),
     },
@@ -565,7 +539,7 @@ export function getPlayerView(state: GameState): PlayerView {
       .filter((o) => o.mapId === mapId && !o.removed)
       .sort((a, b) => (a.id < b.id ? -1 : 1))
       .map((o) => {
-        const v: PlayerView['objects'][number] = { id: o.id, kind: o.kind, x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2, label: vigilia.objects.find((x) => x.id === o.id)?.label ?? o.label ?? o.id };
+        const v: PlayerView['objects'][number] = { id: o.id, kind: o.kind, x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2, label: objectDefById[o.id]?.label ?? o.label ?? o.id };
         if (o.lit !== undefined) v.lit = o.lit;
         if (o.open !== undefined) v.open = o.open;
         return v;
@@ -587,6 +561,10 @@ export function getPlayerView(state: GameState): PlayerView {
       toName: mapById[x.to]?.name ?? x.to, blocked: !!x.blockedByFlag && state.flags[x.blockedByFlag] === true,
     })),
     collapsed: state.flags['collapse'] === true && mapId === 'corredor',
+    realm: mdef?.realm ?? 'desperto',
+    sight,
+    dark: mdef?.dark === true,
+    chapterComplete: state.flags['chapterComplete'] === true,
     ...abilityView(state, mapId),
   };
   if (state.modal) view.modal = state.modal;
@@ -605,12 +583,12 @@ export function getPlayerView(state: GameState): PlayerView {
   return view;
 }
 
-const PUBLIC_EVENTS = new Set(['hit', 'miss', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
+const PUBLIC_EVENTS = new Set(['markerRung', 'packCall', 'bridgeFixed', 'farolOpened', 'lineSensed', 'flawWarning', 'flawTriggered', 'gatewayCrossed', 'studied', 'ilseHelped', 'chapterComplete', 'hit', 'miss', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
 
 const INTENT_LABEL: Record<string, string> = {
   rotina: 'rotina', fugir: 'fugindo', buscar_cuidado: 'ferido(a)', discutir_com_neral: 'indo discutir com o capitão',
   evacuar: 'evacuando', aguardar_grade: 'esperando a grade', recolher: 'recolhido', cacar_criatura: 'caçando a criatura',
-  patrulhar: 'patrulhando', ronda: 'fazendo a ronda', defender_portao: 'indo ao portão', esconder_na_torre: 'escondendo-se', abrigar_se: 'abrigando-se',
+  patrulhar: 'patrulhando', ronda: 'fazendo a ronda', esconder: 'escondida no abrigo', acompanhar: 'acompanhando você', ir_ao_farol: 'indo ao Farol', treino: 'em treino', defender_portao: 'indo ao portão', esconder_na_torre: 'escondendo-se', abrigar_se: 'abrigando-se',
 };
 
 const FLAW_TEXT: Record<string, string> = {
@@ -630,8 +608,11 @@ export function load(snapshot: string): GameState {
   if (s.schemaVersion !== SCHEMA_VERSION) throw new Error(`schemaVersion ${String(s.schemaVersion)} não suportada`);
   // saves v0.4 sem identidade: derivação estável (seed + nome), sem alterar outros campos
   if (!s.trajectoryId) s.trajectoryId = `legacy-${s.seed.toString(36)}-${hashValue(s.character?.name ?? '')}`;
-  return s;
+  // F5: migração aditiva (fim do MVP antigo → continuação; preparação da clínica). Morte nunca é revertida.
+  return upgradeState(s);
 }
+
+export { isContinuable };
 
 export function stateHash(state: GameState): string {
   return hashValue(state);

@@ -143,6 +143,10 @@ export interface Entity {
   ai?: AiState;
   /** boneco de treino da clínica: alvo seguro, não ameaça, não morre */
   training?: boolean;
+  /** F5: espécie da criatura (catálogo). Ausente = Rastejante de Sal (saves anteriores). */
+  species?: string;
+  /** F5: Roubar a Voz — sem som próprio e sem chamar outros até este tick */
+  mutedUntil?: number;
 }
 
 export type AiMode =
@@ -167,6 +171,10 @@ export interface AiState {
   debt?: number;
   affinity?: number;
   repelled?: boolean;
+  /** F5: território da criatura do Reino dos Sonhos (não muda de área para caçar) */
+  home?: { mapId: string; x: number; y: number };
+  /** F5: NPC acompanhando o jogador (pedido aceito, pode ser desfeito) */
+  follow?: boolean;
 }
 
 // ---------------------------------------------------------------- World
@@ -192,7 +200,15 @@ export interface ItemStack { id: string; itemId: string; qty: number }
 
 export interface MemoryInstance { id: string; memoryId: string; ownerId: string; state: 'selada' | 'invocada' | 'danificada' }
 
-export type NightmarePhase = 'creation' | 'symptoms' | 'nightmare' | 'evaluation' | 'awakened' | 'ended';
+/**
+ * Fases da trajetória. F5: 'awakened' = Adormecido no Reino Desperto (preparação para o solstício);
+ * 'dream' = primeira jornada ao Reino dos Sonhos (Bacia dos Sinos); 'desperto' = de volta pelo Gateway, Rank Desperto.
+ * 'ended' = trajetória encerrada (morte; ou, em saves anteriores à F5, o antigo botão de fim do MVP).
+ */
+export type NightmarePhase = 'creation' | 'symptoms' | 'nightmare' | 'evaluation' | 'awakened' | 'dream' | 'desperto' | 'ended';
+export const PHASES: readonly NightmarePhase[] = ['creation', 'symptoms', 'nightmare', 'evaluation', 'awakened', 'dream', 'desperto', 'ended'];
+/** fases em que o mundo é simulado em tempo real */
+export const LIVE_PHASES: readonly NightmarePhase[] = ['symptoms', 'nightmare', 'awakened', 'dream', 'desperto'];
 
 export interface Evaluation {
   resolution: string | null;
@@ -233,8 +249,9 @@ export interface Modal {
   title: string;
   lines: string[];
   options: { id: string; label: string }[];
-  /** F4.5: apresentação especial (a simulação continua pausada enquanto o modal existir) */
-  sequence?: 'entrada';
+  /** apresentação especial (a simulação continua pausada enquanto o modal existir): F4.5 entrada do Pesadelo;
+   *  F5 travessia ao Reino dos Sonhos, Despertar pelo Gateway e conclusão do capítulo */
+  sequence?: 'entrada' | 'travessia' | 'despertar' | 'conclusao';
 }
 
 export interface Stats {
@@ -290,6 +307,10 @@ export interface GameState {
   trajectoryId?: string;
   /** F4.3: estado das habilidades do Aspecto. Opcional: saves anteriores carregam sem migração. */
   abilities?: AbilityState;
+  /** F5: essência (só existe a partir do Desperto: controle consciente) */
+  essence?: { value: number; max: number };
+  /** F5: inventário material deixado no Reino Desperto durante a primeira jornada (volta no Despertar) */
+  stored?: ItemStack[];
 }
 
 export interface AbilityState {
@@ -303,6 +324,16 @@ export interface AbilityState {
   tracks?: { mapId: string; until: number; points: { x: number; y: number; kind: 'pessoa' | 'criatura'; age: number; dx: number; dy: number; trail: number }[] };
   /** Engolir o Som: silêncio até este tick */
   silentUntil?: number;
+  /** F5 (Desperto): recarga da segunda habilidade */
+  cooldown2Until?: number;
+  /** Ouvir a Linha: escuta a linha atual até este tick; quem já foi sentido (id → tick) */
+  listenUntil?: number;
+  heard?: Record<string, number>;
+  /** Rastro Antigo: amostras esparsas (2 s) por até 10 min */
+  oldTrail?: Record<string, { m: string; x: number; y: number; t: number }[]>;
+  /** Roubar a Voz: usos (Defeito Vozes que se Apagam) e vozes esquecidas */
+  voiceUses?: number;
+  forgottenVoices?: string[];
 }
 
 // ---------------------------------------------------------------- PlayerView
@@ -322,6 +353,8 @@ export interface ViewEntity {
   hpRatio: number;
   appearance?: Appearance;
   speciesId?: string;
+  /** F5: calado por Roubar a Voz */
+  muted?: boolean;
   intentLabel?: string;
   /** F4.5: 'seen' = visto (corpo desenhado); 'heard' = só ouvido (posição aproximada, sem identidade) */
   perception?: 'seen' | 'heard';
@@ -363,6 +396,14 @@ export interface PlayerView {
   collapsed: boolean;
   /** habilidade Rank 1 disponível (Adormecido) com recarga 0..1 e dica de contexto */
   ability: { effect: string; name: string; cooldownRatio: number; hint: string } | null;
+  /** F5: segunda habilidade (Desperto) — custo em essência, recarga 0..1, dica; null antes do Despertar */
+  ability2: { effect: string; name: string; cost: number; cooldownRatio: number; hint: string; affordable: boolean } | null;
+  /** F5: plano atual (render/atmosfera) e alcance de visão da área */
+  realm: string;
+  sight: number;
+  dark: boolean;
+  /** F5: capítulo concluído (Despertar e treino) */
+  chapterComplete: boolean;
   /** efeitos de habilidade no mapa atual: linha de sal (px, fração restante), rastros lidos, silêncio (fração restante) */
   abilityFx: {
     marks: { x: number; y: number; w: number; h: number; name: string; ratio: number }[];
