@@ -31,8 +31,8 @@ Atualizado em 30/11/2026.
 | Pergunta | Resposta |
 |---|---|
 | Versão implementada | **v0.4.5** (F4.5) na `main` |
-| Correções após a revisão | Ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão); publicação das correções em conferência |
-| Versão publicada | **v0.4.5** em https://echoes-of-fate-game.vercel.app — `/version.json` = `0.4.5+cb2193f` (código jogável final), aberto e conferido; ver [relatório 30](30-revisao-f4-5.md#publicação) |
+| Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
+| Versão publicada | **v0.4.5** em https://echoes-of-fate-game.vercel.app — correções confirmadas em `/version.json`: `0.4.5+935df37.2026-11-30`; deploy de produção `READY`. Commits posteriores apenas de documentação podem mudar o hash sem alterar o código jogável; ver [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
 | Etapa | **F4.5 concluída** (revisão antes da F5). Aguardando avaliação do proprietário |
 | Concluído | F1A–F4 (MVP), F4.1, F4.2, F4.3, F4.4 e F4.5 (HUD de toque por zonas, câmera/iluminação, visibilidade, passagens do Pesadelo, avaliação por desvio, Aspectos revistos, duelo, diálogos) |
 | Dispositivos testados | Chromium no Windows (desktop e emulação mobile em 8 dimensões). O proprietário testou a **v0.4.4** num celular físico (capturas); a **v0.4.5 não foi testada em aparelho físico**, Safari real nem gamepad físico |
