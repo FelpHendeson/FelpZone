@@ -2,6 +2,8 @@
 
 Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado. **Versão atual: v0.4.5 (revisão F4.5)** — HUD de toque recomposto para retrato e paisagem a partir das capturas do celular do proprietário; faixa escura corrigida (canvas e iluminação acompanham rotação e zoom); personagens visíveis/ouvidos de forma coerente; entrada do Pesadelo com o tempo em reverso e saída pelo espaço intermediário do Feitiço; avaliação pelo desvio do curso histórico; Aspectos revistos (Sentinela de Sal, Batedor de Rastros, Ladrão de Ruído); duelo com a criatura que exige ler a investida; diálogos reescritos — ver [relatório mais recente](docs/30-revisao-f4-5.md). Jogo publicado: https://echoes-of-fate-game.vercel.app (versão servida em `/version.json`). **F5 continua aguardando aprovação criativa**; estado e pendências em [roadmap](docs/19-roadmap.md#estado-atual).
 
+**Correções após a revisão F4.5:** Engolir o Som filtra os passos antes da percepção da criatura; a mira assistida considera apenas criaturas vistas. Regressões e validação em [relatório 30](docs/30-revisao-f4-5.md#correções-de-percepção-após-a-revisão).
+
 **Para testar:** menu → **Campo de testes**. Escolha o Aspecto e retome. Use Q / X no gamepad / Habilidade no toque. O painel permite soltar uma criatura, recuperar o personagem, zerar recarga e reiniciar; ele pausa a simulação. Guardião começa ao alcance da passagem: grave a marca, solte a criatura e observe a barreira. A sessão é descartada ao sair ou recarregar, sem autosave/import/export; a trajetória continua disponível em **Continuar**.
 
 ## Objetivo

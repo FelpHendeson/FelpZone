@@ -138,7 +138,7 @@ export class GameRuntime {
         this.prevPositions.set('player', { x: this.view.player.x, y: this.view.player.y });
       }
       const p = this.state.entities['player'];
-      const hostiles = this.view.entities.filter((e) => e.kind === 'creature' && e.action !== 'dead');
+      const hostiles = this.view.entities.filter((e) => e.kind === 'creature' && e.action !== 'dead' && e.perception === 'seen');
       const f = this.input.sample(this.state.tick + 1, p ? { x: p.pos.x, y: p.pos.y, fx: p.facing.x, fy: p.facing.y } : null, hostiles);
       step(this.state, f);
       if (this.state.modal) break;

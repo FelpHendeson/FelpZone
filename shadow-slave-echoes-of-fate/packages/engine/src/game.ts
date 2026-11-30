@@ -303,6 +303,10 @@ export function step(state: GameState, input: InputFrame): void {
 
   if (p.action === 'interact' && p.actionTicks === 1) completeChannel(state, p);
 
+  // A IA precisa ouvir o ruído já filtrado. Corrida/ataque e expiração encerram
+  // o silêncio antes da percepção; dano recebido ainda é tratado no fim do tick.
+  applySilence(state, p, hpBefore);
+
   // IA a 10 Hz, ordem estável por id
   // entidades fora de qualquer mapa (evacuadas/fugidas) não são simuladas localmente
   const ids = Object.keys(state.entities).sort().filter((id) => !state.entities[id]!.mapId.startsWith('__'));

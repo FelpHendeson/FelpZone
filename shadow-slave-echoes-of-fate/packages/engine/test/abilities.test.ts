@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { catalog } from '@eof/content';
 import {
-  dispatch, getPlayerView, load, makeEnvelope, moveCircle, serialize, stateHash, step, TILE, validateEnvelope,
+  createTestField, dispatch, getPlayerView, load, makeEnvelope, moveCircle, serialize, stateHash, step, TILE, validateEnvelope,
   type GameState,
 } from '../src/index';
 import { finishNightmare } from '../src/evaluation';
 import { ABILITY_RULES, castSkill1 } from '../src/abilities';
-import { spawnPoint } from '../src/world';
+import { shouldThink } from '../src/ai';
 import { cid, frame, idle, newNightmare } from './bot';
 
 /** Adormecido na clínica com o Aspecto indicado (o sorteio real é coberto em routes/balance). */
@@ -155,17 +155,50 @@ describe('Engolir o Som (Ladrão de Ruído)', () => {
     idle(s, ABILITY_RULES.swallow_sound.cooldownTicks);
     expect(getPlayerView(s).ability!.cooldownRatio).toBe(0);
   });
-  it('criatura que caça pela vibração não ouve o jogador em silêncio atrás dela', () => {
-    const s = awakened('asp_vazio');
-    const c = JSON.parse(JSON.stringify(newNightmare(4).entities['creature'])) as GameState['entities'][string];
-    c.mapId = 'clinica'; c.pos = spawnPoint('clinica', 'start'); c.facing = { x: 1, y: 0 }; c.ai = { mode: 'wander', timer: 9999, goal: { mapId: 'clinica', x: c.pos.x, y: c.pos.y } };
-    s.entities['creature'] = c;
-    const p = s.entities['player']!;
-    p.pos = { x: c.pos.x - 140, y: c.pos.y }; // atrás dela, fora do cone de visão
+  it.each(['silencio', 'sem_habilidade', 'corrida', 'expirado', 'visivel'] as const)(
+    'percepção da criatura dentro do alcance dos passos: %s', (mode) => {
+      const s = createTestField('asp_vazio');
+      if (mode !== 'sem_habilidade') {
+        press(s);
+        idle(s, ABILITY_RULES.castTicks + 1);
+      }
+      const p = s.entities['player']!;
+      const c = s.entities['lab_creature']!;
+      p.pos = { x: 10 * TILE, y: 10 * TILE };
+      c.pos = { x: p.pos.x + 60, y: p.pos.y };
+      c.facing = { x: mode === 'visivel' ? -1 : 1, y: 0 };
+      c.ai = { mode: 'wander', timer: 9999, goal: { mapId: c.mapId, ...c.pos } };
+      // Atrás, fora do alcance de contato, mas dentro dos 70 px de ruído ao andar.
+      // Alinha a entrada ao tick de decisão e verifica o alvo (a IA pode já estar em telegraph).
+      while (!shouldThink({ ...s, tick: s.tick + 1 }, c.id)) s.tick++;
+      if (mode === 'expirado') s.abilities!.silentUntil = s.tick + 1;
+      step(s, frame(s, { moveY: 1, hold: mode === 'corrida' ? ['sprint'] : [] }));
+      if (mode === 'silencio') {
+        expect(p.noise).toBe(0);
+        expect(c.ai.targetId).toBeUndefined();
+        expect(getPlayerView(s).abilityFx.silentRatio).toBeGreaterThan(0);
+      } else {
+        expect(c.ai.targetId).toBe('player');
+        if (mode === 'corrida' || mode === 'expirado') expect(s.abilities!.silentUntil).toBeUndefined();
+      }
+  });
+  it('dano recebido encerra o silêncio no mesmo tick, sem emitir o encerramento duas vezes', () => {
+    const s = createTestField('asp_vazio');
     press(s);
     idle(s, ABILITY_RULES.castTicks + 1);
-    for (let i = 0; i < 120; i++) step(s, frame(s, { moveY: i < 60 ? 1 : -1 }));
-    expect(s.entities['creature']!.ai!.mode).not.toBe('hunt');
+    const p = s.entities['player']!;
+    const c = s.entities['lab_creature']!;
+    p.pos = { x: 10 * TILE, y: 10 * TILE };
+    c.pos = { x: p.pos.x + 40, y: p.pos.y };
+    c.facing = { x: -1, y: 0 };
+    c.action = 'active'; c.actionTicks = 3; c.actionTotal = 3;
+    c.attack = { id: 'golpe-teste', kind: 'creature', hit: [] };
+    const hp = p.hp;
+    step(s, frame(s));
+    expect(p.hp).toBeLessThan(hp);
+    expect(s.abilities!.silentUntil).toBeUndefined();
+    expect(s.eventLog.filter((e) => e.type === 'abilityEnded' && e.data?.['effect'] === 'swallow_sound'))
+      .toEqual([expect.objectContaining({ data: { effect: 'swallow_sound', reason: 'ferido' } })]);
   });
 });
 

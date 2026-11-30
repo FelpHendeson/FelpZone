@@ -187,6 +187,19 @@ Capturas (emulação Chromium) em [evidencias/f4-5](evidencias/f4-5/):
 - **Service worker:** só o cache do navegador do agente foi limpo. No seu celular, se a versão antiga aparecer, feche todas as abas ou o app do jogo e abra de novo; não é preciso apagar dados.
 - **v0.4.5 está publicada.** Commits posteriores só de documentação disparam novo build com outro hash e o mesmo código jogável.
 
+## Correções de percepção após a revisão
+
+**30/11/2026 · mesma versão v0.4.5 · F5 não iniciada.**
+
+A revisão do código identificou dois defeitos de integração, reproduzidos antes das correções:
+
+- **Engolir o Som:** o ruído era zerado depois que a IA já o consultara. A criatura podia iniciar a investida contra o jogador andando pelas costas, apesar de o estado final indicar ruído zero. Agora o filtro roda antes da percepção; a verificação após o combate continua encerrando o silêncio por dano no mesmo tick. Corrida e expiração restauram a audição, e a visão não é suprimida.
+- **Mira assistida:** a lista de alvos incluía criaturas apenas ouvidas. Agora `GameRuntime.frame()` seleciona somente criaturas vivas vistas, sem usar a posição aproximada dos sons como alvo.
+
+**Regressões:** o teste de silêncio anterior posicionava o jogador a 140 px, fora dos 70 px de ruído dos passos, e verificava apenas o modo `hunt`, embora a criatura pudesse passar imediatamente para `telegraph`. O novo teste usa distância de 60 px, decisão real da IA e verifica a aquisição do alvo. Inclui controles sem habilidade, correndo, após expiração e à vista, além de dano com encerramento único. O teste do runtime usa o adaptador real para confirmar os casos ouvido/visto/morto.
+
+**Validação local das correções:** `npm run check` passou (conteúdo, lint, TypeScript, **83 testes** e build). Playwright executado com `npm run e2e -w @eof/web -- --project=desktop-1280 --project=mobile-paisagem-844 abilities.spec.ts test-field.spec.ts mobile-combat.spec.ts`: **10 passaram e 10 foram pulados pelas condições de plataforma**. Cobertura: três habilidades, export/import, laboratório sem alterar saves/backups, rejeição de import de laboratório, ataque de toque, cancelamento, pausa, rotação, escalas e modo canhoto. Chromium em Windows com mobile emulado; sem nova validação em aparelho físico. Publicação das correções será conferida pelo build servido em `/version.json` após o push.
+
 ## Limitações
 - **Aparelho físico:** sem celular físico, Safari real ou gamepad físico nesta entrega. Todas as capturas da v0.4.5 são emulação Chromium; a ergonomia física do novo HUD precisa do teste do proprietário.
 - **Dimensões estimadas:** as dimensões CSS das capturas do proprietário foram estimadas pela escala dos elementos (paisagem ~800×380, retrato ~394×876); as dimensões exatas do aparelho são desconhecidas.

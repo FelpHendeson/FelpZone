@@ -176,7 +176,7 @@ function hashTrail(id: string): number {
 
 const SILENCE_BREAKERS = new Set(['sprint', 'windup', 'active', 'dodge', 'interact', 'stagger', 'dead']);
 
-/** Aplicado a cada tick após o controle do jogador: zera o ruído; correr, atacar, esquivar, interagir ou ser atingido encerram. */
+/** Antes da percepção da IA, filtra passos e encerra por ação/tempo; após o combate, encerra também por dano. */
 export function applySilence(state: GameState, p: Entity, hpBefore: number): void {
   const st = state.abilities;
   if (!st?.silentUntil) return;
