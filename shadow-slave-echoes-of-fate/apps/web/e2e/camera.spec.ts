@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- inspeção do Phaser no navegador (objetos internos sem tipos públicos) */
 import { expect, test, type Page } from '@playwright/test';
 import { createCharacter, enterNightmare } from './ui-bot';
 
@@ -6,7 +7,7 @@ import { createCharacter, enterNightmare } from './ui-bot';
  * rotação/redimensionamento; (2) vinheta e textura de iluminação (fixas na tela) recebiam o zoom da câmera e
  * deixavam de cobrir/alinhar com a tela; (3) aberturas de luz um quadro atrasadas. Este teste mede os três.
  */
-type Cam = { vw: number; vh: number; canvas: number[]; zoom: number; light: number[] | null; vignette: number[] | null; hole: number[] | null; player: number[] };
+type Cam = { vw: number; vh: number; canvas: number[]; zoom: number; light: number[] | null; vignette: number[] | null; hole: number[]; player: number[] };
 async function camState(page: Page): Promise<Cam> {
   return page.evaluate(() => {
     const w = window as unknown as { __eof: { game: any; runtime: { view: { player: { x: number; y: number } } } } };
@@ -14,8 +15,8 @@ async function camState(page: Page): Promise<Cam> {
     const rt = sc.lighting?.rt; const vg = sc.vignette;
     // retângulo em tela de um objeto fixo, considerando o zoom aplicado pelo Phaser em torno do centro
     const screen = (o: any, ww: number, hh: number) => {
-      const tl = [(o.x - c.width / 2) * c.zoom + c.width / 2, (o.y - c.height / 2) * c.zoom + c.height / 2];
-      return [tl[0], tl[1], tl[0] + ww * o.scaleX * c.zoom, tl[1] + hh * o.scaleY * c.zoom].map((n) => Math.round(n));
+      const x0 = (o.x - c.width / 2) * c.zoom + c.width / 2; const y0 = (o.y - c.height / 2) * c.zoom + c.height / 2;
+      return [x0, y0, x0 + ww * o.scaleX * c.zoom, y0 + hh * o.scaleY * c.zoom].map((n) => Math.round(n));
     };
     const p = w.__eof.runtime.view.player;
     const cx = c.clampX ? c.clampX(c.scrollX) : c.scrollX; const cy = c.clampY ? c.clampY(c.scrollY) : c.scrollY;

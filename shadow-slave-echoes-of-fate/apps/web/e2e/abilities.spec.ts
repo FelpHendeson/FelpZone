@@ -50,12 +50,12 @@ async function importSave(page: Page, json: string, opts: { touch?: boolean } = 
 const rejection = async (page: Page) => [...(await readState(page)).eventLog].reverse().find((e) => e.type === 'actionRejected')?.data?.['reason'];
 const used = async (page: Page) => (await readState(page)).chronicle.filter((e) => e.type === 'abilityUsed').length;
 
-test('Marca do Limiar pelo teclado: grava, rejeita na recarga, pausa não dispara, export/import preserva', async ({ page, browser }, info) => {
+test('Linha de Sal pelo teclado: risca, recusa na recarga, pausa não dispara, export/import preserva', async ({ page, browser }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'teclado no desktop');
   await importSave(page, awakenedSave('asp_guardiao'));
-  await expect(page.locator('.ability-chip')).toContainText('Marca do Limiar');
-  await expect(page.locator('.ability-chip')).toContainText('passagem ao alcance');
-  await expect(page.getByText(/perto de uma porta, aperte Q/)).toBeVisible(); // dica única do Adormecido
+  await expect(page.locator('.ability-chip')).toContainText('Linha de Sal');
+  await expect(page.locator('.ability-chip')).toContainText('porta ao alcance');
+  await expect(page.getByText(/junto a uma porta estreita e aperte Q/)).toBeVisible(); // dica única do Adormecido
 
   // pausa: Q durante a pausa não executa nada, nem ao retomar
   await page.getByRole('button', { name: 'Pausar' }).click();
@@ -67,8 +67,8 @@ test('Marca do Limiar pelo teclado: grava, rejeita na recarga, pausa não dispar
 
   await page.keyboard.press('KeyQ');
   await expect.poll(async () => (await readState(page)).abilities?.mark?.passageId).toBe('porta_sala_norte');
-  await expect(page.locator('.hud-warning.ability')).toContainText('Marca do Limiar gravada: Porta da sala norte');
-  await page.screenshot({ path: `${OUT}/desktop-marca-do-limiar.png` });
+  await expect(page.locator('.hud-warning.ability')).toContainText('Linha de Sal na porta da sala norte');
+  await page.screenshot({ path: `${OUT}/desktop-linha-de-sal.png` });
   const cd = (await readState(page)).abilities!.cooldownUntil;
   await page.waitForTimeout(700);
   await page.keyboard.press('KeyQ');
@@ -78,10 +78,10 @@ test('Marca do Limiar pelo teclado: grava, rejeita na recarga, pausa não dispar
 
   // longe da porta: rejeitado com orientação, sem custo
   expect(await walkTo(page, tile('clinica', 4, 11))).toBe(true);
-  await page.waitForTimeout(2200); // recarga de 2 s termina
+  await page.waitForTimeout(3200); // recarga de 3 s termina
   await page.keyboard.press('KeyQ');
   await expect.poll(() => rejection(page)).toBe('sem_passagem');
-  await expect(page.locator('.hud-warning')).toContainText('Nenhuma passagem ao alcance');
+  await expect(page.locator('.hud-warning')).toContainText('Não há porta estreita ao alcance');
   expect(await used(page)).toBe(1);
 
   // export → import em outro contexto preserva a marca
@@ -95,30 +95,31 @@ test('Marca do Limiar pelo teclado: grava, rejeita na recarga, pausa não dispar
   await other.close();
 });
 
-test('Memorizar Rota e Sentir Ausência pelo teclado: efeitos no mapa e duração da percepção', async ({ page }, info) => {
+test('Pegadas Frescas e Engolir o Som pelo teclado: rastros da ronda e silêncio quebrado ao correr', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'teclado no desktop');
+  test.setTimeout(120_000);
   await importSave(page, awakenedSave('asp_cartografo'));
-  expect((await readState(page)).explored['clinica']).toContain('0');
+  // a enfermeira faz a ronda entre os leitos; depois de alguns segundos há passos para ler
+  await page.waitForTimeout(9000);
+  expect(await walkTo(page, tile('clinica', 10, 9), { within: 12 })).toBe(true);
   await page.keyboard.press('KeyQ');
-  await expect.poll(async () => (await readState(page)).explored['clinica']?.includes('0')).toBe(false);
-  await expect(page.locator('.hud-warning.ability')).toContainText('Rota fixada');
-  await page.screenshot({ path: `${OUT}/desktop-memorizar-rota.png` });
-  await page.waitForTimeout(2200);
-  await page.keyboard.press('KeyQ');
-  await expect.poll(() => rejection(page)).toBe('rota_memorizada');
+  await expect.poll(async () => (await readState(page)).abilities?.tracks?.points.length ?? 0).toBeGreaterThan(0);
+  await expect(page.locator('.hud-warning.ability')).toContainText('O chão conta');
+  const st = await readState(page);
+  const d = st.entities['dalva']!;
+  for (const pt of st.abilities!.tracks!.points) expect(Math.hypot(pt.x - d.pos.x, pt.y - d.pos.y)).toBeGreaterThanOrEqual(24);
+  await page.screenshot({ path: `${OUT}/desktop-pegadas-frescas.png` });
 
   await importSave(page, awakenedSave('asp_vazio'));
-  expect(await walkTo(page, tile('clinica', 11, 8), { within: 10 })).toBe(true);
-  expect(await walkTo(page, tile('clinica', 16, 8), { within: 10 })).toBe(true);
   await page.keyboard.press('KeyQ');
-  await expect.poll(async () => (await readState(page)).abilities?.sensed?.points.length ?? 0).toBeGreaterThan(0);
-  await expect(page.locator('.hud-warning.ability')).toContainText('Ausências percebidas');
-  const sensed = (await readState(page)).abilities!.sensed!;
-  expect(sensed.points.map((p) => p.label)).toContain('Aviso de controles');
-  await page.screenshot({ path: `${OUT}/desktop-sentir-ausencia.png` });
-  // a percepção acaba após 10 s de simulação; a recarga (12 s) continua
-  await expect.poll(async () => { const s = await readState(page); return s.tick >= sensed.until; }, { timeout: 20_000 }).toBe(true);
-  await expect.poll(async () => page.evaluate(() => (window as unknown as { __eof: { runtime: { view: { abilityFx: { sensed: unknown[] } } } } }).__eof.runtime.view.abilityFx.sensed.length)).toBe(0);
+  await expect.poll(async () => ((await readState(page)).abilities?.silentUntil ?? 0) > 0).toBe(true);
+  await expect(page.locator('.hud-warning.ability')).toContainText('engole o próprio som');
+  await page.keyboard.down('KeyD'); await page.waitForTimeout(700);
+  expect((await readState(page)).entities['player']!.noise).toBe(0);
+  await page.screenshot({ path: `${OUT}/desktop-engolir-o-som.png` });
+  await page.keyboard.down('ShiftLeft'); await page.waitForTimeout(300);
+  await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyD');
+  await expect.poll(async () => (await readState(page)).abilities?.silentUntil).toBeUndefined();
 });
 
 async function point(page: Page, selector: string, id: number) {

@@ -14,8 +14,8 @@ const isInt = (v: Json): v is number => typeof v === 'number' && Number.isIntege
 const SOLID_OR_FLOOR = new Set(['#', '.', ',', '~', 'b', 'c', 't', 'o', 'G', 'P', 'R']);
 const HANDLED_KINDS = new Set(['poster', 'barrel', 'symptom_bed', 'clue', 'bed', 'item', 'grate', 'brazier', 'bell', 'gate']);
 export const KNOWN_ABILITY_EFFECTS = new Set([
-  'mark_passage', 'sense_breach', 'barrier', 'sentinel_form', 'refuge_domain',
-  'memorize_route', 'trace_echo', 'sense_absence', 'suppress_presence',
+  'salt_line', 'hear_the_line', 'salt_wall', 'sentinel_form', 'sworn_refuge',
+  'fresh_tracks', 'old_tracks', 'swallow_sound', 'steal_voice',
 ]);
 const KNOWN_FLAW_RULES = new Set(['block_direct_harm_to_guest', 'block_rest_with_bound_question', 'degrade_bond_on_deep_suppression']);
 const KNOWN_EVENT_EFFECTS = new Set(['patrol', 'water_critical', 'creature_attack', 'structural_failure']);

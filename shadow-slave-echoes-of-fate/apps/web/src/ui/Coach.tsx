@@ -36,20 +36,20 @@ const HINTS: Record<HintId, string> = {
 
 /** Dica única do Adormecido: como e onde a primeira habilidade age (texto por efeito e dispositivo). */
 const ABILITY_HINT: Record<string, Record<Device, string>> = {
-  mark_passage: {
-    keyboard: 'Marca do Limiar: perto de uma porta, aperte Q. A marca fica gravada no piso e criaturas hostis não a atravessam. Uma por vez.',
-    gamepad: 'Marca do Limiar: perto de uma porta, aperte X. A marca fica gravada no piso e criaturas hostis não a atravessam. Uma por vez.',
-    touch: 'Marca do Limiar: perto de uma porta, segure Habilidade e solte. Arraste até × para desistir sem gastar a habilidade.',
+  salt_line: {
+    keyboard: 'Linha de Sal: pare junto a uma porta estreita e aperte Q. Criaturas hostis não cruzam o sal por 45 s; pessoas passam.',
+    gamepad: 'Linha de Sal: pare junto a uma porta estreita e aperte X. Criaturas hostis não cruzam o sal por 45 s.',
+    touch: 'Linha de Sal: junto a uma porta, segure o botão da habilidade e solte. Arraste até × para desistir sem gastar.',
   },
-  memorize_route: {
-    keyboard: 'Memorizar Rota: aperte Q para fixar o traçado inteiro desta área no mapa, mesmo onde você não passou.',
-    gamepad: 'Memorizar Rota: aperte X para fixar o traçado inteiro desta área no mapa.',
-    touch: 'Memorizar Rota: segure Habilidade e solte para fixar o traçado desta área. Arraste até × para desistir.',
+  fresh_tracks: {
+    keyboard: 'Pegadas Frescas: aperte Q para ver por onde pessoas e criaturas passaram há poucos segundos — nunca onde estão agora.',
+    gamepad: 'Pegadas Frescas: aperte X para ler os rastros recentes ao seu redor.',
+    touch: 'Pegadas Frescas: segure o botão da habilidade e solte para ler o chão. Arraste até × para desistir.',
   },
-  sense_absence: {
-    keyboard: 'Sentir Ausência: aperte Q. Por alguns segundos você percebe lugares vazios e objetos atrás de paredes — não pessoas.',
-    gamepad: 'Sentir Ausência: aperte X para perceber lugares vazios e objetos atrás de paredes por alguns segundos.',
-    touch: 'Sentir Ausência: segure Habilidade e solte para perceber vazios e objetos fora de vista. Arraste até × para desistir.',
+  swallow_sound: {
+    keyboard: 'Engolir o Som: aperte Q e ande. Por 6 s seus passos não fazem barulho; correr, atacar ou ser ferido quebram o silêncio.',
+    gamepad: 'Engolir o Som: aperte X e ande devagar. Correr ou atacar quebram o silêncio.',
+    touch: 'Engolir o Som: segure o botão da habilidade e solte; depois ande sem correr por 6 s.',
   },
 };
 

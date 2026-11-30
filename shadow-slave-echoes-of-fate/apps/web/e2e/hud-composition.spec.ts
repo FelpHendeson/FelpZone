@@ -25,7 +25,7 @@ function worstCaseSave(): string {
   cmd('beginNightmare'); cmd('closeModal');
   const creature = JSON.parse(JSON.stringify(s.entities['creature'])) as GameState['entities'][string];
   finishNightmare(s, 'evacuate_cistern');
-  s.evaluation!.aspectId = 'asp_cartografo'; // habilidade utilizável em qualquer ponto
+  s.evaluation!.aspectId = 'asp_vazio'; // Engolir o Som: utilizável em qualquer ponto
   cmd('closeModal');
   s.inventory.push({ id: 'h-cantil', itemId: 'cantil', qty: 2 }, { id: 'h-band', itemId: 'bandagem', qty: 3 });
   const p = s.entities['player']!;

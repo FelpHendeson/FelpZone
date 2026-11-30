@@ -15,7 +15,7 @@ import {
 } from './scenario';
 import { rollCreatureLoot } from './evaluation';
 import { hashValue } from './hash';
-import { abilityView, castSkill1 } from './abilities';
+import { abilityView, applySilence, castSkill1, rankOneAbility, recordTrails, tickAbilities } from './abilities';
 import { isWarded } from './ward';
 import type {
   CharacterCreation, Command, CommandResult, Entity, GameState, InputFrame, PlayerView, ViewEntity,
@@ -294,6 +294,7 @@ export function step(state: GameState, input: InputFrame): void {
   if (p.action === 'dead') { onPlayerDeath(state); return; }
 
   p.noise = 0;
+  const hpBefore = p.hp;
   const { interact } = playerControl(state, p, input);
   if (interact) startInteraction(state, p);
   if (state.modal) { state.revision++; return; }
@@ -342,7 +343,10 @@ export function step(state: GameState, input: InputFrame): void {
   } else if (state.phase === 'awakened') {
     needsTick(state, p);
     if (input.pressed & buttonBit('skill1')) castSkill1(state, p);
+    recordTrails(state);
   }
+  tickAbilities(state);
+  applySilence(state, p, hpBefore);
   if (state.tick % 10 === 0) explore(state, p);
   if ((p.action as string) === 'dead') onPlayerDeath(state);
   state.revision++;
@@ -471,22 +475,25 @@ const OBJECTIVES = (s: GameState): string[] => {
   return [...urgent, ...out, `Resolva o cerco antes do colapso (minuto ${minute}/30).`];
 };
 
-/** Objetivos do Adormecido: guiam o primeiro uso real da habilidade e refletem seu efeito persistente. */
+/**
+ * Objetivos do Adormecido (F4.5): como usar a habilidade sorteada e onde esta versão termina.
+ * A clínica fica fechada por regra do mundo (observação até o solstício), não por porta quebrada.
+ */
 function awakenedObjectives(s: GameState): string[] {
-  const out = ['Consulte seu registro do Feitiço (Tab ou ícone de estrela).'];
-  const ev = s.evaluation;
-  const ab = ev ? catalog.aspects.find((a) => a.id === ev.aspectId)?.abilities.find((a) => a.rank === 1) : undefined;
+  const out = ['Seu registro do Feitiço (estrela ou Tab) mostra o Aspecto que você trouxe da prova.'];
+  const effect = rankOneAbility(s)?.effect;
   const used = s.chronicle.some((e) => e.type === 'abilityUsed');
   const st = s.abilities;
-  if (ab?.effect === 'mark_passage') {
-    out.push(st?.mark ? `Marca do Limiar ativa: ${st.mark.name}. Criaturas hostis não a atravessam; uma nova marca substitui esta.`
-      : 'Marca do Limiar: aproxime-se de uma porta (há uma ao norte do salão) e use Q / Habilidade.');
-  } else if (ab?.effect === 'memorize_route') {
-    out.push(used ? 'Rota fixada: o mapa desta área fica completo, mesmo onde você não passou.' : 'Memorizar Rota: use Q / Habilidade para fixar o traçado desta área no mapa.');
-  } else if (ab?.effect === 'sense_absence') {
-    out.push(used ? 'Sentir Ausência revela vazios e objetos fora de vista por alguns segundos; depois se recompõe.' : 'Sentir Ausência: use Q / Habilidade para perceber vazios e objetos fora de vista.');
+  if (effect === 'salt_line') {
+    out.push(st?.mark ? `Linha de Sal na ${st.mark.name.toLowerCase()}: criaturas hostis não a cruzam enquanto o sal durar.`
+      : 'Linha de Sal: pare junto a uma porta estreita (há uma ao norte do salão) e use Q / Habilidade.');
+  } else if (effect === 'fresh_tracks') {
+    out.push(used ? 'Pegadas Frescas mostra por onde alguém passou nos últimos segundos — nunca onde está agora.' : 'Pegadas Frescas: depois que alguém andar por perto, use Q / Habilidade para ler o chão.');
+  } else if (effect === 'swallow_sound') {
+    out.push(used ? 'Engolir o Som cala seus passos por 6 s; correr, atacar ou ser ferido quebram o silêncio.' : 'Engolir o Som: use Q / Habilidade e ande — por alguns segundos você não faz barulho.');
   }
-  out.push('Encerre a sessão quando quiser (fim do MVP).');
+  out.push('A história desta versão termina aqui: você fica em observação até o solstício.');
+  out.push('Para experimentar os três Aspectos e repetir o confronto, abra o Campo de testes no menu principal.');
   return out;
 }
 
@@ -596,13 +603,13 @@ const PUBLIC_EVENTS = new Set(['hit', 'miss', 'blocked', 'guardBreak', 'hitEvade
 const INTENT_LABEL: Record<string, string> = {
   rotina: 'rotina', fugir: 'fugindo', buscar_cuidado: 'ferido(a)', discutir_com_neral: 'indo discutir com o capitão',
   evacuar: 'evacuando', aguardar_grade: 'esperando a grade', recolher: 'recolhido', cacar_criatura: 'caçando a criatura',
-  patrulhar: 'patrulhando', defender_portao: 'indo ao portão', esconder_na_torre: 'escondendo-se', abrigar_se: 'abrigando-se',
+  patrulhar: 'patrulhando', ronda: 'fazendo a ronda', defender_portao: 'indo ao portão', esconder_na_torre: 'escondendo-se', abrigar_se: 'abrigando-se',
 };
 
 const FLAW_TEXT: Record<string, string> = {
   block_direct_harm_to_guest: 'Não pode ferir diretamente alguém que acolheu voluntariamente, até encerrar o acolhimento.',
   block_rest_with_bound_question: 'Não descansa enquanto uma questão vinculada estiver sem resposta; pode renunciar formalmente pagando essência quando habilitada.',
-  degrade_bond_on_deep_suppression: 'Usos profundos degradam lembranças de vínculos afetados, com limiar e aviso.',
+  degrade_bond_on_deep_suppression: 'Calar vozes alheias (a partir do Desperto) apaga aos poucos a lembrança da voz de quem você ama, com limiar e aviso. Engolir o próprio som não aciona o Defeito.',
 };
 
 // ---------------------------------------------------------------- serialização

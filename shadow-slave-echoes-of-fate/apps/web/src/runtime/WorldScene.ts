@@ -284,30 +284,43 @@ export class WorldScene extends Phaser.Scene {
     const live = new Set<string>();
     const reduced = this.rt.settings.reducedMotion;
     const pulse = reduced ? 1 : 0.75 + Math.sin(this.time.now / 260) * 0.25;
+    // Linha de Sal: grãos claros riscados na soleira; some aos poucos conforme o sal se espalha
     for (const mk of v.abilityFx.marks) {
-      mg.fillStyle(0x7f9fe0, 0.16 * pulse).fillRect(mk.x, mk.y, mk.w, mk.h);
-      mg.lineStyle(2, 0xa9c4f0, 0.85).strokeRect(mk.x + 2, mk.y + 2, mk.w - 4, mk.h - 4);
-      // runa do limiar: arco de porta + traço de juramento, centrada na passagem
+      const a = 0.35 + 0.65 * mk.ratio;
+      mg.fillStyle(0xe8e4da, 0.08 * a).fillRect(mk.x, mk.y, mk.w, mk.h);
+      const horiz = mk.w >= mk.h;
       const cx = mk.x + mk.w / 2; const cy = mk.y + mk.h / 2;
-      mg.lineStyle(2, 0xdbe5ff, 0.9 * pulse);
-      mg.beginPath(); mg.arc(cx, cy + 6, 9, Math.PI, 0, false); mg.strokePath();
-      mg.lineBetween(cx - 9, cy + 6, cx - 9, cy + 10).lineBetween(cx + 9, cy + 6, cx + 9, cy + 10).lineBetween(cx, cy - 8, cx, cy + 10);
+      for (let i = 0; i < 46; i++) {
+        const t = ((i * 37) % 46) / 46; const j = (((i * 53) % 17) / 17 - 0.5) * 7;
+        const gx = horiz ? mk.x + 3 + t * (mk.w - 6) : cx + j; const gy = horiz ? cy + j : mk.y + 3 + t * (mk.h - 6);
+        mg.fillStyle(0xf2efe6, (0.55 + ((i * 11) % 5) / 10) * a * pulse).fillRect(gx, gy, 2, 2);
+      }
+      mg.lineStyle(1, 0xf2efe6, 0.55 * a);
+      if (horiz) mg.lineBetween(mk.x + 2, cy, mk.x + mk.w - 2, cy); else mg.lineBetween(cx, mk.y + 2, cx, mk.y + mk.h - 2);
       const key = `mark:${mk.name}`; live.add(key);
-      if (!this.abilityLabels.has(key)) {
-        this.abilityLabels.set(key, this.add.text(cx, mk.y - 10, 'Marca do Limiar', { fontFamily: 'Georgia, serif', fontSize: '9px', color: '#C4D7FF', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99960).setAlpha(0.9));
+      let label = this.abilityLabels.get(key);
+      if (!label) { label = this.add.text(cx, mk.y - 10, 'Linha de Sal', { fontFamily: 'Georgia, serif', fontSize: '9px', color: '#EDE7D8', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99960); this.abilityLabels.set(key, label); }
+      label.setAlpha(0.9 * a);
+    }
+    // Pegadas Frescas: pares de pegadas (pessoas) ou riscos de garra (criaturas), mais apagados quanto mais antigos
+    const ta = Math.min(1, v.abilityFx.tracksRatio * 2);
+    for (const pt of v.abilityFx.tracks) {
+      const fresh = Math.max(0.15, 1 - pt.age / 25) * ta;
+      const dx = pt.dx || 0; const dy = pt.dy || 1; const nx = -dy; const ny = dx;
+      if (pt.kind === 'pessoa') {
+        sg.fillStyle(0xd8cfbd, 0.75 * fresh);
+        sg.fillEllipse(pt.x + nx * 4, pt.y + ny * 4, 5, 7).fillEllipse(pt.x - nx * 4 + dx * 6, pt.y - ny * 4 + dy * 6, 5, 7);
+      } else {
+        sg.lineStyle(2, 0xd47b72, 0.8 * fresh);
+        for (const o of [-5, 0, 5]) sg.lineBetween(pt.x + nx * o, pt.y + ny * o, pt.x + nx * o + dx * 7, pt.y + ny * o + dy * 7);
       }
     }
-    if (v.abilityFx.sensed.length > 0) {
-      const a = Math.max(0.25, v.abilityFx.sensedRatio);
-      for (const pt of v.abilityFx.sensed) {
-        const r = reduced ? 16 : 14 + (1 - ((this.time.now / 900) % 1)) * 8;
-        sg.lineStyle(2, 0xa9c4f0, 0.8 * a).strokeCircle(pt.x, pt.y, r);
-        sg.lineStyle(1, 0xdbe5ff, 0.5 * a).strokeRect(pt.x - 6, pt.y - 6, 12, 12);
-        const key = `sense:${pt.label}:${pt.x},${pt.y}`; live.add(key);
-        let t = this.abilityLabels.get(key);
-        if (!t) { t = this.add.text(pt.x, pt.y - 26, pt.label, { fontFamily: 'Georgia, serif', fontSize: '9px', color: '#C4D7FF', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99961); this.abilityLabels.set(key, t); }
-        t.setAlpha(a);
-      }
+    // Engolir o Som: halo fosco ao redor do personagem enquanto o silêncio dura
+    if (v.abilityFx.silentRatio > 0) {
+      const p = this.interp(v.player, this.rt.loop.alpha);
+      const r = 20 + 10 * v.abilityFx.silentRatio;
+      sg.lineStyle(3, 0x1d2433, 0.75).strokeCircle(p.x, p.y, r);
+      sg.lineStyle(1, 0x9fb0c8, 0.5 * (reduced ? 1 : pulse)).strokeCircle(p.x, p.y, r + 4);
     }
     for (const [k, t] of this.abilityLabels) if (!live.has(k)) { t.destroy(); this.abilityLabels.delete(k); }
   }

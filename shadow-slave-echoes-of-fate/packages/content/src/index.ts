@@ -95,13 +95,27 @@ export const clueById: Record<string, ClueDef> = Object.fromEntries(vigilia.clue
 export const SOUL_RANK_NAMES = ['Humano', 'Adormecido', 'Desperto', 'Ascendente', 'Transcendente', 'Supremo', 'Sagrado', 'Divino'] as const;
 export const ASPECT_RANK_NAMES = ['', 'Adormecido', 'Desperto', 'Ascendente', 'Transcendente', 'Supremo', 'Sagrado', 'Divino'] as const;
 
-export const ABILITY_NAMES: Record<string, { name: string; text: string }> = {
-  mark_passage: { name: 'Marca do Limiar', text: 'Grava uma marca protetora numa passagem próxima. Sem custo de essência no Rank Adormecido.' },
-  sense_breach: { name: 'Sentir Violação', text: 'Sente quem atravessa uma passagem marcada (Desperto).' },
-  memorize_route: { name: 'Memorizar Rota', text: 'Fixa o traçado da área atual no mapa por ressonância.' },
-  trace_echo: { name: 'Seguir o Eco', text: 'Ouve trajetos recentes (Desperto).' },
-  sense_absence: { name: 'Sentir Ausência', text: 'Percebe o que falta: objetos ocultos e lugares vazios próximos.' },
-  suppress_presence: { name: 'Suprimir Presença', text: 'Reduz a própria presença (Desperto).' },
+/**
+ * F4.5 — identidade revisada dos Aspectos [O]. `text` = instrução prática (o que faz e seus limites);
+ * `flavor` = frase curta de mundo. Ranks ≥ 2 são direção de expansão, não implementados.
+ */
+export const ABILITY_NAMES: Record<string, { name: string; text: string; flavor?: string }> = {
+  salt_line: { name: 'Linha de Sal', flavor: 'O sal da muralha lembra para quem foi posto.', text: 'Risca sal numa porta ou passagem estreita a até 3 passos. Criaturas hostis não a cruzam por 45 s; pessoas passam. Uma linha por vez. Recarga 3 s.' },
+  hear_the_line: { name: 'Ouvir a Linha', text: 'Sente quando alguém cruza uma linha sua, onde quer que você esteja (Desperto, não implementado).' },
+  salt_wall: { name: 'Muro de Sal', text: 'Ergue uma barreira física curta (Ascendente, não implementado).' },
+  sentinel_form: { name: 'Forma de Sentinela', text: 'Transformação defensiva (Transcendente, não implementado).' },
+  sworn_refuge: { name: 'Refúgio Jurado', text: 'Um lugar inteiro sob juramento (Supremo, especulação).' },
+  fresh_tracks: { name: 'Pegadas Frescas', flavor: 'Todo chão guarda quem passou. Quase ninguém sabe ler.', text: 'Mostra por 10 s os rastros deixados por pessoas e criaturas a até 7 passos, de 2 a 25 s atrás, com a direção em que seguiram. Nunca mostra onde alguém está agora. Recarga 8 s.' },
+  old_tracks: { name: 'Rastro Antigo', text: 'Lê rastros de horas atrás (Desperto, não implementado).' },
+  swallow_sound: { name: 'Engolir o Som', flavor: 'Você aprende a guardar o barulho que faz, como quem prende o fôlego.', text: 'Por 6 s, andar, parar e bloquear não fazem som — o que caça pela vibração não ouve você. Correr, atacar, esquivar, interagir ou ser ferido quebram o silêncio. Recarga 15 s.' },
+  steal_voice: { name: 'Roubar a Voz', text: 'Cala um som alheio por instantes (Desperto, não implementado; usos profundos acionam o Defeito).' },
+};
+
+/** Identidade dos Aspectos (F4.5) [O]: o que o portador é, poder perceptível e limite. */
+export const ASPECT_INFO: Record<string, { flavor: string; limits: string }> = {
+  asp_guardiao: { flavor: 'Quem guardou portas por tempo demais aprende que o perigo respeita certos limites — se alguém os traçar.', limits: 'Só passagens estreitas; o sal se espalha e a linha não fere nada.' },
+  asp_cartografo: { flavor: 'Você lê o chão como quem lê um registro: cada passo deixou uma linha escrita.', limits: 'Só o passado recente e próximo; nada de onde alguém está agora.' },
+  asp_vazio: { flavor: 'Seu barulho passa a ser seu: você pode guardá-lo por um instante, como um fôlego.', limits: 'Silêncio curto e frágil; qualquer gesto brusco devolve o som.' },
 };
 
 export { validateContent, type ValidationIssue } from './validate';

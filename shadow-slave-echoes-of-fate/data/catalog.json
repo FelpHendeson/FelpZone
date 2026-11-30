@@ -3,7 +3,7 @@
   "aspects": [
     {
       "id": "asp_guardiao",
-      "name": "Guardião do Limiar",
+      "name": "Sentinela de Sal",
       "rank": 2,
       "affinities": [
         "protecao",
@@ -13,17 +13,17 @@
       "abilities": [
         {
           "rank": 1,
-          "effect": "mark_passage",
+          "effect": "salt_line",
           "cost": 0
         },
         {
           "rank": 2,
-          "effect": "sense_breach",
+          "effect": "hear_the_line",
           "cost": 8
         },
         {
           "rank": 3,
-          "effect": "barrier",
+          "effect": "salt_wall",
           "cost": 25
         },
         {
@@ -33,14 +33,14 @@
         },
         {
           "rank": 5,
-          "effect": "refuge_domain",
+          "effect": "sworn_refuge",
           "cost": 90
         }
       ]
     },
     {
       "id": "asp_cartografo",
-      "name": "Cartógrafo do Eco",
+      "name": "Batedor de Rastros",
       "rank": 3,
       "affinities": [
         "investigacao",
@@ -50,19 +50,19 @@
       "abilities": [
         {
           "rank": 1,
-          "effect": "memorize_route",
+          "effect": "fresh_tracks",
           "cost": 0
         },
         {
           "rank": 2,
-          "effect": "trace_echo",
+          "effect": "old_tracks",
           "cost": 8
         }
       ]
     },
     {
       "id": "asp_vazio",
-      "name": "Herdeiro do Vazio",
+      "name": "Ladrão de Ruído",
       "rank": 6,
       "affinities": [
         "isolamento",
@@ -72,12 +72,12 @@
       "abilities": [
         {
           "rank": 1,
-          "effect": "sense_absence",
+          "effect": "swallow_sound",
           "cost": 0
         },
         {
           "rank": 2,
-          "effect": "suppress_presence",
+          "effect": "steal_voice",
           "cost": 10
         }
       ]
@@ -96,7 +96,7 @@
     },
     {
       "id": "flaw_vinculos",
-      "name": "Vínculos Efêmeros",
+      "name": "Vozes que se Apagam",
       "rule": "degrade_bond_on_deep_suppression"
     }
   ],

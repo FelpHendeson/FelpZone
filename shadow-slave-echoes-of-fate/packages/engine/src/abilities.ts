@@ -1,26 +1,30 @@
-import { ABILITY_NAMES, catalog, mapById, vigilia } from '@eof/content';
+import { ABILITY_NAMES, catalog, mapById } from '@eof/content';
 import { TILE } from './constants';
 import { emit } from './events';
 import { setAction } from './combat';
-import { isSolidTile, lineOfSight } from './world';
 import type { AbilityState, Entity, GameState, PlayerView } from './types';
 
 /**
- * Habilidades Rank 1 do Aspecto (F4.3). Regras contextuais, sem projétil nem cone de dano.
- * Adaptações [A] documentadas em docs/05-aspectos.md § "Habilidades Rank 1 implementadas".
+ * Habilidades de Adormecido (Rank 1 do Aspecto). F4.5 substitui a identidade da F4.3 (ver docs/05-aspectos.md):
+ *  - salt_line      Linha de Sal (Sentinela de Sal)   → barreira temporária numa passagem estreita contra criaturas hostis.
+ *  - fresh_tracks   Pegadas Frescas (Batedor de Rastros) → mostra no chão rastros recentes (2–25 s) de pessoas e criaturas.
+ *  - swallow_sound  Engolir o Som (Ladrão de Ruído)   → por alguns segundos, andar e esperar não produzem som.
+ * Nenhuma é projétil ou cone de dano. Adormecido não controla essência: custo > 0 é recusado antes do cast.
  *
- * Ordem de validação (ASP-02/ASP-03 e aceite de Aspectos): fase/Rank da alma → avaliação → ação livre →
- * recarga → custo (Adormecido não controla essência) → alvo válido. Qualquer rejeição ocorre ANTES de
- * iniciar o cast, sem consumir tempo, recarga ou recurso.
+ * Ordem de validação, sempre ANTES de iniciar o cast: Rank da alma → Aspecto → ator livre → recarga → custo → alvo.
+ * Recusa = evento `actionRejected` com motivo; não consome tempo, recarga nem efeito.
  */
 export const ABILITY_RULES = {
   castTicks: 30,
-  mark_passage: { reachPx: 3 * TILE, cooldownTicks: 2 * 60 },
-  memorize_route: { cooldownTicks: 2 * 60 },
-  sense_absence: { radiusTiles: 8, durationTicks: 10 * 60, cooldownTicks: 12 * 60 },
+  salt_line: { reachPx: 3 * TILE, durationTicks: 45 * 60, cooldownTicks: 3 * 60 },
+  fresh_tracks: { radiusPx: 7 * TILE, minAgeTicks: 2 * 60, maxAgeTicks: 25 * 60, showTicks: 10 * 60, cooldownTicks: 8 * 60, sampleTicks: 30 },
+  swallow_sound: { durationTicks: 6 * 60, cooldownTicks: 15 * 60 },
 } as const;
 
-export type AbilityRejection = 'rank' | 'sem_aspecto' | 'recarga' | 'essencia_bloqueada' | 'sem_passagem' | 'rota_memorizada';
+/** Efeitos da F4.3 (saves antigos guardam só o Aspecto; o catálogo define o efeito atual). */
+export const LEGACY_EFFECTS: Record<string, string> = { mark_passage: 'salt_line', memorize_route: 'fresh_tracks', sense_absence: 'swallow_sound' };
+
+export type AbilityRejection = 'rank' | 'sem_aspecto' | 'recarga' | 'essencia_bloqueada' | 'sem_passagem' | 'sem_rastro';
 
 export interface Passage { id: string; mapId: string; x: number; y: number; w: number; h: number; name: string }
 
@@ -47,7 +51,7 @@ export function nearestPassage(p: Entity): Passage | undefined {
     const d = rectDist(p.pos.x, p.pos.y, ps);
     if (d < bestD || (d === bestD && best && ps.id < best.id)) { best = ps; bestD = d; }
   }
-  return best && bestD <= ABILITY_RULES.mark_passage.reachPx ? best : undefined;
+  return best && bestD <= ABILITY_RULES.salt_line.reachPx ? best : undefined;
 }
 
 function abilities(state: GameState): AbilityState {
@@ -56,17 +60,13 @@ function abilities(state: GameState): AbilityState {
   return state.abilities;
 }
 
-function rankOneAbility(state: GameState) {
+/** Efeito atual da habilidade Rank 1 do Aspecto concedido (IDs da F4.3 mapeados para os atuais). */
+export function rankOneAbility(state: GameState): { effect: string; cost: number } | undefined {
   const ev = state.evaluation;
   if (!ev) return undefined;
-  return catalog.aspects.find((a) => a.id === ev.aspectId)?.abilities.find((a) => a.rank === 1);
-}
-
-function mapFullyKnown(state: GameState, mapId: string): boolean {
-  const m = mapById[mapId];
-  if (!m) return true;
-  const s = state.explored[mapId] ?? '';
-  return s.length === m.tiles.length * m.tiles[0]!.length && !s.includes('0');
+  const ab = catalog.aspects.find((a) => a.id === ev.aspectId)?.abilities.find((a) => a.rank === 1);
+  if (!ab) return undefined;
+  return { effect: LEGACY_EFFECTS[ab.effect] ?? ab.effect, cost: ab.cost };
 }
 
 function reject(state: GameState, p: Entity, reason: AbilityRejection): void {
@@ -84,30 +84,33 @@ export function castSkill1(state: GameState, p: Entity): boolean {
   if (ab.cost > 0) { reject(state, p, 'essencia_bloqueada'); return false; }
 
   const name = ABILITY_NAMES[ab.effect]?.name ?? ab.effect;
-  if (ab.effect === 'mark_passage') {
+  if (ab.effect === 'salt_line') {
     const ps = nearestPassage(p);
     if (!ps) { reject(state, p, 'sem_passagem'); return false; }
-    // Rank 1: uma única marca ativa; nova marca substitui a anterior
-    st.mark = { passageId: ps.id, mapId: ps.mapId, x: ps.x, y: ps.y, w: ps.w, h: ps.h, name: ps.name, tick: state.tick };
-    begin(state, p, st, ABILITY_RULES.mark_passage.cooldownTicks);
+    // uma linha por vez; uma nova substitui a anterior. Dura um tempo limitado (o sal se espalha).
+    st.mark = { passageId: ps.id, mapId: ps.mapId, x: ps.x, y: ps.y, w: ps.w, h: ps.h, name: ps.name, tick: state.tick, until: state.tick + ABILITY_RULES.salt_line.durationTicks };
+    begin(state, p, st, ABILITY_RULES.salt_line.cooldownTicks);
     emit(state, 'abilityUsed', p.id, { effect: ab.effect, name, target: ps.name, x: p.pos.x, y: p.pos.y }, true);
     return true;
   }
-  if (ab.effect === 'memorize_route') {
-    if (mapFullyKnown(state, p.mapId)) { reject(state, p, 'rota_memorizada'); return false; }
-    const m = mapById[p.mapId]!;
-    state.explored[p.mapId] = '1'.repeat(m.tiles.length * m.tiles[0]!.length);
-    begin(state, p, st, ABILITY_RULES.memorize_route.cooldownTicks);
-    emit(state, 'abilityUsed', p.id, { effect: ab.effect, name, target: m.name, x: p.pos.x, y: p.pos.y }, true);
+  if (ab.effect === 'fresh_tracks') {
+    const points = readTracks(state, p);
+    if (points.length === 0) { reject(state, p, 'sem_rastro'); return false; }
+    st.tracks = { mapId: p.mapId, until: state.tick + ABILITY_RULES.fresh_tracks.showTicks, points };
+    begin(state, p, st, ABILITY_RULES.fresh_tracks.cooldownTicks);
+    const people = new Set(points.filter((x) => x.kind === 'pessoa').map((x) => x.trail)).size;
+    const creatures = new Set(points.filter((x) => x.kind === 'criatura').map((x) => x.trail)).size;
+    emit(state, 'abilityUsed', p.id, { effect: ab.effect, name, people, creatures, x: p.pos.x, y: p.pos.y }, true);
     return true;
   }
-  if (ab.effect === 'sense_absence') {
-    const found = senseAbsence(state, p);
-    begin(state, p, st, ABILITY_RULES.sense_absence.cooldownTicks);
-    emit(state, 'abilityUsed', p.id, { effect: ab.effect, name, objects: found.objects, places: found.places, x: p.pos.x, y: p.pos.y }, true);
+  if (ab.effect === 'swallow_sound') {
+    st.silentUntil = state.tick + ABILITY_RULES.swallow_sound.durationTicks;
+    begin(state, p, st, ABILITY_RULES.swallow_sound.cooldownTicks);
+    // o próprio gesto é silencioso: o cast não emite ruído
+    p.noise = 0;
+    emit(state, 'abilityUsed', p.id, { effect: ab.effect, name, seconds: ABILITY_RULES.swallow_sound.durationTicks / 60, x: p.pos.x, y: p.pos.y }, true);
     return true;
   }
-  // efeito sem regra Rank 1 implementada: falha antes do custo (não deve ocorrer com o catálogo atual)
   reject(state, p, 'sem_aspecto');
   return false;
 }
@@ -117,82 +120,128 @@ function begin(state: GameState, p: Entity, st: AbilityState, cooldown: number):
   st.cooldownUntil = state.tick + cooldown;
 }
 
+// ---------------------------------------------------------------- Pegadas Frescas
+
 /**
- * Sentir Ausência: dentro do raio, ignora paredes para (1) revelar no mapa conhecido os lugares vazios
- * (piso livre) e (2) sinalizar objetos fora da linha de visão. Não revela pessoas nem criaturas.
+ * Amostra a cada 0,5 s as posições de pessoas e criaturas (não o boneco de treino nem o jogador) no Adormecido.
+ * É o "chão" que o Batedor lê: só existe o que realmente passou, e só por 25 s.
  */
-function senseAbsence(state: GameState, p: Entity): { objects: number; places: number } {
-  const m = mapById[p.mapId]!;
-  const w = m.tiles[0]!.length; const h = m.tiles.length;
-  const R = ABILITY_RULES.sense_absence.radiusTiles;
-  const cx = Math.floor(p.pos.x / TILE); const cy = Math.floor(p.pos.y / TILE);
-  let s = state.explored[p.mapId] ?? '';
-  if (s.length !== w * h) s = '0'.repeat(w * h);
-  const arr = s.split('');
-  let places = 0;
-  for (let y = Math.max(0, cy - R); y <= Math.min(h - 1, cy + R); y++) {
-    for (let x = Math.max(0, cx - R); x <= Math.min(w - 1, cx + R); x++) {
-      if ((x - cx) ** 2 + (y - cy) ** 2 > R * R) continue;
-      if (isSolidTile(state, p.mapId, x, y)) continue;
-      const i = y * w + x;
-      if (arr[i] !== '1') { arr[i] = '1'; places++; }
+export function recordTrails(state: GameState): void {
+  if (state.tick % ABILITY_RULES.fresh_tracks.sampleTicks !== 0) return;
+  if (rankOneAbility(state)?.effect !== 'fresh_tracks') return;
+  const st = abilities(state);
+  const trail = st.trail ??= {};
+  for (const id of Object.keys(state.entities).sort()) {
+    const e = state.entities[id]!;
+    if (e.kind === 'player' || e.training || e.action === 'dead' || e.mapId.startsWith('__')) continue;
+    const list = trail[id] ??= [];
+    const last = list[list.length - 1];
+    if (!last || last.m !== e.mapId || Math.hypot(last.x - e.pos.x, last.y - e.pos.y) >= 10) {
+      list.push({ m: e.mapId, x: Math.round(e.pos.x), y: Math.round(e.pos.y), t: state.tick });
     }
+    while (list.length && state.tick - list[0]!.t > ABILITY_RULES.fresh_tracks.maxAgeTicks) list.shift();
   }
-  state.explored[p.mapId] = arr.join('');
-  const points: { x: number; y: number; label: string }[] = [];
-  for (const o of Object.values(state.objects).sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    if (o.mapId !== p.mapId || o.removed) continue;
-    if ((o.x - cx) ** 2 + (o.y - cy) ** 2 > R * R) continue;
-    const c = { x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2 };
-    if (lineOfSight(state, p.mapId, p.pos, c)) continue;
-    points.push({ ...c, label: vigilia.objects.find((x) => x.id === o.id)?.label ?? o.label ?? o.id });
-  }
-  abilities(state).sensed = { mapId: p.mapId, until: state.tick + ABILITY_RULES.sense_absence.durationTicks, points };
-  return { objects: points.length, places };
 }
 
-/** Fatia de PlayerView: somente o que o próprio personagem marcou/percebeu no mapa atual. */
+function readTracks(state: GameState, p: Entity): NonNullable<AbilityState['tracks']>['points'] {
+  const R = ABILITY_RULES.fresh_tracks;
+  const out: NonNullable<AbilityState['tracks']>['points'] = [];
+  for (const [id, list] of Object.entries(state.abilities?.trail ?? {}).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const e = state.entities[id];
+    const kind = e?.kind === 'creature' ? 'criatura' : 'pessoa';
+    for (let i = 0; i < list.length; i++) {
+      const pt = list[i]!;
+      const age = state.tick - pt.t;
+      if (pt.m !== p.mapId || age < R.minAgeTicks || age > R.maxAgeTicks) continue; // nunca a posição atual
+      if (Math.hypot(pt.x - p.pos.x, pt.y - p.pos.y) > R.radiusPx) continue;
+      // quem ficou parado não deixa "rastro antigo" no lugar onde ainda está (nada de posição atual disfarçada)
+      if (e && e.mapId === pt.m && Math.hypot(e.pos.x - pt.x, e.pos.y - pt.y) < 24) continue;
+      const next = list[i + 1];
+      const dx = next && next.m === pt.m ? next.x - pt.x : 0; const dy = next && next.m === pt.m ? next.y - pt.y : 0;
+      const d = Math.hypot(dx, dy) || 1;
+      out.push({ x: pt.x, y: pt.y, kind, age: Math.round(age / 6) / 10, dx: Math.round((dx / d) * 100) / 100, dy: Math.round((dy / d) * 100) / 100, trail: hashTrail(id) });
+    }
+  }
+  return out;
+}
+
+/** Identifica rastros distintos sem expor o id/nome de quem passou. */
+function hashTrail(id: string): number {
+  let h = 7;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
+  return h;
+}
+
+// ---------------------------------------------------------------- Engolir o Som
+
+const SILENCE_BREAKERS = new Set(['sprint', 'windup', 'active', 'dodge', 'interact', 'stagger', 'dead']);
+
+/** Aplicado a cada tick após o controle do jogador: zera o ruído; correr, atacar, esquivar, interagir ou ser atingido encerram. */
+export function applySilence(state: GameState, p: Entity, hpBefore: number): void {
+  const st = state.abilities;
+  if (!st?.silentUntil) return;
+  if (state.tick >= st.silentUntil) { delete st.silentUntil; emit(state, 'abilityEnded', p.id, { effect: 'swallow_sound', reason: 'tempo' }); return; }
+  if (SILENCE_BREAKERS.has(p.action) || p.hp < hpBefore) {
+    delete st.silentUntil;
+    emit(state, 'abilityEnded', p.id, { effect: 'swallow_sound', reason: p.hp < hpBefore ? 'ferido' : p.action });
+    return;
+  }
+  p.noise = 0;
+}
+
+// ---------------------------------------------------------------- expiração e view
+
+/** Expira efeitos temporários e limpa o resíduo da F4.3 (percepção antiga) — chamado a cada tick. */
+export function tickAbilities(state: GameState): void {
+  const st = state.abilities;
+  if (!st) return;
+  if (st.mark && st.mark.until === undefined) st.mark.until = state.tick + ABILITY_RULES.salt_line.durationTicks; // linha de save F4.3
+  if (st.mark && state.tick >= st.mark.until!) { emit(state, 'abilityEnded', 'player', { effect: 'salt_line', reason: 'tempo' }); delete st.mark; }
+  if (st.tracks && state.tick >= st.tracks.until) delete st.tracks;
+  if ('sensed' in st) delete (st as { sensed?: unknown }).sensed;
+}
+
+function markHint(state: GameState): string {
+  const p = state.entities['player'];
+  const near = p ? nearestPassage(p) : undefined;
+  const mk = state.abilities?.mark;
+  if (mk && near && near.id === mk.passageId && near.mapId === mk.mapId) return 'esta porta já tem sal';
+  if (near) return mk ? 'porta ao alcance (troca a linha atual)' : 'porta ao alcance';
+  return mk ? `linha ativa: ${mk.name}` : 'chegue a uma porta estreita';
+}
+
+function cooldownFor(effect: string): number {
+  if (effect === 'salt_line') return ABILITY_RULES.salt_line.cooldownTicks;
+  if (effect === 'fresh_tracks') return ABILITY_RULES.fresh_tracks.cooldownTicks;
+  if (effect === 'swallow_sound') return ABILITY_RULES.swallow_sound.cooldownTicks;
+  return 0;
+}
+
+/** Fatia de PlayerView: somente o que o próprio personagem fez/percebeu no mapa atual. */
 export function abilityView(state: GameState, mapId: string): Pick<PlayerView, 'ability' | 'abilityFx'> {
   const ab = rankOneAbility(state);
   const st = state.abilities;
   const cdTotal = ab ? cooldownFor(ab.effect) : 0;
   const remaining = st ? Math.max(0, st.cooldownUntil - state.tick) : 0;
+  const silent = st?.silentUntil && state.tick < st.silentUntil ? (st.silentUntil - state.tick) / ABILITY_RULES.swallow_sound.durationTicks : 0;
   const ability = ab && Number(state.flags['soulRank'] ?? 0) >= 1 ? {
     effect: ab.effect,
     name: ABILITY_NAMES[ab.effect]?.name ?? ab.effect,
     cooldownRatio: cdTotal > 0 ? Math.min(1, remaining / cdTotal) : 0,
-    hint: ab.effect === 'mark_passage' ? markHint(state)
-      : ab.effect === 'memorize_route' ? (mapFullyKnown(state, mapId) ? 'rota desta área já fixada' : 'fixa o traçado desta área')
-        : 'revela vazios e objetos fora de vista',
+    hint: ab.effect === 'salt_line' ? markHint(state)
+      : ab.effect === 'fresh_tracks' ? 'lê quem passou por aqui há pouco'
+        : silent > 0 ? 'em silêncio — não corra nem ataque' : 'cala seus passos por 6 s',
   } : null;
-  const marks = st?.mark && st.mark.mapId === mapId ? [{ x: st.mark.x * TILE, y: st.mark.y * TILE, w: st.mark.w * TILE, h: st.mark.h * TILE, name: st.mark.name }] : [];
-  const sensed = st?.sensed && st.sensed.mapId === mapId && state.tick < st.sensed.until ? st.sensed : undefined;
+  const mk = st?.mark && st.mark.mapId === mapId ? st.mark : undefined;
+  const marks = mk ? [{ x: mk.x * TILE, y: mk.y * TILE, w: mk.w * TILE, h: mk.h * TILE, name: mk.name, ratio: mk.until ? Math.max(0, (mk.until - state.tick) / ABILITY_RULES.salt_line.durationTicks) : 1 }] : [];
+  const tr = st?.tracks && st.tracks.mapId === mapId && state.tick < st.tracks.until ? st.tracks : undefined;
   return {
     ability,
     abilityFx: {
       marks,
-      sensed: sensed ? sensed.points.map((pt) => ({ ...pt })) : [],
-      sensedRatio: sensed ? (sensed.until - state.tick) / ABILITY_RULES.sense_absence.durationTicks : 0,
+      tracks: tr ? tr.points.map(({ x, y, kind, age, dx, dy, trail }) => ({ x, y, kind, age, dx, dy, trail })) : [],
+      tracksRatio: tr ? (tr.until - state.tick) / ABILITY_RULES.fresh_tracks.showTicks : 0,
+      silentRatio: silent,
     },
   };
-}
-
-function markHint(state: GameState): string {
-  const near = nearestPassageFor(state);
-  const mk = state.abilities?.mark;
-  if (mk && near && near.id === mk.passageId && near.mapId === mk.mapId) return 'esta passagem já está marcada';
-  if (near) return mk ? 'passagem ao alcance (substitui a marca atual)' : 'passagem ao alcance';
-  return mk ? `marca ativa: ${mk.name}` : 'aproxime-se de uma porta ou passagem';
-}
-
-function nearestPassageFor(state: GameState): Passage | undefined {
-  const p = state.entities['player'];
-  return p ? nearestPassage(p) : undefined;
-}
-
-function cooldownFor(effect: string): number {
-  if (effect === 'mark_passage') return ABILITY_RULES.mark_passage.cooldownTicks;
-  if (effect === 'memorize_route') return ABILITY_RULES.memorize_route.cooldownTicks;
-  if (effect === 'sense_absence') return ABILITY_RULES.sense_absence.cooldownTicks;
-  return 0;
 }

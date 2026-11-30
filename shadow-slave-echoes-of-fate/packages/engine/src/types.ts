@@ -276,10 +276,14 @@ export interface GameState {
 export interface AbilityState {
   /** tick a partir do qual a habilidade pode ser usada de novo */
   cooldownUntil: number;
-  /** Marca do Limiar ativa (Rank 1: uma por vez). Coordenadas em tiles. */
-  mark?: { passageId: string; mapId: string; x: number; y: number; w: number; h: number; name: string; tick: number };
-  /** Sentir Ausência: objetos percebidos fora de vista até `until` (px de mundo). */
-  sensed?: { mapId: string; until: number; points: { x: number; y: number; label: string }[] };
+  /** Linha de Sal ativa (uma por vez). Coordenadas em tiles. Campo `mark` mantido da F4.3 por compatibilidade de save. */
+  mark?: { passageId: string; mapId: string; x: number; y: number; w: number; h: number; name: string; tick: number; until?: number };
+  /** Pegadas Frescas: amostras recentes de pessoas/criaturas (só existe se o Aspecto lê rastros). */
+  trail?: Record<string, { m: string; x: number; y: number; t: number }[]>;
+  /** rastros lidos, visíveis até `until` (px de mundo; idade em s; direção do passo seguinte) */
+  tracks?: { mapId: string; until: number; points: { x: number; y: number; kind: 'pessoa' | 'criatura'; age: number; dx: number; dy: number; trail: number }[] };
+  /** Engolir o Som: silêncio até este tick */
+  silentUntil?: number;
 }
 
 // ---------------------------------------------------------------- PlayerView
@@ -340,6 +344,11 @@ export interface PlayerView {
   collapsed: boolean;
   /** habilidade Rank 1 disponível (Adormecido) com recarga 0..1 e dica de contexto */
   ability: { effect: string; name: string; cooldownRatio: number; hint: string } | null;
-  /** efeitos de habilidade no mapa atual: marcas (px) e percepções temporárias */
-  abilityFx: { marks: { x: number; y: number; w: number; h: number; name: string }[]; sensed: { x: number; y: number; label: string }[]; sensedRatio: number };
+  /** efeitos de habilidade no mapa atual: linha de sal (px, fração restante), rastros lidos, silêncio (fração restante) */
+  abilityFx: {
+    marks: { x: number; y: number; w: number; h: number; name: string; ratio: number }[];
+    tracks: { x: number; y: number; kind: 'pessoa' | 'criatura'; age: number; dx: number; dy: number; trail: number }[];
+    tracksRatio: number;
+    silentRatio: number;
+  };
 }

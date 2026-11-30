@@ -292,6 +292,13 @@ function npcOptions(state: GameState, n: Entity): Option[] {
       if (minute >= 18 && !f['tovin_confessed']) opts.push({ intent: 'esconder_na_torre', utility: 3, goal: tileGoal('torre', 4, 6) });
       if (f['evacuating']) opts.push({ intent: 'evacuar', utility: 6.5, goal: tileGoal('cisterna', 21, 15) });
       break;
+    case 'dalva':
+      // F4.5: no Adormecido a enfermeira faz rondas entre os leitos (clínica viva; há passos recentes para ler)
+      if (state.phase === 'awakened') {
+        const round = [tileGoal('clinica', 5, 8), tileGoal('clinica', 16, 8), tileGoal('clinica', 16, 11), tileGoal('clinica', 5, 11)];
+        opts.push({ intent: 'ronda', utility: 2, goal: round[Math.floor(state.tick / 600) % round.length] });
+      }
+      break;
     case 'sela':
       if (f['sela_follow'] || minute >= 18) opts.push({ intent: 'abrigar_se', utility: 4, goal: tileGoal('alojamento', 4, 8) });
       if (f['evacuating']) opts.push({ intent: 'evacuar', utility: 6.8, goal: tileGoal('cisterna', 22, 16) });

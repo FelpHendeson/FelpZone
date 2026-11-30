@@ -3,9 +3,9 @@ import type { PlayerView, TestAspect } from '@eof/engine';
 import type { GameRuntime } from '../runtime/GameRuntime';
 
 const GUIDES: Record<TestAspect, string> = {
-  asp_guardiao: 'Você começa à esquerda da passagem, ao alcance da marca. Use Q / Habilidade, solte a criatura e observe-a tentar atravessar. Limpar efeitos remove a barreira; o jogador atravessa normalmente.',
-  asp_cartografo: 'Compare o minimapa antes e depois de Q / Habilidade. Apagar mapa conhecido permite repetir o teste. Recarga e recusa de uma rota já memorizada seguem as regras normais.',
-  asp_vazio: 'Os registros ao norte estão atrás de uma parede, dentro do raio da percepção. Use Q / Habilidade para sinalizá-los; a percepção dura 10 segundos. Pessoas e criaturas não são reveladas.',
+  asp_guardiao: 'Você começa ao lado da passagem. Use Q / Habilidade para riscar a Linha de Sal, solte a criatura e veja-a parar no sal. O sal dura 45 s; Limpar efeitos remove na hora. Você atravessa normalmente.',
+  asp_cartografo: 'Solte a criatura e deixe-a andar alguns segundos; recolha-a ou afaste-se e use Q / Habilidade. Pegadas e garras mostram por onde ela passou entre 2 e 25 s atrás, nunca onde está agora.',
+  asp_vazio: 'Solte a criatura, use Q / Habilidade e ande por trás dela: em silêncio, ela não ouve você (a visão continua valendo). Correr, atacar ou ser ferido quebram o silêncio.',
 };
 
 export function TestFieldBadge({ view, onOpen }: { view: PlayerView; onOpen: () => void }) {
@@ -30,7 +30,7 @@ export function TestFieldPanel({ runtime, view, onClose, onExit }: {
         </select>
       </label>
       <p className="test-field-guide">{GUIDES[aspect]}</p>
-      <p className="test-field-status" role="status">Vida {Math.round(view.player.hp)}/{view.player.hpMax} · Criatura {status} · {view.abilityFx.marks.length ? 'Marca ativa' : 'Sem marca'}</p>
+      <p className="test-field-status" role="status">Vida {Math.round(view.player.hp)}/{view.player.hpMax} · Criatura {status} · {view.abilityFx.marks.length ? 'Linha de Sal ativa' : view.abilityFx.silentRatio > 0 ? 'Em silêncio' : view.abilityFx.tracks.length ? 'Rastros visíveis' : 'Sem efeito ativo'}</p>
       {view.phase === 'ended' && <p className="err">O personagem caiu neste teste. Recupere-o ou reinicie a área para continuar.</p>}
       <div className="test-field-actions">
         <button data-nav onClick={() => runtime.resetTestField(aspect)}>Reiniciar área</button>
@@ -39,7 +39,6 @@ export function TestFieldPanel({ runtime, view, onClose, onExit }: {
         <button data-nav onClick={() => runtime.controlTestField('recall')}>Recolher criatura</button>
         <button data-nav onClick={() => runtime.controlTestField('cooldown')}>Zerar recarga</button>
         <button data-nav onClick={() => runtime.controlTestField('effects')}>Limpar efeitos</button>
-        <button data-nav onClick={() => runtime.controlTestField('map')}>Apagar mapa conhecido</button>
       </div>
       <p className="fine">O saco de treino fica ao sul. Ataques, esquiva, defesa, ferimentos e Defeitos usam as mesmas regras do jogo. O painel pausa a simulação; soltar a criatura e retomar inicia o confronto.</p>
       <div className="row">

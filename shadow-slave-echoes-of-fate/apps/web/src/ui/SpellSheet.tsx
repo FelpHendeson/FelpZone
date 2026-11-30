@@ -1,4 +1,4 @@
-import { ABILITY_NAMES, catalog, vigilia } from '@eof/content';
+import { ABILITY_NAMES, ASPECT_INFO, vigilia } from '@eof/content';
 import type { PlayerView } from '@eof/engine';
 import { iconDataUrl, portraitDataUrl } from '@eof/visual';
 import type { GameRuntime } from '../runtime/GameRuntime';
@@ -7,8 +7,9 @@ import type { GameRuntime } from '../runtime/GameRuntime';
 export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runtime: GameRuntime; onClose: () => void }) {
   const c = view.character;
   const ev = view.evaluation;
-  const aspect = ev ? catalog.aspects.find((a) => a.id === ev.aspectId) : undefined;
-  const ab = aspect?.abilities.find((a) => a.rank === 1);
+  const effect = view.ability?.effect;
+  const abText = effect ? ABILITY_NAMES[effect] : undefined;
+  const info = ev ? ASPECT_INFO[ev.aspectId] : undefined;
   const origin = vigilia.creation.origins.find((o) => o.id === c?.origin);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
@@ -35,7 +36,9 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
             {ev ? (
               <dl>
                 <dt>Nome</dt><dd>{ev.aspectName} <small>(Rank do Aspecto: {ev.aspectRankName})</small></dd>
-                <dt>Habilidade</dt><dd>{ab ? `${ABILITY_NAMES[ab.effect]?.name ?? ab.effect} — ${ABILITY_NAMES[ab.effect]?.text ?? ''}` : '—'}</dd>
+                {info && <><dt>Natureza</dt><dd><i>{info.flavor}</i></dd></>}
+                <dt>Habilidade</dt><dd>{abText ? <><b>{abText.name}</b>{abText.flavor && <> — <i>{abText.flavor}</i></>}<br />{abText.text}</> : '—'}</dd>
+                {info && <><dt>Limites</dt><dd>{info.limits} Adormecido: sem controle consciente de essência.</dd></>}
                 <dt>Defeito</dt><dd><b>{ev.flawName}</b>: {ev.flawRule}</dd>
                 <dt>Atributos</dt><dd>{ev.attributes.join(', ') || '—'}</dd>
               </dl>

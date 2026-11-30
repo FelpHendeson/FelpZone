@@ -55,9 +55,9 @@ function Minimap({ view }: { view: PlayerView }) {
     }
     for (const o of view.objects) { ctx.fillStyle = '#B7A078'; ctx.fillRect(Math.floor(o.x / 32) * s, Math.floor(o.y / 32) * s, s, s); }
     // Marca do Limiar: barra azul-clara sobre a passagem; Sentir Ausência: quadrado vazado (forma, não só cor)
-    for (const mk of view.abilityFx.marks) { ctx.fillStyle = '#A9C4F0'; ctx.fillRect(mk.x / 32 * s, mk.y / 32 * s, Math.max(s, mk.w / 32 * s), Math.max(s, mk.h / 32 * s)); }
-    ctx.strokeStyle = '#A9C4F0'; ctx.lineWidth = 1;
-    for (const pt of view.abilityFx.sensed) ctx.strokeRect(Math.floor(pt.x / 32) * s - 1.5, Math.floor(pt.y / 32) * s - 1.5, s + 3, s + 3);
+    // Linha de Sal: barra clara sobre a porta; rastros: pontos pequenos (pessoa claro, criatura vermelho) — forma + cor
+    for (const mk of view.abilityFx.marks) { ctx.fillStyle = '#EDE7D8'; ctx.fillRect(mk.x / 32 * s, mk.y / 32 * s, Math.max(s, mk.w / 32 * s), Math.max(s, mk.h / 32 * s)); }
+    for (const pt of view.abilityFx.tracks) { ctx.fillStyle = pt.kind === 'criatura' ? '#D47B72' : '#D8CFBD'; ctx.fillRect(Math.floor(pt.x / 32) * s + 1, Math.floor(pt.y / 32) * s + 1, 1, 1); }
     for (const e of view.entities) { ctx.fillStyle = e.kind === 'creature' ? '#D47B72' : '#8A9FC8'; ctx.fillRect(Math.floor(e.x / 32) * s - 1, Math.floor(e.y / 32) * s - 1, s + 1, s + 1); }
     ctx.fillStyle = '#E7DFD0';
     ctx.fillRect(Math.floor(view.player.x / 32) * s - 1, Math.floor(view.player.y / 32) * s - 1, s + 2, s + 2);
@@ -68,7 +68,7 @@ function Minimap({ view }: { view: PlayerView }) {
       <ul className="legend" aria-label="Legenda do mapa">
         <li><i className="sw you" />você</li><li><i className="sw ppl" />pessoas</li><li><i className="sw thr" />ameaça</li>
         <li><i className="sw obj" />objetos</li><li><i className="sw ext" />saídas</li>
-        {(view.abilityFx.marks.length > 0 || view.abilityFx.sensed.length > 0) && <li><i className="sw abl" />habilidade</li>}
+        {(view.abilityFx.marks.length > 0 || view.abilityFx.tracks.length > 0) && <li><i className="sw abl" />habilidade</li>}
       </ul>
     </>
   );
@@ -202,18 +202,18 @@ const REJECT_TEXT: Record<string, string> = {
   sem_aspecto: 'O Feitiço ainda não lhe concedeu uma habilidade.',
   recarga: 'A habilidade ainda está se recompondo.',
   essencia_bloqueada: 'Adormecidos não controlam essência: esta habilidade ainda não responde.',
-  sem_passagem: 'Nenhuma passagem ao alcance: aproxime-se de uma porta para gravar a marca.',
-  rota_memorizada: 'O traçado desta área já está fixado no mapa.',
+  sem_passagem: 'Não há porta estreita ao alcance para riscar o sal.',
+  sem_rastro: 'Nenhum rastro recente por perto. Espere alguém passar.',
 };
 
 function abilityText(d: Record<string, string | number | boolean | null>): string {
   const effect = String(d['effect'] ?? '');
-  if (effect === 'mark_passage') return `Marca do Limiar gravada: ${String(d['target'] ?? 'passagem')}. Criaturas hostis não a atravessam.`;
-  if (effect === 'memorize_route') return `Rota fixada: ${String(d['target'] ?? 'área')} completa no mapa.`;
-  if (effect === 'sense_absence') {
-    const o = Number(d['objects'] ?? 0); const p = Number(d['places'] ?? 0);
-    return `Ausências percebidas: ${o} objeto(s) fora de vista; ${p} lugar(es) vazio(s) revelado(s) no mapa.`;
+  if (effect === 'salt_line') return `Linha de Sal na ${String(d['target'] ?? 'porta').toLowerCase()}. Criaturas hostis não cruzam enquanto o sal durar.`;
+  if (effect === 'fresh_tracks') {
+    const p = Number(d['people'] ?? 0); const c = Number(d['creatures'] ?? 0);
+    return `O chão conta: ${p ? `${p} rastro(s) de gente` : 'nenhuma pessoa'}${c ? ` e ${c} de criatura` : ''} nos últimos segundos.`;
   }
+  if (effect === 'swallow_sound') return `Você engole o próprio som por ${String(d['seconds'] ?? 6)} s. Não corra nem ataque.`;
   return `${String(d['name'] ?? 'Habilidade')} usada.`;
 }
 
