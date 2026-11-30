@@ -114,7 +114,7 @@ export function startInteraction(state: GameState, p: Entity): void {
   const o = state.objects[target.id]!;
   const def = vigilia.objects.find((x) => x.id === o.id);
   if (state.flags['testField'] === true && o.label) {
-    state.modal = { kind: 'inspect', objectId: o.id, title: o.label, lines: ['Alvo do campo de testes. Use Sentir Ausência do outro lado da parede para comparar percepção, alcance e duração.'], options: [{ id: 'close', label: 'Fechar' }] };
+    state.modal = { kind: 'inspect', objectId: o.id, title: o.label, lines: ['Objeto do campo de testes. Serve de referência de posição para comparar alcance e linha de visão.'], options: [{ id: 'close', label: 'Fechar' }] };
     return;
   }
   switch (o.kind) {

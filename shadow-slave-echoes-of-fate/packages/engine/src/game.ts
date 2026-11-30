@@ -446,8 +446,9 @@ function explore(state: GameState, p: Entity): void {
 const OBJECTIVES = (s: GameState): string[] => {
   if (s.flags['testField'] === true) return [
     'Campo de testes: sessão temporária, sem progresso na campanha.',
-    'Use Q / Habilidade perto da passagem; abra o painel para trocar o Aspecto ou soltar a criatura.',
-    'Saco de treino ao sul; registros atrás da parede ao norte para Sentir Ausência.',
+    'Use Q / Habilidade; abra o painel para trocar o Aspecto ou soltar a criatura.',
+    'Linha de Sal: junto à passagem. Pegadas Frescas: depois que a criatura andar. Engolir o Som: ande por trás dela.',
+    'Saco de treino ao sul para praticar golpes.',
   ];
   if (s.phase === 'symptoms') return ['Pratique no saco de treino e leia os cartazes.', 'Quando estiver pronto(a), deite-se no leito de observação.'];
   if (s.phase === 'awakened') return awakenedObjectives(s);

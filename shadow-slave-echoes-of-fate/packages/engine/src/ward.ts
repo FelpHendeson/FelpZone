@@ -1,7 +1,7 @@
 import { TILE } from './constants';
 import type { Entity, GameState } from './types';
 
-/** A Marca do Limiar bloqueia criaturas hostis (não bonecos de treino, pessoas ou o jogador). */
+/** A Linha de Sal (campo `mark`) bloqueia criaturas hostis (não bonecos de treino, pessoas ou o jogador). */
 export function wardBlocks(state: GameState, mapId: string, x: number, y: number, r: number): boolean {
   const mk = state.abilities?.mark;
   if (!mk || mk.mapId !== mapId || (mk.until !== undefined && state.tick >= mk.until)) return false;

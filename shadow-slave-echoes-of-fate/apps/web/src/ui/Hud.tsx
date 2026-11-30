@@ -54,7 +54,6 @@ function Minimap({ view }: { view: PlayerView }) {
       ctx.beginPath(); ctx.moveTo(cx, cy - 3); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 3, cy); ctx.closePath(); ctx.fill();
     }
     for (const o of view.objects) { ctx.fillStyle = '#B7A078'; ctx.fillRect(Math.floor(o.x / 32) * s, Math.floor(o.y / 32) * s, s, s); }
-    // Marca do Limiar: barra azul-clara sobre a passagem; Sentir Ausência: quadrado vazado (forma, não só cor)
     // Linha de Sal: barra clara sobre a porta; rastros: pontos pequenos (pessoa claro, criatura vermelho) — forma + cor
     for (const mk of view.abilityFx.marks) { ctx.fillStyle = '#EDE7D8'; ctx.fillRect(mk.x / 32 * s, mk.y / 32 * s, Math.max(s, mk.w / 32 * s), Math.max(s, mk.h / 32 * s)); }
     for (const pt of view.abilityFx.tracks) { ctx.fillStyle = pt.kind === 'criatura' ? '#D47B72' : '#D8CFBD'; ctx.fillRect(Math.floor(pt.x / 32) * s + 1, Math.floor(pt.y / 32) * s + 1, 1, 1); }
@@ -170,7 +169,7 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
         <section className="objectives-panel" aria-label="Objetivos">
           <h3>Objetivos</h3>
           <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
-          <p className="map-help">Mapa: claro = você; azul = pessoas; vermelho = ameaça; dourado = objetos; losango = saída; barra/quadrado vazado azul-claro = efeito da sua habilidade. Apenas áreas conhecidas.</p>
+          <p className="map-help">Mapa: claro = você; azul = pessoas; vermelho = ameaça; dourado = objetos; losango = saída; barra clara = Linha de Sal; pontos pequenos = rastros lidos. Apenas áreas conhecidas.</p>
         </section>
       )}
       <AreaBanner view={view} />

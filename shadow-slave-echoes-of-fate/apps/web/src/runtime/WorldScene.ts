@@ -273,8 +273,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Efeitos de habilidade (F4.3), só leitura da PlayerView: a Marca do Limiar fica gravada no piso da passagem
-   * (forma de runa + contorno, visível em low/high); Sentir Ausência desenha anéis nos objetos fora de vista
+   * Efeitos de habilidade (F4.5), só leitura da PlayerView: Linha de Sal (grãos na soleira), Pegadas Frescas
+   * (pegadas/garras por idade) e Engolir o Som (halo fosco); low e high
    * enquanto a percepção dura (estáticos com redução de movimento).
    */
   private drawAbilityFx(v: PlayerView): void {
