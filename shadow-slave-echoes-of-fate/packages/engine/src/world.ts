@@ -134,6 +134,32 @@ export function lineOfSight(state: GameState, mapId: string, a: Vec, b: Vec): bo
   return true;
 }
 
+/**
+ * Visão do jogador (F4.5): como lineOfSight, mas grade de barras fechada não bloqueia o olhar
+ * (antes quem estava atrás da grade sumia). Portão maciço, paredes, pilares e entulho continuam bloqueando.
+ */
+export function sightLine(state: GameState, mapId: string, a: Vec, b: Vec): boolean {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const d = Math.sqrt(dx * dx + dy * dy);
+  const steps = Math.ceil(d / (TILE / 4));
+  for (let i = 1; i < steps; i++) {
+    const tx = Math.floor((a.x + (dx * i) / steps) / TILE);
+    const ty = Math.floor((a.y + (dy * i) / steps) / TILE);
+    const ch = tileAt(mapId, tx, ty);
+    if (ch === '#' || ch === 'o' || ch === 'P' && isSolidTile(state, mapId, tx, ty) || ch === 'R' && isSolidTile(state, mapId, tx, ty)) return false;
+  }
+  return true;
+}
+
+/** Vê alguma parte do corpo do alvo (centro ou bordas laterais), não só o centro exato. */
+export function seesBody(state: GameState, mapId: string, from: Vec, to: Vec, radius: number): boolean {
+  if (sightLine(state, mapId, from, to)) return true;
+  const dx = to.x - from.x; const dy = to.y - from.y; const d = Math.sqrt(dx * dx + dy * dy) || 1;
+  const px = (-dy / d) * radius * 0.85; const py = (dx / d) * radius * 0.85;
+  return sightLine(state, mapId, from, { x: to.x + px, y: to.y + py }) || sightLine(state, mapId, from, { x: to.x - px, y: to.y - py });
+}
+
 // ---------------------------------------------------------------- Pathfinding
 
 export interface Waypoint { mapId: string; x: number; y: number }

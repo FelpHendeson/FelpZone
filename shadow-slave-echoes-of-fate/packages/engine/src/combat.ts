@@ -228,16 +228,18 @@ export function potencyOf(attacker: Entity, kind: AttackKind): number {
   return kind === 'heavy' ? P.heavy.potency : P.light.potency;
 }
 
+/** Golpe pelas juntas (por trás/lado da carapaça) vale 1,5×. */
+export function computeDamageMod(attacker: Entity, target: Entity): number {
+  if (target.kind !== 'creature') return 1;
+  const toAttacker = normalize(attacker.pos.x - target.pos.x, attacker.pos.y - target.pos.y);
+  return toAttacker.x * target.facing.x + toAttacker.y * target.facing.y < -0.3 ? 1.5 : 1;
+}
+
 /** COM-02: dano = max(0, potência*R*qualidade*mod − proteção). */
 export function computeDamage(attacker: Entity, target: Entity, kind: AttackKind): number {
-  let mod = 1;
-  if (target.kind === 'creature') {
-    // juntas frágeis: golpe vindo de trás/lado da carapaça
-    const toAttacker = normalize(attacker.pos.x - target.pos.x, attacker.pos.y - target.pos.y);
-    const dot = toAttacker.x * target.facing.x + toAttacker.y * target.facing.y;
-    if (dot < -0.3) mod = 1.5;
-  }
-  const raw = potencyOf(attacker, kind) * attacker.rankCoef * 1 * mod - target.protection;
+  // juntas frágeis (F4.5): por trás/lado a carapaça não protege e o golpe vale 1,5×; de frente, a proteção inteira
+  const mod = computeDamageMod(attacker, target);
+  const raw = potencyOf(attacker, kind) * attacker.rankCoef * 1 * mod - (mod > 1 ? 0 : target.protection);
   return Math.max(0, Math.round(raw * 100) / 100);
 }
 
@@ -280,7 +282,11 @@ function applyHit(state: GameState, attacker: Entity, target: Entity, kind: Atta
   }
   // stagger conforme vulnerabilidade
   if (target.kind === 'creature') {
-    if (kind === 'heavy' && target.action !== 'active') { setAction(target, 'stagger', msToTicks(350)); target.attack = undefined; }
+    // F4.5: a antecipação da investida é comprometida (não é cancelada por golpe frontal). O pesado
+    // desequilibra a criatura só na janela de recuperação após a investida ou pelas juntas (por trás),
+    // fora do contato. Antes, pesado repetido cancelava todas as investidas (vitória sem dano).
+    const exposed = target.action === 'recovery' || (computeDamageMod(attacker, target) > 1 && target.action !== 'active' && target.action !== 'windup');
+    if (kind === 'heavy' && exposed) { setAction(target, 'stagger', msToTicks(450)); target.attack = undefined; }
   } else if (damage >= 10 && target.action !== 'dodge') {
     setAction(target, 'stagger', P.stagger);
     target.attack = undefined;

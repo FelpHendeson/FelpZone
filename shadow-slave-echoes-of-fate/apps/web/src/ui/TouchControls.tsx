@@ -50,19 +50,19 @@ export function TouchControls({ runtime, settings, view }: { runtime: GameRuntim
         <AimButton runtime={runtime} action="attackHeavy" label="Pesado" glyph="heavy" className="heavy-attack" cancel={cancel} />
         <ActionButtonView runtime={runtime} action="dodge" label="Esquiva" glyph="dodge" className="dodge-btn" />
         <ActionButtonView runtime={runtime} action="block" label="Bloquear" glyph="shield" className="block-btn" hold />
-        {view.phase === 'awakened' && view.ability && <AimButton runtime={runtime} action="skill1" label="Habilidade" glyph="skill" className="skill-btn" cancel={cancel}
+        {view.phase === 'awakened' && view.ability && <AimButton runtime={runtime} action="skill1" label="Habilidade" visibleLabel={view.ability.name} glyph="skill" className="skill-btn" cancel={cancel}
           cooldown={view.ability.cooldownRatio} detail={`${view.ability.name}: ${view.ability.hint}. Solte para usar; arraste até Cancelar para desistir.`} />}
         <div ref={cancel} className="aim-cancel" aria-hidden><b>×</b><span>Cancelar</span></div>
       </div>
-      {view.interactPrompt && <ActionButtonView runtime={runtime} action="interact" label="Interagir" glyph="hand" className="interact-btn" />}
+      {view.interactPrompt && <ActionButtonView runtime={runtime} action="interact" label="Interagir" glyph="hand" className="interact-btn" detail={view.interactPrompt.label} />}
       <span className="touch-guide" aria-hidden>Segure e arraste para mirar</span>
     </div>
   );
 }
 
-function AimButton({ runtime, action, label, glyph, className, cancel, cooldown = 0, detail }: {
+function AimButton({ runtime, action, label, visibleLabel, glyph, className, cancel, cooldown = 0, detail }: {
   runtime: GameRuntime; action: AimAction; label: string; glyph: Glyph; className: string; cancel: RefObject<HTMLDivElement | null>;
-  cooldown?: number; detail?: string;
+  cooldown?: number; detail?: string; visibleLabel?: string;
 }) {
   const pointer = useRef<number | null>(null);
   const origin = useRef({ x: 0, y: 0, radius: 1 });
@@ -117,13 +117,13 @@ function AimButton({ runtime, action, label, glyph, className, cancel, cooldown 
       onClick={(e) => { if (e.detail === 0) t.pressedQueue.push(action); }} onContextMenu={(e) => e.preventDefault()}>
       {cooldown > 0 && <span className="cd-sweep" aria-hidden />}
       <span className="aim-ring" aria-hidden /><span className="aim-knob" ref={knob}><CombatIcon glyph={glyph} /></span>
-      <span className="action-label">{label}</span>
+      <span className="action-label">{visibleLabel ?? label}</span>
     </button>
   );
 }
 
-function ActionButtonView({ runtime, action, label, glyph, className, hold }: {
-  runtime: GameRuntime; action: ActionButton; label: string; glyph: Glyph; className: string; hold?: boolean;
+function ActionButtonView({ runtime, action, label, glyph, className, hold, detail }: {
+  runtime: GameRuntime; action: ActionButton; label: string; glyph: Glyph; className: string; hold?: boolean; detail?: string;
 }) {
   const pointer = useRef<number | null>(null);
   const release = (e: RPointerEvent<HTMLButtonElement>) => {
@@ -144,7 +144,7 @@ function ActionButtonView({ runtime, action, label, glyph, className, hold }: {
     }}
     onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.stopPropagation(); if (hold) runtime.input.touch.held.delete(action); } }}
     onClick={(e) => { if (e.detail === 0) runtime.input.touch.pressedQueue.push(action); }}
-    onContextMenu={(e) => e.preventDefault()}><CombatIcon glyph={glyph} /><span>{label}</span></button>;
+    onContextMenu={(e) => e.preventDefault()} aria-description={detail}><CombatIcon glyph={glyph} /><span>{label}{detail && <em>{detail}</em>}</span></button>;
 }
 
 function MoveStick({ runtime }: { runtime: GameRuntime }) {

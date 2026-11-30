@@ -1,0 +1,152 @@
+/*
+ * F4.5 — composição do HUD de toque por zonas (retrato e paisagem).
+ * Problema real (celular do proprietário, ~800×380 CSS em paisagem): itens rápidos e Correr eram ancorados à base
+ * com distâncias de retrato e subiam sobre as barras; Interagir subia até os botões superiores; a habilidade encostava
+ * no minimapa. Agora cada orientação reserva:
+ *   faixa superior  → estado (esq.), minimapa (dir.), ficha/pausa/objetivos (área própria);
+ *   conjuntos inferiores → movimento + Correr + itens (polegar esquerdo); ataque + arco (polegar direito);
+ *   coluna central  → mundo; avisos, dicas e gavetas só dentro dela, acima dos controles.
+ * Toda medida de controle usa --control-scale; textos seguem --hud-scale. Safe areas em --sat/--sar/--sab/--sal.
+ */
+.app:has(.combat-touch) {
+  --e-l: max(8px, var(--sal)); --e-r: max(8px, var(--sar)); --e-t: max(6px, var(--sat)); --e-b: max(8px, var(--sab));
+  --s: clamp(0.9, var(--hud-scale, 1), 1.15);
+  --stick: calc(116px * var(--s));
+  --hub-w: calc(200px * var(--s)); --hub-h: calc(208px * var(--s));
+  --btn: max(48px, calc(56px * var(--s)));
+  --status-w: 188px; --map-w: 112px; --topbtns-w: 160px;
+  --top-h: 78px;
+}
+
+/* uma única escala para arco, analógico e faixas reservadas */
+.app:has(.combat-touch) .combat-touch { --control-scale: var(--s); }
+
+/* ---------- estado compacto: nome + necessidades na 1ª linha, vida e stamina; essência e chip vão para a ficha/botão */
+.app:has(.combat-touch) .hud-status {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; align-items: center;
+  top: var(--e-t); left: var(--e-l); width: var(--status-w); padding: 5px 8px;
+}
+.app:has(.combat-touch) .hud-status .hud-name { grid-column: 1; grid-row: 1; margin: 0; }
+.app:has(.combat-touch) .hud-status .needs { grid-column: 2; grid-row: 1; margin: 0; flex-wrap: nowrap; }
+.app:has(.combat-touch) .hud-status .need span { display: none; } /* ícone + número; nome completo no title/ficha */
+.app:has(.combat-touch) .hud-status .bar { grid-column: 1 / -1; margin: 1px 0; }
+.app:has(.combat-touch) .hud-status .bar:has(.bar-fill.es),
+.app:has(.combat-touch) .hud-status .ability-chip { display: none; }
+.app:has(.combat-touch) .hud-name small { display: none; }
+
+/* ---------- minimapa compacto com espaço reservado */
+.app:has(.combat-touch) .hud-map { top: var(--e-t); right: var(--e-r); width: var(--map-w); padding: 4px; }
+.app:has(.combat-touch) .hud-place { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.app:has(.combat-touch) .minimap { max-height: 52px; }
+.app:has(.combat-touch) .threat { margin-top: 3px; padding: 1px 2px; }
+
+/* ---------- ficha / pausa / objetivos: área própria, nunca sobre o minimapa */
+.app:has(.combat-touch) .hud-top-buttons { flex-direction: row; gap: 6px; top: var(--e-t); right: calc(var(--e-r) + var(--map-w) + 8px); }
+
+/* ---------- polegar esquerdo: movimento, Correr e itens */
+.app:has(.combat-touch) .combat-touch .stick-move { left: var(--e-l); bottom: var(--e-b); width: var(--stick); height: var(--stick); }
+.app:has(.combat-touch) .combat-touch .sprint-btn { left: calc(var(--e-l) + var(--stick) + 10px); bottom: var(--e-b); }
+.app:has(.combat-touch) .quickbar {
+  top: auto; left: calc(var(--e-l) + var(--stick) + 10px); bottom: calc(var(--e-b) + var(--btn) + 8px);
+  flex-direction: row; flex-wrap: nowrap; gap: 6px; max-width: none;
+}
+.app:has(.combat-touch) .quickbar button { width: 56px; height: 48px; padding: 2px; font: 10px/1.15 system-ui, sans-serif; }
+
+/* ---------- polegar direito: ataque analógico + arco; cancelar fica à esquerda do arco (não sobe ao minimapa) */
+.app:has(.combat-touch) .combat-hub { right: var(--e-r); bottom: var(--e-b); width: var(--hub-w); height: var(--hub-h); }
+.app:has(.combat-touch) .aim-cancel { right: calc(172px * var(--s)); bottom: calc(132px * var(--s)); }
+.combat-touch .skill-btn .action-label { font-size: 8px; max-width: 90%; text-align: center; }
+
+/* ---------- interação contextual: pílula com o alvo, junto ao arco */
+.app:has(.combat-touch) .prompt { display: none; } /* no toque o alvo aparece no próprio botão Interagir */
+.combat-touch .interact-btn {
+  flex-direction: row; gap: 6px; width: auto; min-width: var(--btn); max-width: var(--interact-max, 190px);
+  height: 52px; padding: 0 12px 0 8px; border-radius: 26px; border-color: #ccbe8a; text-align: left;
+}
+.combat-touch .interact-btn svg { width: 22px; height: 22px; }
+.combat-touch .interact-btn span { display: flex; flex-direction: column; font-size: 10px; line-height: 1.15; min-width: 0; }
+.combat-touch .interact-btn em { font-style: normal; font-size: 9px; color: #e9d9a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- textos na coluna central: entre a faixa superior e os controles */
+.app:has(.combat-touch) .hud-warning:not(.err),
+.app:has(.combat-touch) .hint,
+.app:has(.combat-touch) .area-banner,
+.app:has(.combat-touch) .objectives-panel,
+.app:has(.combat-touch) .coach,
+.app:has(.combat-touch) .whisper {
+  left: 50%; right: auto; transform: translateX(-50%); width: var(--center-w); max-width: var(--center-w);
+  font: 11px/1.3 system-ui, sans-serif;
+}
+.app:has(.combat-touch) .hud-warning:not(.err) { top: var(--center-top); bottom: auto; }
+.app:has(.combat-touch) .hint { top: auto; bottom: var(--center-bottom); }
+.app:has(.combat-touch) .area-banner { top: calc(var(--center-top) + 40px); }
+.app:has(.combat-touch) .objectives-panel,
+.app:has(.combat-touch) .coach { top: var(--center-top); bottom: auto; max-height: calc(100dvh - var(--center-top) - var(--center-bottom)); overflow: auto; }
+.app:has(.combat-touch) .whisper { bottom: var(--center-bottom); }
+.app:has(.combat-touch) .hud-warning.err { bottom: var(--center-bottom); left: 50%; transform: translateX(-50%); max-width: var(--center-w); }
+.app:has(.combat-touch) .test-field-badge { transform: none; }
+
+/* ======================= PAISAGEM ======================= */
+@media (orientation: landscape) {
+  .app:has(.combat-touch) { --s: clamp(0.9, var(--hud-scale, 1), 1); --status-w: 184px; --top-h: 74px; }
+  /* altura baixa (≤ 420): controles menores, nunca abaixo de 48 px */
+  @media (max-height: 420px) { .app:has(.combat-touch) { --s: 0.9; } }
+  .app:has(.combat-touch) {
+    /* coluna central: do fim do polegar esquerdo (stick + Correr/itens) ao início do arco + Interagir */
+    --left-cluster: calc(var(--e-l) + var(--stick) + 10px + 3 * 56px + 12px);
+    --right-cluster: calc(var(--e-r) + var(--hub-w) + 10px);
+    --center-w: min(380px, calc(100vw - 2 * max(var(--status-w), var(--map-w) + var(--topbtns-w)) - 24px));
+    --center-top: calc(var(--e-t) + 60px);
+    --center-bottom: calc(var(--e-b) + 66px);
+    --interact-max: max(120px, calc(100vw - var(--left-cluster) - var(--right-cluster) - 12px));
+  }
+  .app:has(.combat-touch) .combat-touch .interact-btn { right: calc(var(--e-r) + var(--hub-w) + 10px); bottom: var(--e-b); }
+  .app:has(.combat-touch) .test-field-badge { top: var(--e-t); left: calc(var(--e-l) + var(--status-w) + 8px); max-width: calc(100vw - var(--status-w) - var(--map-w) - var(--topbtns-w) - 48px); }
+  .app:has(.combat-touch) .hud-warning:not(.err) { top: calc(var(--e-t) + 56px); }
+  /* coluna central baixa: textos ficam acima dos conjuntos e abaixo da faixa superior */
+  .app:has(.combat-touch) .hint,
+  .app:has(.combat-touch) .whisper { bottom: auto; top: calc(var(--e-t) + 56px); }
+  .app:has(.combat-touch) .objectives-panel, .app:has(.combat-touch) .coach {
+    width: min(360px, calc(100vw - var(--left-cluster) - var(--right-cluster) + 140px));
+    max-height: calc(100dvh - var(--e-t) - 60px - var(--e-b) - var(--btn) - 72px);
+  }
+}
+
+/* ======================= RETRATO ======================= */
+@media (orientation: portrait) {
+  .app:has(.combat-touch) {
+    --s: clamp(0.9, var(--hud-scale, 1), 1.15); --map-w: 104px;
+    --status-w: min(210px, calc(100vw - var(--map-w) - 32px));
+    --center-w: calc(100vw - 2 * var(--e-l) - 8px);
+    /* faixa superior: estado | minimapa e, abaixo do minimapa, os três botões */
+    --center-top: calc(var(--e-t) + 146px);
+    /* acima do conjunto mais alto: arco + pílula de interação */
+    --center-bottom: calc(var(--e-b) + var(--hub-h) + 66px);
+  }
+  @media (max-height: 700px) { .app:has(.combat-touch) { --s: 0.9; } }
+  .app:has(.combat-touch) .hud-top-buttons { top: calc(var(--e-t) + 92px); right: var(--e-r); }
+  .app:has(.combat-touch) .combat-touch .sprint-btn { left: var(--e-l); bottom: calc(var(--e-b) + var(--stick) + 10px); }
+  .app:has(.combat-touch) .quickbar { left: var(--e-l); bottom: calc(var(--e-b) + var(--stick) + var(--btn) + 18px); max-width: calc(100vw - var(--hub-w) - 32px); flex-wrap: wrap; }
+  .app:has(.combat-touch) .combat-touch .interact-btn { right: var(--e-r); bottom: calc(var(--e-b) + var(--hub-h) + 8px); --interact-max: calc(100vw - var(--e-l) - var(--e-r) - 130px); }
+  .app:has(.combat-touch) .test-field-badge { top: calc(var(--e-t) + 92px); left: var(--e-l); max-width: calc(100vw - var(--topbtns-w) - 40px); }
+}
+
+/* ======================= MODO CANHOTO (espelha os dois polegares) ======================= */
+.app:has(.combat-touch.mirrored) .combat-touch .stick-move { left: auto; right: var(--e-r); }
+.app:has(.combat-touch.mirrored) .combat-touch .sprint-btn { left: auto; right: calc(var(--e-r) + var(--stick) + 10px); }
+.app:has(.combat-touch.mirrored) .quickbar { left: auto; right: calc(var(--e-r) + var(--stick) + 10px); }
+.app:has(.combat-touch.mirrored) .combat-hub { right: auto; left: var(--e-l); }
+.app:has(.combat-touch.mirrored) .aim-cancel { right: auto; left: calc(172px * var(--s)); }
+.app:has(.combat-touch.mirrored) .combat-touch .basic-attack { right: auto; left: 0; }
+.app:has(.combat-touch.mirrored) .combat-touch .heavy-attack { right: auto; left: calc(96px * var(--s)); }
+.app:has(.combat-touch.mirrored) .combat-touch .dodge-btn { right: auto; left: calc(104px * var(--s)); }
+.app:has(.combat-touch.mirrored) .combat-touch .block-btn { right: auto; left: calc(98px * var(--s)); }
+.app:has(.combat-touch.mirrored) .combat-touch .skill-btn { right: auto; left: calc(18px * var(--s)); }
+@media (orientation: landscape) {
+  .app:has(.combat-touch.mirrored) .combat-touch .interact-btn { right: auto; left: calc(var(--e-l) + var(--hub-w) + 10px); }
+}
+@media (orientation: portrait) {
+  .app:has(.combat-touch.mirrored) .combat-touch .sprint-btn { right: var(--e-r); }
+  .app:has(.combat-touch.mirrored) .quickbar { right: var(--e-r); }
+  .app:has(.combat-touch.mirrored) .combat-touch .interact-btn { right: auto; left: var(--e-l); }
+}

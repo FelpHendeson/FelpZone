@@ -2,7 +2,7 @@
  * Bot de teste: joga apenas por InputFrame/Command, como um jogador real (sem tocar no estado).
  */
 import {
-  buttonBit, createGame, dispatch, emptyInput, findPathLocal, getPlayerView, mapRoute, step, TILE,
+  buttonBit, CREATURE, createGame, dispatch, emptyInput, findPathLocal, getPlayerView, mapRoute, step, TILE,
   type ActionButton, type CharacterCreation, type GameState, type InputFrame,
 } from '../src/index';
 import { exitCenter } from '../src/world';
@@ -118,13 +118,18 @@ export function fightCreature(s: GameState, maxTicks = 9000): boolean {
     if (c.mapId !== p.mapId) { walkTo(s, { mapId: c.mapId, x: c.pos.x, y: c.pos.y }, 60, 40); continue; }
     const dx = c.pos.x - p.pos.x; const dy = c.pos.y - p.pos.y; const d = Math.hypot(dx, dy) || 1;
     if (c.action === 'windup' && d < 110) {
-      // esquiva lateral em relação à investida
-      step(s, frame(s, { moveX: -dy / d, moveY: dx / d, aimX: dx, aimY: dy, press: ['dodge'] }));
+      // F4.5: a criatura corrige a mira nos primeiros 2/3 da antecipação; esquivar cedo não adianta.
+      // Esquiva lateral só no último terço; antes disso, espera fora da linha.
+      if (c.actionTicks <= Math.floor(CREATURE.windup / 3)) step(s, frame(s, { moveX: -dy / d, moveY: dx / d, aimX: dx, aimY: dy, press: ['dodge'] }));
+      else step(s, frame(s, { aimX: dx, aimY: dy }));
       continue;
     }
-    if (c.action === 'recovery' || c.action === 'stagger' || (d < 44 && c.action !== 'active')) {
-      if (d > 40) step(s, frame(s, { moveX: dx / d, moveY: dy / d, aimX: dx, aimY: dy }));
-      else step(s, frame(s, { aimX: dx, aimY: dy, press: [p.stamina > 40 ? 'attackHeavy' : 'attackLight'] }));
+    if (c.action === 'recovery' || c.action === 'stagger') {
+      // janela de punição: contorna para as juntas (atrás) e golpeia pesado
+      const bx = c.pos.x - c.facing.x * 34 - p.pos.x; const by = c.pos.y - c.facing.y * 34 - p.pos.y; const bd = Math.hypot(bx, by) || 1;
+      if (bd > 12 && c.actionTicks > 12) step(s, frame(s, { moveX: bx / bd, moveY: by / bd, aimX: dx, aimY: dy }));
+      else if (d > 52) step(s, frame(s, { moveX: dx / d, moveY: dy / d, aimX: dx, aimY: dy }));
+      else step(s, frame(s, { aimX: dx, aimY: dy, press: [p.stamina > 30 ? 'attackHeavy' : 'attackLight'] }));
       continue;
     }
     if (d > 100) { step(s, frame(s, { moveX: dx / d, moveY: dy / d, aimX: dx, aimY: dy })); continue; }

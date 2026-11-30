@@ -12,15 +12,8 @@
 .test-field-status { color: #adc9cf; font: 12px/1.4 system-ui, sans-serif; }
 .test-field-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .test-field-actions button { font-size: 0.8rem; min-height: 48px; }
-@media (min-width: 521px) and (max-width: 900px) and (min-height: 461px) {
-  .test-field-badge { left: max(8px, var(--sal)); top: calc(190px + var(--sat)); transform: none; }
-}
 @media (max-width: 520px) {
-  .test-field-badge { left: max(8px, var(--sal)); top: calc(190px + var(--sat)); transform: none; max-width: 64vw; }
   .test-field-panel { padding: 14px; }
   .test-field-actions { grid-template-columns: repeat(2, 1fr); }
   .test-field-panel .row { justify-content: space-between; }
-}
-@media (max-height: 460px) and (min-width: 521px) {
-  .test-field-badge { top: auto; bottom: max(12px, var(--sab)); }
 }

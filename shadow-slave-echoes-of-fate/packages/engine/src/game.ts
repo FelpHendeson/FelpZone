@@ -5,7 +5,10 @@ import { rngInit, seedFromString } from './rng';
 import { advanceAction, bleed, effectiveStaminaMax, playerControl } from './combat';
 import { creatureAct, creatureThink, npcAct, npcThink, shouldThink } from './ai';
 import { emit } from './events';
-import { lineOfSight, exitAtTile, spawnPoint, tileCenter } from './world';
+import { lineOfSight, exitAtTile, seesBody, spawnPoint, tileCenter } from './world';
+
+/** Alcance de visão do jogador em px de mundo (cobre a área de tela nas câmeras atuais). */
+export const SIGHT_RANGE = 600;
 import {
   addItem, checkPassiveResolutions, chooseOption, completeChannel, findInteractable, needsTick,
   removeItem, scenarioClock, startInteraction, threatPerceived,
@@ -107,7 +110,7 @@ function spawnCreature(state: GameState): void {
   const prof = catalog.combatProfiles.find((p) => p.id === cre.combatProfileId)!;
   state.entities['creature'] = makeEntity({
     id: 'creature', kind: 'creature', name: cre.name, mapId: 'cisterna', pos: spawnPoint('cisterna', 'creature'),
-    radius: prof.colliderRadius, hp: 70, hpMax: 70, stamina: 100, staminaMax: 100, protection: 2,
+    radius: prof.colliderRadius, hp: 70, hpMax: 70, stamina: 100, staminaMax: 100, protection: 7,
     rankCoef: 2.5 ** (cre.rank - 1), facing: { x: 1, y: 0 },
     ai: { mode: 'wander', timer: 0 },
   });
@@ -508,10 +511,18 @@ export function getPlayerView(state: GameState): PlayerView {
     const e = state.entities[id]!;
     if (!p || e.id === 'player' || e.mapId !== mapId) continue;
     const d = dist(e.pos, p.pos);
-    const visible = d <= 460 && lineOfSight(state, mapId, p.pos, e.pos);
-    const heard = e.noise > 0 && d <= Math.max(e.noise, 90);
-    if (!visible && !heard && d > 60) continue;
+    // F4.5: alcance cobre a área visível na tela; parte do corpo visível basta; perto (≤ 60) é sentido
+    const visible = d <= 60 || (d <= SIGHT_RANGE && seesBody(state, mapId, p.pos, e.pos, e.radius));
+    const heard = !visible && e.noise > 0 && d <= Math.max(e.noise, 90);
+    if (!visible && !heard) continue;
+    if (heard) {
+      // só ouvido: posição aproximada (meio tile), sem nome, aparência, intenção nem ação — nada além do som
+      entities.push({ id: `som:${e.id}`, kind: e.kind, name: '', x: Math.round(e.pos.x / 16) * 16, y: Math.round(e.pos.y / 16) * 16, fx: 0, fy: 1, radius: e.radius, action: 'idle', actionProgress: 0, hpRatio: 1, perception: 'heard' });
+      if (e.kind === 'creature' && e.action !== 'dead' && !e.training) threat = true;
+      continue;
+    }
     const v = viewEntity(e);
+    v.perception = 'seen';
     if (e.kind === 'npc' && e.ai?.intent) v.intentLabel = INTENT_LABEL[e.ai.intent] ?? undefined;
     if (e.kind === 'creature' && e.action !== 'dead' && !e.training) threat = true;
     entities.push(v);

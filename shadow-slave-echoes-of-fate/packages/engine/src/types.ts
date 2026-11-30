@@ -300,6 +300,8 @@ export interface ViewEntity {
   appearance?: Appearance;
   speciesId?: string;
   intentLabel?: string;
+  /** F4.5: 'seen' = visto (corpo desenhado); 'heard' = só ouvido (posição aproximada, sem identidade) */
+  perception?: 'seen' | 'heard';
 }
 
 export interface ViewObject { id: string; kind: string; x: number; y: number; lit?: boolean; open?: boolean; label: string }

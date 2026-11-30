@@ -128,21 +128,38 @@ export class Lighting {
     this.brush ??= this.scene.make.image({ key: 'fx_aura', add: false });
     return true;
   }
-  draw(v: PlayerView, darkness: number, tint: number): void {
+  draw(v: PlayerView, darkness: number, tint: number, player: { x: number; y: number } = v.player): void {
     if (!this.ensure()) return;
     const rt = this.rt!; const brush = this.brush!;
     const cam = this.scene.cameras.main;
+    pinToScreen(rt, cam);
     rt.clear();
     rt.fill(tint, darkness);
+    // mundo → tela com a rolagem já atualizada neste quadro (zoom em torno do centro da câmera)
+    const c = cam as unknown as { clampX?: (x: number) => number; clampY?: (y: number) => number };
+    const scrollX = c.clampX ? c.clampX(cam.scrollX) : cam.scrollX;
+    const scrollY = c.clampY ? c.clampY(cam.scrollY) : cam.scrollY;
     const hole = (wx: number, wy: number, radius: number) => {
-      const sx = (wx - cam.worldView.x) * cam.zoom;
-      const sy = (wy - cam.worldView.y) * cam.zoom;
+      const sx = (wx - scrollX - cam.width / 2) * cam.zoom + cam.width / 2;
+      const sy = (wy - scrollY - cam.height / 2) * cam.zoom + cam.height / 2;
       brush.setDisplaySize(radius * 2 * cam.zoom, radius * 2 * cam.zoom);
       rt.erase(brush, sx, sy);
     };
-    hole(v.player.x, v.player.y, 150);
-    hole(v.player.x, v.player.y, 90);
+    hole(player.x, player.y, 150);
+    hole(player.x, player.y, 90);
     for (const o of v.objects) if (o.kind === 'brazier' && o.lit) { hole(o.x, o.y, LIGHT_RADIUS * 1.5); hole(o.x, o.y, LIGHT_RADIUS); }
   }
   destroy(): void { this.rt?.destroy(); this.rt = null; }
+}
+
+/**
+ * F4.5 — camadas fixas na tela (vinheta, iluminação) têm scrollFactor 0, mas o Phaser ainda aplica o ZOOM da câmera
+ * em torno do centro. Com zoom ≠ 1 elas escalavam: a vinheta virava faixa escura dentro da tela (zoom < 1) e as
+ * aberturas de luz saíam de cima do personagem. Compensa escala e posição para mapear 1:1 em pixels de tela.
+ */
+export function pinToScreen(obj: Phaser.GameObjects.Components.Transform | null | undefined, cam: Phaser.Cameras.Scene2D.Camera): void {
+  if (!obj) return;
+  const z = cam.zoom || 1;
+  obj.setScale(1 / z);
+  obj.setPosition((cam.width / 2) * (1 - 1 / z), (cam.height / 2) * (1 - 1 / z));
 }

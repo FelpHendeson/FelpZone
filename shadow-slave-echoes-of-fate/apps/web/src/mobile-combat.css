@@ -95,27 +95,4 @@
 .app:has(.combat-touch) .quickbar { top: auto; bottom: calc(230px + var(--sab)); left: max(16px, var(--sal)); flex-direction: row; max-width: 140px; flex-wrap: wrap; }
 .app:has(.combat-touch) .quickbar button { width: 52px; height: 48px; padding: 3px; font: 10px/1.2 system-ui, sans-serif; }
 .app:has(.combat-touch) .hud-warning:not(.err) { top: 68px; bottom: auto; font: 11px/1.25 system-ui, sans-serif; max-width: 40vw; }
-@media (max-width: 520px) {
-  .combat-touch { --control-scale: clamp(0.9, var(--hud-scale), 1); }
-  .app:has(.combat-touch) .hud-status { width: 158px; }
-  .app:has(.combat-touch) .hud-map { width: 108px; }
-  .app:has(.combat-touch) .hud-top-buttons { top: calc(126px + var(--sat)); right: max(8px, var(--sar)); }
-  .app:has(.combat-touch) .objectives-panel { top: calc(180px + var(--sat)); right: max(8px, var(--sar)); width: min(300px, 86vw); }
-  .app:has(.combat-touch) .prompt { left: 50%; transform: translateX(-50%); bottom: calc(306px + var(--sab)); max-width: 88vw; }
-  .app:has(.combat-touch) .coach { top: 182px; max-height: calc(100dvh - 494px); overflow: auto; width: 88vw; font-size: 11px; }
-  .app:has(.combat-touch) .hint { bottom: calc(310px + var(--sab)); top: auto; width: 90vw; font-size: 11px; }
-  .app:has(.combat-touch) .hud-warning:not(.err) { top: auto; bottom: calc(298px + var(--sab)); max-width: 88vw; }
-}
-@media (max-height: 460px) and (min-width: 521px) {
-  .combat-touch { --control-scale: clamp(0.9, var(--hud-scale), 1); }
-  .app:has(.combat-touch) .hud-status { width: 174px; }
-  .app:has(.combat-touch) .hud-map { width: 108px; }
-  .app:has(.combat-touch) .hud-top-buttons { right: calc(124px + var(--sar)); }
-  .app:has(.combat-touch) .objectives-panel { right: calc(124px + var(--sar)); max-height: 60vh; }
-  .app:has(.combat-touch) .prompt { bottom: 18px; max-width: 33vw; }
-  .app:has(.combat-touch) .coach { left: 195px; top: 66px; width: min(310px, 40vw); max-height: calc(100dvh - 140px); }
-  .app:has(.combat-touch) .hint { top: 68px; width: min(400px, 48vw); font-size: 11px; }
-  .app:has(.combat-touch) .area-banner { top: 32%; max-width: 44vw; }
-  .app:has(.combat-touch) .area-banner b { font-size: 1rem; }
-  .app:has(.combat-touch) .area-banner span { font-size: 0.7rem; }
-}
+/* F4.5: composição por orientação em hud-layout.css (substitui os blocos max-width/max-height antigos). */

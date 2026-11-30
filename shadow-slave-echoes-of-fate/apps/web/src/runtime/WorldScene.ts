@@ -3,7 +3,7 @@ import { mapById } from '@eof/content';
 import { TILE, LIGHT_RADIUS, type PlayerView, type ViewEntity } from '@eof/engine';
 import { CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
 import type { GameRuntime } from './GameRuntime';
-import { DummyRig, Lighting, buildExitMarkers, drawCombatOverlay, spark } from './sceneFx';
+import { DummyRig, Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, spark } from './sceneFx';
 
 type Rig = HumanRig | CrawlerRig | DummyRig;
 
@@ -37,6 +37,8 @@ export class WorldScene extends Phaser.Scene {
   private combatFx: Phaser.GameObjects.Graphics | null = null;
   private lighting: Lighting | null = null;
   private markFx: Phaser.GameObjects.Graphics | null = null;
+  private heardFx: Phaser.GameObjects.Graphics | null = null;
+  private fade = new Map<string, number>();
   private senseFx: Phaser.GameObjects.Graphics | null = null;
   private abilityLabels = new Map<string, Phaser.GameObjects.Text>();
 
@@ -68,6 +70,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setZoom(zoom);
     this.applyBounds();
     this.drawVignette();
+    pinToScreen(this.vignette, this.cameras.main);
   }
 
   private drawVignette(): void {
@@ -105,6 +108,13 @@ export class WorldScene extends Phaser.Scene {
         c.add(this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0));
       }
     });
+    // F4.5: borda externa legível — além das paredes há "fora do mapa", não um defeito de render.
+    // Sombra projetada pelas muralhas + faixa de pedra bruta, desenhadas sob o mapa.
+    const mw = (def.tiles[0]?.length ?? 0) * TILE; const mh = def.tiles.length * TILE;
+    const edge = this.add.graphics();
+    edge.fillStyle(0x07080b, 1).fillRect(-TILE * 8, -TILE * 8, mw + TILE * 16, mh + TILE * 16);
+    for (let i = 0; i < 6; i++) edge.lineStyle(10, 0x1b1e27, 0.5 - i * 0.07).strokeRect(-6 - i * 10, -6 - i * 10, mw + 12 + i * 20, mh + 12 + i * 20);
+    c.addAt(edge, 0);
     this.mapLayer = c;
     if (v.mapId === 'campo_testes') {
       const passage = this.add.graphics();
@@ -127,6 +137,7 @@ export class WorldScene extends Phaser.Scene {
       this.objs.clear();
       for (const g of this.glows.values()) g.destroy();
       this.glows.clear();
+      this.fade.clear();
       if (!this.rt.settings.reducedMotion) this.cameras.main.fadeIn(250, 16, 18, 25);
       this.cameras.main.centerOn(v.player.x, v.player.y);
     }
@@ -170,8 +181,9 @@ export class WorldScene extends Phaser.Scene {
 
   private syncActors(v: PlayerView, dt: number): void {
     const alpha = this.rt.loop.alpha;
-    const all: ViewEntity[] = [v.player, ...v.entities];
+    const all: ViewEntity[] = [v.player, ...v.entities.filter((e) => e.perception !== 'heard')];
     const live = new Set<string>();
+    this.drawHeard(v);
     for (const raw of all) {
       if (raw.kind === 'player' && v.phase !== 'nightmare' && v.phase !== 'symptoms' && v.phase !== 'awakened' && v.phase !== 'ended') continue;
       live.add(raw.id);
@@ -190,8 +202,34 @@ export class WorldScene extends Phaser.Scene {
         this.rigs.set(e.id, rig);
       }
       rig.update(e, dt, this.time.now, this.rt.settings.reducedMotion);
+      // F4.5: quem entra no campo de visão aparece gradualmente (antes "piscava")
+      const f = Math.min(1, (this.fade.get(e.id) ?? (e.kind === 'player' ? 1 : 0)) + dt / 260);
+      this.fade.set(e.id, f);
+      rig.container.setAlpha(f);
     }
-    for (const [id, rig] of this.rigs) if (!live.has(id)) { rig.destroy(); this.rigs.delete(id); }
+    // quem sai da visão some aos poucos NA ÚLTIMA POSIÇÃO VISTA (nenhuma posição nova é revelada)
+    for (const [id, rig] of this.rigs) {
+      if (live.has(id)) continue;
+      const f = (this.fade.get(id) ?? 1) - dt / 320;
+      if (f <= 0) { rig.destroy(); this.rigs.delete(id); this.fade.delete(id); continue; }
+      this.fade.set(id, f);
+      rig.container.setAlpha(f);
+    }
+  }
+
+  /** Só ouvido: ondas no ponto aproximado do som, sem corpo nem nome (estáticas com redução de movimento). */
+  private drawHeard(v: PlayerView): void {
+    const g = this.heardFx ??= this.add.graphics().setDepth(99950);
+    g.clear();
+    const reduced = this.rt.settings.reducedMotion;
+    for (const e of v.entities) {
+      if (e.perception !== 'heard') continue;
+      const color = e.kind === 'creature' ? 0xd47b72 : 0xa9b6c8;
+      for (let i = 0; i < 2; i++) {
+        const ph = reduced ? 0.5 + i * 0.3 : ((this.time.now / 700) + i * 0.5) % 1;
+        g.lineStyle(2, color, 0.55 * (1 - ph)).strokeCircle(e.x, e.y, 10 + ph * 22);
+      }
+    }
   }
 
   private handleEvents(v: PlayerView): void {
@@ -302,13 +340,6 @@ export class WorldScene extends Phaser.Scene {
         ? { x: t.aimX, y: t.aimY, heavy: t.aimAction === 'attackHeavy', cancelled: t.aimCancelled } : undefined;
       drawCombatOverlay(this.combatFx, this.interp(v.player, this.rt.loop.alpha), preview);
     }
-    if (this.lighting) {
-      const night = v.phase === 'nightmare';
-      const m = v.scenarioMinute ?? 0;
-      const dark = night ? Math.min(0.72, 0.5 + (m >= 18 ? 0.1 : 0) + (m >= 24 ? 0.08 : 0)) : v.phase === 'symptoms' ? 0.22 : 0.12;
-      const tint = night ? (m >= 18 ? 0x1a0c10 : 0x0b0c14) : 0x10141e;
-      this.lighting.draw(v, dark, tint);
-    }
     for (const f of this.floaters) { f.life -= delta; f.text.y -= delta * 0.03; f.text.setAlpha(Math.max(0, f.life / 700)); }
     this.floaters = this.floaters.filter((f) => { if (f.life <= 0) { f.text.destroy(); return false; } return true; });
     // câmera segue jogador com suavização; shake curto só sem redução de movimento
@@ -319,5 +350,14 @@ export class WorldScene extends Phaser.Scene {
     cam.scrollX += (this.camTarget.x - cam.width / 2 - cam.scrollX) * lerp;
     cam.scrollY += (this.camTarget.y - cam.height / 2 - cam.scrollY) * lerp;
     if (this.time.now < this.shakeUntil) { cam.scrollX += (Math.random() - 0.5) * 3; cam.scrollY += (Math.random() - 0.5) * 3; }
+    // F4.5: iluminação desenhada DEPOIS de mover a câmera (antes ficava um quadro atrasada em relação ao personagem)
+    if (this.lighting) {
+      const night = v.phase === 'nightmare';
+      const m = v.scenarioMinute ?? 0;
+      const dark = night ? Math.min(0.72, 0.5 + (m >= 18 ? 0.1 : 0) + (m >= 24 ? 0.08 : 0)) : v.phase === 'symptoms' ? 0.22 : 0.12;
+      const tint = night ? (m >= 18 ? 0x1a0c10 : 0x0b0c14) : 0x10141e;
+      this.lighting.draw(v, dark, tint, this.interp(v.player, alpha));
+    }
+    pinToScreen(this.vignette, cam);
   }
 }
