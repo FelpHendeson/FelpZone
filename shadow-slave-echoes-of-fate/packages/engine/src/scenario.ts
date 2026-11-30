@@ -160,13 +160,13 @@ export function startInteraction(state: GameState, p: Entity): void {
     }
     case 'grate': {
       if (!o.open) {
-        if (!hasItem(state, 'pe_de_cabra')) { notice(state, 'Grade do canal', ['As barras estão emperradas pela ferrugem. Seria preciso uma alavanca.']); break; }
+        if (!hasItem(state, 'pe_de_cabra')) { notice(state, 'Grade do canal', ['A ferrugem prendeu as barras. Com uma alavanca, talvez.']); break; }
         channel(state, p, o.id, 3000, 180);
         break;
       }
       // grade aberta = entrada do canal antigo
       if (!state.flags['evacuating']) {
-        notice(state, 'Canal antigo', ['O canal leva para fora da vigília. Fugir sozinho não resolve o cerco: as pessoas lá dentro continuariam presas.', 'Convença quem cuida da água a conduzir a evacuação.']);
+        notice(state, 'Canal antigo', ['O canal sai do outro lado da muralha. Mas fugir sozinho deixa as outras quatro pessoas presas aqui dentro.', 'Quem cuida da água teria que conduzir a saída.']);
         break;
       }
       resolve(state, 'evacuate_cistern');
@@ -185,7 +185,7 @@ export function startInteraction(state: GameState, p: Entity): void {
       if (!hasItem(state, 'chave_portao')) { notice(state, 'Portão selado', ['A fechadura exige a chave. Alguém a guardou.']); break; }
       const neral = state.entities['neral'];
       const blocking = neral && neral.action !== 'dead' && !state.flags['neral_yielded'] && neral.mapId === 'portao';
-      if (blocking) { notice(state, 'Neral', ['“Ninguém abre esse portão enquanto eu comandar a muralha.”', 'Ele vigia o portão. É preciso negociar o comando ou esperar que se afaste.']); break; }
+      if (blocking) { notice(state, 'Neral', ['“Larga essa chave. Enquanto eu comandar esta muralha, o portão fica fechado.”', 'Ele está de guarda. É preciso tirar dele o comando — ou esperar que se afaste.']); break; }
       state.flags['gate_opening'] = true;
       channel(state, p, o.id, 4000, 260);
       const c = state.entities['creature'];
@@ -252,99 +252,101 @@ const once = (s: GameState, flag: string) => { if (s.flags[flag]) return false; 
 const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: DialogOption[] }> = {
   dalva: {
     greeting: (s) => s.phase === 'awakened'
-      ? '“Você voltou. A marca do Feitiço já aparece nos exames. Adormecido… agora começa a parte difícil.”'
-      : '“Sintomas do Feitiço. Desmaios, vozes, febre. Quando o sono vier, não lute — lute depois, lá dentro.”',
+      ? '“Você voltou. O exame já mostra a marca do Feitiço. Até o solstício você fica em observação aqui — regra da triagem, não minha.”'
+      : '“Febre, tontura, vozes? É o Feitiço. Quando o sono vier, deixa vir. A briga é do outro lado.”',
     options: [
       { id: 'dalva_ask', label: 'O que acontece quando eu dormir?', available: (s) => s.phase === 'symptoms',
-        apply: () => ['“Uma prova. Ninguém sabe qual. Alguns acordam mudados, outros não acordam.”', '“Observe tudo. Lá dentro, o que você sabe vale tanto quanto o que você carrega.”'] },
+        apply: () => ['“Uma prova. Cada um tem a sua. Uns acordam diferentes. Outros não acordam.”', '“Presta atenção em tudo lá dentro. O que você descobre pesa mais do que o que você carrega.”'] },
       { id: 'dalva_after', label: 'E agora?', available: (s) => s.phase === 'awakened',
-        apply: () => ['“Agora você é Adormecido. Há um solstício pela frente, e um lugar onde os sonhos têm chão.”', '“Descanse enquanto pode. Seu registro do Feitiço está pronto para consulta.”'] },
+        apply: () => ['“Agora você espera. No solstício o sono leva você de novo — e dessa vez pra um lugar que existe de verdade.”', '“Até lá, descansa. Se quiser entender o que trouxe de lá, o registro do Feitiço tá na sua ficha.”'] },
+      { id: 'dalva_exit', label: 'Posso sair da clínica?', available: (s) => s.phase === 'awakened',
+        apply: () => ['“Não antes do solstício. Porta de triagem só abre com ordem médica, e a minha ordem é você ficar.”', '(Esta versão do jogo termina aqui. No menu principal, o Campo de testes deixa experimentar os três Aspectos e repetir o confronto.)'] },
     ],
   },
   iara: {
     greeting: (s) => minuteOf(s) >= 12
-      ? '“A água acabou de verdade. Se ficarmos, morremos de sede antes da criatura nos achar.”'
-      : '“A água acaba antes do amanhecer. Se você pretende esperar ordens, escolha onde quer ser enterrado.”',
+      ? '“Acabou. A cisterna tá raspando o fundo. Mais umas horas e alguém cai de sede antes daquela coisa achar a gente.”'
+      : '“Meio copo por pessoa até de manhã, e olhe lá. Se não veio ajudar, sai da frente do barril.”',
     options: [
-      { id: 'iara_ask', label: 'O que está acontecendo com a água?', available: () => true,
-        apply: (s) => { if (once(s, 'iara_ask')) addTrust(s, 'iara', 4); learn(s, 'k_agua'); return ['“O nível cai mais rápido do que bebemos. Alguém anota as cotas no livro do alojamento — ele não bate.”']; } },
-      { id: 'iara_evacuate', label: 'Há um canal antigo sob a cisterna. Podemos sair por ele.',
+      { id: 'iara_ask', label: 'Por que a água some tão rápido?', available: () => true,
+        apply: (s) => { if (once(s, 'iara_ask')) addTrust(s, 'iara', 4); learn(s, 'k_agua'); return ['“Não é a gente bebendo. Eu conto cada copo.”', '“O livro de distribuição tá no alojamento. Compara as cotas com o nível e me diz que eu tô errada.”']; } },
+      { id: 'iara_evacuate', label: 'Tem um canal velho debaixo da cisterna. Dá pra sair por ele.',
         available: (s) => !s.flags['iara_convinced'] && (know(s, 'clue_pegadas') || !!s.flags['sela_canal']),
         apply: (s) => {
           const evidence = (know(s, 'clue_livro') ? 1 : 0) + (know(s, 'clue_pegadas') ? 1 : 0) + (s.flags['sela_canal'] ? 1 : 0);
-          if (evidence < 2 && trust(s, 'iara') < 20) { addTrust(s, 'iara', -2); return ['“Um canal? Sem prova, não levo ninguém para o escuro onde aquilo vive.”', '(Ela precisa de mais evidências: o livro, as pegadas ou alguém que conheça o canal.)']; }
+          if (evidence < 2 && trust(s, 'iara') < 20) { addTrust(s, 'iara', -2); return ['“Canal? Lá embaixo é onde aquela coisa dorme. Não levo ninguém pro escuro por causa de um palpite.”', '(Ela quer prova: o livro, as pegadas junto à grade ou alguém que já tenha usado a passagem.)']; }
           s.flags['iara_convinced'] = true;
           addTrust(s, 'iara', 10);
           emit(s, 'promise', 'player', { npc: 'iara', promise: 'abrir_canal' });
-          if (s.objects['grade']?.open) { startEvacuation(s); return ['“Então vamos agora. Eu trago todos — você segura a criatura longe da grade.”']; }
-          return ['“Se a grade abrir, eu trago todos. Arranje uma alavanca e force aquela grade.”'];
+          if (s.objects['grade']?.open) { startEvacuation(s); return ['“Então é agora. Eu junto todo mundo; você mantém aquilo longe da grade.”']; }
+          return ['“Tá. Abre aquela grade e eu levo todo mundo.”', '“Vai precisar de uma alavanca. Aquela ferrugem não solta na mão.”'];
         } },
-      { id: 'iara_go', label: 'A grade está aberta. Traga todos.',
+      { id: 'iara_go', label: 'A grade tá aberta. Chama todo mundo.',
         available: (s) => !!s.flags['iara_convinced'] && !s.flags['evacuating'] && !!s.objects['grade']?.open,
-        apply: (s) => { startEvacuation(s); return ['“Já estou indo. Não deixe aquela coisa chegar perto do canal.”']; } },
-      { id: 'iara_water', label: 'Pode me ceder um pouco de água?', available: (s) => !s.flags['iara_water'] && trust(s, 'iara') >= 10,
-        apply: (s) => { s.flags['iara_water'] = true; addItem(s, 'cantil', 1); addTrust(s, 'iara', -3); const ai = s.entities['iara']?.ai; if (ai) ai.debt = (ai.debt ?? 0) + 1; return ['“Tome. Você me deve isso.”']; } },
+        apply: (s) => { startEvacuation(s); return ['“Já vou. Não deixa aquilo chegar perto do canal.”']; } },
+      { id: 'iara_water', label: 'Me arruma um pouco de água?', available: (s) => !s.flags['iara_water'] && trust(s, 'iara') >= 10,
+        apply: (s) => { s.flags['iara_water'] = true; addItem(s, 'cantil', 1); addTrust(s, 'iara', -3); const ai = s.entities['iara']?.ai; if (ai) ai.debt = (ai.debt ?? 0) + 1; return ['“Toma. E lembra que é a cota de outra pessoa.”']; } },
     ],
   },
   neral: {
-    greeting: (s) => s.flags['neral_yielded'] ? '“Já disse: o portão é seu problema agora.”' : '“A muralha nos manteve vivos até hoje. Ela continua de pé enquanto ninguém sair correndo.”',
+    greeting: (s) => s.flags['neral_yielded'] ? '“O portão é com você agora. Só não me pede pra abrir com as minhas mãos.”' : '“Ninguém passa da muralha. Lá fora é névoa e o que vive nela. Aqui dentro, pelo menos, eu sei contra o que estou.”',
     options: [
-      { id: 'neral_ask', label: 'Por que o portão está selado?', available: () => true,
-        apply: (s) => { if (once(s, 'neral_ask')) addTrust(s, 'neral', 3); return ['“Lá fora só há névoa e o que mora nela. Aqui dentro, pelo menos, conhecemos o inimigo.”']; } },
-      { id: 'neral_resist', label: 'Vamos caçar a criatura juntos.', available: (s) => !s.flags['resistance'] && !s.flags['neral_yielded'],
+      { id: 'neral_ask', label: 'Por que o portão foi selado?', available: () => true,
+        apply: (s) => { if (once(s, 'neral_ask')) addTrust(s, 'neral', 3); return ['“Porque gente com medo abre portão. E portão aberto de noite é cova pra todo mundo.”']; } },
+      { id: 'neral_resist', label: 'Vamos atrás da criatura. Juntos.', available: (s) => !s.flags['resistance'] && !s.flags['neral_yielded'],
         apply: (s) => {
           const c = s.entities['creature'];
           const ok = trust(s, 'neral') >= 8 || minuteOf(s) >= 12 || s.stats.hitsLanded > 0 || (c !== undefined && c.hp < c.hpMax);
-          if (!ok) { addTrust(s, 'neral', 2); return ['“Caçar? Você mal sabe segurar esse cano. Prove que ela sangra e eu vou.”']; }
+          if (!ok) { addTrust(s, 'neral', 2); return ['“Com esse cano? Volta quando ela estiver sangrando. Aí a gente conversa.”']; }
           s.flags['resistance'] = true;
           if (!s.stats.approaches.includes('alianca')) s.stats.approaches.push('alianca');
           emit(s, 'promise', 'player', { npc: 'neral', promise: 'resistencia' });
-          return ['“Certo. Fogo ajuda: aquela coisa odeia luz. Acenda os braseiros e eu a mantenho ocupada.”'];
+          return ['“Tá. Ela foge da luz: acende os braseiros da cisterna e eu seguro a atenção dela.”'];
         } },
-      { id: 'neral_confront', label: 'O registro mostra sua ordem de selar o portão.', available: (s) => know(s, 'clue_toques') && !s.flags['neral_yielded'],
+      { id: 'neral_confront', label: 'O registro tem a sua rubrica na ordem de selar.', available: (s) => know(s, 'clue_toques') && !s.flags['neral_yielded'],
         apply: (s) => {
           if (hasItem(s, 'chave_portao') || know(s, 'clue_marca')) {
             s.flags['neral_yielded'] = true;
             addTrust(s, 'neral', -5);
             if (!s.stats.approaches.includes('negociacao')) s.stats.approaches.push('negociacao');
             emit(s, 'promise', 'player', { npc: 'neral', promise: 'rendicao' });
-            return ['“…Eu queria que ninguém morresse na névoa.”', '“Faça o que quiser com o portão. Não vou impedir. Só não diga que eu não avisei.”'];
+            return ['“…Eu só queria que ninguém morresse na névoa.”', '“Faz o que quiser com o portão. Eu não vou impedir. Mas não diz que eu não avisei.”'];
           }
           addTrust(s, 'neral', -6);
-          return ['“Um registro não prova nada. Quem selou foi a mão de alguém — e não foi a minha.”', '(Falta ligar a ordem a quem executou o selo.)'];
+          return ['“Rubrica não fecha trava. Alguém pôs a mão naquele ferro, e não fui eu.”', '(Falta ligar a ordem a quem fechou a trava.)'];
         } },
     ],
   },
   tovin: {
-    greeting: (s) => s.flags['tovin_confessed'] ? '“Por favor, não conte pra ninguém que fui eu.”' : '“E-eu só estou arrumando as coisas. Não vi nada.”',
+    greeting: (s) => s.flags['tovin_confessed'] ? '“Por favor… não conta pro capitão que fui eu que falei.”' : '“Só tô arrumando as ferramentas. Não vi nada. Ninguém me pediu nada.”',
     options: [
-      { id: 'tovin_ask', label: 'Você parece nervoso.', available: () => true,
-        apply: (s) => { if (once(s, 'tovin_ask')) addTrust(s, 'tovin', 2); return ['“Todo mundo está nervoso. Tem um bicho na cisterna e o capitão grita com qualquer um.”']; } },
-      { id: 'tovin_reassure', label: 'Ninguém vai te punir por dizer a verdade.', available: (s) => !s.flags['tovin_reassured'],
-        apply: (s) => { s.flags['tovin_reassured'] = true; addTrust(s, 'tovin', 8); emit(s, 'promise', 'player', { npc: 'tovin', promise: 'proteger' }); return ['“…Você promete?”', '(Você prometeu protegê-lo.)']; } },
-      { id: 'tovin_accuse', label: 'A trava foi forçada com uma ferramenta de aprendiz.', available: (s) => know(s, 'clue_marca') && !s.flags['tovin_confessed'],
+      { id: 'tovin_ask', label: 'Você tá nervoso.', available: () => true,
+        apply: (s) => { if (once(s, 'tovin_ask')) addTrust(s, 'tovin', 2); return ['“Todo mundo tá. Tem um bicho na cisterna e o capitão grita com quem respira alto.”']; } },
+      { id: 'tovin_reassure', label: 'Ninguém vai te castigar por falar a verdade.', available: (s) => !s.flags['tovin_reassured'],
+        apply: (s) => { s.flags['tovin_reassured'] = true; addTrust(s, 'tovin', 8); emit(s, 'promise', 'player', { npc: 'tovin', promise: 'proteger' }); return ['“…Você jura?”', '(Você prometeu protegê-lo.)']; } },
+      { id: 'tovin_accuse', label: 'A trava foi forçada com ferramenta de aprendiz.', available: (s) => know(s, 'clue_marca') && !s.flags['tovin_confessed'],
         apply: (s) => {
           if (know(s, 'clue_toques') || trust(s, 'tovin') >= 15) {
             s.flags['tovin_confessed'] = true;
             addItem(s, 'chave_portao', 1);
             learn(s, 'k_tovin_chave');
             emit(s, 'dialog', 'tovin', { revealed: 'chave' });
-            return ['“Foi ordem do capitão! Três toques, ele disse, e ninguém sai.”', '“Tome a chave. Eu não aguento mais segurar isso.”'];
+            return ['“Ele mandou! Três toques e ninguém sai, foi o que ele disse. Eu só fiz o que mandaram.”', '“Toma a chave. Eu não aguento mais ficar com isso.”'];
           }
           addTrust(s, 'tovin', -5);
           const ai = s.entities['tovin']?.ai; if (ai) ai.fear = (ai.fear ?? 0) + 10;
-          return ['“Não fui eu! Qualquer um pega aquelas ferramentas!”', '(Ele tem medo de alguém. Talvez outra prova ou confiança o façam falar.)'];
+          return ['“Qualquer um pega aquelas ferramentas! Não fui eu!”', '(Ele tem medo de alguém. Outra prova — ou confiança — pode fazê-lo falar.)'];
         } },
     ],
   },
   sela: {
-    greeting: (s) => s.flags['sela_canal'] ? '“O canal ainda está lá. Se abrirem a grade, eu mostro o caminho.”' : '“Fique longe. Eu não pertenço à sua muralha.”',
+    greeting: (s) => s.flags['sela_canal'] ? '“O canal continua lá. Abre a grade e eu mostro o caminho.”' : '“Não chega perto. Eu não sou da sua muralha.”',
     options: [
       { id: 'sela_ask', label: 'Como você entrou aqui?', available: () => true,
-        apply: (s) => { if (once(s, 'sela_ask')) addTrust(s, 'sela', 4); return ['“Do mesmo jeito que pretendo sair. Calada.”']; } },
-      { id: 'sela_canal', label: 'As pegadas no canal são suas, não são?', available: (s) => !s.flags['sela_canal'] && (know(s, 'clue_pegadas') || trust(s, 'sela') >= 8),
-        apply: (s) => { s.flags['sela_canal'] = true; addTrust(s, 'sela', 6); learn(s, 'k_canal'); return ['“São. O canal antigo sai além da muralha. A grade cede com uma alavanca — mas faz barulho, e aquilo ouve tudo.”']; } },
-      { id: 'sela_follow', label: 'Venha para o alojamento. Aqui é perigoso.', available: (s) => !s.flags['sela_follow'],
+        apply: (s) => { if (once(s, 'sela_ask')) addTrust(s, 'sela', 4); return ['“Do jeito que eu vou sair. Sem ninguém ver.”']; } },
+      { id: 'sela_canal', label: 'Aquelas pegadas junto à grade são suas.', available: (s) => !s.flags['sela_canal'] && (know(s, 'clue_pegadas') || trust(s, 'sela') >= 8),
+        apply: (s) => { s.flags['sela_canal'] = true; addTrust(s, 'sela', 6); learn(s, 'k_canal'); return ['“São. O canal velho sai do outro lado da muralha. A grade cede com uma alavanca — mas faz barulho, e aquilo escuta tudo.”']; } },
+      { id: 'sela_follow', label: 'Vem pro alojamento. Aqui não é seguro.', available: (s) => !s.flags['sela_follow'],
         apply: (s) => { s.flags['sela_follow'] = true; s.stats.npcsProtected++; addTrust(s, 'sela', 5); return ['“…Por enquanto.”']; } },
     ],
   },

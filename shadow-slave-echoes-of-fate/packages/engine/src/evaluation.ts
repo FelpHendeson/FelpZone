@@ -1,7 +1,8 @@
 import { catalog, vigilia } from '@eof/content';
 import { rngDerived, rngFloat, rngWeighted } from './rng';
 import { emit } from './events';
-import type { Affinity, Evaluation, GameState } from './types';
+import { SCENARIO_MINUTE_TICKS } from './constants';
+import type { Affinity, Appraisal, Evaluation, GameState, Verdict } from './types';
 
 const AFFINITIES: Affinity[] = ['protecao', 'juramento', 'investigacao', 'movimento', 'isolamento', 'furtividade'];
 /** BAL-03: distribuição de Rank de Aspecto 1..7. */
@@ -97,6 +98,66 @@ export function insightsFor(state: GameState, resolution: string | null, survivo
   return out.slice(0, 7);
 }
 
+/**
+ * F4.5 — Avaliação pelo DESVIO do curso histórico [A]. O Pesadelo reconstrói um acontecimento antigo (cap. 23,
+ * hipótese dos personagens). Curso esperado da Vigília Partida sem a intervenção do jogador:
+ *   o portão continua selado, ninguém descobre quem o selou, a água acaba (min 12), o caçador da cisterna sai
+ *   (min 18), a passagem desaba (min 24) e a vigília cai no minuto 30 — ninguém sai, ninguém sobrevive.
+ * Cada fato da partida que contradiz esse curso é um desvio com peso fixo. Nada conta repetição de golpes,
+ * esquivas, conversas ou tempo exposto ao perigo. Salvar todos ou matar o monstro sozinhos não dão a nota máxima.
+ * Escala (termos): "glorioso" confirmado no cap. 15; "comum", "notável" e "excelente" são rótulos deste jogo.
+ */
+export const APPRAISAL_WEIGHTS = { cerco: 3, vida: 1.5, verdade: 1, criatura: 1, sede: 0.5, promessa: 0.5 } as const;
+export const APPRAISAL_MAX = 3 + 4 * 1.5 + 1 + 1 + 0.5 + 1;
+export const VERDICT_LABEL: Record<Verdict, string> = { comum: 'comum', notavel: 'notável', excelente: 'excelente', glorioso: 'gloriosa' };
+
+export function verdictFor(deviation: number): Verdict {
+  if (deviation >= 10.5) return 'glorioso';
+  if (deviation >= 7.5) return 'excelente';
+  if (deviation >= 4.5) return 'notavel';
+  return 'comum';
+}
+
+const list = (names: string[]) => names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+
+export function appraise(state: GameState, resolution: string | null, survivors: string[]): Appraisal {
+  const W = APPRAISAL_WEIGHTS;
+  const feats: Appraisal['feats'] = [];
+  const f = state.flags;
+  const c = state.entities['creature'];
+  const killed = c?.action === 'dead';
+  const fled = !killed && (c?.ai?.mode === 'escaped' || c?.ai?.repelled === true);
+  if (resolution === 'evacuate_cistern') feats.push({ id: 'cerco', weight: W.cerco, text: 'O cerco foi rompido por baixo: o canal antigo levou gente para fora da muralha.' });
+  if (resolution === 'negotiate_exit') feats.push({ id: 'cerco', weight: W.cerco, text: 'O portão que devia continuar selado foi aberto por quem o comandava.' });
+  if (resolution === 'repel_creature') feats.push({ id: 'cerco', weight: W.cerco, text: 'O cerco terminou porque o caçador deixou de caçar.' });
+  if (survivors.length > 0) feats.push({ id: 'vidas', weight: W.vida * survivors.length, text: `${list(survivors.map((id) => NAME[id] ?? id))} ${survivors.length > 1 ? 'viram' : 'viu'} o amanhecer.` });
+  if (f['tovin_confessed'] || f['neral_yielded']) feats.push({ id: 'verdade', weight: W.verdade, text: 'A ordem de selar o portão voltou para quem a deu.' });
+  if (killed) feats.push({ id: 'criatura', weight: W.criatura, text: 'O caçador da cisterna foi abatido.' });
+  else if (fled) feats.push({ id: 'criatura', weight: W.criatura, text: 'O caçador da cisterna fugiu para o escuro de onde veio.' });
+  const minute = Math.floor(Number(f['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS);
+  if (resolution && minute < 12) feats.push({ id: 'sede', weight: W.sede, text: 'A sede não chegou a ninguém.' });
+  const kept: string[] = [];
+  if (f['tovin_reassured'] && survivors.includes('tovin')) kept.push('Tovin');
+  if (f['iara_convinced'] && f['evacuating']) kept.push('Iara');
+  if (f['resistance'] && (killed || fled)) kept.push('Neral');
+  if (kept.length) feats.push({ id: 'promessa', weight: Math.min(1, W.promessa * kept.length), text: `Promessa cumprida a ${list(kept)}.` });
+  const deviation = Math.round(feats.reduce((a, x) => a + x.weight, 0) * 10) / 10;
+  const verdict = verdictFor(deviation);
+  const who = 'Um ajudante de manutenção sem nome';
+  const how = resolution === 'evacuate_cistern' ? `${who} desceu ao canal que ninguém lembrava e conduziu os outros para fora antes do fim.`
+    : resolution === 'negotiate_exit' ? `${who} juntou a marca na trava e o registro dos toques e pôs a verdade diante do comando.`
+      : resolution === 'repel_creature' ? (killed ? `${who} ficou onde todos fugiam e enfrentou o que caçava pelo som.` : `${who} tornou a vigília hostil ao caçador até ele desistir.`)
+        : `${who} atravessou a noite.`;
+  const summary = `${how} No curso esperado, a vigília caía selada no trigésimo minuto e ninguém saía.`;
+  const REMARK: Record<Verdict, string> = {
+    comum: 'A história mal notou a sua passagem.',
+    notavel: 'O curso da noite se curvou.',
+    excelente: 'Poucos teriam mudado tanto aquela noite.',
+    glorioso: 'Uma noite que terminaria em silêncio terminou com vozes.',
+  };
+  return { verdict, deviation, max: APPRAISAL_MAX, summary, feats, remark: REMARK[verdict] };
+}
+
 export function computeEvaluation(state: GameState, resolution: string | null): Evaluation {
   const survivors = NPC_IDS.filter((id) => state.entities[id] && state.entities[id]!.action !== 'dead');
   const dead = NPC_IDS.filter((id) => !survivors.includes(id));
@@ -117,7 +178,8 @@ export function computeEvaluation(state: GameState, resolution: string | null): 
   if (state.character?.aptitude === 'folego') attributes.push('Incansável');
   if (state.character?.aptitude === 'atencao') attributes.push('Observador');
   if (dimensions.descoberta >= 0.75) attributes.push('Leitor de Rastros');
-  if (s.dodges >= 10) attributes.push('Esquivo');
+  // F4.5: atributo por investidas realmente evitadas, não por repetição de esquivas
+  if ((s.evaded ?? 0) >= 3) attributes.push('Esquivo');
   return {
     resolution,
     score,
@@ -132,6 +194,7 @@ export function computeEvaluation(state: GameState, resolution: string | null): 
     memories: state.memories.map((m) => m.memoryId),
     attributes,
     insights: insightsFor(state, resolution, survivors, dead),
+    appraisal: appraise(state, resolution, survivors),
   };
 }
 

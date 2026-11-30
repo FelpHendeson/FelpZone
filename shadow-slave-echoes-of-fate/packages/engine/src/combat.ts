@@ -244,7 +244,11 @@ export function computeDamage(attacker: Entity, target: Entity, kind: AttackKind
 }
 
 function applyHit(state: GameState, attacker: Entity, target: Entity, kind: AttackKind): void {
-  if (target.invuln > 0) { emit(state, 'hitEvaded', target.id, { by: attacker.id }); return; }
+  if (target.invuln > 0) {
+    if (target.kind === 'player') state.stats.evaded = (state.stats.evaded ?? 0) + 1;
+    emit(state, 'hitEvaded', target.id, { by: attacker.id });
+    return;
+  }
   let damage = computeDamage(attacker, target, kind);
   if (target.action === 'block') {
     const toAttacker = normalize(attacker.pos.x - target.pos.x, attacker.pos.y - target.pos.y);

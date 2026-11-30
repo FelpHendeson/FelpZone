@@ -147,6 +147,18 @@ export async function createCharacter(page: Page, name: string, opts: { cronica?
   await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
 }
 
+/** F4.5: entrada do Pesadelo é uma sequência; o jogador pode pular e assume o controle explicitamente. */
+export async function passEntry(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Pular apresentação' }).click();
+  await page.getByRole('button', { name: 'Assumir o controle' }).click();
+}
+
+/** Resultado do Feitiço: pula as etapas e acorda na clínica. */
+export async function passAppraisal(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Pular para o resultado' }).click();
+  await page.getByRole('button', { name: 'Acordar na clínica' }).click();
+}
+
 /** Sintomas → leito → confirmação → Pesadelo, tudo pela UI. */
 export async function enterNightmare(page: Page): Promise<void> {
   // pula a introdução de sintomas se presente
@@ -154,6 +166,6 @@ export async function enterNightmare(page: Page): Promise<void> {
   if (await intro.isVisible().catch(() => false)) await closeModal(page);
   if (!(await interact(page, 'symptom_bed'))) throw new Error('não alcançou o leito');
   await page.locator('.overlay .modal-options button', { hasText: /Deitar/ }).click();
-  await page.locator('.overlay .modal-options button', { hasText: /Acordar na vigília/ }).click();
+  await passEntry(page);
   await page.waitForTimeout(300);
 }

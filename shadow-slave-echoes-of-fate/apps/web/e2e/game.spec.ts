@@ -96,9 +96,10 @@ test('Pesadelo: entrar, ficha do Feitiço e HUD do Pesadelo', async ({ page }, i
     const rt = (window as unknown as { __eof: { runtime: { command: (c: unknown) => unknown } } }).__eof.runtime;
     rt.command({ type: 'beginNightmare' });
   });
-  await expect(page.getByRole('heading', { name: 'A Vigília Partida' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'A Vigília Partida' })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/${info.project.name}-04-inicio-pesadelo.png` });
-  await page.getByRole('button', { name: 'Acordar na vigília' }).click();
+  await page.getByRole('button', { name: 'Pular apresentação' }).click();
+  await page.getByRole('button', { name: 'Assumir o controle' }).click();
   await page.waitForTimeout(500);
   expect((await probe(page)).mapId).toBe('alojamento');
   await noHorizontalOverflow(page);

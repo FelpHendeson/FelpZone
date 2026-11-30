@@ -209,6 +209,21 @@ export interface Evaluation {
   attributes: string[];
   /** leitura do Feitiço: interpretações ligadas a fatos da partida */
   insights?: string[];
+  /** F4.5: avaliação pelo desvio do curso histórico esperado (ver docs/04-narrativa.md). Ausente em saves anteriores. */
+  appraisal?: Appraisal;
+}
+
+export type Verdict = 'comum' | 'notavel' | 'excelente' | 'glorioso';
+export interface Appraisal {
+  verdict: Verdict;
+  /** soma dos pesos dos desvios produzidos */
+  deviation: number;
+  max: number;
+  /** relato breve do Feitiço, em terceira pessoa, construído só com fatos da partida */
+  summary: string;
+  /** desvios efetivos em relação ao curso esperado */
+  feats: { id: string; text: string; weight: number }[];
+  remark: string;
 }
 
 export interface Modal {
@@ -218,6 +233,8 @@ export interface Modal {
   title: string;
   lines: string[];
   options: { id: string; label: string }[];
+  /** F4.5: apresentação especial (a simulação continua pausada enquanto o modal existir) */
+  sequence?: 'entrada';
 }
 
 export interface Stats {
@@ -230,6 +247,8 @@ export interface Stats {
   sneakTicksNearThreat: number;
   /** ticks com ameaça percebida (exposição ao risco) — F4.1 */
   threatTicks?: number;
+  /** F4.5: golpes inimigos evitados por esquiva (i-frames) */
+  evaded?: number;
   /** interações concluídas sob ameaça percebida — F4.1 */
   actsUnderThreat?: number;
   cluesInspected: number;

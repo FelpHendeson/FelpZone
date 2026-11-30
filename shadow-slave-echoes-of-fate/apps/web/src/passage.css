@@ -1,0 +1,57 @@
+/* F4.5 — passagens do Primeiro Pesadelo (entrada e espaço intermediário do Feitiço). Arte original. */
+.passage { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; padding: max(16px, var(--sat)) max(16px, var(--sar)) max(16px, var(--sab)) max(16px, var(--sal)); }
+.passage-card {
+  position: relative; z-index: 2; width: min(560px, 100%); max-height: 100%; overflow: auto;
+  background: rgba(10, 12, 18, 0.82); border: 1px solid #3b3a44; border-radius: 10px; padding: 18px 20px;
+  font-size: 0.95rem; line-height: 1.5; box-shadow: 0 10px 40px #000a;
+}
+.passage .kicker { color: var(--ouro); letter-spacing: 0.08em; }
+.passage-body { min-height: 7.5em; }
+.passage-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+.passage-actions button { min-height: 48px; }
+.spell-line { font-family: Georgia, 'Times New Roman', serif; color: #dfe6f5; letter-spacing: 0.02em; margin: 0.35em 0; animation: spell-in 0.9s ease both; }
+.passage .fine { color: #b3b0a7; }
+@keyframes spell-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* entrada: o lugar se reconstrói de trás para frente */
+.passage-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #05060a; }
+.entry.step-inicio .passage-veil { background: #05060a; }
+.entry.step-tempo .passage-veil {
+  background:
+    radial-gradient(circle at 20% 80%, #d8cfbd33 1px, transparent 2px) 0 0 / 46px 46px,
+    radial-gradient(circle at 70% 30%, #d8cfbd26 1px, transparent 2px) 0 0 / 63px 63px,
+    rgba(12, 10, 8, 0.55);
+  backdrop-filter: grayscale(1) sepia(0.7) brightness(0.45) blur(1.5px);
+  animation: rewind 5.2s ease-in forwards;
+}
+@keyframes rewind {
+  0% { background-position: 0 0, 0 0; backdrop-filter: grayscale(1) sepia(0.8) brightness(0.3) blur(3px); }
+  100% { background-position: 0 -260px, 0 -180px; backdrop-filter: grayscale(0.2) sepia(0.1) brightness(0.8) blur(0); }
+}
+.entry.step-lugar .passage-veil, .entry.step-papel .passage-veil { background: rgba(5, 6, 10, 0.35); }
+.entry.step-controle .passage-veil { background: transparent; }
+.rewind-years { display: flex; gap: 0.8em; flex-wrap: wrap; font-family: Georgia, serif; color: #e9d9a8; margin: 0.4em 0; }
+.rewind-years span { opacity: 0; animation: year 5.2s linear forwards; }
+.rewind-years span:nth-child(2) { animation-delay: 1.2s; }
+.rewind-years span:nth-child(3) { animation-delay: 2.4s; }
+.rewind-years span:nth-child(4) { animation-delay: 3.6s; color: #fff3cf; }
+@keyframes year { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 1; } }
+.role-clues { margin: 0.4em 0 0; padding-left: 1.1em; color: #d8cfbd; }
+.role-clues li { margin: 0.25em 0; }
+
+/* saída: vazio estrelado tecido por fios */
+.spell-void { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.appraisal .passage-card { background: rgba(6, 8, 14, 0.7); border-color: #4a5068; }
+.feats { list-style: none; padding: 0; margin: 0; }
+.verdict { font-weight: normal; letter-spacing: 0.06em; }
+.verdict.v-glorioso { color: #f3e2a6; text-shadow: 0 0 12px #f3e2a666; }
+.verdict.v-excelente { color: #c9d8f5; }
+.verdict.v-notavel { color: #c9c2ad; }
+.remark { font-style: italic; color: #b9c3d6; }
+.appraisal .grant { margin-top: 6px; }
+
+/* movimento reduzido: quadros estáticos, avanço manual */
+.passage.still * { animation: none !important; }
+.passage.still.entry.step-tempo .passage-veil { backdrop-filter: grayscale(0.6) sepia(0.4) brightness(0.55); }
+.reduced-motion .passage * { animation: none !important; }
+@media (max-height: 460px) { .passage-card { padding: 10px 14px; font-size: 0.85rem; } .passage-body { min-height: 0; } }

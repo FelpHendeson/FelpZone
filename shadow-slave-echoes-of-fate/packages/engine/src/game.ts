@@ -156,14 +156,16 @@ function beginNightmare(state: GameState): void {
   spawnCreature(state);
   state.flags['scenarioTicks'] = 0;
   state.needs = { thirst: 25, fatigue: 20 };
+  // F4.5: entrada apresentada como sequência (tempo em reverso → papel → controle). O modal mantém o mundo
+  // pausado: sem dano, sem relógio. Recarregar no meio reapresenta a sequência do início, sem efeito colateral.
   state.modal = {
-    kind: 'notice', title: 'A Vigília Partida',
+    kind: 'notice', title: 'A Vigília Partida', sequence: 'entrada',
     lines: [
-      'Prova iniciada. Identidade de prova: ajudante de manutenção de um refúgio isolado.',
-      'A cisterna esvazia. Alguém selou o portão. Algo caça pelo som.',
-      'Rompa o cerco e decida o destino do refúgio antes do colapso.',
+      'Você é ajudante de manutenção da Vigília. Ninguém aqui sabe o seu nome; sabem que você conserta as bombas da cisterna.',
+      'A água está acabando. O portão foi selado por dentro. Algo na cisterna caça pelo som.',
+      'Rompa o cerco antes que a vigília caia.',
     ],
-    options: [{ id: 'close', label: 'Acordar na vigília' }],
+    options: [{ id: 'close', label: 'Assumir o controle' }],
   };
   emit(state, 'phase', 'player', { phase: 'nightmare' }, true);
   emit(state, 'checkpoint', 'player', { map: 'alojamento' });

@@ -12,10 +12,10 @@
     { "id": "estilhaco", "name": "Estilhaço de alma", "kind": "shard", "usable": false }
   ],
   "clues": [
-    { "id": "clue_livro", "title": "Livro de distribuição", "text": "As cotas de água anotadas não batem com o nível da cisterna. Alguém registrou perdas que não vieram do consumo: a água está escoando por algum lugar abaixo." },
-    { "id": "clue_pegadas", "title": "Pegadas junto ao canal", "text": "Pegadas descalças e recentes entram e saem pela grade do canal antigo. A passagem é estreita, mas alguém a usa." },
-    { "id": "clue_marca", "title": "Marca na trava", "text": "A trava do portão foi forçada com uma ferramenta de ponta chata e dentes gastos — o mesmo desgaste das ferramentas dos aprendizes." },
-    { "id": "clue_toques", "title": "Registro de toques", "text": "Na noite em que o portão foi selado, três toques foram anotados com a rubrica do capitão: 'ninguém sai até a muralha cair'." }
+    { "id": "clue_livro", "title": "Livro de distribuição", "text": "As cotas batem copo a copo com o que foi bebido. O nível da cisterna, não: caiu o dobro. A água está indo embora por baixo." },
+    { "id": "clue_pegadas", "title": "Pegadas junto à grade", "text": "Pés descalços, pequenos, recentes. Entram e saem pela grade do canal velho. Alguém passa por ali — e volta." },
+    { "id": "clue_marca", "title": "Marca na trava", "text": "O ferro da trava foi forçado com uma ponta chata de dentes gastos. As ferramentas dos aprendizes têm exatamente esse desgaste." },
+    { "id": "clue_toques", "title": "Registro de toques", "text": "Na noite em que o portão foi selado: três toques de sino e, ao lado, a rubrica do capitão. Embaixo, em letra apertada: 'ninguém sai até a muralha cair'." }
   ],
   "objects": [
     { "id": "poster_1", "map": "clinica", "kind": "poster", "x": 5, "y": 5, "label": "Cartaz de triagem", "text": "TRIAGEM — Infectados devem permanecer em observação. Desmaios e visões são esperados. Não resista ao sono." },

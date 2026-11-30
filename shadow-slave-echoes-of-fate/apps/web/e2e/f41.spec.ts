@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createCharacter, enterNightmare, interact, readState, talk, closeModal } from './ui-bot';
+import { createCharacter, enterNightmare, interact, passAppraisal, readState, talk, closeModal } from './ui-bot';
 
 const OUT = './test-results/f41-regression';
 
@@ -89,18 +89,19 @@ test('resolução 1 pela UI: evacuação (teclado), avaliação e ficha', async 
   expect(await interact(page, 'sino')).toBe(true);
   expect(await interact(page, 'pegadas')).toBe(true); await closeModal(page);
   await page.screenshot({ path: `${OUT}/depois-desktop-1280-cisterna.png` });
-  await talk(page, 'sela', /pegadas no canal/);
+  await talk(page, 'sela', /pegadas junto à grade/);
   expect(await interact(page, 'grade')).toBe(true);
-  await talk(page, 'iara', /canal antigo/);
+  await talk(page, 'iara', /canal velho/);
   expect((await readState(page)).flags['evacuating']).toBe(true);
   expect(await interact(page, 'grade')).toBe(true);
-  await expect(page.getByText('Evacuação pelo canal antigo da cisterna')).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByText('O Feitiço registra:')).toBeVisible();
-  await expect(page.getByText(/Rank do Aspecto/)).toBeVisible();
+  await expect(page.getByText('Evacuação pelo canal antigo')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/A prova terminou/)).toBeVisible();
+  await page.getByRole('button', { name: 'Pular para o resultado' }).click();
+  await expect(page.getByText(/Rank do Aspecto/).first()).toBeVisible();
   await page.screenshot({ path: `${OUT}/depois-desktop-1280-avaliacao.png` });
   const ev = (await readState(page)).evaluation!;
   expect(ev.resolution).toBe('evacuate_cistern');
-  await page.getByRole('button', { name: 'Despertar no Reino Desperto' }).click();
+  await page.getByRole('button', { name: 'Acordar na clínica' }).click();
   expect((await readState(page)).phase).toBe('awakened');
   await page.getByRole('button', { name: 'Ficha do Feitiço e inventário' }).click();
   await expect(page.getByText('Rank do Aspecto')).toBeVisible();
@@ -123,9 +124,9 @@ test('resolução 2 pela UI: negociação na paisagem com toque ligado; habilida
   expect(await interact(page, 'sino')).toBe(true);
   expect(await interact(page, 'portao_selado')).toBe(true);
   expect(await interact(page, 'portao_selado')).toBe(true);
-  await expect(page.getByText(/o comando cedeu e o portão foi aberto/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('O portão aberto pela verdade')).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: `${OUT}/depois-mobile-paisagem-844-avaliacao.png` });
-  await page.getByRole('button', { name: 'Despertar no Reino Desperto' }).click();
+  await passAppraisal(page);
   await page.waitForTimeout(400);
   // Adormecido: botão de habilidade aparece; alvos e sobreposição continuam válidos
   await expect(page.getByRole('button', { name: 'Habilidade' })).toBeVisible();

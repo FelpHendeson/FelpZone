@@ -10,6 +10,6 @@ export { makeEnvelope, validateEnvelope, migrate, MAX_IMPORT_BYTES, SAVE_FORMAT,
 export { P as COMBAT, CREATURE, computeDamage } from './combat';
 export { LIGHT_RADIUS } from './ai';
 export { grid, tileAt, isSolidTile, circleBlocked, moveCircle, lineOfSight, findPathLocal, mapRoute, spawnPoint, exitCenter } from './world';
-export { affinityScores, computeEvaluation, ASPECT_RANK_DIST } from './evaluation';
+export { affinityScores, computeEvaluation, appraise, verdictFor, ASPECT_RANK_DIST, APPRAISAL_MAX, APPRAISAL_WEIGHTS, VERDICT_LABEL } from './evaluation';
 export { FINAL_COLLAPSE_MINUTE } from './scenario';
 export { createTestField, controlTestField, TEST_MAP, type TestAspect } from './testField';
