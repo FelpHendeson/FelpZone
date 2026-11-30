@@ -59,3 +59,6 @@ F4.4: os três Aspectos podem ser escolhidos no **Campo de testes**, pelo menu, 
 Definir inputSlot, windupMs, activeMs, recoveryMs, cooldownMs, custo, alcance, alvo e efeito. Validar Defeito na intenção e na aplicação, inclusive AoE/Eco. Custo cobrado no início da ação válida; interrupção posterior não reembolsa automaticamente. Passivas reagem a eventos; transformação muda rig e colisão conforme regra.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
+
+## F5 — segunda habilidade do Desperto
+Após atravessar o Gateway, Rank da alma 2 libera a segunda habilidade: Ouvir a Linha (Sentinela de Sal, custo 8), Rastro Antigo (Batedor de Rastros, custo 8) ou Roubar a Voz (Ladrão de Ruído, custo 10). Validação antes do efeito: Rank, Aspecto, ator livre, recarga, essência e alvo; recusa não cobra custo. Roubar a Voz tem antecipação do Defeito no segundo uso e esquece uma voz querida no terceiro; não apaga fatos do diário. Valores e efeitos são adaptações [A]. Os IDs antigos dos Aspectos continuam válidos nos saves. Ver [plano 31](31-plano-f5.md) e [relatório 32](32-relatorio-f5.md).

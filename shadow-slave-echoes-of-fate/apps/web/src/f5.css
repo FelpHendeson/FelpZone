@@ -4,6 +4,7 @@
  * existe (--hub-h), e as faixas reservadas do HUD (coluna central, pílula de interação) acompanham pela mesma variável.
  */
 .bar-fill.es.live { opacity: 1; background: linear-gradient(90deg, #5b6fa3, #b9c8ec); }
+.app:has(.combat-touch .skill2-btn) .hud-status .bar:has(.bar-fill.es.live) { display: grid; }
 .ability-chip.second { border-color: #b9c8ec; }
 .ability-chip.second kbd { border-color: #b9c8ec; color: #e1e8fa; }
 .ability-chip.second b { color: #e1e8fa; }

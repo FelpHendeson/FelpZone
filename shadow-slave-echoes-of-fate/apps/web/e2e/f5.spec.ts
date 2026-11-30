@@ -1,11 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
-import { makeEnvelope } from '../../../packages/engine/src/index';
-import { load, serialize } from '../../../packages/engine/src/game';
-import { adormecido, at as eat, choose, close as eclose, converse, prepareAndSleep } from '../../../packages/engine/test/f5-helpers';
-import { interactWith, walkTo as ewalk } from '../../../packages/engine/test/bot';
-import { closeModal, interact, readState, tile, walkTo } from './ui-bot';
-import { dreamStartSave, legacyMvpEndSave, type Aspect } from './f5-fixtures';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { closeModal, interact, readState, tile, walkTo, walkTouchTo } from './ui-bot';
+import { despertoSave, dreamStartSave, legacyMvpEndSave } from './f5-fixtures';
 
 /**
  * F5 — do Adormecido ao Desperto pela interface (docs/31-plano-f5.md).
@@ -26,6 +22,8 @@ async function importSave(page: Page, json: string, opts: { touch?: boolean; hin
   await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
 }
 
+const interactTouch = (page: Page, id: string) => interact(page, id, 60_000, true);
+
 async function option(page: Page, label: RegExp) {
   await page.locator('.overlay .modal-options button', { hasText: label }).click();
   await page.waitForTimeout(120);
@@ -35,22 +33,6 @@ async function talkTo(page: Page, id: string, ...labels: RegExp[]) {
   if (!(await interact(page, id))) throw new Error(`não alcançou ${id}`);
   for (const l of labels) await option(page, l);
   await closeModal(page);
-}
-
-/** Desperto gerado pelo engine com entradas de bot (rota da ponte + protocolo), para testes de HUD e habilidades. */
-function despertoSave(aspect: Aspect): string {
-  const s = adormecido(aspect, 61);
-  prepareAndSleep(s, ['dos_protocolo', 'dos_rotas']);
-  for (const id of ['haste_baixio', 'bolsa_batedor']) interactWith(s, id);
-  ewalk(s, eat('torres', 14, 17), 3000, 20); interactWith(s, 'prancha_torres');
-  ewalk(s, eat('ponte', 2, 12), 4000, 20); interactWith(s, 'marco_3'); eclose(s);
-  ewalk(s, eat('ponte', 1, 12), 600, 14); for (let i = 0; i < 300; i++) ewalk(s, eat('ponte', 1, 12), 1, 14);
-  ewalk(s, eat('ponte', 2, 7), 600, 14); ewalk(s, eat('ponte', 12, 7), 900, 10); interactWith(s, 'vao_ponte'); eclose(s);
-  ewalk(s, eat('farol', 13, 12), 4000, 20);
-  converse(s, 'portao_farol', 'brann_protocol');
-  interactWith(s, 'gateway_farol'); choose(s, 'cross_gateway'); eclose(s);
-  if (s.phase !== 'desperto') throw new Error('fixture Desperto falhou');
-  return JSON.stringify(makeEnvelope(load(serialize(s)), 'e2e', `F5 Desperto ${aspect}`));
 }
 
 test('jornada contínua: save da v0.4.5 (fim do MVP) → solstício → Bacia → Gateway → Desperto → conclusão', async ({ page }, info) => {
@@ -99,7 +81,8 @@ test('jornada contínua: save da v0.4.5 (fim do MVP) → solstício → Bacia �
   expect(await interact(page, 'marco_1')).toBe(true);
   await page.waitForTimeout(400);
   await shot(page, 'baixio-marco', P);
-  await expect(page.locator('.hud-warning')).toContainText('marco ressoa');
+  expect((await readState(page)).chronicle.some((e) => e.type === 'markerRung')).toBe(true);
+  await expect(page.locator('.hud-warning')).toContainText(/marco ressoa|badalo grave/);
   expect(await walkTo(page, tile('torres', 14, 17), { within: 20, maxMs: 90_000 })).toBe(true);
   expect(await interact(page, 'prancha_torres')).toBe(true);
   await talkTo(page, 'ilse', /O que você viu/);
@@ -126,6 +109,14 @@ test('jornada contínua: save da v0.4.5 (fim do MVP) → solstício → Bacia �
   expect((await readState(page)).flags['farol_how']).toBe('protocolo');
   expect(await walkTo(page, tile('farol', 14, 6), { within: 20 })).toBe(true);
   await shot(page, 'farol-gateway', P);
+  // Portabilidade no Reino dos Sonhos: exportar e reimportar pela interface preserva mochila guardada e fase.
+  await page.getByRole('button', { name: 'Pausar', exact: true }).click();
+  const [dreamDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar save' }).click()]);
+  const dreamJson = readFileSync((await dreamDownload.path())!, 'utf8');
+  expect(JSON.parse(dreamJson).state.phase).toBe('dream');
+  await importSave(page, dreamJson);
+  await expect.poll(async () => (await readState(page)).entities['player']!.mapId).toBe('farol');
+  expect((await readState(page)).stored?.some((i) => i.itemId === 'estilhaco')).toBe(true);
   expect(await interact(page, 'gateway_farol')).toBe(true);
   await option(page, /Atravessar o Gateway/);
   await page.waitForTimeout(2800);
@@ -150,22 +141,59 @@ test('jornada contínua: save da v0.4.5 (fim do MVP) → solstício → Bacia �
   expect((await readState(page)).essence!.value).toBeLessThan(60);
   await expect.poll(async () => (await readState(page)).chronicle.some((e) => e.type === 'lineSensed'), { timeout: 30_000 }).toBe(true);
   await shot(page, 'desperto-ouvir-a-linha', P);
-  await talkTo(page, 'oren', /Estou pronto/).catch(() => undefined);
+  await talkTo(page, 'oren', /Estou pronto/);
   await expect(page.getByText('Fim do primeiro capítulo')).toBeVisible();
   await shot(page, 'conclusao', P);
+  await expect.poll(() => page.evaluate(() => new Promise<boolean>((resolve, reject) => {
+    const req = indexedDB.open('echoes-of-fate');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result; const get = db.transaction('saves', 'readonly').objectStore('saves').get('perfil-1:auto');
+      get.onsuccess = () => { resolve(get.result?.envelope?.state?.flags?.chapterComplete === true); db.close(); };
+      get.onerror = () => reject(get.error);
+    };
+  }))).toBe(true);
+  // Reabrir ainda na tela de conclusão comprova que não depende do botão Salvar e sair.
+  await page.reload();
+  await page.getByRole('button', { name: /^Continuar/ }).click();
+  await expect(page.getByText('Fim do primeiro capítulo')).toBeVisible();
   await page.getByRole('button', { name: 'Continuar na clínica' }).click();
   expect((await readState(page)).flags['chapterComplete']).toBe(true);
 
   // persistido: recarregar e continuar pelo menu
   await page.waitForTimeout(500);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: /Menu principal|Voltar ao menu|Sair/ }).first().click();
+  await page.getByRole('button', { name: 'Salvar e sair para o menu', exact: true }).click();
   await page.getByRole('button', { name: /Continuar/ }).click();
   await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
   const r = await readState(page);
   expect(r.phase).toBe('desperto');
   expect(r.flags['chapterComplete']).toBe(true);
   expect(r.chronicle.filter((e) => e.type === 'rankChanged' && e.data?.['to'] === 2)).toHaveLength(1);
+});
+
+test('Rastro Antigo pela interface e export/import do Desperto preservam essência e Rank', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'teclado e portabilidade');
+  await importSave(page, despertoSave('asp_cartografo'));
+  const startedAt = (await readState(page)).tick;
+  // A idade do rastro usa ticks, não relógio: frames lentos não podem encurtar a espera.
+  await expect.poll(async () => (await readState(page)).tick - startedAt, { timeout: 60_000 }).toBeGreaterThanOrEqual(30 * 60);
+  await page.keyboard.press('KeyR');
+  await expect.poll(async () => (await readState(page)).chronicle.some((e) => e.type === 'abilityUsed' && e.data?.['effect'] === 'old_tracks')).toBe(true);
+  expect((await readState(page)).essence!.value).toBeLessThan(60);
+  await shot(page, 'desperto-rastro-antigo', info.project.name);
+  await page.getByRole('button', { name: 'Pausar', exact: true }).click();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar save' }).click()]);
+  const exported = readFileSync((await dl.path())!, 'utf8');
+  const before = JSON.parse(exported).state;
+  expect(before.phase).toBe('desperto');
+  await importSave(page, exported);
+  await page.getByRole('button', { name: 'Pausar', exact: true }).click();
+  const after = await readState(page);
+  expect(after.flags['soulRank']).toBe(2);
+  expect(after.essence!.value).toBeGreaterThanOrEqual(before.essence.value);
+  expect(after.essence!.value).toBeLessThanOrEqual(before.essence.value + 1);
+  expect(after.chronicle.filter((e) => e.type === 'rankChanged' && e.data?.['to'] === 2)).toHaveLength(1);
 });
 
 test('aqueduto + contrassenha (Ladrão de Ruído, pelo toque): sem prancha, em silêncio', async ({ page }, info) => {
@@ -177,19 +205,19 @@ test('aqueduto + contrassenha (Ladrão de Ruído, pelo toque): sem prancha, em s
   await expect(page.getByRole('button', { name: 'Habilidade' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Desperto' })).toHaveCount(0); // segunda habilidade só depois do Gateway
   await shot(page, 'baixio-neblina', P);
-  expect(await walkTo(page, tile('torres', 14, 17), { within: 20, maxMs: 90_000 })).toBe(true);
-  expect(await interact(page, 'placa_veyr')).toBe(true);
+  expect(await walkTouchTo(page, tile('torres', 14, 17), { within: 20, maxMs: 90_000 })).toBe(true);
+  expect(await interactTouch(page, 'placa_veyr')).toBe(true);
   await closeModal(page);
-  expect(await walkTo(page, tile('aqueduto', 5, 5), { within: 16, maxMs: 90_000 })).toBe(true);
+  expect(await walkTouchTo(page, tile('aqueduto', 5, 5), { within: 16, maxMs: 90_000 })).toBe(true);
   await page.getByRole('button', { name: 'Habilidade' }).click();
   await expect.poll(async () => (await readState(page)).abilities?.silentUntil ?? 0).toBeGreaterThan(0);
   await shot(page, 'aqueduto-silencio', P);
-  expect(await walkTo(page, tile('farol', 13, 12), { within: 20, maxMs: 120_000 })).toBe(true);
-  expect(await interact(page, 'portao_farol')).toBe(true);
+  expect(await walkTouchTo(page, tile('farol', 13, 12), { within: 20, maxMs: 120_000 })).toBe(true);
+  expect(await interactTouch(page, 'portao_farol')).toBe(true);
   await option(page, /Dois toques e o silêncio/);
   await closeModal(page);
-  expect(await walkTo(page, tile('farol', 14, 6), { within: 20 })).toBe(true);
-  expect(await interact(page, 'gateway_farol')).toBe(true);
+  expect(await walkTouchTo(page, tile('farol', 14, 6), { within: 20 })).toBe(true);
+  expect(await interactTouch(page, 'gateway_farol')).toBe(true);
   await option(page, /Atravessar o Gateway/);
   await page.getByRole('button', { name: 'Pular apresentação' }).click();
   await page.getByRole('button', { name: 'Abrir os olhos na clínica' }).click();
@@ -206,22 +234,27 @@ test('Desperto em retrato: botão da segunda habilidade, Roubar a Voz e Defeito 
   await importSave(page, despertoSave('asp_vazio'), { touch: true });
   await expect.poll(async () => (await readState(page)).phase).toBe('desperto');
   await expect(page.getByRole('button', { name: 'Desperto' })).toBeVisible();
+  const cdp = await page.context().newCDPSession(page);
   for (let k = 0; k < 2; k++) {
+    if (k > 0) await page.waitForTimeout(12_500);
     const s = await readState(page);
     const o = s.entities['oren']!;
     expect(await walkTo(page, { mapId: o.mapId, x: o.pos.x, y: o.pos.y }, { within: 50 })).toBe(true);
-    await page.waitForTimeout(12_500 * (k > 0 ? 1 : 0));
     const btn = page.getByRole('button', { name: 'Desperto' });
     const box = (await btn.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down(); await page.waitForTimeout(80); await page.mouse.up();
+    const now = await readState(page); const p = now.entities['player']!; const target = now.entities['oren']!;
+    const dx = target.pos.x - p.pos.x; const dy = target.pos.y - p.pos.y; const len = Math.hypot(dx, dy) || 1;
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 17, radiusX: 7, radiusY: 7, force: 1 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + dx / len * 32, y: point.y + dy / len * 32 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForTimeout(600);
   }
   const s = await readState(page);
   const uses = s.chronicle.filter((e) => e.type === 'abilityUsed' && e.data?.['rank'] === 2).length;
-  expect(uses).toBeGreaterThanOrEqual(1);
+  expect(uses).toBe(2);
   await shot(page, 'desperto-retrato', P);
-  if (uses >= 2) expect(s.chronicle.some((e) => e.type === 'flawWarning')).toBe(true);
+  expect(s.chronicle.some((e) => e.type === 'flawWarning')).toBe(true);
 });
 
 test('derrota no Reino dos Sonhos: Padrão encerra de vez; Crônica volta ao checkpoint da Bacia', async ({ page }, info) => {
@@ -230,8 +263,13 @@ test('derrota no Reino dos Sonhos: Padrão encerra de vez; Crônica volta ao che
   for (const mode of ['padrao', 'cronica'] as const) {
     await importSave(page, dreamStartSave('asp_guardiao', ['dos_rotas', 'dos_bestiario'], mode, `F5-death-${mode}`));
     await expect.poll(async () => (await readState(page)).phase).toBe('dream');
-    // Crônica: o checkpoint da chegada já foi gravado pelo runtime
-    if (mode === 'cronica') { expect(await walkTo(page, tile('baixio', 14, 1), { within: 20, maxMs: 90_000 })).toBe(true); await page.waitForTimeout(800); }
+    if (mode === 'padrao') {
+      await page.getByRole('button', { name: 'Pausar', exact: true }).click();
+      await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+      await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+    }
+    // A fixture importada não gera evento novo de chegada: a transição pela UI cria o checkpoint real.
+    if (mode === 'cronica') { expect(await walkTo(page, tile('torres', 14, 17), { within: 20, maxMs: 90_000 })).toBe(true); await page.waitForTimeout(800); }
     // vai até o Sineiro do baixio e fica parado (sem esquivar)
     for (let i = 0; i < 60; i++) {
       const s = await readState(page);
@@ -248,6 +286,9 @@ test('derrota no Reino dos Sonhos: Padrão encerra de vez; Crônica volta ao che
     if (mode === 'padrao') {
       await expect(page.getByRole('button', { name: /checkpoint/ })).toHaveCount(0);
       await page.getByRole('button', { name: 'Menu principal' }).click();
+      await expect(page.getByRole('button', { name: /^Continuar/ })).toHaveCount(0);
+      await page.reload();
+      await expect(page.getByRole('button', { name: 'Nova trajetória' })).toBeVisible();
       await expect(page.getByRole('button', { name: /^Continuar/ })).toHaveCount(0);
     } else {
       await page.getByRole('button', { name: /Voltar ao último checkpoint/ }).click();

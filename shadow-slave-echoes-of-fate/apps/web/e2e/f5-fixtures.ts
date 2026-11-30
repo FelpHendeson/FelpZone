@@ -4,6 +4,8 @@
  */
 import { createGame, dispatch, emptyInput, makeEnvelope, step, type GameState } from '../../../packages/engine/src/index';
 import { finishNightmare } from '../../../packages/engine/src/evaluation';
+import { adormecido as preparedSleeper, at as eat, choose, close as eclose, converse, prepareAndSleep } from '../../../packages/engine/test/f5-helpers';
+import { interactWith, walkTo as ewalk } from '../../../packages/engine/test/bot';
 import { emit } from '../../../packages/engine/src/events';
 import { load, serialize } from '../../../packages/engine/src/game';
 
@@ -54,4 +56,20 @@ export function dreamStartSave(aspect: Aspect, studies: [string, string], mode: 
   if (!ok.ok || s.phase !== 'dream') throw new Error(`fixture: ${ok.reason}`);
   dispatch(s, { id: 'f5-close', type: 'closeModal' });
   return env(s, `F5 Bacia ${aspect}`);
+}
+
+/** Desperto gerado pelo engine com entradas de bot (rota da ponte + protocolo), para testes de HUD e habilidades. */
+export function despertoSave(aspect: Aspect): string {
+  const s = preparedSleeper(aspect, 61);
+  prepareAndSleep(s, ['dos_protocolo', 'dos_rotas']);
+  for (const id of ['haste_baixio', 'bolsa_batedor']) interactWith(s, id);
+  ewalk(s, eat('torres', 14, 17), 3000, 20); interactWith(s, 'prancha_torres');
+  ewalk(s, eat('ponte', 2, 12), 4000, 20); interactWith(s, 'marco_3'); eclose(s);
+  ewalk(s, eat('ponte', 1, 12), 600, 14); for (let i = 0; i < 300; i++) ewalk(s, eat('ponte', 1, 12), 1, 14);
+  ewalk(s, eat('ponte', 2, 7), 600, 14); ewalk(s, eat('ponte', 12, 7), 900, 10); interactWith(s, 'vao_ponte'); eclose(s);
+  ewalk(s, eat('farol', 13, 12), 4000, 20);
+  converse(s, 'portao_farol', 'brann_protocol');
+  interactWith(s, 'gateway_farol'); choose(s, 'cross_gateway'); eclose(s);
+  if (s.phase !== 'desperto') throw new Error('fixture Desperto falhou');
+  return JSON.stringify(makeEnvelope(load(serialize(s)), 'e2e', `F5 Desperto ${aspect}`));
 }

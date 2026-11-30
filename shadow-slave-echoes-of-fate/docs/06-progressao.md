@@ -18,3 +18,6 @@ Aceite: Adormecido não pode ativar fluxo consciente padrão; nenhuma segunda pr
 Humano: armas comuns; Adormecido: primeira habilidade; Desperto: controle de essência; Ascendente: técnicas e trânsito físico; Transcendente: transformação altera rig, velocidade, alcance e colisão; Supremo e além: autoridade e efeitos ambientais limitados [E]. Transformação sem espaço livre falha antes do custo, salvo alternativa explicitamente prevista.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
+
+## F5 implementada — v0.5.0
+Preparação na clínica → solstício → Bacia dos Sinos (primeira jornada ao Reino dos Sonhos, distinta do Pesadelo histórico) → Gateway → Desperto. A promoção a Rank da alma 2 é transação única em crossGateway, protegida por fase e flag. A sequência de apresentação não concede recompensas. O capítulo conclui após treino da segunda habilidade e conversa com Oren; a fase continua desperto, com conclusão salva. F6 não iniciada. Ver [31](31-plano-f5.md) e [32](32-relatorio-f5.md).

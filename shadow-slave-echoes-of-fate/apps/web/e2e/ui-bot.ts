@@ -9,13 +9,16 @@ import type { GameState } from '../../../packages/engine/src/types';
 const TILE = 32;
 
 type Vec = { x: number; y: number };
+type Goal = Vec & { mapId: string; entityId?: string };
 type Handle = { __eof: { runtime: { state: GameState; view: { interactPrompt: { objectId: string } | null } }; debug: { findPathLocal: (s: GameState, m: string, a: Vec, b: Vec, r: number) => Vec[] | null; mapRoute: (s: GameState, a: string, b: string) => { mapId: string; exitId: string }[] | null; exitCenter: (m: string, e: string) => Vec } } };
 
 /** Próximo ponto do caminho calculado na página (handle de diagnóstico). */
-async function nextWaypoint(page: Page, goal: { mapId: string; x: number; y: number }): Promise<{ status: 'arrived' | 'blocked' | 'dead' | 'modal' | 'move'; dx: number; dy: number }> {
+async function nextWaypoint(page: Page, goal: Goal): Promise<{ status: 'arrived' | 'blocked' | 'dead' | 'modal' | 'move'; dx: number; dy: number }> {
   return page.evaluate(({ goal }) => {
     const h = (window as unknown as Handle).__eof;
     const s = h.runtime.state;
+    const moving = goal.entityId ? s.entities[goal.entityId] : undefined;
+    if (moving) goal = { ...goal, mapId: moving.mapId, x: moving.pos.x, y: moving.pos.y };
     const p = s.entities['player'];
     if (!p || p.action === 'dead' || s.phase === 'ended' || s.phase === 'evaluation') return { status: 'dead' as const, dx: 0, dy: 0 };
     if (s.modal) return { status: 'modal' as const, dx: 0, dy: 0 };
@@ -50,7 +53,7 @@ async function setKeys(page: Page, held: Set<string>, want: Set<string>): Promis
 export const tile = (mapId: string, tx: number, ty: number) => ({ mapId, x: tx * TILE + 16, y: ty * TILE + 16 });
 
 /** Caminha até o alvo (multi-área) segurando WASD; retorna false se travar ou morrer. */
-export async function walkTo(page: Page, goal: { mapId: string; x: number; y: number }, opts: { within?: number; maxMs?: number; sprint?: boolean } = {}): Promise<boolean> {
+export async function walkTo(page: Page, goal: Goal, opts: { within?: number; maxMs?: number; sprint?: boolean } = {}): Promise<boolean> {
   const within = opts.within ?? 14;
   const deadline = Date.now() + (opts.maxMs ?? 60_000);
   const held = new Set<string>();
@@ -79,8 +82,31 @@ export async function closeModal(page: Page): Promise<void> {
   if (await btn.count()) await btn.click();
 }
 
+/** Navega pelo analógico de movimento real, com eventos de toque; não escreve na engine. */
+export async function walkTouchTo(page: Page, goal: Goal, opts: { within?: number; maxMs?: number } = {}): Promise<boolean> {
+  const cdp = await page.context().newCDPSession(page);
+  let active = false;
+  const deadline = Date.now() + (opts.maxMs ?? 60_000);
+  const end = async () => { if (active) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); active = false; } };
+  try {
+    while (Date.now() < deadline) {
+      const w = await nextWaypoint(page, goal) as { status: string; dx: number; dy: number; gx?: number; gy?: number; same?: boolean };
+      if (w.status === 'dead' || w.status === 'blocked') return false;
+      if (w.status === 'modal') { await end(); await closeModal(page); continue; }
+      if (w.same && Math.hypot(w.gx ?? 99, w.gy ?? 99) <= (opts.within ?? 14)) return true;
+      const b = (await page.locator('.stick-move').boundingBox())!;
+      const center = { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 31, radiusX: 7, radiusY: 7, force: 1 };
+      if (!active) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] }); active = true; }
+      const len = Math.hypot(w.dx, w.dy) || 1;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...center, x: center.x + w.dx / len * 38, y: center.y + w.dy / len * 38 }] });
+      await page.waitForTimeout(60);
+    }
+    return false;
+  } finally { await end(); await cdp.detach(); }
+}
+
 /** Aproxima-se até o prompt indicar o alvo e aperta E. Aguarda canalizações. */
-export async function interact(page: Page, id: string, maxMs = 60_000): Promise<boolean> {
+export async function interact(page: Page, id: string, maxMs = 60_000, touch = false): Promise<boolean> {
   const s = await readState(page);
   const o = s.objects[id];
   const n = s.entities[id];
@@ -89,7 +115,14 @@ export async function interact(page: Page, id: string, maxMs = 60_000): Promise<
   for (let attempt = 0; attempt < 5; attempt++) {
     const cur = await readState(page);
     const ng = cur.entities[id] ? { mapId: cur.entities[id]!.mapId, x: cur.entities[id]!.pos.x, y: cur.entities[id]!.pos.y } : goal;
-    await walkTo(page, ng, { within: o ? 40 : 30, maxMs });
+    await (touch ? walkTouchTo : walkTo)(page, { ...ng, ...(n ? { entityId: id } : {}) }, { within: o ? 40 : 30, maxMs });
+    if (touch) {
+      if ((await prompt(page)) !== id) continue;
+      await page.getByRole('button', { name: 'Interagir', exact: true }).tap();
+      await page.waitForTimeout(150);
+      await expectInteractionEnd(page);
+      return true;
+    }
     // encara o alvo com um toque curto na direção dele
     for (let i = 0; i < 8 && (await prompt(page)) !== id; i++) {
       if (i === 4) break; // depois tenta com a mira apontada
@@ -125,6 +158,13 @@ export async function interact(page: Page, id: string, maxMs = 60_000): Promise<
     return true;
   }
   return false;
+}
+
+async function expectInteractionEnd(page: Page) {
+  for (let i = 0; i < 80; i++) {
+    if ((await readState(page)).entities['player']?.action !== 'interact') return;
+    await page.waitForTimeout(100);
+  }
 }
 
 /** Fala com NPC e escolhe a opção pelo texto do botão. */

@@ -74,10 +74,12 @@ export async function latestSave(profile: string): Promise<{ slot: Slot; envelop
   let best: { slot: Slot; envelope: SaveEnvelope; fromBackup: boolean } | null = null;
   for (const slot of ['manual', 'auto', 'checkpoint'] as Slot[]) {
     const r = await readSave(profile, slot).catch(() => null);
-    // F5: trajetória viva — ou encerrada só pelo antigo "fim do MVP", que continua no solstício. Morte não aparece.
-    if (r && isContinuable(r.envelope.state) && (!best || r.envelope.savedAt > best.envelope.savedAt)) best = { slot, ...r };
+    // Escolhe o registro mais novo ANTES de verificar se está vivo. Ignorar uma morte aqui
+    // faria o menu ressuscitar a trajetória pelo save manual/checkpoint anterior.
+    if (r && (!best || r.envelope.savedAt > best.envelope.savedAt
+      || (r.envelope.savedAt === best.envelope.savedAt && !isContinuable(r.envelope.state)))) best = { slot, ...r };
   }
-  return best;
+  return best && isContinuable(best.envelope.state) ? best : null;
 }
 
 export async function clearProfile(profile: string): Promise<void> {

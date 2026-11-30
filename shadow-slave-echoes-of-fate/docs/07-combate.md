@@ -24,3 +24,6 @@ F4.2 mobile: movimento + ataque analógico com dois polegares. Toque inicia bás
 Teclado/mouse, touch multitouch, gamepad convergem a Move/Aim/Attack/Dodge/Block/Skill/Interact. Pausa congela IA, timers e projéteis. Contato fora de alcance não causa dano; uma instância não repete hit; esquiva não atravessa parede; bloqueio traseiro falha; loot único; replay por tick; lógica igual a 30/60 FPS render; touch completa combate e fuga. Ver [balanceamento](17-balanceamento.md) e [cross-platform](23-cross-platform.md).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
+
+## F5 — criaturas por espécie
+Tempos, alcance, dano e raio de contato vêm do perfil da espécie. O Rastejante preserva seu duelo F4.5. Sineiro da Névoa usa varredura em arco, antecipação visual e chamada da matilha; território, som, névoa e abrigo influem na perseguição. Sem scaling e sem estatísticas diferentes por dispositivo. As habilidades Rank 1 continuam úteis na travessia; a segunda exige Despertar/essência. Ver [31](31-plano-f5.md).

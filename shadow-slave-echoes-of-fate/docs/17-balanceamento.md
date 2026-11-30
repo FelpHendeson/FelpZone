@@ -14,3 +14,6 @@ BAL-08 (F4.5) Avaliação: pesos e limiares em [narrativa](04-narrativa.md#prime
 Aceite: monotonicidade básica, probabilidades válidas, sem overflow, contatos consistentes a 30/60 FPS, pausa sem exploits.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
+
+## Parâmetros F5 [A]
+F5 em dream.ts: estudo limitado a duas pastas; essência máxima 60, regeneração +1/90 ticks ativos (1,5 s); prancha 4 s e ruído 300; marco 0,7 s e ruído 420. Habilidade 2 em abilities.ts: Ouvir a Linha custo 8, Rastro Antigo custo 8, Roubar a Voz custo 10; este alcança 5 tiles, dura 6 s, recarrega em 12 s e avisa o Defeito um uso antes do limiar 3. Nenhum desses números é cânone. IA/combate específicos em dreamAi.ts, catalog.json e combat.ts. Relatório [32](32-relatorio-f5.md).

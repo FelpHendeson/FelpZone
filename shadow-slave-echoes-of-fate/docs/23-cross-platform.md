@@ -28,3 +28,6 @@ Manifest nome/ícones gerados/start_url relativo/display standalone/theme; servi
 XP-01 mesma build web; XP-02 conclusão touch e teclado; XP-03 gamepad compatível; XP-04 portrait/landscape sem input preso; XP-05 offline após cache; XP-06 export/import; XP-07 pause/background; XP-08 FPS por perfil; XP-09 sem serviços pagos; XP-10 registrar testes reais e lacunas (não certificado sem teste). Ver [QA](18-qa.md).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
+
+## F5 — paridade
+Fases dream e desperto usam LIVE_PHASES no runtime, input, áudio e cena. Segunda habilidade R/Y/Desperto; ações/custos iguais em todos os dispositivos. HUD mobile mostra essência desbloqueada e reserva o arco ampliado. Checkpoints Crônica abrangem Reino dos Sonhos e abrigo. Saves schema 1 continuam válidos com campos novos opcionais; upgradeState reabre apenas conclusão antiga do MVP. Morte mais recente impede Continuar em slots antigos. Configurações e Campo de testes mantêm seus contratos. Hardware real continua pendente; ver [32](32-relatorio-f5.md).

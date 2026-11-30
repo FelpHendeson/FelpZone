@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { createGame, dispatch, emptyInput, makeEnvelope, step, TILE, type GameState } from '../../../packages/engine/src/index';
 import { finishNightmare } from '../../../packages/engine/src/evaluation';
 import { readState } from './ui-bot';
+import { despertoSave } from './f5-fixtures';
 
 /**
  * F4.5 — composição do HUD de toque no pior caso: habilidade desbloqueada + recarga, dois itens rápidos, interação
@@ -14,8 +15,8 @@ const OUT = process.env['EOF_EVIDENCE'] ?? './test-results/f4-5-hud';
 mkdirSync(OUT, { recursive: true });
 
 /** Adormecido na clínica, ao lado de um cartaz, com itens e uma criatura hostil à vista (fixture de layout). */
-function worstCaseSave(): string {
-  const s: GameState = createGame({ seed: 'F45-HUD' });
+function worstCaseSave(awakened = false): string {
+  let s: GameState = createGame({ seed: 'F45-HUD' });
   let n = 0;
   const cmd = (type: 'beginNightmare' | 'closeModal') => dispatch(s, { id: `h-${++n}`, type } as never);
   dispatch(s, { id: 'h-c', type: 'createCharacter', payload: {
@@ -27,6 +28,7 @@ function worstCaseSave(): string {
   finishNightmare(s, 'evacuate_cistern');
   s.evaluation!.aspectId = 'asp_vazio'; // Engolir o Som: utilizável em qualquer ponto
   cmd('closeModal');
+  if (awakened) s = (JSON.parse(despertoSave('asp_vazio')) as { state: GameState }).state;
   s.inventory.push({ id: 'h-cantil', itemId: 'cantil', qty: 2 }, { id: 'h-band', itemId: 'bandagem', qty: 3 });
   const p = s.entities['player']!;
   p.pos = { x: 5 * TILE + 16, y: 6 * TILE + 20 }; // ao lado do cartaz de triagem
@@ -45,7 +47,7 @@ async function load(page: Page, json: string, opts: { scale?: number; leftHanded
   page.once('dialog', (d) => d.accept());
   await page.locator('input[type="file"]').setInputFiles({ name: 'hud.json', mimeType: 'application/json', buffer: Buffer.from(json) });
   await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
-  await expect.poll(async () => (await readState(page)).phase).toBe('awakened');
+  await expect.poll(async () => (await readState(page)).phase).toBe(JSON.parse(json).state.phase);
 }
 
 type Box = { n: string; k: 'ctl' | 'info' | 'text'; x: number; y: number; r: number; b: number };
@@ -69,7 +71,7 @@ async function boxes(page: Page): Promise<Box[]> {
 
 function problems(list: Box[], vw: number, vh: number) {
   const out: string[] = [];
-  const hub = new Set(['Atacar', 'Pesado', 'Esquiva', 'Bloquear', 'Habilidade']);
+  const hub = new Set(['Atacar', 'Pesado', 'Esquiva', 'Bloquear', 'Habilidade', 'Desperto']);
   for (const a of list) {
     if (a.x < -1 || a.y < -1 || a.r > vw + 1 || a.b > vh + 1) out.push(`fora da tela: ${a.n}`);
     if (a.k === 'ctl' && !a.n.includes('aim-cancel') && (a.r - a.x < 47.5 || a.b - a.y < 47.5)) out.push(`alvo < 48px: ${a.n} ${Math.round(a.r - a.x)}×${Math.round(a.b - a.y)}`);
@@ -121,5 +123,22 @@ test('pior caso do HUD de toque em retrato e paisagem, escalas e canhoto', async
       expect(problems(await boxes(page), vp.width, vp.height), `objetivos ${vp.width}×${vp.height}`).toEqual([]);
     }
     await page.getByRole('button', { name: 'Objetivos' }).click();
+  }
+});
+
+test('HUD do Desperto: duas habilidades, essência, interação e consumíveis sem sobreposição', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('mobile'), 'layout de toque');
+  test.setTimeout(180_000);
+  const save = worstCaseSave(true);
+  for (const c of [{ scale: 1, leftHanded: false }, { scale: 1.4, leftHanded: true }]) {
+    await load(page, save, c);
+    for (const vp of SIZES) {
+      await page.setViewportSize(vp); await page.waitForTimeout(250);
+      await expect(page.getByRole('button', { name: 'Desperto', exact: true })).toBeVisible();
+      await expect(page.getByRole('meter', { name: 'Essência', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Interagir', exact: true })).toBeVisible();
+      expect(problems(await boxes(page), vp.width, vp.height), `Desperto ${vp.width}×${vp.height} escala ${c.scale}`).toEqual([]);
+      if (c.scale === 1) await page.screenshot({ path: `${OUT}/f5-${info.project.name}-${vp.width}x${vp.height}.png` });
+    }
   }
 });

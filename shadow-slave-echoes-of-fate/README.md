@@ -1,13 +1,15 @@
 # Shadow Slave: Echoes of Fate
 
-Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado. **Versão atual: v0.4.5 (revisão F4.5)** — HUD de toque recomposto para retrato e paisagem a partir das capturas do celular do proprietário; faixa escura corrigida (canvas e iluminação acompanham rotação e zoom); personagens visíveis/ouvidos de forma coerente; entrada do Pesadelo com o tempo em reverso e saída pelo espaço intermediário do Feitiço; avaliação pelo desvio do curso histórico; Aspectos revistos (Sentinela de Sal, Batedor de Rastros, Ladrão de Ruído); duelo com a criatura que exige ler a investida; diálogos reescritos — ver [relatório mais recente](docs/30-revisao-f4-5.md). Jogo publicado: https://echoes-of-fate-game.vercel.app (versão servida em `/version.json`). **F5 continua aguardando aprovação criativa**; estado e pendências em [roadmap](docs/19-roadmap.md#estado-atual).
+Projeto FelpZone de Action RPG single-player inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida. Versão atual: v0.5.0 (F5).** Do Primeiro Pesadelo ao retorno como Desperto: preparação na clínica, solstício, Bacia dos Sinos, Gateway e treino de essência/segunda habilidade. A revisão F4.5 e o Campo de testes permanecem disponíveis. [Plano F5](docs/31-plano-f5.md) · [Relatório e validação](docs/32-relatorio-f5.md) · [Estado atual](docs/19-roadmap.md#estado-atual). Jogo: https://echoes-of-fate-game.vercel.app (build em `/version.json`). F6 depende de novo pedido.
 
 **Correções após a revisão F4.5:** Engolir o Som filtra os passos antes da percepção da criatura; a mira assistida considera apenas criaturas vistas. Regressões e validação em [relatório 30](docs/30-revisao-f4-5.md#correções-de-percepção-após-a-revisão).
 
-**Para testar:** menu → **Campo de testes**. Escolha o Aspecto e retome. Use Q / X no gamepad / Habilidade no toque. O painel permite soltar uma criatura, recuperar o personagem, zerar recarga e reiniciar; ele pausa a simulação. Guardião começa ao alcance da passagem: grave a marca, solte a criatura e observe a barreira. A sessão é descartada ao sair ou recarregar, sem autosave/import/export; a trajetória continua disponível em **Continuar**.
+**Para testar:** menu → **Campo de testes**. Escolha o Aspecto e retome. Use Q / X no gamepad / Habilidade no toque. O painel permite soltar uma criatura, recuperar o personagem, zerar recarga e reiniciar; ele pausa a simulação. Sentinela de Sal começa ao alcance da passagem: risque a Linha de Sal, solte a criatura e observe a barreira. A sessão é descartada ao sair ou recarregar, sem autosave/import/export; a trajetória continua disponível em **Continuar**.
+
+**Continuar:** carregue sua trajetória da v0.4.5, inclusive se havia escolhido o antigo fim do MVP. Fale com Oren na sala norte da clínica, estude até duas pastas no arquivo e deite no leito para o solstício. Mortes em modo Padrão continuam encerradas.
 
 ## Objetivo
-Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP termina ao retornar do Primeiro Pesadelo como Adormecido. O mundo não escala ao jogador e NPCs têm agência.
+Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP original termina Adormecido; a F5 amplia o primeiro capítulo até o retorno por Gateway como Desperto. O mundo não escala ao jogador e NPCs têm agência.
 
 ## Documentação v0.3
 - [00 — Visão e contrato criativo](docs/00-visao.md)
@@ -43,6 +45,9 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [28 — Relatório F4.3: habilidades funcionais v0.4.3](docs/28-relatorio-f4-3-habilidades.md)
 - [29 — Campo de testes isolado v0.4.4 (F4.4)](docs/29-campo-testes.md)
 - [30 — Revisão F4.5 antes da F5 (v0.4.5)](docs/30-revisao-f4-5.md)
+
+- [31 — Plano F5: do Adormecido ao Desperto](docs/31-plano-f5.md)
+- [32 — Relatório F5 (v0.5.0)](docs/32-relatorio-f5.md)
 
 ## Desenvolvimento
 Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional.

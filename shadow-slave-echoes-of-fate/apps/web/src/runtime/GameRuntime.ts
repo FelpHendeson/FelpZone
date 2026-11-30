@@ -178,6 +178,8 @@ export class GameRuntime {
       const n = Number(e.id.slice(2));
       if (!(n > this.eventCursor)) continue;
       if (n > max) max = n;
+      // Conclusão precisa sobreviver a reload ainda na apresentação, sem esperar os 30 s do autosave.
+      if (e.type === 'chapterComplete') void this.save('auto');
       // Crônica: checkpoints sinalizados no Pesadelo e, na F5, no Reino dos Sonhos (chegada, troca de área, abrigo)
       if (e.type === 'checkpoint' && this.state.mode === 'cronica' && (this.state.phase === 'nightmare' || this.state.phase === 'dream')) {
         void this.save('checkpoint').then((ok) => { if (ok) this.onCheckpoint?.(); });
