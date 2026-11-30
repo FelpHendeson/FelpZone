@@ -172,7 +172,20 @@ Capturas (emulação Chromium) em [evidencias/f4-5](evidencias/f4-5/):
 - **Saída:** [vazio](evidencias/f4-5/mobile-paisagem-844-saida-vazio.png), [veredito](evidencias/f4-5/desktop-1280-saida-veredito.png), [dádiva](evidencias/f4-5/desktop-1280-saida-dadiva.png).
 
 ## Publicação
-(preenchido após o deploy)
+- **Commits na `main`:** push normal, sem branch, PR ou force push:
+  - `78c05bb`: HUD, câmera, visibilidade e duelo;
+  - `420923a`: Aspectos;
+  - `cf2d018`: passagens, avaliação, falas e versão;
+  - `ce830e4`: documentação e evidências;
+  - `cb2193f`: textos do Campo e legenda do mapa, que estavam desatualizados e foram encontrados ao abrir a versão publicada.
+- **Deploy automático da Vercel:** `/version.json` respondeu `0.4.5+ce830e4.2026-11-30` e, depois da correção, **`0.4.5+cb2193f.2026-11-30`** (data UTC).
+- **Versão publicada aberta no navegador:**
+  - o menu mostra o Campo de testes;
+  - o Campo lista Sentinela de Sal, Batedor de Rastros e Ladrão de Ruído;
+  - objetivos e legenda estão atualizados;
+  - o bundle contém o código das passagens e das novas habilidades.
+- **Service worker:** só o cache do navegador do agente foi limpo. No seu celular, se a versão antiga aparecer, feche todas as abas ou o app do jogo e abra de novo; não é preciso apagar dados.
+- **v0.4.5 está publicada.** Commits posteriores só de documentação disparam novo build com outro hash e o mesmo código jogável.
 
 ## Limitações
 - **Aparelho físico:** sem celular físico, Safari real ou gamepad físico nesta entrega. Todas as capturas da v0.4.5 são emulação Chromium; a ergonomia física do novo HUD precisa do teste do proprietário.

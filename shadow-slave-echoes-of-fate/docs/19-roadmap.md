@@ -31,7 +31,7 @@ Atualizado em 30/11/2026.
 | Pergunta | Resposta |
 |---|---|
 | Versão implementada | **v0.4.5** (F4.5) na `main` |
-| Versão publicada | ver [relatório 30 § Publicação](30-revisao-f4-5.md#publicação) (`/version.json` da produção expõe versão+commit) |
+| Versão publicada | **v0.4.5** em https://echoes-of-fate-game.vercel.app — `/version.json` = `0.4.5+cb2193f` (código jogável final), aberto e conferido; ver [relatório 30](30-revisao-f4-5.md#publicação) |
 | Etapa | **F4.5 concluída** (revisão antes da F5). Aguardando avaliação do proprietário |
 | Concluído | F1A–F4 (MVP), F4.1, F4.2, F4.3, F4.4 e F4.5 (HUD de toque por zonas, câmera/iluminação, visibilidade, passagens do Pesadelo, avaliação por desvio, Aspectos revistos, duelo, diálogos) |
 | Dispositivos testados | Chromium no Windows (desktop e emulação mobile em 8 dimensões). O proprietário testou a **v0.4.4** num celular físico (capturas); a **v0.4.5 não foi testada em aparelho físico**, Safari real nem gamepad físico |
