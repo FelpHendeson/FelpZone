@@ -11,6 +11,13 @@ COM-05: IA usa percepção, navegação, windup e mesmas restrições; sem ler i
 COM-06: colisão autoritativa na engine (círculos/AABB, hitbox orientada), Phaser apresenta snapshots sem aplicar dano duplicado. Contatos ordenados por tick/id.
 ## Parâmetros provisórios
 Leve 180/100/260ms, stamina 12, alcance 48u, arco 100°; pesado 400/140/500ms, custo 25, alcance 58u; esquiva 220ms, i-frames 100ms centrais, custo 20, distância 64u; bloqueio arco 110°; regen 15/s após 700ms; mover 110u/s, sprint 165u/s. Converter tempos a ticks com arredondamento documentado; calibrar. Primeiro Pesadelo usa arma improvisada; combate não é única solução.
+## Rastejante de Sal — revisão F4.5
+Reprodução em simulação headless (`packages/engine/test/combat-f45.test.ts`, entrada por InputFrame, 3 seeds) antes de mexer em números:
+- Causa principal: o **pesado desequilibrava a criatura durante a antecipação** (windup 650 ms > windup do pesado 400 ms) e cancelava a investida. Repetir o pesado vencia em 3,5 s **sem receber dano** (0 golpes em 4 investidas iniciadas). Segurar o básico de frente vencia em 6,9 s trocando golpes.
+- Correção (sem aumentar vida nem dano): a antecipação é **comprometida** (golpe frontal não cancela); o pesado só desequilibra na **recuperação** após a investida (850 ms, janela de punição) ou pelas **juntas** (por trás). A carapaça (proteção 7) protege de frente; pelas juntas não protege e o golpe vale 1,5×. Vida 70, dano 18 e velocidade mantidos; sem scaling e sem parâmetros por dispositivo.
+- Depois: repetir pesado de frente vence por pouco (3 de vida restante, 6 golpes recebidos, ferimentos); segurar o básico de frente perde; ficar parado perde; **esquivar no último terço da antecipação e punir na recuperação** vence com 50–77 de vida. A criatura continua rastreando nos primeiros 2/3 da antecipação — esquivar cedo não adianta.
+- Distração (sino), luz (braseiros), fuga e resoluções narrativas continuam valendo; matar a criatura não é obrigatório. O Campo de testes usa a mesma criatura (mesmo perfil e regras).
+
 ## Input/aceite
 F4.2 mobile: movimento + ataque analógico com dois polegares. Toque inicia básico, segurar repete na soma dos ticks da arma; arrastar mira. Pesado confirma ao soltar e pode cancelar por ×. A adaptação ocorre no InputAdapter, sem alterar custos/hitboxes/tempos da engine. Setor de preview usa estes mesmos parâmetros; detalhes em [UI/UX](15-ui-ux.md).
 

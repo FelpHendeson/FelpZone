@@ -1,5 +1,7 @@
 # Relatório F4.3 — habilidades Rank 1 funcionais (v0.4.3)
 
+> Registro histórico. Na F4.5 (v0.4.5) o proprietário rejeitou a identidade destas habilidades; Marca do Limiar, Memorizar Rota e Sentir Ausência foram substituídas por Linha de Sal, Pegadas Frescas e Engolir o Som, com os mesmos IDs de Aspecto. Ver [relatório 30](30-revisao-f4-5.md).
+
 **Shadow Slave: Echoes of Fate — v0.4.3 | 29/11/2026 | trabalho direto na `main`**
 
 Projeto de fã não oficial. Esta entrega completa as habilidades que o catálogo já prometia ao Adormecido. F5 **não** foi iniciada e continua bloqueada até revisão criativa.

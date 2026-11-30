@@ -10,13 +10,30 @@ ASP-04: Legados exigem descoberta e domínio específico, não um contador de XP
 ASP-05: múltiplos núcleos são exceção explícita, desligada no MVP; Aspecto Divino não significa alma Divina.
 
 ## Exemplos (O)
+> F4.5: as três identidades abaixo foram **substituídas** (ver "Identidade revisada — F4.5"). O texto original fica como registro do contrato v0.3.
+
 Guardião do Limiar (Desperto): Adormecido — criar marca protetora em passagem; Desperto — sentir violação; Ascendente — interpor barreira; Transcendente — forma de sentinela; Supremo — refúgio juramentado (E). Defeito Hospitalidade Maldita: não pode ferir diretamente pessoa acolhida voluntariamente até encerrar acolhimento conforme regra.
 Cartógrafo do Eco (Ascendente): memorizar rota por ressonância; ouvir trajetos recentes; ocultar trilha; forma de explorador espectral; domínio de caminhos (E). Defeito Fome de Segredos: não descansa enquanto questão vinculada estiver sem resposta; pode renunciar formalmente à investigação pagando custo de essência quando habilitada.
 Herdeiro do Vazio (Sagrado): detectar ausências, suprimir presença, abrir fenda curta, transformação, autoridade de isolamento (E). Defeito Vínculos Efêmeros: usos profundos degradam lembranças de vínculos afetados, com limiar e aviso explícitos.
 Legado Guardião: proteger três passagens sob ameaças distintas e descobrir significado de acolhimento; desbloqueia marca de abrigo duradoura. Não conceder automaticamente por Rank.
 Aceite: mesma seed/histórico gera mesmo resultado; tentativa proibida não consome recursos; efeitos de memória não apagam logs objetivos; poderes sem essência suficiente falham antes de execução.
 
-## Habilidades Rank 1 implementadas — F4.3 (v0.4.3)
+## Identidade revisada — F4.5 (v0.4.5)
+O proprietário não aprovou a identidade da F4.3 (especialmente "Cartógrafo do Eco / Memorizar Rota": revelar o mapa parecia ferramenta de interface, não poder de personagem). A crítica é à solução e à identidade, não ao tema memória/orientação. Revisão conceitual [O], mantendo **os mesmos IDs** (`asp_guardiao`, `asp_cartografo`, `asp_vazio`) para que nenhuma trajetória seja ressorteada:
+
+| ID | Aspecto (Rank do Aspecto) | Quem é | Habilidade de Adormecido | Limites | Expansão (não implementada) | Defeito |
+|---|---|---|---|---|---|---|
+| asp_guardiao | **Sentinela de Sal** (Desperto) | quem guardou portas tempo demais e sabe traçar limites que o perigo respeita | **Linha de Sal**: risca sal numa porta/passagem estreita a até 3 passos; criaturas hostis não cruzam | dura 45 s; uma linha por vez; só passagens; não fere; recarga 3 s | Ouvir a Linha → Muro de Sal → Forma de Sentinela → Refúgio Jurado [E] | Hospitalidade Maldita |
+| asp_cartografo | **Batedor de Rastros** (Ascendente) | lê o chão como quem lê um registro | **Pegadas Frescas**: mostra por 10 s rastros de pessoas e criaturas a até 7 passos, de 2 a 25 s atrás, com direção | nunca a posição atual; sem nome/identidade; recusa se não houver rastro; recarga 8 s | Rastro Antigo (horas) [E] | Fome de Segredos |
+| asp_vazio | **Ladrão de Ruído** (Sagrado) | guarda o próprio barulho como um fôlego | **Engolir o Som**: por 6 s, andar/parar/bloquear não fazem ruído (quem caça pela vibração não ouve) | visão continua valendo; correr, atacar, esquivar, interagir ou ser ferido quebram; recarga 15 s | Roubar a Voz (calar som alheio) → isolamento [E] | **Vozes que se Apagam** (antes "Vínculos Efêmeros"; mesma regra: calar vozes alheias, a partir do Desperto, apaga a lembrança da voz de vínculos, com limiar e aviso; engolir o próprio som não aciona) |
+
+Texto evocativo (curto) e instrução prática ficam separados na ficha (Natureza / Habilidade / Limites). Nenhuma habilidade concede controle consciente de essência ao Adormecido; custo > 0 continua recusado antes do cast.
+
+Compatibilidade de saves: o Aspecto concedido continua o mesmo (mesmo ID); o efeito vem do catálogo atual (IDs da F4.3 `mark_passage/memorize_route/sense_absence` mapeados em `LEGACY_EFFECTS`). Uma Marca do Limiar ativa num save da F4.3 vira Linha de Sal com prazo de 45 s a partir do carregamento; a percepção antiga (`sensed`) é descartada. Testado em `abilities.test.ts`.
+
+Adaptações [A] a revisar pelo proprietário: duração/recarga/raio; Dalva passou a fazer rondas no Adormecido para que haja passos a ler na clínica; a escala Sagrado do Ladrão de Ruído continua rara no sorteio (BAL-03).
+
+## Habilidades Rank 1 — F4.3 (v0.4.3, histórico, substituído pela F4.5)
 Estado real do código (`packages/engine/src/abilities.ts`). Usáveis só como Adormecido (Rank da alma 1, fase pós-Pesadelo), pela entrada `skill1` (Q, X/Quadrado ou botão **Habilidade** no arco mobile). Nenhuma tem projétil, cone de dano ou preview de alcance: são contextuais.
 
 Validação, nesta ordem, sempre **antes** de iniciar o cast: Rank da alma ≥ 1 → Aspecto concedido → ator livre (parado/andando) → recarga → custo (Adormecido não controla essência: custo > 0 é rejeitado) → alvo válido. Rejeição emite `actionRejected` com motivo e não consome tempo, recarga nem recurso. Execução válida: cast de 0,5 s (30 ticks), recarga própria, evento `abilityUsed` na Crônica.

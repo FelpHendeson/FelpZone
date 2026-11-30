@@ -16,6 +16,21 @@ Registrar resolução, sobreviventes, risco enfrentado, adaptação, evidências
 Exemplo de diálogo original: Iara: “A água acaba antes do amanhecer. Se você pretende esperar ordens, escolha onde quer ser enterrado.” Respostas livres são mapeadas a intenções válidas; confirmação antes de ato irreversível.
 NAR-01: eventos com precondições e efeitos; NAR-02: objetivo verificável; NAR-03: narrativa não altera fatos; NAR-04: avaliação reproduzível. Aceite: três caminhos de solução, um fracasso, retorno único.
 
+## Primeiro Pesadelo: entrada, saída e avaliação — F4.5
+**Referências primárias verificadas** (Webnovel, Guiltythree): cap. 23 *Dreams and Nightmares* — personagens suspeitam que as ilusões dos Pesadelos sejam réplicas de eventos passados reconstruídos "das profundezas do tempo"; Sunny lembra que o tempo parecia correr ao contrário no início do seu Pesadelo e se pergunta como as coisas terminariam sem ele. Cap. 15 *Shadow Slave* — após a prova, um espaço entre sonho e realidade (vazio estrelado tecido por fios prateados); o Feitiço anuncia o fim da prova, faz um relato curto em terceira pessoa, lista feitos e dá a avaliação final (a palavra usada é *glorious*), e só então vêm dádiva, Nome Verdadeiro e Aspecto. Compêndio *The Nightmare Spell* — conflitos centrais "believed to be" reconstruções da história antiga do Reino dos Sonhos. Detalhes e limites das fontes em [20](20-fontes.md#fontes-primárias-verificadas--f45).
+
+**Entrada [O sobre C]:** sequência pulável — "Primeiro Pesadelo" → reconstrução com o tempo em reverso (anos regredindo até "esta noite", poeira subindo, mundo saindo do sépia) → o lugar e a noite histórica → pistas do papel (cano, argolas das bombas, ninguém sabe o seu nome) → transição explícita "Assumir o controle". Mundo pausado durante toda a sequência (modal `sequence: 'entrada'`): sem dano, sem relógio; recarregar reapresenta a sequência do começo. Movimento reduzido: quadros estáticos com avanço manual.
+
+**Saída [O sobre C]:** fase de avaliação apresentada como espaço intermediário (vazio estrelado com fios, arte procedural original): fim da prova → "o Feitiço avalia" → relato breve → feitos (desvios) → avaliação final → dádiva (Rank, Aspecto, habilidade, Defeito, atributos, estilhaços) → "Acordar na clínica". Números ficam numa seção recolhida de desenvolvimento. A avaliação é calculada uma única vez em `finishNightmare`; pular, fechar ou recarregar não duplica nada.
+
+**Avaliação pelo desvio do curso esperado [A]:**
+- Curso histórico esperado sem o jogador: o portão continua selado, ninguém descobre quem o selou, a água acaba (min 12), o caçador da cisterna sai (min 18), a passagem desaba (min 24) e a vigília cai no minuto 30 — ninguém sai.
+- Desvios (fatos da partida, pesos fixos): cerco rompido 3; cada pessoa viva 1,5 (máx. 6); verdade do selo devolvida a quem o ordenou 1; caçador abatido ou afugentado 1; resolvido antes da crise da água 0,5; promessas cumpridas 0,5 cada (máx. 1). Máximo 12,5.
+- Veredito: comum < 4,5 ≤ notável < 7,5 ≤ excelente < 10,5 ≤ gloriosa. Salvar todos + resolver = 9 (excelente); matar o monstro e resolver = 4 (comum): nenhuma ação isolada dá a nota máxima.
+- Nada conta repetição de golpes, esquivas, conversas ou tempo exposto ao perigo (teste dedicado). O atributo "Esquivo" agora exige 3 golpes realmente evitados por esquiva, não 10 esquivas quaisquer.
+- Relação com Aspecto: o veredito **não** decide o Rank do Aspecto nem concede recompensas excepcionais; o Aspecto continua vindo das afinidades do que foi feito (ASP-01) com a distribuição BAL-03. No cap. 15, Sunny apenas *acredita* que uma boa avaliação melhora suas chances de evolução — não há mecanismo confirmado. Decisão pendente do proprietário.
+- Termos: só *glorious* está confirmado em fonte primária (cap. 15). "Comum", "notável" e "excelente" são rótulos deste jogo; wikis de fãs citam *excellent* no cap. 743, mas o texto primário estava bloqueado na consulta — não tratado como cânone.
+
 ## Integração action
 Pistas em objetos físicos, interação por proximidade, NPCs se deslocam e criatura percebe ruído/visão. Diálogo e inspeção detalhada pausam. Fuga não reinicia cenário. Avaliação por consequências simuladas, não velocidade de leitura ou dispositivo.
 

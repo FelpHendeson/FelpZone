@@ -1,5 +1,7 @@
 # F4.4 — Campo de testes isolado (v0.4.4)
 
+> Atualização F4.5: o campo passou a demonstrar Linha de Sal, Pegadas Frescas e Engolir o Som; o botão "Apagar mapa conhecido" saiu junto com Memorizar Rota. Ver [relatório 30](30-revisao-f4-5.md).
+
 **29/11/2026 · base: v0.4.3 `4f846e7` · entrega direta na main.**
 
 Pedido do proprietário após a F4.3: permitir testar habilidades e combate sem refazer a campanha, inclusive a proteção da Marca do Limiar contra uma criatura. Área utilitária original [O], fora da narrativa. F5 não iniciada; sua revisão criativa continua pendente.

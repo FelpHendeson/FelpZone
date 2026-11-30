@@ -17,6 +17,8 @@ Atualização F4.2: mobile deve mover/mirar/atacar com dois polegares; mira inte
 
 Alvo 60 FPS desktop/mobile intermediário, 30 FPS low; lógica fixa 60Hz. Estresse inicial 20 agentes locais; não garantia universal. DPR 1–2, atlas/cache, culling/pool, partículas/luz limitadas, Canvas fallback. Background/blur pausa motor, áudio, inputs; salvar checkpoint seguro, retomar explicitamente. Sem catch-up offline. Context loss pausa e reconstrói visual do snapshot.
 ## Saves
+F4.5: composição de toque refeita por zonas, separada para retrato e paisagem (ver [UI/UX](15-ui-ux.md#composição-do-hud-de-toque--f45)); canvas acompanha rotação, barras do sistema e visualViewport; camadas fixas sem zoom indevido. Dimensões cobertas por emulação: 360×640, 390×844, 394×876, 412×915, 640×360, 800×380, 844×390, 915×412. Dispositivo físico testado pelo proprietário (capturas da v0.4.4); a v0.4.5 ainda **não** foi testada em aparelho físico.
+
 F4.4: **Campo de testes** disponível no mesmo menu em todos os dispositivos, sem depender de modo diagnóstico. O cenário usa a mesma engine e o mesmo hub mobile, com painel scrollável e sessão só em memória. Não chama persistência de saves, não restaura checkpoints, não exporta/importa e não promove seu estado a campanha. Preferências de áudio/acessibilidade/controles continuam globais. Descartar o campo não apaga a trajetória. Ver [relatório 29](29-campo-testes.md).
 
 IndexedDB por origem e perfil. Export JSON versionado via download/share suportado; import file input, validar schema, tamanho inicial 10 MiB, versão, IDs, integridade; preview e confirmação, backup/rollback. Portabilidade manual PC↔mobile, não cloud sync. Browser/OS pode limpar armazenamento; orientar export periódico. Cloud saves/autenticação expansão autorizada.

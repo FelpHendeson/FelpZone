@@ -8,7 +8,9 @@ BAL-01: dano=max(0,potência*R*qualidade*modificadores−proteção); contato po
 BAL-02 essência 100*R*núcleos como proposta, controle por Rank; saturação inicial 1000 por núcleo não regra universal; drops Memória 0,08/Eco 0,005 por espécie, sem reroll por reload.
 BAL-03 distribuição Aspectos 48%,27%,14%,7%,3%,0,9%,0,1%, condicionada a candidatos; Rank alto não garante dano. Defeito deve permitir ao menos uma rota.
 BAL-04 simular mil seeds/headless e playtest: sobrevivência, estratégias, causas de morte, consumo, hit rate e latência por input. Meta inicial 30–70% conclusão, duas rotas usadas, sem softlock. Comparar PC/touch/gamepad sem alterar stats por plataforma. BAL-05 FPS/qualidade não alteram velocidades, cooldown, drops ou relógio. Telegraph não depende só de áudio.
-BAL-06 (F4.3, valores iniciais em `ABILITY_RULES`): cast de habilidade 0,5 s; Marca do Limiar alcance 3 tiles e recarga 2 s; Memorizar Rota recarga 2 s; Sentir Ausência raio 8 tiles, percepção 10 s e recarga 12 s. Custo de essência 0 no Rank 1. Revisar em playtest.
+BAL-06 (F4.5, substitui F4.3; `ABILITY_RULES`): cast 0,5 s; Linha de Sal alcance 3 tiles, duração 45 s, recarga 3 s; Pegadas Frescas raio 7 tiles, rastros de 2–25 s, exibição 10 s, amostra a cada 0,5 s, recarga 8 s; Engolir o Som 6 s, recarga 15 s. Custo 0 no Rank 1. Revisar em playtest.
+BAL-07 (F4.5) Rastejante de Sal: proteção 2 → 7 só de frente; juntas (por trás) sem proteção e ×1,5; pesado desequilibra (450 ms) só na recuperação ou pelas juntas fora da investida; antecipação 650 ms comprometida. Tabela antes/depois em [combate](07-combate.md#rastejante-de-sal--revisão-f45).
+BAL-08 (F4.5) Avaliação: pesos e limiares em [narrativa](04-narrativa.md#primeiro-pesadelo-entrada-saída-e-avaliação--f45); nenhum termo depende de repetição de ação.
 Aceite: monotonicidade básica, probabilidades válidas, sem overflow, contatos consistentes a 30/60 FPS, pausa sem exploits.
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)
