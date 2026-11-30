@@ -21,7 +21,7 @@
 | F8 | autoridade/domínios | Supremo |
 | F9 | Sagrado/Divino | revisão cânone, axiomas limitados |
 | F10 | expansão, otimização, wrapper opcional | paridade |
-F1A fixa contratos, F1B paralelo após snapshot/input; F2–F4 integram touch/gamepad desde início. F5 autorizada e em validação; F6+ após nova revisão. F10 não é início de arte 2D.
+F1A fixa contratos, F1B paralelo após snapshot/input; F2–F4 integram touch/gamepad desde início. F5 autorizada, validada e publicada; F6+ após nova revisão. F10 não é início de arte 2D.
 Backlog EP-01 estado/tick, EP-02 input/replay, EP-03 colisão/navegação, EP-04 rig/mapas, EP-05 criação/sintomas, EP-06 combate/NPC, EP-07 avaliação, EP-08 HUD/PWA/saves, EP-09 QA/playtest.
 Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), determinismo (fixed tick), iOS/storage (teste real/export), IP (autorização distribuição), cânone tardio (extrapolação). Sem estimativa inventada. Ver [execução](21-claude-execution.md).
 
@@ -32,12 +32,12 @@ Atualizado em 30/11/2026.
 |---|---|
 | Versão implementada | **v0.5.0 — F5** na main; código e validação concluídos |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
-| Versão publicada | **v0.4.5** em https://echoes-of-fate-game.vercel.app — correções confirmadas em `/version.json`: `0.4.5+935df37.2026-11-30`; deploy de produção `READY`. Commits posteriores apenas de documentação podem mudar o hash sem alterar o código jogável; ver [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
-| Etapa | F5 concluída em código e validação; publicação em acompanhamento. 99 testes de lógica e 50 E2E aprovados, 46 pulados por escopo, zero falhas |
+| Versão publicada | **v0.5.0** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.0+7804095.2026-11-30`; deploy `dpl_HVKYRwLXzpeYk2Y3NUJPJ9ogXsUJ` de produção `READY`, com smoke pela interface aprovado. Commit posterior de documentação pode mudar o hash sem alterar o código jogável; ver [relatório 32](32-relatorio-f5.md#publicação) |
+| Etapa | **F5 concluída e publicada.** 99 testes de lógica e 50 E2E aprovados, 46 pulados por escopo, zero falhas; mais 1 smoke aprovado em produção |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva); relatório 32 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. F5 não certificada em Android/iOS físicos, Safari real ou gamepad físico; navegador interativo Work indisponível nesta conversa |
 | Incompleto / não validado | Android/iOS físicos, Safari real, gamepad físico e ergonomia física da F5; F6/Segundo Pesadelo não implementados |
-| Próxima etapa | conferir publicação da F5 e playtest do proprietário, especialmente no celular; F6 exige novo pedido |
+| Próxima etapa | playtest do proprietário da F5, especialmente no celular; F6 exige novo pedido |
 | Depende do proprietário | revisão criativa da Bacia e do Despertar, teste em aparelho físico; autorizar F6 e distribuição (IP) |
 
 O proprietário autorizou a F5, substituindo o gate anterior (ver plano 31). F6 continua bloqueada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md) · [F4.4](29-campo-testes.md) · [F4.5](30-revisao-f4-5.md) · [F5](32-relatorio-f5.md).

@@ -55,4 +55,8 @@ Seleção em [evidencias/f5](evidencias/f5/): [preparação](evidencias/f5/deskt
 
 ## Publicação
 
-Pendente de validação final. Push deve seguir diretamente para main e acionar o deploy automático existente, seguido de conferência em `/version.json` e na interface publicada.
+- Código e validação publicados diretamente na **main**, sem branch adicional: commits recebidos `f4fc5f5` e `0ebd4df`, concluídos pelo commit [`7804095`](https://github.com/FelpHendeson/FelpZone/commit/7804095abe04ac596c4605c9083b1a402e332054).
+- Deploy automático de produção **READY**: `dpl_HVKYRwLXzpeYk2Y3NUJPJ9ogXsUJ`, a partir de `7804095abe04ac596c4605c9083b1a402e332054`. Em 30/11/2026, [version.json](https://echoes-of-fate-game.vercel.app/version.json) retornou HTTP 200 e `build: 0.5.0+7804095.2026-11-30`.
+- Smoke na [produção pública](https://echoes-of-fate-game.vercel.app), usando `EOF_BASE_URL`: **1 aprovado, 0 falhas**, 37,2 s. Pela interface, importou um save sintético do Desperto, esperou rastros envelhecerem, executou Rastro Antigo, verificou consumo de essência e exportou/reimportou o save sem repetir a promoção de Rank. Contexto Playwright novo e isolado; nenhum save do usuário foi acessado.
+- [Captura da produção](evidencias/f5/producao/desktop-1280-desperto-rastro-antigo.png) e [resultado do smoke](evidencias/f5/producao/smoke-resumo.json). A captura foi inspecionada: mensagem da habilidade, essência em 52/60 e dois indicadores de habilidade visíveis.
+- Este registro de publicação segue em commit de documentação posterior, também na main. O hash em produção pode mudar com esse commit sem mudar o código jogável validado. F5 concluída e publicada; próxima ação é o playtest do proprietário. F6 exige novo pedido.
