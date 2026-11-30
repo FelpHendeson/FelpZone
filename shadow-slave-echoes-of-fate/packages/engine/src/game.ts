@@ -435,6 +435,11 @@ function explore(state: GameState, p: Entity): void {
  * Nunca menciona pistas, lugares ou segredos ainda não descobertos.
  */
 const OBJECTIVES = (s: GameState): string[] => {
+  if (s.flags['testField'] === true) return [
+    'Campo de testes: sessão temporária, sem progresso na campanha.',
+    'Use Q / Habilidade perto da passagem; abra o painel para trocar o Aspecto ou soltar a criatura.',
+    'Saco de treino ao sul; registros atrás da parede ao norte para Sentir Ausência.',
+  ];
   if (s.phase === 'symptoms') return ['Pratique no saco de treino e leia os cartazes.', 'Quando estiver pronto(a), deite-se no leito de observação.'];
   if (s.phase === 'awakened') return awakenedObjectives(s);
   if (s.phase !== 'nightmare') return [];
@@ -535,7 +540,7 @@ export function getPlayerView(state: GameState): PlayerView {
       .filter((o) => o.mapId === mapId && !o.removed)
       .sort((a, b) => (a.id < b.id ? -1 : 1))
       .map((o) => {
-        const v: PlayerView['objects'][number] = { id: o.id, kind: o.kind, x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2, label: vigilia.objects.find((x) => x.id === o.id)?.label ?? o.id };
+        const v: PlayerView['objects'][number] = { id: o.id, kind: o.kind, x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2, label: vigilia.objects.find((x) => x.id === o.id)?.label ?? o.label ?? o.id };
         if (o.lit !== undefined) v.lit = o.lit;
         if (o.open !== undefined) v.open = o.open;
         return v;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createGame, load, type CharacterCreation, type PlayerView } from '@eof/engine';
+import { createGame, createTestField, load, type CharacterCreation, type PlayerView } from '@eof/engine';
 import { GameRuntime } from '../runtime/GameRuntime';
 import { loadSettings, saveSettings, type Settings } from '../runtime/settings';
 import { latestSave, readImportFile, requestPersistence } from '../runtime/storage';
@@ -14,6 +14,7 @@ import { Creation } from './Creation';
 import { SettingsPanel } from './SettingsPanel';
 import { useMenuNav } from './useMenuNav';
 import { Coach } from './Coach';
+import { TestFieldBadge, TestFieldPanel } from './TestField';
 
 type Screen = 'menu' | 'creation' | 'game';
 
@@ -24,6 +25,7 @@ export function App() {
   const [view, setView] = useState<PlayerView | null>(null);
   const [paused, setPaused] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [testPanel, setTestPanel] = useState(false);
   const [menuPanel, setMenuPanel] = useState<'main' | 'settings' | 'about'>('main');
   const [hasSave, setHasSave] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -58,10 +60,14 @@ export function App() {
       lastPhase.current = v.phase;
     });
     runtime.input.onUi = (a) => {
+      if (runtime.isTestField && runtime.state.phase === 'ended') {
+        setSheet(false); setTestPanel(true); runtime.pause('testField'); return;
+      }
       if (a === 'pause') {
-        if (runtime.pauseReason) { setSheet(false); runtime.resume(); } else runtime.pause('menu');
+        if (runtime.pauseReason) { setSheet(false); setTestPanel(false); runtime.resume(); } else runtime.pause('menu');
       }
       if (a === 'spell' || a === 'inventory') {
+        setTestPanel(false);
         setSheet((open) => {
           if (open) { runtime.resume(); return false; }
           runtime.pause('sheet');
@@ -79,13 +85,29 @@ export function App() {
     return () => clearTimeout(t);
   }, [notice]);
 
+  useEffect(() => {
+    if (runtime?.isTestField && view?.phase === 'ended') {
+      setTestPanel(true);
+      runtime.pause('testField');
+    }
+  }, [runtime, view?.phase]);
+
   const start = useCallback((rt: GameRuntime) => {
     rt.audio.unlock();
     setRuntime(rt);
     setScreen('game');
     setPaused(false);
     setSheet(false);
+    lastPhase.current = null;
+    setVeil(null);
   }, []);
+
+  const openTestPanel = () => { if (!runtime?.isTestField) return; setSheet(false); setTestPanel(true); runtime.pause('testField'); };
+  const closeTestPanel = () => { setTestPanel(false); runtime?.resume(); };
+  const startTestField = () => {
+    const rt = new GameRuntime(createTestField(), settings, true);
+    rt.pause('testField'); start(rt); setTestPanel(true);
+  };
 
   const newGame = () => setScreen('creation');
   const onCreate = (c: CharacterCreation, seed: number) => {
@@ -105,9 +127,11 @@ export function App() {
 
   const importFile = async (f: File | undefined) => {
     if (!f) return;
+    if (runtime?.isTestField) { setNotice('Saia do campo de testes antes de importar uma trajetória.'); return; }
     const r = await readImportFile(f);
     if (!r.ok) { setNotice(`Arquivo rejeitado: ${r.issues.map((i) => `${i.path} ${i.message}`).join('; ')}`); return; }
     const st = r.envelope.state;
+    if (st.flags['testField'] === true) { setNotice('Uma sessão de testes não pode ser importada como campanha.'); return; }
     const ok = window.confirm(`Importar "${st.character?.name ?? 'sem nome'}" — fase ${st.phase}, tick ${st.tick}, salvo em ${new Date(r.envelope.savedAt).toLocaleString()}?\nO jogo atual (se houver) será substituído; o autosave atual vira backup.`);
     if (!ok) return;
     if (runtime && screen === 'game') { runtime.replaceState(load(JSON.stringify(st))); void runtime.save('auto'); setNotice('Save importado.'); return; }
@@ -123,6 +147,7 @@ export function App() {
     setView(null);
     setScreen('menu');
     setMenuPanel('main');
+    setTestPanel(false); setSheet(false); setPaused(false);
   };
 
   const loadCheckpoint = async () => {
@@ -141,11 +166,13 @@ export function App() {
           <GameCanvas runtime={runtime} quality={settings.quality} />
           {view && <Hud view={view} runtime={runtime} settings={settings} onPause={() => runtime.pause('menu')} onSheet={() => { runtime.pause('sheet'); setSheet(true); }} />}
           {view && !paused && !sheet && <TouchControls runtime={runtime} settings={settings} view={view} />}
-          {view && !paused && !sheet && <Coach view={view} runtime={runtime} settings={settings} />}
+          {view && !runtime.isTestField && !paused && !sheet && <Coach view={view} runtime={runtime} settings={settings} />}
+          {view && runtime.isTestField && !testPanel && view.phase !== 'ended' && <TestFieldBadge view={view} onOpen={openTestPanel} />}
           {veil && <div className="transition-veil" aria-hidden key={veil} />}
-          {view && <ModalView view={view} runtime={runtime} onNewGame={toMenu} onCheckpoint={loadCheckpoint} />}
+          {view && !(runtime.isTestField && view.phase === 'ended') && <ModalView view={view} runtime={runtime} onNewGame={toMenu} onCheckpoint={loadCheckpoint} />}
+          {view && runtime.isTestField && (testPanel || view.phase === 'ended') && <TestFieldPanel runtime={runtime} view={view} onClose={closeTestPanel} onExit={toMenu} />}
           {sheet && view && <SpellSheet view={view} runtime={runtime} onClose={() => { setSheet(false); runtime.resume(); }} />}
-          {paused && !sheet && (
+          {paused && !sheet && !testPanel && !(runtime.isTestField && view?.phase === 'ended') && (
             <PauseMenu
               runtime={runtime}
               reason={runtime.pauseReason}
@@ -155,6 +182,7 @@ export function App() {
               onResume={() => runtime.resume()}
               onMenu={toMenu}
               onImport={() => fileRef.current?.click()}
+              onTestPanel={openTestPanel}
               notify={setNotice}
             />
           )}
@@ -171,6 +199,7 @@ export function App() {
                 {hasSave && <button data-nav autoFocus onClick={continueGame}>Continuar<small>{hasSave}</small></button>}
                 <button data-nav autoFocus={!hasSave} onClick={newGame}>Nova trajetória</button>
                 <button data-nav onClick={() => fileRef.current?.click()}>Importar save</button>
+                <button data-nav onClick={startTestField}>Campo de testes<small>Aspectos e combate · sessão isolada</small></button>
                 <button data-nav onClick={() => setMenuPanel('settings')}>Configurações</button>
                 <button data-nav onClick={() => setMenuPanel('about')}>Sobre</button>
               </nav>

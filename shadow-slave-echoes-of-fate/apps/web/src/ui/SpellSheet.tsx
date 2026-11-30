@@ -65,7 +65,7 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
             <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
           </section>
         </div>
-        {view.phase === 'awakened' && (
+        {view.phase === 'awakened' && !runtime.isTestField && (
           <button data-nav className="primary" onClick={() => { runtime.command({ type: 'finishMvp' }); onClose(); }}>Encerrar sessão (fim do MVP)</button>
         )}
       </div>

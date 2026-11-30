@@ -13,6 +13,7 @@
 | F4.1 | checkpoints, tutorial, orientação, atmosfera, Feitiço | regressão; relatório 26 |
 | F4.2 | revisão do HUD: ataque analógico, setor real e ações em arco | dois polegares, cancelamento e regressão; relatório 27 |
 | F4.3 | habilidades Rank 1 funcionais (Marca do Limiar, Memorizar Rota, Sentir Ausência), feedback, tutorial e saves | efeito observável, rejeição/cancelamento sem custo, saves v0.4.2, regressão; relatório 28 |
+| F4.4 | Campo de testes isolado: três Aspectos, criatura, passagem e treino | campanha intacta, barreira contra IA real, recuperação e mobile; relatório 29 |
 | F5 | solstício, Bacia, Gateway | Desperto |
 | F6 | coortes/facções/comércio/2º Pesadelo | Ascendente |
 | F7 | 3º Pesadelo/transformação | Transcendente |
@@ -26,14 +27,14 @@ Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), de
 ## Estado atual (29/11/2026)
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.4.3** (F4.3) na `main` |
+| Versão implementada | **v0.4.4** (F4.4, Campo de testes), código e testes concluídos para a `main` |
 | Versão publicada | **v0.4.3** em https://echoes-of-fate-game.vercel.app (verificado por `/version.json`: `0.4.3+d99166b`; ver [relatório 28 § Publicação](28-relatorio-f4-3-habilidades.md#publicação)) |
-| Etapa | F4.3 concluída em código e testes automatizados; aguardando playtest/revisão do proprietário |
-| Concluído | F1A–F4 (MVP), F4.1 (consolidação), F4.2 (HUD mobile de dois polegares), F4.3 (habilidades Rank 1 com efeito real) |
+| Etapa | F4.4 validada; publicação em acompanhamento. Revisão criativa pendente. O campo torna a barreira testável sem iniciar F5 |
+| Concluído | F1A–F4 (MVP), F4.1 (consolidação), F4.2 (HUD mobile de dois polegares), F4.3 (habilidades Rank 1 com efeito real), F4.4 (Campo de testes isolado) |
 | Incompleto / não validado | aparelhos físicos Android/iOS, Safari real, gamepad físico, playtest humano contínuo e por toque do MVP inteiro; habilidades de Rank ≥ 2; Aspectos de Rank 1 no catálogo (Herdeiro do Vazio, Rank 6, é raríssimo) |
-| Próxima etapa | revisão criativa do proprietário sobre F4.1–F4.3 (tom, arte, regras adaptadas das habilidades) → só então F5 |
+| Próxima etapa | revisão criativa do proprietário sobre F4.1–F4.4 (tom, arte, controles e regras das habilidades), usando o Campo de testes → só então F5 |
 | Depende do proprietário | aprovar ou ajustar as adaptações [A] das habilidades ([Aspectos](05-aspectos.md)); liberar F5; autorizar distribuição (IP) |
 
-Gate da F5: revisão criativa explícita. Nenhuma tarefa de F5 (solstício, Bacia, Gateway, Desperto) foi iniciada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md).
+Gate da F5: revisão criativa explícita. Nenhuma tarefa de F5 (solstício, Bacia, Gateway, Desperto) foi iniciada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md) · [F4.4](29-campo-testes.md).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

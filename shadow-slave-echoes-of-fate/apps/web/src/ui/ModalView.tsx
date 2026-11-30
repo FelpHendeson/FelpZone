@@ -92,7 +92,7 @@ export function ModalView({ view, runtime, onNewGame, onCheckpoint }: { view: Pl
         <div className="modal-lines" aria-live="polite">{m.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
         <div className="modal-options">
           {m.options.map((o, i) => (
-            <button key={o.id} data-nav autoFocus={i === 0} onClick={() => runtime.command({ type: 'dialogChoice', payload: { optionId: o.id } })}>{o.label}</button>
+            <button key={o.id} data-nav autoFocus={i === 0} onClick={() => runtime.command(runtime.isTestField && m.kind === 'inspect' ? { type: 'closeModal' } : { type: 'dialogChoice', payload: { optionId: o.id } })}>{o.label}</button>
           ))}
         </div>
       </div>

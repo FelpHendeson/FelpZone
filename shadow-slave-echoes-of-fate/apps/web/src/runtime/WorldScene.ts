@@ -106,6 +106,14 @@ export class WorldScene extends Phaser.Scene {
       }
     });
     this.mapLayer = c;
+    if (v.mapId === 'campo_testes') {
+      const passage = this.add.graphics();
+      passage.lineStyle(2, 0x88d9e0, 0.7).strokeRect(12 * TILE, 6 * TILE, TILE, 2 * TILE);
+      c.add(passage);
+      for (const [x, y, text] of [[12.5, 5.3, 'PASSAGEM'], [5.5, 9.7, 'SACO DE TREINO'], [16.5, 4.7, 'CRIATURA DE TESTE'], [5.5, 1.3, 'REGISTROS OCULTOS']] as const) {
+        c.add(this.add.text(x * TILE, y * TILE, text, { fontFamily: 'Georgia, serif', fontSize: '9px', color: '#b7c7ce', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5));
+      }
+    }
     this.exitLayer?.destroy();
     this.exitLayer = buildExitMarkers(this, v);
     const w = def.tiles[0]!.length * TILE;

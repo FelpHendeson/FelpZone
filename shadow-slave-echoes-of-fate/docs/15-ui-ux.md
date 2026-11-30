@@ -34,4 +34,7 @@ Referência de ergonomia: jogos mobile com dois polegares (MOBA/FPS). Arte e imp
 
 Aceite específico: mover/mirar/atacar com **dois dedos**, repetição sem acelerar a arma, direção ao confirmar, cancelar sem ação fantasma, nenhum alvo sobreposto/fora da viewport em 360×640, 390×844, 844×390 e 640×360; revalidar com habilidade e itens rápidos. Emulação não certifica aparelho real. Ver [relatório v0.4.2](27-revisao-hud-mobile.md).
 
+## Campo de testes — F4.4
+Menu → Campo de testes abre uma sessão temporária, com painel inicialmente aberto e simulação pausada. Seleção explícita dos três Aspectos; trocar de Aspecto reinicia o cenário. Comandos: reiniciar, recuperar, repor/soltar ou recolher criatura, zerar recarga, limpar efeitos e apagar mapa conhecido. Retomar aplica as regras normais de combate/habilidades. Selo **CAMPO DE TESTES** reabre o painel; Pausa também oferece esse acesso. Queda abre recuperação, nunca morte da campanha. Ficha e inventário continuam disponíveis, sem Encerrar sessão de campanha. Autosave, salvar, exportar, importar e checkpoint da campanha não operam nesse runtime; sair/recarregar descarta a sessão. HUD de dois polegares preservado; selo não ocupa controles nas quatro viewports alvo. O painel rola em telas menores, com botões ≥48 CSS px. Contrato e roteiro em [29](29-campo-testes.md).
+
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

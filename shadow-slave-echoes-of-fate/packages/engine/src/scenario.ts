@@ -80,7 +80,7 @@ export function findInteractable(state: GameState, p: Entity): Interactable | nu
 export function objectLabel(state: GameState, id: string): string {
   const o = state.objects[id]!;
   const def = vigilia.objects.find((x) => x.id === id);
-  const base = def?.label ?? id;
+  const base = def?.label ?? o.label ?? id;
   switch (o.kind) {
     case 'brazier': return o.lit ? 'Braseiro aceso' : 'Acender braseiro';
     case 'grate': return o.open ? 'Entrar no canal antigo' : 'Forçar a grade';
@@ -113,6 +113,10 @@ export function startInteraction(state: GameState, p: Entity): void {
   if (target.kind === 'npc') { openDialog(state, target.id); return; }
   const o = state.objects[target.id]!;
   const def = vigilia.objects.find((x) => x.id === o.id);
+  if (state.flags['testField'] === true && o.label) {
+    state.modal = { kind: 'inspect', objectId: o.id, title: o.label, lines: ['Alvo do campo de testes. Use Sentir Ausência do outro lado da parede para comparar percepção, alcance e duração.'], options: [{ id: 'close', label: 'Fechar' }] };
+    return;
+  }
   switch (o.kind) {
     case 'poster':
       state.modal = { kind: 'inspect', objectId: o.id, title: def?.label ?? 'Cartaz', lines: [def?.text ?? ''], options: [{ id: 'close', label: 'Fechar' }] };

@@ -1,12 +1,12 @@
 import {
-  createGame, dispatch, FixedLoop, getPlayerView, load, step, type Command, type CommandResult, type GameState, type PlayerView,
+  createGame, createTestField, controlTestField, dispatch, FixedLoop, getPlayerView, load, step, type TestAspect, type Command, type CommandResult, type GameState, type PlayerView,
 } from '@eof/engine';
 import { InputAdapter } from './input';
 import { AudioBus } from './audio';
 import { readSave, writeSave, type Slot } from './storage';
 import type { Settings } from './settings';
 
-export type PauseReason = 'menu' | 'blur' | 'hidden' | 'gamepad' | 'contextlost' | 'sheet' | null;
+export type PauseReason = 'menu' | 'blur' | 'hidden' | 'gamepad' | 'contextlost' | 'sheet' | 'testField' | null;
 
 type Listener = (v: PlayerView) => void;
 
@@ -41,7 +41,7 @@ export class GameRuntime {
   private fpsAcc = 0;
   private fpsFrames = 0;
 
-  constructor(state: GameState | null, public settings: Settings) {
+  constructor(state: GameState | null, public settings: Settings, readonly isTestField = false) {
     this.state = state ?? createGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0 });
     this.input = new InputAdapter({ deadzone: settings.deadzone, aimAssist: settings.aimAssist, bindings: settings.bindings });
     this.audio = new AudioBus(settings.volume);
@@ -111,6 +111,7 @@ export class GameRuntime {
   get paused(): boolean { return this.loop.isPaused; }
 
   command(cmd: Omit<Command, 'id'> & { id?: string }): CommandResult {
+    if (this.isTestField && !['useItem', 'closeModal'].includes(cmd.type)) return { ok: false, reason: 'Comando de campanha indisponível no campo de testes.' };
     const full = { ...cmd, id: cmd.id ?? newCmdId() } as Command;
     const r = dispatch(this.state, full);
     this.refresh(true);
@@ -185,6 +186,7 @@ export class GameRuntime {
 
   /** Restaura o último checkpoint da MESMA trajetória. */
   async restoreCheckpoint(): Promise<{ ok: true } | { ok: false; reason: string }> {
+    if (this.isTestField) return { ok: false, reason: 'Campo de testes não usa checkpoints.' };
     const s = await readSave(this.profile, 'checkpoint').catch(() => null);
     if (!s) return { ok: false, reason: 'Nenhum checkpoint disponível.' };
     const st = load(JSON.stringify(s.envelope.state));
@@ -197,6 +199,8 @@ export class GameRuntime {
   }
 
   async save(slot: Slot): Promise<boolean> {
+    // Hard boundary: no manual, automatic, checkpoint or background write for lab state.
+    if (this.isTestField || this.state.flags['testField'] === true) return false;
     if (this.state.phase === 'creation') return false;
     try {
       await writeSave(this.profile, slot, this.state, `${this.state.character?.name ?? ''} — ${this.view.mapName}`);
@@ -211,12 +215,26 @@ export class GameRuntime {
 
   /** Substitui o estado (load/import/checkpoint) sem recriar Phaser. */
   replaceState(s: GameState): void {
+    if (this.isTestField !== (s.flags['testField'] === true)) throw new Error('Campanha e campo de testes não podem trocar estados.');
     this.state = s;
     this.seenEvents = new Set(s.eventLog.map((e) => e.id));
     this.eventCursor = s.nextId;
     this.lastPhase = s.phase;
     this.lastAutosaveTick = s.tick;
     this.prevPositions.clear();
+    this.refresh(true);
+  }
+
+  resetTestField(aspect: TestAspect): void {
+    if (!this.isTestField) throw new Error('Não é uma sessão de testes.');
+    this.input.clear();
+    this.replaceState(createTestField(aspect));
+  }
+
+  controlTestField(action: Parameters<typeof controlTestField>[1]): void {
+    if (!this.isTestField) throw new Error('Não é uma sessão de testes.');
+    this.input.clear();
+    controlTestField(this.state, action);
     this.refresh(true);
   }
 }

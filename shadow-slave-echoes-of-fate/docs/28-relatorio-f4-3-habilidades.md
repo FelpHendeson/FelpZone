@@ -63,7 +63,7 @@ Resultados reais desta entrega (Windows, Node 24, Chromium do Playwright, build 
 
 ## Limitações e pendências
 - Sem aparelho físico Android/iOS, Safari real, gamepad físico ou playtest humano contínuo nesta entrega; capturas mobile são emulação Chromium. Não certificam ergonomia, áudio ou desempenho reais.
-- No Adormecido não há criatura hostil na clínica: a barreira da Marca do Limiar é provada por teste de engine (movimento de criatura bloqueado/liberado) e visível no mundo, mas não há encontro jogável que a exercite. Isso dependerá de conteúdo futuro (F5+).
+- Na entrega F4.3 não havia criatura hostil na clínica: a barreira era provada por teste de engine e visível no mundo, sem encontro jogável. **Atualização F4.4:** o [Campo de testes](29-campo-testes.md) oferece esse encontro fora da campanha, sem precisar iniciar F5. A clínica continua sem hostis.
 - Adaptações [A] de regra (passagem, barreira, “ausência”) aguardam aprovação do proprietário.
 - Habilidades de Rank ≥ 2 não implementadas (dependem de controle de essência, Desperto).
 - O catálogo ainda não tem Aspectos de Rank 1; o Herdeiro do Vazio (Rank 6) é raríssimo no sorteio (já registrado no relatório 24).

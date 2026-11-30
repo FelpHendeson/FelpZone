@@ -1,0 +1,26 @@
+.test-field-badge {
+  position: absolute; z-index: 24; left: 50%; top: calc(12px + var(--sat)); transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 3px; min-height: 48px; padding: 7px 14px;
+  background: #152c33e8; border-color: #80b7be88; border-radius: 8px; font: 10px/1.2 system-ui, sans-serif;
+  color: #c1e5e1; box-shadow: 0 3px 14px #0004;
+}
+.test-field-badge b { font-size: 10px; letter-spacing: 0.12em; }
+.test-field-badge span { font-size: 9px; opacity: 0.8; }
+.test-field-panel { width: min(740px, 100%); }
+.test-field-panel select { width: 100%; min-height: 48px; }
+.test-field-guide { padding: 12px; border-left: 2px solid #88c9cc; background: #14262c; font-size: 0.9rem; line-height: 1.45; }
+.test-field-status { color: #adc9cf; font: 12px/1.4 system-ui, sans-serif; }
+.test-field-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.test-field-actions button { font-size: 0.8rem; min-height: 48px; }
+@media (min-width: 521px) and (max-width: 900px) and (min-height: 461px) {
+  .test-field-badge { left: max(8px, var(--sal)); top: calc(190px + var(--sat)); transform: none; }
+}
+@media (max-width: 520px) {
+  .test-field-badge { left: max(8px, var(--sal)); top: calc(190px + var(--sat)); transform: none; max-width: 64vw; }
+  .test-field-panel { padding: 14px; }
+  .test-field-actions { grid-template-columns: repeat(2, 1fr); }
+  .test-field-panel .row { justify-content: space-between; }
+}
+@media (max-height: 460px) and (min-width: 521px) {
+  .test-field-badge { top: auto; bottom: max(12px, var(--sab)); }
+}

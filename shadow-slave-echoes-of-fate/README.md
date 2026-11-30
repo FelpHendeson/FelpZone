@@ -1,6 +1,8 @@
 # Shadow Slave: Echoes of Fate
 
-Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado. **Versão atual: v0.4.3 (etapa F4.3)** — as habilidades Rank 1 do Aspecto agora têm efeito real (Marca do Limiar bloqueia criaturas numa passagem; Memorizar Rota completa o mapa; Sentir Ausência revela vazios e objetos fora de vista), com feedback no HUD, tutorial e compatibilidade com saves v0.4.2 — ver [relatório mais recente](docs/28-relatorio-f4-3-habilidades.md). Inclui a consolidação F4.1 e o HUD mobile de dois polegares da F4.2 ([revisão](docs/27-revisao-hud-mobile.md)). Jogo publicado: https://echoes-of-fate-game.vercel.app (versão servida em `/version.json`). F5 aguarda revisão criativa; estado e pendências em [roadmap](docs/19-roadmap.md#estado-atual-29112026). Título e design provisórios.
+Projeto FelpZone de RPG single-player, simulação narrativa e sobrevivência, inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida.** MVP F1A–F4 implementado. **Versão atual: v0.4.4 (etapa F4.4)** — Campo de testes isolado para experimentar os três Aspectos, combate e controles sem alterar saves da campanha. Inclui a consolidação F4.1, o HUD mobile de dois polegares F4.2 e as habilidades funcionais F4.3. Ver [relatório mais recente](docs/29-campo-testes.md). Jogo: https://echoes-of-fate-game.vercel.app (versão servida em `/version.json`). F5 aguarda revisão criativa; estado e pendências em [roadmap](docs/19-roadmap.md#estado-atual-29112026). Título e design provisórios.
+
+**Para testar:** menu → **Campo de testes**. Escolha o Aspecto e retome. Use Q / X no gamepad / Habilidade no toque. O painel permite soltar uma criatura, recuperar o personagem, zerar recarga e reiniciar; ele pausa a simulação. Guardião começa ao alcance da passagem: grave a marca, solte a criatura e observe a barreira. A sessão é descartada ao sair ou recarregar, sem autosave/import/export; a trajetória continua disponível em **Continuar**.
 
 ## Objetivo
 Viver uma existência própria, do humano infectado ao Divino, sem protagonismo garantido. O MVP termina ao retornar do Primeiro Pesadelo como Adormecido. O mundo não escala ao jogador e NPCs têm agência.
@@ -37,6 +39,7 @@ Viver uma existência própria, do humano infectado ao Divino, sem protagonismo 
 - [26 — Relatório F4.1: consolidação da experiência jogável](docs/26-relatorio-f4-1.md)
 - [27 — Revisão do Claude e novo HUD mobile v0.4.2](docs/27-revisao-hud-mobile.md)
 - [28 — Relatório F4.3: habilidades funcionais v0.4.3](docs/28-relatorio-f4-3-habilidades.md)
+- [29 — Campo de testes isolado v0.4.4 (F4.4)](docs/29-campo-testes.md)
 
 ## Desenvolvimento
 Claude Code é o executor técnico e artístico; o proprietário é diretor criativo. Começar por [CLAUDE.md](CLAUDE.md) e [plano de execução](docs/21-claude-execution.md). O MVP é um **Action RPG 2D top-down em tempo real**, com movimentação livre, combate, sobrevivência e simulação narrativa. Phaser 3 + TypeScript + React/Vite. PC (Windows, macOS, Linux), Android e iOS via web/PWA; teclado/mouse, toque e gamepad compatível. Uma base de código, sem assets externos ou APIs pagas obrigatórias. Empacotamento nativo opcional.

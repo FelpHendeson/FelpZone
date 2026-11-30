@@ -17,6 +17,8 @@ Atualização F4.2: mobile deve mover/mirar/atacar com dois polegares; mira inte
 
 Alvo 60 FPS desktop/mobile intermediário, 30 FPS low; lógica fixa 60Hz. Estresse inicial 20 agentes locais; não garantia universal. DPR 1–2, atlas/cache, culling/pool, partículas/luz limitadas, Canvas fallback. Background/blur pausa motor, áudio, inputs; salvar checkpoint seguro, retomar explicitamente. Sem catch-up offline. Context loss pausa e reconstrói visual do snapshot.
 ## Saves
+F4.4: **Campo de testes** disponível no mesmo menu em todos os dispositivos, sem depender de modo diagnóstico. O cenário usa a mesma engine e o mesmo hub mobile, com painel scrollável e sessão só em memória. Não chama persistência de saves, não restaura checkpoints, não exporta/importa e não promove seu estado a campanha. Preferências de áudio/acessibilidade/controles continuam globais. Descartar o campo não apaga a trajetória. Ver [relatório 29](29-campo-testes.md).
+
 IndexedDB por origem e perfil. Export JSON versionado via download/share suportado; import file input, validar schema, tamanho inicial 10 MiB, versão, IDs, integridade; preview e confirmação, backup/rollback. Portabilidade manual PC↔mobile, não cloud sync. Browser/OS pode limpar armazenamento; orientar export periódico. Cloud saves/autenticação expansão autorizada.
 ## PWA
 Manifest nome/ícones gerados/start_url relativo/display standalone/theme; service worker assets versionados, offline após primeira visita/cache bem-sucedido. HTTPS/localhost; instalar não é obrigatório. Indicar offline/update, ativar update em menu seguro após save, preservar migrações. Testar cold start offline, reload, versão e falha de storage. Áudio desbloqueado por gesto.

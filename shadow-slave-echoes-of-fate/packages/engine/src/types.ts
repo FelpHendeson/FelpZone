@@ -175,6 +175,8 @@ export interface MapExit { id: string; x: number; y: number; w: number; h: numbe
 
 export interface MapObjectState {
   id: string;
+  /** Optional label for objects in isolated test fixtures. */
+  label?: string;
   kind: string;
   mapId: string;
   x: number;

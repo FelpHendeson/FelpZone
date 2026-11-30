@@ -145,7 +145,7 @@ function senseAbsence(state: GameState, p: Entity): { objects: number; places: n
     if ((o.x - cx) ** 2 + (o.y - cy) ** 2 > R * R) continue;
     const c = { x: o.x * TILE + TILE / 2, y: o.y * TILE + TILE / 2 };
     if (lineOfSight(state, p.mapId, p.pos, c)) continue;
-    points.push({ ...c, label: vigilia.objects.find((x) => x.id === o.id)?.label ?? o.id });
+    points.push({ ...c, label: vigilia.objects.find((x) => x.id === o.id)?.label ?? o.label ?? o.id });
   }
   abilities(state).sensed = { mapId: p.mapId, until: state.tick + ABILITY_RULES.sense_absence.durationTicks, points };
   return { objects: points.length, places };

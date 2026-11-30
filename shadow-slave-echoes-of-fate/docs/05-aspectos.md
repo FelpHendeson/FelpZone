@@ -36,6 +36,8 @@ Adaptações [A] desta entrega (menor solução coerente; revisar na revisão cr
 
 Compatibilidade: o estado fica no campo opcional `GameState.abilities`; saves v0.4.2 (sem o campo) carregam sem migração e o `schemaVersion` não mudou.
 
+F4.4: os três Aspectos podem ser escolhidos no **Campo de testes**, pelo menu, sem sorteio ou conclusão do Pesadelo. A passagem do campo permite experimentar a Marca contra uma criatura com a mesma IA/colisão da campanha. Recarga, cast, dano e Defeitos continuam reais; recuperar/zerar/reiniciar são comandos explícitos do painel isolado. Nenhum Aspecto, item ou resultado do campo é transferido à trajetória. Ver [relatório 29](29-campo-testes.md).
+
 ## Habilidades action
 Definir inputSlot, windupMs, activeMs, recoveryMs, cooldownMs, custo, alcance, alvo e efeito. Validar Defeito na intenção e na aplicação, inclusive AoE/Eco. Custo cobrado no início da ação válida; interrupção posterior não reembolsa automaticamente. Passivas reagem a eventos; transformação muda rig e colisão conforme regra.
 
