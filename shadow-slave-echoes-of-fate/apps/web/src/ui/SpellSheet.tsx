@@ -2,6 +2,13 @@ import { ABILITY_NAMES, ASPECT_INFO, vigilia } from '@eof/content';
 import type { PlayerView } from '@eof/engine';
 import { iconDataUrl, portraitDataUrl } from '@eof/visual';
 import type { GameRuntime } from '../runtime/GameRuntime';
+import { spellMessages } from '../runtime/spell';
+
+/** Histórico persistido: anúncios derivados da crônica da trajetória (sem os de primeira habilidade). */
+function spellHistory(runtime: GameRuntime) {
+  const s = runtime.state;
+  return s.chronicle.filter((e) => e.type !== 'abilityUsed').flatMap((e) => spellMessages(e, s)).slice(-12).reverse();
+}
 
 /** Ficha do Feitiço + inventário + diário. Separa Rank da alma e do Aspecto; oculta o desconhecido (UX-02). */
 export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runtime: GameRuntime; onClose: () => void }) {
@@ -69,6 +76,11 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
             </ul>
             <h3>Objetivos</h3>
             <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
+            <h3>Anúncios do Feitiço</h3>
+            <ul className="spell-history">
+              {spellHistory(runtime).map((m) => <li key={m.id} className={`tone-${m.tone}`}>[{m.text}]</li>)}
+              {spellHistory(runtime).length === 0 && <li className="fine">O Feitiço ainda não se pronunciou sobre você.</li>}
+            </ul>
           </section>
         </div>
 

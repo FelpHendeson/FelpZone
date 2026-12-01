@@ -9,6 +9,7 @@ import './test-field.css';
 import './hud-layout.css';
 import './passage.css';
 import './f5.css';
+import './f52.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

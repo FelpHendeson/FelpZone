@@ -4,6 +4,7 @@ import { TILE, LIGHT_RADIUS, LIVE_PHASES, type PlayerView, type ViewEntity } fro
 import { BellRig, CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
 import type { GameRuntime } from './GameRuntime';
 import { DummyRig, Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, spark } from './sceneFx';
+import { CombatFeel } from './combatFeel';
 
 type Rig = HumanRig | CrawlerRig | DummyRig | BellRig;
 
@@ -44,6 +45,9 @@ export class WorldScene extends Phaser.Scene {
   private abilityLabels = new Map<string, Phaser.GameObjects.Text>();
   /** F5: ondas dos marcos, chamados da matilha e marcas de voz roubada (sinais visuais, nunca só áudio) */
   private f5Fx: Phaser.GameObjects.Graphics | null = null;
+  /** F5.2: rastro do golpe, impacto, essência absorvida, barras de vida */
+  private feel: CombatFeel | null = null;
+  private baseZoom = 1;
   private waves: { x: number; y: number; dx: number; dy: number; t0: number; mapId: string }[] = [];
   private calls: { x: number; y: number; t0: number; mapId: string }[] = [];
 
@@ -57,6 +61,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(PALN.abismo ?? 0x101219);
     this.vignette = this.add.graphics().setScrollFactor(0).setDepth(100000);
     this.combatFx = this.add.graphics().setDepth(99980);
+    this.feel = new CombatFeel(this);
     this.cursorFx = this.add.graphics().setDepth(99990);
     this.markFx = this.add.graphics().setDepth(-4900);
     this.senseFx = this.add.graphics().setDepth(99970);
@@ -73,6 +78,7 @@ export class WorldScene extends Phaser.Scene {
     const h = this.scale.height;
     // Portrait is a cropped playing field, not a miniature of the entire desktop map.
     const zoom = w < h ? Phaser.Math.Clamp(w / 260, 1.1, 2.2) : Phaser.Math.Clamp(Math.min(w / 560, h / 360), 0.85, 3);
+    this.baseZoom = zoom;
     this.cameras.main.setZoom(zoom);
     this.applyBounds();
     this.drawVignette();
@@ -269,8 +275,13 @@ export class WorldScene extends Phaser.Scene {
         this.floaters.push({ text: t, life: 700 });
         spark(this, ent.x, ent.y - 6, target === 'player' ? PALN.perigo : PALN.marfim, this.rt.settings.reducedMotion);
         if (target === 'player') { this.hurtFlash(); if (!this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + 120; }
-        else if (!this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + 50;
+        else if (!this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + (ev.data?.['kind'] === 'heavy' ? 110 : 60);
+        if (ev.actorId === 'player' && target !== 'player') {
+          this.feel?.impact(ev.data?.['kind'] === 'heavy', this.rt.settings.reducedMotion);
+          if (ev.data?.['kind'] === 'heavy') spark(this, ent.x, ent.y - 6, 0xf0dcae, this.rt.settings.reducedMotion);
+        }
       }
+      if (ev.type === 'creatureSlain' && typeof ev.data?.['x'] === 'number') this.feel?.absorb(Number(ev.data['x']), Number(ev.data['y']), this.rt.settings.reducedMotion);
       if (ev.type === 'blocked') {
         const t = this.add.text(v.player.x, v.player.y - 30, 'bloqueado', { fontFamily: 'Georgia, serif', fontSize: '11px', color: '#B7A078', stroke: '#101219', strokeThickness: 3 }).setOrigin(0.5).setDepth(99999);
         this.floaters.push({ text: t, life: 600 });
@@ -416,6 +427,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncObjects(v);
     this.syncActors(v, delta);
     this.handleEvents(v);
+    this.feel?.observe(v, this.rt.settings.reducedMotion);
     this.drawAbilityFx(v);
     this.drawF5Fx(v);
     if (this.combatFx) {
@@ -448,6 +460,10 @@ export class WorldScene extends Phaser.Scene {
     cam.scrollX += (this.camTarget.x - cam.width / 2 - cam.scrollX) * lerp;
     cam.scrollY += (this.camTarget.y - cam.height / 2 - cam.scrollY) * lerp;
     if (this.time.now < this.shakeUntil) { cam.scrollX += (Math.random() - 0.5) * 3; cam.scrollY += (Math.random() - 0.5) * 3; }
+    // F5.2: impacto — zoom curto somado ao zoom base (sem alterar alcance: lógica em unidades de mundo)
+    const boost = this.feel?.zoomBoost() ?? 0;
+    if (Math.abs(cam.zoom - this.baseZoom * (1 + boost)) > 1e-4) cam.setZoom(this.baseZoom * (1 + boost));
+    this.feel?.draw(v, p);
     // F4.5: iluminação desenhada DEPOIS de mover a câmera (antes ficava um quadro atrasada em relação ao personagem)
     if (this.lighting) {
       const night = v.phase === 'nightmare';

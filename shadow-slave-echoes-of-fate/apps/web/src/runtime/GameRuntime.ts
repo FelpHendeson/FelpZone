@@ -2,6 +2,7 @@ import {
   createGame, createTestField, controlTestField, dispatch, FixedLoop, getPlayerView, load, step, LIVE_PHASES, type TestAspect, type Command, type CommandResult, type GameState, type PlayerView,
 } from '@eof/engine';
 import { InputAdapter } from './input';
+import { spellMessages, type SpellMessage } from './spell';
 import { AudioBus } from './audio';
 import { readSave, writeSave, type Slot } from './storage';
 import type { Settings } from './settings';
@@ -37,6 +38,9 @@ export class GameRuntime {
   profile = 'perfil-1';
   saveError: string | null = null;
   onCheckpoint: (() => void) | null = null;
+  /** F5.2: anúncios do Feitiço (eventos da própria alma) e histórico recente para a ficha */
+  onSpell: ((m: SpellMessage[]) => void) | null = null;
+  spellLog: SpellMessage[] = [];
   fps = 60;
   private fpsAcc = 0;
   private fpsFrames = 0;
@@ -182,6 +186,8 @@ export class GameRuntime {
       const n = Number(e.id.slice(2));
       if (!(n > this.eventCursor)) continue;
       if (n > max) max = n;
+      const msgs = spellMessages(e, this.state);
+      if (msgs.length) { this.spellLog = [...this.spellLog, ...msgs].slice(-30); this.onSpell?.(msgs); }
       // Conclusão precisa sobreviver a reload ainda na apresentação, sem esperar os 30 s do autosave.
       if (e.type === 'chapterComplete') void this.save('auto');
       // Crônica: checkpoints sinalizados no Pesadelo e, na F5, no Reino dos Sonhos (chegada, troca de área, abrigo)

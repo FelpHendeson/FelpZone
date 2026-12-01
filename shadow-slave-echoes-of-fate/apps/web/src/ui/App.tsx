@@ -14,6 +14,7 @@ import { Creation } from './Creation';
 import { SettingsPanel } from './SettingsPanel';
 import { useMenuNav } from './useMenuNav';
 import { Coach } from './Coach';
+import { SpellFeed } from './SpellFeed';
 import { TestFieldBadge, TestFieldPanel } from './TestField';
 
 type Screen = 'menu' | 'creation' | 'game';
@@ -173,6 +174,7 @@ export function App() {
           {view && <Hud view={view} runtime={runtime} settings={settings} onPause={() => runtime.pause('menu')} onSheet={() => { runtime.pause('sheet'); setSheet(true); }} />}
           {view && !paused && !sheet && <TouchControls runtime={runtime} settings={settings} view={view} />}
           {view && !runtime.isTestField && !paused && !sheet && <Coach view={view} runtime={runtime} settings={settings} />}
+          <SpellFeed runtime={runtime} />
           {view && runtime.isTestField && !testPanel && view.phase !== 'ended' && <TestFieldBadge view={view} onOpen={openTestPanel} />}
           {veil && <div className="transition-veil" aria-hidden key={veil} />}
           {view && !paused && !sheet && !(runtime.isTestField && view.phase === 'ended') && <ModalView view={view} runtime={runtime} onNewGame={toMenu} onCheckpoint={loadCheckpoint} />}

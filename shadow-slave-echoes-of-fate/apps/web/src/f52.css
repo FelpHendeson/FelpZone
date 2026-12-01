@@ -1,0 +1,28 @@
+/* F5.2 — voz do Feitiço: anúncios curtos entre colchetes, centralizados no topo, sem capturar toque. */
+.spell-feed {
+  position: absolute; z-index: 85; /* acima de diálogos: o anúncio da alma não fica escondido */ top: calc(3.4rem + var(--sat)); left: 50%; transform: translateX(-50%);
+  width: min(560px, 62vw); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none;
+}
+.spell-msg {
+  margin: 0; padding: 0.3rem 0.8rem; border-radius: 4px; text-align: center;
+  font: 0.92rem/1.35 Georgia, 'Times New Roman', serif; letter-spacing: 0.02em; color: #dfe6f5;
+  background: linear-gradient(90deg, rgba(6, 8, 14, 0), rgba(6, 8, 14, 0.86) 14%, rgba(6, 8, 14, 0.86) 86%, rgba(6, 8, 14, 0));
+  text-shadow: 0 0 10px rgba(138, 159, 200, 0.45); animation: spell-in 0.6s ease both;
+}
+.spell-msg.tone-kill { color: #efe2bd; text-shadow: 0 0 10px rgba(233, 217, 168, 0.4); }
+.spell-msg.tone-gain { color: #cfdcff; }
+.spell-msg.tone-rank { color: #f6efd8; text-shadow: 0 0 14px rgba(185, 200, 236, 0.8); font-size: 1rem; }
+.spell-msg.tone-aspect { color: #c4d7ff; }
+.spell-msg.tone-flaw { color: #e6d3f7; text-shadow: 0 0 10px rgba(180, 138, 215, 0.55); }
+.reduced-motion .spell-msg { animation: none; }
+
+.spell-history { list-style: none; margin: 0; padding: 0; font: 0.82rem/1.4 Georgia, serif; color: #cfd6e6; }
+.spell-history li { margin: 0.2em 0; }
+.spell-history .tone-kill { color: #e6d8b3; }
+.spell-history .tone-rank { color: #f6efd8; }
+.spell-history .tone-flaw { color: #dcc8ef; }
+
+/* toque: dentro da coluna central, abaixo do aviso */
+.app:has(.combat-touch) .spell-feed { top: calc(var(--center-top) + 34px); width: var(--center-w); }
+.app:has(.combat-touch) .spell-msg { font-size: 11px; padding: 2px 8px; }
+@media (orientation: landscape) { .app:has(.combat-touch) .spell-feed { top: calc(var(--e-t) + 90px); } }

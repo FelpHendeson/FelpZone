@@ -315,6 +315,12 @@ function applyHit(state: GameState, attacker: Entity, target: Entity, kind: Atta
   }
   if (target.hp <= 0) {
     kill(state, target, attacker.kind === 'creature' ? (attacker.species ? attacker.name : 'Rastejante de Sal') : attacker.name);
+    // F5.2: o Feitiço anuncia a quem a alma pertence — registro objetivo (espécie, Rank e Classe do catálogo)
+    if (attacker.kind === 'player' && target.kind === 'creature' && !target.training) {
+      const sp = target.species ?? 'cre_salt';
+      const cre = catalog.creatures.find((c) => c.id === sp);
+      emit(state, 'creatureSlain', 'player', { target: target.id, species: sp, name: cre?.name ?? target.name, rank: cre?.rank ?? 1, cores: cre?.cores ?? 1, x: Math.round(target.pos.x), y: Math.round(target.pos.y) }, true);
+    }
     return;
   }
   // stagger conforme vulnerabilidade

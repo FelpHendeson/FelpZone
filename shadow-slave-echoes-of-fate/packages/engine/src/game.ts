@@ -591,7 +591,7 @@ export function getPlayerView(state: GameState): PlayerView {
   return view;
 }
 
-const PUBLIC_EVENTS = new Set(['markerRung', 'packCall', 'bridgeFixed', 'farolOpened', 'lineSensed', 'flawWarning', 'flawTriggered', 'gatewayCrossed', 'studied', 'ilseHelped', 'chapterComplete', 'hit', 'miss', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
+const PUBLIC_EVENTS = new Set(['creatureSlain', 'markerRung', 'packCall', 'bridgeFixed', 'farolOpened', 'lineSensed', 'flawWarning', 'flawTriggered', 'gatewayCrossed', 'studied', 'ilseHelped', 'chapterComplete', 'hit', 'miss', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
 
 const INTENT_LABEL: Record<string, string> = {
   rotina: 'rotina', fugir: 'fugindo', buscar_cuidado: 'ferido(a)', discutir_com_neral: 'indo discutir com o capitão',

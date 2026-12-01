@@ -1,0 +1,64 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { createGame, dispatch, makeEnvelope, type GameState } from '../../../packages/engine/src/index';
+import { load, serialize } from '../../../packages/engine/src/game';
+import { readState } from './ui-bot';
+
+/**
+ * F5.2 — voz do Feitiço e peso do combate. Fixture: Pesadelo com o Rastejante já ferido ao lado do personagem
+ * (ponto de partida); o golpe e a morte acontecem pela interface (mouse), e o anúncio vem do evento autoritativo.
+ */
+const OUT = process.env['EOF_EVIDENCE'] ?? './test-results/f5-2';
+mkdirSync(OUT, { recursive: true });
+
+function nearKillSave(): string {
+  const s: GameState = createGame({ seed: 'F52-kill' });
+  dispatch(s, { id: 'c', type: 'createCharacter', payload: {
+    name: 'Felipa Ferreira', appearance: { body: 1, hair: 1, skin: 1, hairColor: 2 }, origin: 'manutencao', aptitude: 'vigor',
+    experiences: ['exp_arquivo', 'exp_irmaos', 'exp_promessa'], mode: 'padrao',
+  } });
+  dispatch(s, { id: 'b', type: 'beginNightmare' });
+  dispatch(s, { id: 'x', type: 'closeModal' });
+  const p = s.entities['player']!;
+  const c = s.entities['creature']!;
+  c.mapId = p.mapId; c.pos = { x: p.pos.x + 40, y: p.pos.y }; c.hp = 4; c.facing = { x: 1, y: 0 };
+  c.ai = { mode: 'wander', timer: 99999, goal: { mapId: c.mapId, x: c.pos.x, y: c.pos.y } };
+  p.facing = { x: 1, y: 0 };
+  return JSON.stringify(makeEnvelope(load(serialize(s)), 'e2e', 'F5.2'));
+}
+
+async function creatureOnScreen(page: Page) {
+  return page.evaluate(() => {
+    const h = (window as unknown as { __eof: { runtime: { state: GameState }; game: { scene: { getScene: (k: string) => { cameras: { main: { worldView: { x: number; y: number }; zoom: number } } } } } } }).__eof;
+    const c = h.runtime.state.entities['creature']!;
+    const cam = h.game.scene.getScene('world').cameras.main;
+    return { x: (c.pos.x - cam.worldView.x) * cam.zoom, y: (c.pos.y - cam.worldView.y) * cam.zoom };
+  });
+}
+
+test('golpe que mata: o Feitiço anuncia a morte, o estilhaço e a ficha guarda o registro', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'mouse no desktop');
+  await page.addInitScript(() => localStorage.setItem('eof.settings.v1', JSON.stringify({ hints: false })));
+  await page.goto('/?debug=1');
+  page.once('dialog', (d) => d.accept());
+  await page.locator('input[type="file"]').setInputFiles({ name: 'f52.json', mimeType: 'application/json', buffer: Buffer.from(nearKillSave()) });
+  await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
+  await expect.poll(async () => (await readState(page)).phase).toBe('nightmare');
+  for (let i = 0; i < 6 && (await readState(page)).entities['creature']!.action !== 'dead'; i++) {
+    const pt = await creatureOnScreen(page);
+    await page.mouse.move(pt.x, pt.y);
+    await page.mouse.down(); await page.waitForTimeout(200);
+    if (i === 0) await page.screenshot({ path: `${OUT}/golpe-rastro.png` });
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+  }
+  await expect.poll(async () => (await readState(page)).chronicle.some((e) => e.type === 'creatureSlain')).toBe(true);
+  await expect(page.locator('.spell-feed')).toContainText('Você matou uma Besta Adormecida: Rastejante de Sal.');
+  await expect(page.locator('.spell-feed')).toContainText('estilhaço');
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${OUT}/feiticao-anuncia-morte.png` });
+  await page.getByRole('button', { name: 'Descer para a estrada' }).click();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.spell-history')).toContainText('Rastejante de Sal');
+  await page.screenshot({ path: `${OUT}/ficha-anuncios.png` });
+});
