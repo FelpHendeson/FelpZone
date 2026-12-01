@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { dispatch, getPlayerView, load, serialize, step } from '../src';
+import { createGame, dispatch, getPlayerView, load, serialize, step } from '../src';
 import { playerControl, setAction } from '../src/combat';
 import { resolve } from '../src/scenario';
-import { cid, frame, interactWith, leaveVigilia, newNightmare } from './bot';
+import { cid, CREATION, frame, interactWith, leaveVigilia, newNightmare } from './bot';
 
 describe('F5.1 — mobilidade e Vigília ampliada', () => {
+  it('save antigo ainda nos sintomas recebe os objetos ao começar a prova nova', () => {
+    const s = createGame({ seed: 11 });
+    dispatch(s, { id: cid(), type: 'createCharacter', payload: CREATION });
+    s.contentVersion = '0.5.0';
+    for (const [id, o] of Object.entries(s.objects)) if (o.mapId === 'oficina' || o.mapId === 'estrada') delete s.objects[id];
+    s.objects['caixote_ferramentas'] = { id: 'caixote_ferramentas', kind: 'item', mapId: 'corredor', x: 14, y: 6, used: 0 };
+    const r = load(serialize(s));
+    expect(dispatch(r, { id: cid(), type: 'beginNightmare' }).ok).toBe(true);
+    expect(r.objects['livro_bombas']?.mapId).toBe('oficina');
+    expect(r.objects['roda_bombas']?.kind).toBe('pump');
+    expect(r.objects['agua_estrada']?.stock).toBe(2);
+    expect(r.objects['ataduras_estrada']?.removed).not.toBe(true);
+    expect(r.objects['caixote_ferramentas']?.mapId).toBe('oficina');
+    expect(r.flags['vigiliaExpanded']).toBe(true);
+  });
   it.each(['light', 'heavy'] as const)('move durante %s e desliza pela parede sem perder a ação', (kind) => {
     const s = newNightmare(); const p = s.entities['player']!;
     p.pos = { x: 44, y: 220 }; // parede oeste; diagonal pressiona a parede

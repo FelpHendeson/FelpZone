@@ -31,13 +31,14 @@ Vigília, oficina, estrada, crias, falas, estatísticas e consequências são or
 ## Saves e isolamento
 
 - A flag opcional `vigiliaExpanded` é definida ao começar uma prova nesta versão. Saves já dentro do Pesadelo conservam sua criatura e o encerramento anterior; não recebem inimigos, aumento retroativo de PV ou etapa obrigatória nova.
+- Saves antigos ainda nos sintomas recebem os objetos da oficina/estrada ao iniciar a prova nova; a ferramenta não coletada vai para a bancada. A regressão específica passou junto com os outros sete casos de mobilidade/Vigília.
 - Trajetórias já no Adormecido/Reino dos Sonhos/Desperto continuam. Nada reinicia o capítulo nem revive mortos. F5/Gateway/essência permanecem.
 - Testes usam contextos Playwright isolados e saves sintéticos. Nenhum save pessoal foi lido, substituído ou migrado por estes testes.
 - Para jogar a Vigília nova, exporte seu save atual antes de iniciar outra trajetória: o jogo mantém um perfil de campanha. O Campo de testes continua temporário e não testa a história inteira.
 
 ## Validação
 
-- `npm run check`: conteúdo (14 mapas, 49 objetos, 8 NPCs, 3 Aspectos, 5 espécies), lint, TypeScript, **108/108 testes de lógica** e build v0.5.1 aprovados.
+- `npm run check`: conteúdo (14 mapas, 49 objetos, 8 NPCs, 3 Aspectos, 5 espécies), lint, TypeScript, **108/108 testes de lógica**, mais uma regressão de save nos sintomas (109 testes ao todo) e build v0.5.1 aprovados.
 - Rodada direcionada de navegador: **9 aprovados, 9 pulados por dispositivo, zero falhas**, em 3,9 min. Incluiu evacuação, negociação, oficina, movimento/retícula, teclado de diálogo e multitouch.
 - Suíte completa: **55 aprovados, 50 pulados por escopo, 0 falhas, 0 flaky**, em 13,3 min (35 cenários × 3 projetos). [Resultado por cenário](evidencias/f5-1/e2e-resumo.json).
 - Depois dessa rodada, a revisão de foco/animação e a conferência no Work motivaram uma rodada adicional de controles. Ela revelou 2 falhas: cursor que não assumia o mouse e conversa que voltava a abrir. A correção registra o estado atual dos botões ao limpar o input; botão mantido não vira novo pressionamento após fechar modal. Só atividade nova do gamepad assume a indicação de dispositivo; um analógico estático não rouba a mira. Fixtures de teclado isolam a API física de gamepad e o caso específico usa um gamepad simulado. A rodada de diagnóstico posterior passou (14 aprovados, 4 pulados). Os cenários de menu/criação/offline também foram isolados de entrada física externa: apenas o caso explícito de Gamepad API utiliza seu simulador.

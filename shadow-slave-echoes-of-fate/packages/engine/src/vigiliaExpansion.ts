@@ -10,6 +10,13 @@ import type { GameState, MapObjectState } from './types';
 /** F5.1 [O/A]: revisão da Vigília. Apenas provas iniciadas nesta versão adotam o novo percurso. */
 export function setupVigilia(state: GameState): void {
   state.flags['vigiliaExpanded'] = true;
+  // Um save antigo ainda na clínica começa uma prova nova, mas não contém os objetos desta revisão.
+  for (const o of vigilia.objects) {
+    if ((o.map !== 'oficina' && o.map !== 'estrada') || state.objects[o.id]) continue;
+    state.objects[o.id] = { id: o.id, kind: o.kind, mapId: o.map, x: o.x, y: o.y, used: 0, ...(o.stock !== undefined ? { stock: o.stock } : {}) };
+  }
+  const tool = state.objects['caixote_ferramentas'];
+  if (tool && !tool.removed) Object.assign(tool, { mapId: 'oficina', x: 18, y: 3 });
   const c = state.entities['creature']!;
   c.hp = c.hpMax = 100;
   c.protection = 7;
