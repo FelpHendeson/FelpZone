@@ -417,18 +417,18 @@ const usedSecond = (s: GameState) => s.chronicle.some((e) => e.type === 'ability
 export const F5_DIALOGS: Record<string, F5Dialog> = {
   oren: {
     greeting: (s) => s.phase === 'desperto'
-      ? (s.flags['chapterComplete'] ? '“Agora é com você.”' : usedSecond(s) ? '“Isso. Você sente a essência indo e voltando, não sente?”' : '“Voltou. Dá pra ver no jeito de respirar: agora você sente a essência. Vamos ver se sabe usar.”')
-      : s.flags['oren_briefed'] ? '“Ainda aqui? O solstício não espera ninguém.”'
-        : '“Você é quem voltou da Vigília. Oren, da Diretoria de Triagem. Tenho pouco tempo e muita coisa pra dizer antes do solstício.”',
+      ? (s.flags['chapterComplete'] ? 'Oren fecha a pasta. “Por hoje chega. Vai comer alguma coisa.”' : usedSecond(s) ? '“Sentiu a diferença? Não precisa fazer de novo. Me diz como foi.”' : 'Oren se levanta quando vê você na porta. “A Dalva acabou de avisar. Eu ia lá.” Ele afasta uma cadeira. “Senta. Tá tremendo.”')
+      : s.flags['oren_briefed'] ? 'Oren virou a cadeira para a janela. “Lembrou de mais alguma coisa?”'
+        : '“Dalva disse que você já consegue andar.” O homem tira uma pasta da cadeira ao lado. “Oren. Trabalho com a triagem. Quer sentar ou prefere ficar de pé?”',
     options: [
       { id: 'oren_solstice', label: 'O que acontece no solstício?', available: (s) => s.phase === 'awakened',
         apply: (s) => { s.flags['oren_briefed'] = true; addTrust(s, 'oren', 3); return [
-          '“Adormecido não tem ligação nenhuma com o Reino dos Sonhos. No solstício de inverno o Feitiço leva vocês pra lá, todos de uma vez.”',
-          '“Você acorda onde acordar. Pelos relatos, quem sai desta triagem costuma cair na Bacia dos Sinos: lodo, neblina e torres caídas.”',
-          '“Pra voltar, só por um Gateway. Tem um na Cidadela do Farol Mudo, a leste da Bacia. Quem volta por ele Desperta.”',
+          '“No solstício de inverno, o próximo sono leva você ao Reino dos Sonhos. Não é outra prova como a primeira. Tem gente nossa vivendo lá.”',
+          'Ele abre um mapa cheio de correções. “Quem passou por esta triagem tem aparecido na Bacia dos Sinos. Neblina, água até a canela. Se cair lá, procure as torres.”',
+          '“O Gateway fica no Farol Mudo, a leste. É por ele que você volta. É assim que um Adormecido Desperta. Eu queria poder ir junto, mas você vai ter que achar o caminho.”',
         ]; } },
       { id: 'oren_carry', label: 'O que eu posso levar?', available: (s) => s.phase === 'awakened',
-        apply: () => ['“O que é seu de verdade: o corpo, o Aspecto, as Memórias e o que estiver na sua cabeça. Mochila fica aqui.”', '“Por isso o arquivo existe. Dá tempo de estudar duas pastas com calma. Escolha bem.”'] },
+        apply: () => ['“A mochila fica comigo. Quando voltar, eu devolvo. Aspecto e Memórias continuam com você.”', 'Ele bate o dedo nas pastas. “Estes relatos vieram de quem fez o caminho. Dá tempo de ler dois com atenção. Eu começaria pelo que você tem mais medo de encontrar.”'] },
       { id: 'oren_gate', label: 'Gate e Gateway não são a mesma coisa?', available: (s) => !know(s, 'k_gateway'),
         apply: (s) => { learn(s, 'k_gateway'); return ['“Nem perto. Gate é rasgo: por onde as criaturas de lá entram aqui. Gateway é âncora: por onde a gente volta.”', '“A Cidadela do Farol foi erguida em volta de um Gateway. É pra lá que você vai.”']; } },
       { id: 'oren_essence', label: 'Como eu uso a essência?', available: (s) => s.phase === 'desperto',
@@ -439,7 +439,7 @@ export const F5_DIALOGS: Record<string, F5Dialog> = {
             old_tracks: '“Leia o chão do salão. A Dalva passou por ali faz minutos, e eu também.”',
             steal_voice: '“Chegue perto de alguém e cale a voz dele. Pode ser eu. Só lembre do preço do seu Defeito.”',
           };
-          return ['“Agora existe uma reserva dentro de você. Ela enche devagar enquanto você respira, e esvazia quando você pede demais.”', '“A segunda habilidade custa essência: tecla R, botão Y no controle, ou o botão de Desperto no arco de toque.”', tip[ab?.effect ?? ''] ?? ''].filter(Boolean);
+          return ['“Tenta sentir de onde vem a habilidade. Antes você fazia sem conseguir acompanhar. Agora dá pra sentir a essência sendo gasta.”', '“Vai devagar no treino. Se ficar tonto, para.”', tip[ab?.effect ?? ''] ?? ''].filter(Boolean);
         } },
       { id: 'oren_done', label: 'Estou pronto(a).', available: (s) => s.phase === 'desperto' && usedSecond(s) && !s.flags['chapterComplete'],
         apply: (s) => { completeChapter(s); return []; } },
@@ -450,10 +450,10 @@ export const F5_DIALOGS: Record<string, F5Dialog> = {
   ilse: {
     greeting: (s) => s.flags['ilse_treated']
       ? (s.entities['ilse']?.ai?.follow ? '“Tô logo atrás de você.”' : '“A perna aguenta. Devagar, mas aguenta.”')
-      : '“Fica longe da borda. Aquelas coisas não sobem aqui… eu acho.”',
+      : 'A moça arrasta o pé bom para longe da borda. “Não pisa aí. A pedra tá solta.” Só então olha para você. “Você também acabou de chegar?”',
     options: [
       { id: 'ilse_ask', label: 'O que você viu?', available: () => true,
-        apply: (s) => { learn(s, 'k_ilse'); addTrust(s, 'ilse', 3); return ['“Acordei com o mesmo solstício que você, eu acho. Vi uma luz parada no leste, além da ponte.”', '“De noite os sinos tocaram três vezes e nada respondeu. Eu não fui atrás. Você também não devia.”']; } },
+        apply: (s) => { learn(s, 'k_ilse'); addTrust(s, 'ilse', 3); return ['“Uma luz, depois da ponte. Tentei chegar perto, mas escorreguei naquela descida. A perna abriu.”', '“Aquelas coisas ficaram andando embaixo da escada. Não subiram. Eu contei cinco voltas, depois perdi a conta.”', '“Ilse. Meu nome é Ilse. Ainda não tinha falado pra ninguém aqui.”']; } },
       { id: 'ilse_treat', label: 'Deixa eu enfaixar sua perna.', available: (s) => !s.flags['ilse_treated'] && hasItem(s, 'bandagem'),
         apply: (s) => {
           removeItem(s, 'bandagem', 1);
@@ -461,27 +461,27 @@ export const F5_DIALOGS: Record<string, F5Dialog> = {
           addTrust(s, 'ilse', 12);
           const i = s.entities['ilse']; if (i) i.hp = Math.min(i.hpMax, i.hp + 20);
           emit(s, 'ilseHelped', 'player', undefined, true);
-          return ['“…Obrigada. Achei que ia morrer aqui em cima.”', '(A bandagem era sua. Agora ela consegue andar.)'];
+          return ['Ilse segura o pano enquanto você dá o nó. Quando apoia o pé, prende a respiração, mas não cai.', '“Tá. Tá melhor. Obrigada. Achei que você ia pegar as coisas da bolsa e ir embora.”'];
         } },
       { id: 'ilse_need', label: 'Você precisa de alguma coisa para a perna?', available: (s) => !s.flags['ilse_treated'] && !hasItem(s, 'bandagem'),
         apply: () => ['“Um pano limpo. Uma bandagem. Qualquer coisa pra apertar.”', '“Vi uma bolsa de batedor caída no baixio, perto da água. Não tive coragem de descer.”'] },
       { id: 'ilse_follow', label: 'Vem comigo até o Farol.', available: (s) => !!s.flags['ilse_treated'] && !s.entities['ilse']?.ai?.follow,
-        apply: (s) => { const ai = s.entities['ilse']?.ai; if (ai) ai.follow = true; emit(s, 'promise', 'player', { npc: 'ilse', promise: 'acompanhar' }); return ['“Junto é melhor. Se eu ficar pra trás, não volta por mim.”']; } },
+        apply: (s) => { const ai = s.entities['ilse']?.ai; if (ai) ai.follow = true; emit(s, 'promise', 'player', { npc: 'ilse', promise: 'acompanhar' }); return ['“Eu consigo andar. Correr, não.” Ela testa o peso na perna outra vez. “Olha pra trás de vez em quando, tá?”']; } },
       { id: 'ilse_stay', label: 'Espera aqui no abrigo.', available: (s) => !!s.entities['ilse']?.ai?.follow,
         apply: (s) => { const ai = s.entities['ilse']?.ai; if (ai) ai.follow = false; return ['“Tá. Se a ponte tiver passagem, eu tento sozinha.”']; } },
     ],
   },
   brann: {
-    greeting: (s) => s.flags['farol_open'] ? '“Lá dentro, no pátio. Encosta a mão na âncora e não solta.”' : '“Quem bate no Farol com a névoa desse jeito? Fala daí mesmo.”',
+    greeting: (s) => s.flags['farol_open'] ? '“O pátio fica logo ali. Vai até a âncora. Eu fico no portão.”' : 'Uma portinhola se abre acima da tranca. “Mais pra luz. Preciso ver sua boca quando fala.”',
     options: [
       { id: 'brann_ask', label: 'Sou Adormecida(o). Preciso do Gateway.', available: (s) => !s.flags['farol_open'],
-        apply: (s) => { s.flags['brann_asked'] = true; return ['“Todo mundo diz isso. O Oco também diz: ele imita voz de gente, imita sino, imita o primeiro toque.”', '“Me dá um motivo pra acreditar. Uma resposta antiga, o protocolo de quem te mandou, ou alguém que eu possa ouvir junto com você.”']; } },
+        apply: (s) => { s.flags['brann_asked'] = true; return ['“Eu sei como isso parece. Mas já ouvi meu irmão pedindo pra abrir, oito dias depois de enterrar ele.”', '“Quem te mandou explicou o protocolo? Ou você viu a inscrição nas torres? Se veio acompanhado, pede pra pessoa falar também.”']; } },
       { id: 'brann_counter', label: '“Dois toques e o silêncio.”', available: (s) => !s.flags['farol_open'] && know(s, 'clue_contrassenha'),
         apply: (s) => { openFarol(s, 'contrassenha'); return ['“…Ninguém de fora sabe essa. Entra antes que eu me arrependa.”', '(O portão se abre.)']; } },
       { id: 'brann_protocol', label: '“Viemos pelo sal e voltamos pela âncora.”', available: (s) => !s.flags['farol_open'] && know(s, 'dos_protocolo'),
         apply: (s) => { openFarol(s, 'protocolo'); return ['“Triagem do Cinturão de Sal. Faz tempo que não chega ninguém de lá inteiro.”', '(O portão se abre.)']; } },
       { id: 'brann_ilse', label: 'Ilse chegou comigo. Ouça nós dois.', available: (s) => !s.flags['farol_open'] && !!s.flags['ilse_treated'] && ilseNearGate(s),
-        apply: (s) => { openFarol(s, 'testemunho'); return ['Ilse: “Ela(e) me tirou do abrigo nas torres. Eu sou Adormecida também.”', '“Duas vozes ao mesmo tempo, discordando do jeito que gente discorda. O Oco não faz isso. Entrem.”', '(O portão se abre.)']; } },
+        apply: (s) => { openFarol(s, 'testemunho'); return ['Ilse se aproxima do portão. “Eu tava presa nas torres. Essa pessoa me ajudou a descer.” Brann pede que os dois contem ao mesmo tempo como atravessaram.', 'Ele escuta as vozes se atropelando, faz mais uma pergunta a Ilse e solta a tranca. “Tá. Entra. Um de cada vez.”']; } },
       { id: 'brann_gateway', label: 'O que tem lá dentro?', available: () => true,
         apply: (s) => { learn(s, 'k_gateway'); return ['“A âncora. Um Gateway. A Cidadela foi erguida em volta dele, pedra por pedra, por gente que já morreu.”', '“Quem atravessa volta pro mundo de vocês. Quem volta Desperta.”']; } },
     ],

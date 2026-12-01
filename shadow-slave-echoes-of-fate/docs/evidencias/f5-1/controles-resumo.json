@@ -1,0 +1,248 @@
+{
+  "version": "0.5.1",
+  "scope": "build final: controles, foco, gamepad simulado, mouse, rotação, mobile, pausa, offline, export/import e oficina; dispositivos externos isolados",
+  "stats": {
+    "startTime": "2026-12-01T01:04:21.899Z",
+    "duration": 161157.087,
+    "expected": 26,
+    "skipped": 13,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "test": "menu, criação, sintomas e controles do dispositivo",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 9008
+    },
+    {
+      "test": "menu, criação, sintomas e controles do dispositivo",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 7722
+    },
+    {
+      "test": "menu, criação, sintomas e controles do dispositivo",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 7460
+    },
+    {
+      "test": "Pesadelo: entrar, ficha do Feitiço e HUD do Pesadelo",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 4740
+    },
+    {
+      "test": "Pesadelo: entrar, ficha do Feitiço e HUD do Pesadelo",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 3344
+    },
+    {
+      "test": "Pesadelo: entrar, ficha do Feitiço e HUD do Pesadelo",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 3176
+    },
+    {
+      "test": "background pausa sem catch-up (QA-20)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 3871
+    },
+    {
+      "test": "background pausa sem catch-up (QA-20)",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 3343
+    },
+    {
+      "test": "background pausa sem catch-up (QA-20)",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 3459
+    },
+    {
+      "test": "ataque analógico: dois dedos, repetição, setor e liberação",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 229
+    },
+    {
+      "test": "ataque analógico: dois dedos, repetição, setor e liberação",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 4997
+    },
+    {
+      "test": "ataque analógico: dois dedos, repetição, setor e liberação",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 5337
+    },
+    {
+      "test": "pesado: mirar sem gastar, cancelar sem atacar, soltar confirma direção",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 222
+    },
+    {
+      "test": "pesado: mirar sem gastar, cancelar sem atacar, soltar confirma direção",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 3686
+    },
+    {
+      "test": "pesado: mirar sem gastar, cancelar sem atacar, soltar confirma direção",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 3993
+    },
+    {
+      "test": "cancelamento do navegador, pausa e rotação limpam gestos",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 184
+    },
+    {
+      "test": "cancelamento do navegador, pausa e rotação limpam gestos",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 1936
+    },
+    {
+      "test": "cancelamento do navegador, pausa e rotação limpam gestos",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 2196
+    },
+    {
+      "test": "controles cabem em 360×640, escalas e modo canhoto sem colisão",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 211
+    },
+    {
+      "test": "controles cabem em 360×640, escalas e modo canhoto sem colisão",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 9293
+    },
+    {
+      "test": "controles cabem em 360×640, escalas e modo canhoto sem colisão",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 8184
+    },
+    {
+      "test": "gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / QA-26)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 3720
+    },
+    {
+      "test": "gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / QA-26)",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 220
+    },
+    {
+      "test": "gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / QA-26)",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 157
+    },
+    {
+      "test": "offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 5063
+    },
+    {
+      "test": "offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 4018
+    },
+    {
+      "test": "offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 143
+    },
+    {
+      "test": "export no \"PC\" e import no \"celular\" preservam o estado (XP-06 / QA-22)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 9055
+    },
+    {
+      "test": "export no \"PC\" e import no \"celular\" preservam o estado (XP-06 / QA-22)",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 221
+    },
+    {
+      "test": "export no \"PC\" e import no \"celular\" preservam o estado (XP-06 / QA-22)",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 141
+    },
+    {
+      "test": "diálogo mantém foco, Espaço funciona e Esc fecha sem empilhar pausa",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 10400
+    },
+    {
+      "test": "diálogo mantém foco, Espaço funciona e Esc fecha sem empilhar pausa",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 6180
+    },
+    {
+      "test": "diálogo mantém foco, Espaço funciona e Esc fecha sem empilhar pausa",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 6459
+    },
+    {
+      "test": "movimento durante ataque e retícula real no mouse, sem mira fantasma na entrada",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 2773
+    },
+    {
+      "test": "movimento durante ataque e retícula real no mouse, sem mira fantasma na entrada",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 204
+    },
+    {
+      "test": "movimento durante ataque e retícula real no mouse, sem mira fantasma na entrada",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 246
+    },
+    {
+      "test": "oficina acessível e livro das bombas pela interface",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 13762
+    },
+    {
+      "test": "oficina acessível e livro das bombas pela interface",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 177
+    },
+    {
+      "test": "oficina acessível e livro das bombas pela interface",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 235
+    }
+  ]
+}

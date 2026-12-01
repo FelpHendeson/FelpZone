@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { mkdirSync } from 'node:fs';
 import { createGame, dispatch, emptyInput, makeEnvelope, step, TILE, type GameState } from '../../../packages/engine/src/index';
 import { finishNightmare } from '../../../packages/engine/src/evaluation';

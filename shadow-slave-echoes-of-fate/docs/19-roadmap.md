@@ -16,6 +16,7 @@
 | F4.5 | revisão antes da F5: HUD de toque por zonas, faixa escura/câmera, visibilidade, entrada/saída do Pesadelo, avaliação por desvio histórico, Aspectos revistos, duelo, diálogos | capturas do celular reproduzidas; pior caso do HUD; fontes primárias; relatório 30 |
 | F4.4 | Campo de testes isolado: três Aspectos, criatura, passagem e treino | campanha intacta, barreira contra IA real, recuperação e mobile; relatório 29 |
 | F5 | preparação, solstício, Bacia dos Sinos, Gateway, essência/segunda habilidade e conclusão | Desperto; plano 31 e relatório 32 |
+| F5.1 | fluidez de combate/mira/diálogos, Casa das Bombas, crias e estrada final da Vigília | rotas, saves legados, QA desktop/mobile; relatório 33 |
 | F6 | coortes/facções/comércio/2º Pesadelo | Ascendente |
 | F7 | 3º Pesadelo/transformação | Transcendente |
 | F8 | autoridade/domínios | Supremo |
@@ -30,16 +31,16 @@ Atualizado em 30/11/2026.
 
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.5.0 — F5** na main; código e validação concluídos |
+| Versão implementada | **v0.5.1 — revisão F5.1** implementada; publicação em validação final |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
 | Versão publicada | **v0.5.0** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.0+7804095.2026-11-30`; deploy `dpl_HVKYRwLXzpeYk2Y3NUJPJ9ogXsUJ` de produção `READY`, com smoke pela interface aprovado. Commit posterior de documentação pode mudar o hash sem alterar o código jogável; ver [relatório 32](32-relatorio-f5.md#publicação) |
-| Etapa | **F5 concluída e publicada.** 99 testes de lógica e 50 E2E aprovados, 46 pulados por escopo, zero falhas; mais 1 smoke aprovado em produção |
-| Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva); relatório 32 |
-| Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. F5 não certificada em Android/iOS físicos, Safari real ou gamepad físico; navegador interativo Work indisponível nesta conversa |
+| Etapa | Revisão F5.1 implementada e em validação final de publicação: mobilidade/diálogo/mira e Vigília ampliada. 108 testes de lógica, suíte completa com 55 E2E aprovados; F6 não iniciada; relatório 33 |
+| Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
+| Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |
 | Incompleto / não validado | Android/iOS físicos, Safari real, gamepad físico e ergonomia física da F5; F6/Segundo Pesadelo não implementados |
-| Próxima etapa | playtest do proprietário da F5, especialmente no celular; F6 exige novo pedido |
+| Próxima etapa | concluir validação/publicação da F5.1, playtest do proprietário; F6 exige novo pedido |
 | Depende do proprietário | revisão criativa da Bacia e do Despertar, teste em aparelho físico; autorizar F6 e distribuição (IP) |
 
-O proprietário autorizou a F5, substituindo o gate anterior (ver plano 31). F6 continua bloqueada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md) · [F4.4](29-campo-testes.md) · [F4.5](30-revisao-f4-5.md) · [F5](32-relatorio-f5.md).
+O proprietário autorizou a F5, substituindo o gate anterior (ver plano 31). F6 continua bloqueada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md) · [F4.4](29-campo-testes.md) · [F4.5](30-revisao-f4-5.md) · [F5](32-relatorio-f5.md) · [F5.1](33-revisao-jogabilidade-vigilia.md).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

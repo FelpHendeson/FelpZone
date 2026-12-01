@@ -35,6 +35,7 @@ export class WorldScene extends Phaser.Scene {
   private shakeUntil = 0;
   private exitLayer: Phaser.GameObjects.Container | null = null;
   private combatFx: Phaser.GameObjects.Graphics | null = null;
+  private cursorFx: Phaser.GameObjects.Graphics | null = null;
   private lighting: Lighting | null = null;
   private markFx: Phaser.GameObjects.Graphics | null = null;
   private heardFx: Phaser.GameObjects.Graphics | null = null;
@@ -56,6 +57,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(PALN.abismo ?? 0x101219);
     this.vignette = this.add.graphics().setScrollFactor(0).setDepth(100000);
     this.combatFx = this.add.graphics().setDepth(99980);
+    this.cursorFx = this.add.graphics().setDepth(99990);
     this.markFx = this.add.graphics().setDepth(-4900);
     this.senseFx = this.add.graphics().setDepth(99970);
     if (this.quality === 'high') this.lighting = new Lighting(this);
@@ -218,6 +220,7 @@ export class WorldScene extends Phaser.Scene {
             weapon: e.kind === 'player' ? v.inventory.some((i) => i.itemId === 'cano' || i.itemId === 'haste') : e.id === 'neral' || e.id === 'brann',
             quality: this.quality,
           });
+        if (e.speciesId === 'cre_saltling') rig.container.setScale(0.68);
         this.rigs.set(e.id, rig);
       }
       rig.update(e, dt, this.time.now, this.rt.settings.reducedMotion);
@@ -404,7 +407,8 @@ export class WorldScene extends Phaser.Scene {
     const ptr = this.input.activePointer;
     const cam = this.cameras.main;
     const isTouch = (ptr?.event as PointerEvent | undefined)?.pointerType === 'touch' || ptr?.wasTouch;
-    const world = ptr && !isTouch ? cam.getWorldPoint(ptr.x, ptr.y) : null;
+    const mouseActive = ptr && !isTouch && this.rt.input.pointerInWorld && this.rt.input.lastDevice === 'keyboard' && !this.rt.state.modal && !this.rt.pauseReason;
+    const world = mouseActive ? cam.getWorldPoint(ptr.x, ptr.y) : null;
     this.rt.frame(Math.min(delta, 250), world ? { x: world.x, y: world.y } : null);
     const v = this.rt.view;
     if (v.phase === 'creation') return;
@@ -416,9 +420,23 @@ export class WorldScene extends Phaser.Scene {
     this.drawF5Fx(v);
     if (this.combatFx) {
       const t = this.rt.input.touch;
+      const dx = world ? world.x - v.player.x : 0; const dy = world ? world.y - v.player.y : 0;
+      const d = Math.hypot(dx, dy) || 1;
       const preview = t.aimAction && t.aimAction !== 'skill1' && t.aimAction !== 'skill2'
-        ? { x: t.aimX, y: t.aimY, heavy: t.aimAction === 'attackHeavy', cancelled: t.aimCancelled } : undefined;
+        ? { x: t.aimX, y: t.aimY, heavy: t.aimAction === 'attackHeavy', cancelled: t.aimCancelled }
+        : world ? { x: dx / d, y: dy / d, heavy: v.player.attackKind === 'heavy', cancelled: false, mouse: true } : undefined;
       drawCombatOverlay(this.combatFx, this.interp(v.player, this.rt.loop.alpha), preview);
+    }
+    this.cursorFx?.clear();
+    this.game.canvas.style.cursor = world ? 'none' : '';
+    if (world && this.cursorFx) {
+      const g = this.cursorFx;
+      const target = v.entities.find((e) => e.kind === 'creature' && e.action !== 'dead' && e.perception === 'seen' && Math.hypot(e.x - world.x, e.y - world.y) < e.radius + 8);
+      const x = world.x; const y = world.y; const r = 6 / cam.zoom;
+      g.fillStyle(0x101219, 0.65).fillCircle(x, y, 8 / cam.zoom);
+      g.lineStyle(1.5 / cam.zoom, target ? 0xe08a76 : 0xe7dfd0, 1).strokeCircle(x, y, r);
+      g.fillStyle(0x101219, 0.8).fillCircle(x, y, 2 / cam.zoom);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.lineBetween(x + dx! * r * 1.5, y + dy! * r * 1.5, x + dx! * r * 2.4, y + dy! * r * 2.4);
     }
     for (const f of this.floaters) { f.life -= delta; f.text.y -= delta * 0.03; f.text.setAlpha(Math.max(0, f.life / 700)); }
     this.floaters = this.floaters.filter((f) => { if (f.life <= 0) { f.text.destroy(); return false; } return true; });

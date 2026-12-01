@@ -42,6 +42,17 @@ export function idle(s: GameState, ticks: number): void {
   for (let i = 0; i < ticks; i++) step(s, frame(s));
 }
 
+/** A revisão da Vigília só termina após a saída jogável; o bot usa a interação real. */
+export function leaveVigilia(s: GameState): void {
+  if (!s.flags['nightmareAftermath'] || s.phase !== 'nightmare') return;
+  if (s.modal) expectOk(dispatch(s, { id: cid(), type: 'closeModal' }));
+  if (!interactWith(s, 'marco_estrada', 4000)) {
+    if ((s.phase as string) === 'ended') return; // ferimentos podem matar durante a saída; não é softlock
+    throw new Error('não alcançou a saída da Vigília');
+  }
+  expectOk(dispatch(s, { id: cid(), type: 'dialogChoice', payload: { optionId: 'vigilia_leave' } }));
+}
+
 const player = (s: GameState) => s.entities['player']!;
 
 /** Caminha até um ponto (multi-mapa). Retorna true se chegou. */
@@ -114,11 +125,21 @@ export function fightCreature(s: GameState, maxTicks = 9000): boolean {
   for (let t = 0; t < maxTicks; t++) {
     const p = player(s);
     const c = s.entities['creature']!;
-    if (c.action === 'dead' || s.phase !== 'nightmare') return true;
+    if (c.action === 'dead') return true;
+    if (s.phase !== 'nightmare') return false;
     if (p.action === 'dead') return false;
     if (s.modal) dispatch(s, { id: cid(), type: 'closeModal' });
     if (c.mapId !== p.mapId) { walkTo(s, { mapId: c.mapId, x: c.pos.x, y: c.pos.y }, 60, 40); continue; }
+    if (p.action === 'idle' || p.action === 'move') {
+      if (p.hp < 80 && s.inventory.some((i) => i.itemId === 'bandagem') && p.wounds.some((w) => !w.treated)) dispatch(s, { id: cid(), type: 'useItem', payload: { itemId: 'bandagem' } });
+      if (s.needs.thirst > 65 && s.inventory.some((i) => i.itemId === 'cantil')) dispatch(s, { id: cid(), type: 'useItem', payload: { itemId: 'cantil' } });
+    }
     const dx = c.pos.x - p.pos.x; const dy = c.pos.y - p.pos.y; const d = Math.hypot(dx, dy) || 1;
+    // A expansão exige reservar fôlego; repetir esquiva durante outra esquiva gasta o buffer sem intenção.
+    if (p.action === 'dodge') { step(s, frame(s, { aimX: dx, aimY: dy })); continue; }
+    if (p.stamina < 45 && c.action !== 'windup' && c.action !== 'active' && p.action !== 'windup' && p.action !== 'active') {
+      step(s, frame(s, { moveX: -dx / d, moveY: -dy / d, aimX: dx, aimY: dy })); continue;
+    }
     if (c.action === 'windup' && d < 110) {
       // F4.5: a criatura corrige a mira nos primeiros 2/3 da antecipação; esquivar cedo não adianta.
       // Esquiva lateral só no último terço; antes disso, espera fora da linha.

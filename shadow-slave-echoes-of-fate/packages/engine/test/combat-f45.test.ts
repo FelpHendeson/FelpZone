@@ -12,6 +12,9 @@ function duel(strat: Strat, seed: number) {
   const s: GameState = newNightmare(seed);
   for (const id of ['iara','neral','tovin','sela']) delete s.entities[id];
   const p = s.entities['player']!; const c = s.entities['creature']!;
+  // Fixture histórico: saves iniciados na F4.5 preservam os 70 PV; a F5.1 é testada na rota com suprimentos.
+  c.hp = c.hpMax = 70;
+  delete s.entities['cria_a']; delete s.entities['cria_b'];
   p.mapId = 'cisterna'; p.pos = spawnPoint('cisterna', 'lair'); p.pos = { x: p.pos.x - 80, y: p.pos.y };
   c.mapId = 'cisterna'; c.pos = spawnPoint('cisterna', 'lair'); c.ai!.mode = 'hunt'; c.ai!.targetId = 'player';
   let t = 0; let creatureHits = 0; let tele = 0; let interrupted = 0;

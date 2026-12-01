@@ -60,6 +60,12 @@ export function App() {
       lastPhase.current = v.phase;
     });
     runtime.input.onUi = (a) => {
+      if (runtime.state.modal && !runtime.pauseReason) {
+        if (a === 'pause' && !runtime.state.modal.sequence && runtime.state.modal.options.some((o) => o.id === 'close')) {
+          runtime.command({ type: 'dialogChoice', payload: { optionId: 'close' } });
+        }
+        return;
+      }
       if (runtime.isTestField && runtime.state.phase === 'ended') {
         setSheet(false); setTestPanel(true); runtime.pause('testField'); return;
       }
@@ -169,7 +175,7 @@ export function App() {
           {view && !runtime.isTestField && !paused && !sheet && <Coach view={view} runtime={runtime} settings={settings} />}
           {view && runtime.isTestField && !testPanel && view.phase !== 'ended' && <TestFieldBadge view={view} onOpen={openTestPanel} />}
           {veil && <div className="transition-veil" aria-hidden key={veil} />}
-          {view && !(runtime.isTestField && view.phase === 'ended') && <ModalView view={view} runtime={runtime} onNewGame={toMenu} onCheckpoint={loadCheckpoint} />}
+          {view && !paused && !sheet && !(runtime.isTestField && view.phase === 'ended') && <ModalView view={view} runtime={runtime} onNewGame={toMenu} onCheckpoint={loadCheckpoint} />}
           {view && runtime.isTestField && (testPanel || view.phase === 'ended') && <TestFieldPanel runtime={runtime} view={view} onClose={closeTestPanel} onExit={toMenu} />}
           {sheet && view && <SpellSheet view={view} runtime={runtime} onClose={() => { setSheet(false); runtime.resume(); }} />}
           {paused && !sheet && !testPanel && !(runtime.isTestField && view?.phase === 'ended') && (

@@ -82,6 +82,15 @@ export async function closeModal(page: Page): Promise<void> {
   if (await btn.count()) await btn.click();
 }
 
+/** Trecho final da Vigília F5.1, por inputs/diálogo reais. Saves legados não o exigem. */
+export async function leaveVigilia(page: Page): Promise<void> {
+  const s = await readState(page);
+  if (!s.flags['nightmareAftermath'] || s.phase !== 'nightmare') return;
+  await closeModal(page);
+  if (!await interact(page, 'marco_estrada')) throw new Error('Não alcançou o marco na estrada');
+  await page.getByRole('button', { name: 'Deixar a Vigília para trás', exact: true }).click();
+}
+
 /** Navega pelo analógico de movimento real, com eventos de toque; não escreve na engine. */
 export async function walkTouchTo(page: Page, goal: Goal, opts: { within?: number; maxMs?: number } = {}): Promise<boolean> {
   const cdp = await page.context().newCDPSession(page);

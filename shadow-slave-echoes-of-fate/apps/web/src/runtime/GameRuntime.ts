@@ -44,6 +44,7 @@ export class GameRuntime {
   constructor(state: GameState | null, public settings: Settings, readonly isTestField = false) {
     this.state = state ?? createGame({ seed: (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0 });
     this.input = new InputAdapter({ deadzone: settings.deadzone, aimAssist: settings.aimAssist, bindings: settings.bindings });
+    this.input.gameplayBlocked = !!this.state.modal || !LIVE_PHASES.includes(this.state.phase);
     this.audio = new AudioBus(settings.volume);
     this.view = getPlayerView(this.state);
     this.lastPhase = this.state.phase;
@@ -92,6 +93,7 @@ export class GameRuntime {
 
   pause(reason: Exclude<PauseReason, null>): void {
     this.pauseReason = reason;
+    this.input.gameplayBlocked = true;
     this.loop.pause();
     this.input.clear();
     this.audio.suspend();
@@ -101,6 +103,7 @@ export class GameRuntime {
   /** Retorno explícito do jogador (UX-06). */
   resume(): void {
     this.pauseReason = null;
+    this.input.gameplayBlocked = !!this.state.modal || !LIVE_PHASES.includes(this.state.phase);
     this.input.clear();
     this.loop.resume();
     this.audio.unlock();
@@ -148,6 +151,7 @@ export class GameRuntime {
   }
 
   private refresh(force: boolean): void {
+    this.input.gameplayBlocked = !!this.state.modal || !!this.pauseReason || !LIVE_PHASES.includes(this.state.phase);
     this.view = getPlayerView(this.state);
     for (const e of this.view.recentEvents) {
       if (this.seenEvents.has(e.id)) continue;

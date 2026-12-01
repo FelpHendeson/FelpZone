@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- inspeção do Phaser no navegador (objetos internos sem tipos públicos) */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { createCharacter, enterNightmare } from './ui-bot';
 
 /**

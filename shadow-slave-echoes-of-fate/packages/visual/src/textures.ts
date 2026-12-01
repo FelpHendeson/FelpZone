@@ -58,7 +58,7 @@ export function tileKey(ch: string, realm: Realm, x: number, y: number, state?: 
   }
 }
 
-export const OBJECT_KINDS = ['poster', 'barrel', 'symptom_bed', 'clue', 'bed', 'item', 'grate', 'canal_exit', 'brazier', 'bell', 'gate', 'marker', 'shelter', 'gateway', 'dossier'] as const;
+export const OBJECT_KINDS = ['poster', 'barrel', 'symptom_bed', 'clue', 'bed', 'item', 'grate', 'canal_exit', 'brazier', 'bell', 'gate', 'marker', 'shelter', 'gateway', 'dossier', 'pump', 'nightmare_exit'] as const;
 
 export function objectKey(kind: string, opts?: { lit?: boolean; open?: boolean }): string {
   switch (kind) {
@@ -437,6 +437,20 @@ function drawObject(ctx: Ctx, kind: string, q: Quality): void {
       ctx.fillStyle = PAL.perigo; ellipse(ctx, 4, 7, 3, 3); ctx.fill();
       ctx.fillStyle = PAL.ouro; ctx.fillRect(-1, -13, 2, 2);
       ctx.restore();
+      break;
+    }
+    case 'pump': {
+      ctx.fillStyle = th.metal; ctx.fillRect(13, 0, 6, 32);
+      ctx.fillStyle = PAL.abismo; ellipse(ctx, 16, 16, 12, 12); ctx.fill();
+      ctx.strokeStyle = PAL.ouro; ctx.lineWidth = 3;
+      ellipse(ctx, 16, 16, 9, 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, 16); ctx.lineTo(25, 16); ctx.moveTo(16, 7); ctx.lineTo(16, 25); ctx.stroke();
+      break;
+    }
+    case 'nightmare_exit': {
+      ctx.fillStyle = th.wallTop; roundRect(ctx, 6, 3, 20, 28, 3); ctx.fill();
+      ctx.strokeStyle = PAL.marfim; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(10, 17); ctx.lineTo(23, 17); ctx.lineTo(18, 12); ctx.moveTo(23, 17); ctx.lineTo(18, 22); ctx.stroke();
       break;
     }
     case 'barrel': {

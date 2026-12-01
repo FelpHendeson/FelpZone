@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appraise, APPRAISAL_MAX, dispatch, verdictFor } from '../src/index';
-import { cid, interactWith, newNightmare, talk } from './bot';
+import { cid, leaveVigilia, interactWith, newNightmare, talk } from './bot';
 
 const ALL = ['iara', 'neral', 'sela', 'tovin'];
 
@@ -57,6 +57,7 @@ describe('F4.5 — avaliação pelo desvio do curso histórico', () => {
     interactWith(s, 'sino');
     interactWith(s, 'portao_selado');
     interactWith(s, 'portao_selado');
+    leaveVigilia(s);
     expect(s.phase).toBe('evaluation');
     const ap = s.evaluation!.appraisal!;
     expect(ap.feats.some((f) => f.id === 'verdade')).toBe(true);

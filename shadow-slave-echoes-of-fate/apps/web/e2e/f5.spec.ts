@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { closeModal, interact, readState, tile, walkTo, walkTouchTo } from './ui-bot';
 import { despertoSave, dreamStartSave, legacyMvpEndSave } from './f5-fixtures';

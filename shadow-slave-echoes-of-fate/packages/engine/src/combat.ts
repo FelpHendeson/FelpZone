@@ -59,6 +59,12 @@ const has = (mask: number, b: ActionButton) => (mask & buttonBit(b)) !== 0;
 /** Valida e inicia ação; custo cobrado uma única vez no início válido (COM-01). */
 function tryStart(state: GameState, e: Entity, button: ActionButton, input: InputFrame): boolean {
   if (e.action === 'dead' || e.action === 'stagger') return false;
+  // Esquiva interrompe a preparação do leve ou a recuperação; nunca o contato ativo.
+  if (button === 'dodge' && e.stamina >= P.dodge.cost && (e.action === 'recovery' || (e.action === 'windup' && e.attack?.kind === 'light'))) {
+    e.attack = undefined;
+    e.buffered = undefined;
+    setAction(e, 'idle', 0);
+  }
   const busy = e.action === 'windup' || e.action === 'active' || e.action === 'recovery' || e.action === 'dodge' || e.action === 'interact';
   if (busy) return false;
   if (button === 'attackLight' || button === 'attackHeavy') {
@@ -100,7 +106,7 @@ export function playerControl(state: GameState, e: Entity, input: InputFrame): {
   if (e.action === 'dead') return { interact: false };
   // mira independente do movimento
   const aim = normalize(input.aimX, input.aimY);
-  const canTurn = e.action !== 'active' && e.action !== 'recovery' && e.action !== 'dodge' && e.action !== 'stagger';
+  const canTurn = e.action !== 'active' && e.action !== 'dodge' && e.action !== 'stagger';
   if (canTurn && (aim.x !== 0 || aim.y !== 0)) e.facing = aim;
 
   // botões pressionados → tentativa ou buffer
@@ -125,6 +131,13 @@ export function playerControl(state: GameState, e: Entity, input: InputFrame): {
   // locomoção
   const mv = clampUnit(input.moveX, input.moveY);
   const moving = len(mv.x, mv.y) > 0.05;
+  const attacking = (e.action === 'windup' || e.action === 'active' || e.action === 'recovery') && !!e.attack;
+  if (attacking) {
+    const speed = P.moveSpeed * (e.attack?.kind === 'heavy' ? 0.35 : 0.7);
+    const before = e.pos;
+    e.pos = moveCircle(state, e.mapId, e.pos, e.radius, mv.x * speed, mv.y * speed);
+    e.vel = { x: e.pos.x - before.x, y: e.pos.y - before.y };
+  } else if (e.action !== 'dodge') e.vel = { x: 0, y: 0 };
   if (e.action === 'idle' || e.action === 'move' || e.action === 'sprint' || e.action === 'block') {
     const sprintHeld = has(input.held, 'sprint') || e.sprintToggle === true;
     const fatigued = state.needs.fatigue >= 100 ? 0.85 : 1;

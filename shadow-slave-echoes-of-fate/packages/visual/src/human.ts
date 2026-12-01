@@ -279,6 +279,7 @@ export class HumanRig {
 
   update(v: ViewEntity, dtMs: number, timeMs: number, reducedMotion: boolean): void {
     const dt = Math.max(0, Math.min(100, dtMs));
+    const moved = this.initialized ? Math.hypot(v.x - this.container.x, v.y - this.container.y) : 0;
     this.container.setPosition(v.x, v.y);
     this.container.setDepth(v.y);
 
@@ -411,6 +412,13 @@ export class HumanRig {
         break;
     }
 
+    // Passos acompanham o deslocamento real durante o golpe, sem substituir a pose do braço.
+    // Teleportes e movimento reduzido não disparam uma passada acelerada.
+    if (!reducedMotion && moved > 0.03 && moved < 12 && (v.action === 'windup' || v.action === 'active' || v.action === 'recovery')) {
+      this.phase += moved * 0.2;
+      const stride = Math.sin(this.phase) * (heavy ? 2 : 3.5);
+      legLx += stride; legRx -= stride;
+    }
     const dead = v.action === 'dead';
     this.body.setPosition(
       Math.cos(this.angle) * bodyX - Math.sin(this.angle) * bodyY,

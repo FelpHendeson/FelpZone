@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { mkdirSync } from 'node:fs';
 import { createTestField, makeEnvelope } from '../../../packages/engine/src/index';
 import { closeModal, createCharacter, interact, readState } from './ui-bot';

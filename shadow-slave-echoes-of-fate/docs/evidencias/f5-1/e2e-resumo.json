@@ -1,0 +1,1325 @@
+{
+  "version": "0.5.1",
+  "scope": "suíte completa local; antes dos ajustes finais de foco/gamepad/animação, validados depois em rodada direcionada",
+  "stats": {
+    "startTime": "2026-12-01T00:20:40.922Z",
+    "duration": 797954.279,
+    "expected": 55,
+    "skipped": 50,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "test": "Linha de Sal pelo teclado: risca, recusa na recarga, pausa não dispara, export/import preserva",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 12273,
+      "annotations": []
+    },
+    {
+      "test": "Linha de Sal pelo teclado: risca, recusa na recarga, pausa não dispara, export/import preserva",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 205,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "teclado no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\abilities.spec.ts",
+            "line": 54,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Linha de Sal pelo teclado: risca, recusa na recarga, pausa não dispara, export/import preserva",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 167,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "teclado no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\abilities.spec.ts",
+            "line": 54,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Pegadas Frescas e Engolir o Som pelo teclado: rastros da ronda e silêncio quebrado ao correr",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 12623,
+      "annotations": []
+    },
+    {
+      "test": "Pegadas Frescas e Engolir o Som pelo teclado: rastros da ronda e silêncio quebrado ao correr",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 126,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "teclado no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\abilities.spec.ts",
+            "line": 99,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Pegadas Frescas e Engolir o Som pelo teclado: rastros da ronda e silêncio quebrado ao correr",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 105,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "teclado no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\abilities.spec.ts",
+            "line": 99,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "toque: cancelar Habilidade no × não usa nem inicia recarga; soltar confirma; layout com itens rápidos",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 124,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "gestos mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\abilities.spec.ts",
+            "line": 150,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "toque: cancelar Habilidade no × não usa nem inicia recarga; soltar confirma; layout com itens rápidos",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 9133,
+      "annotations": []
+    },
+    {
+      "test": "toque: cancelar Habilidade no × não usa nem inicia recarga; soltar confirma; layout com itens rápidos",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 8904,
+      "annotations": []
+    },
+    {
+      "test": "rotação e redimensionamento: canvas, iluminação e vinheta acompanham a tela; luz sobre o personagem",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 98,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "uma execução basta (rotação emulada)",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\camera.spec.ts",
+            "line": 30,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "rotação e redimensionamento: canvas, iluminação e vinheta acompanham a tela; luz sobre o personagem",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 110,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "uma execução basta (rotação emulada)",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\camera.spec.ts",
+            "line": 30,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "rotação e redimensionamento: canvas, iluminação e vinheta acompanham a tela; luz sobre o personagem",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 7415,
+      "annotations": []
+    },
+    {
+      "test": "capturas antes/depois",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 100,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "defina CAPTURE_TAG para gerar capturas",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\capture.spec.ts",
+            "line": 21,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "capturas antes/depois",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 99,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "defina CAPTURE_TAG para gerar capturas",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\capture.spec.ts",
+            "line": 21,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "capturas antes/depois",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 109,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "defina CAPTURE_TAG para gerar capturas",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\capture.spec.ts",
+            "line": 21,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Crônica: morrer após transição restaura o último checkpoint do mesmo personagem",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 33510,
+      "annotations": []
+    },
+    {
+      "test": "Crônica: morrer após transição restaura o último checkpoint do mesmo personagem",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 103,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "fluxo longo executado uma vez (desktop)",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\chronicle.spec.ts",
+            "line": 9,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Crônica: morrer após transição restaura o último checkpoint do mesmo personagem",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 114,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "fluxo longo executado uma vez (desktop)",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\chronicle.spec.ts",
+            "line": 9,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "multitouch simultâneo: mover + ataque analógico com dois dedos (eventos de toque via CDP)",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 143,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "requer viewport com toque",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f41.spec.ts",
+            "line": 44,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "multitouch simultâneo: mover + ataque analógico com dois dedos (eventos de toque via CDP)",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 3686,
+      "annotations": []
+    },
+    {
+      "test": "multitouch simultâneo: mover + ataque analógico com dois dedos (eventos de toque via CDP)",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 3556,
+      "annotations": []
+    },
+    {
+      "test": "resolução 1 pela UI: evacuação (teclado), avaliação e ficha",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 74529,
+      "annotations": []
+    },
+    {
+      "test": "resolução 1 pela UI: evacuação (teclado), avaliação e ficha",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 135,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "rota longa executada no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f41.spec.ts",
+            "line": 82,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "resolução 1 pela UI: evacuação (teclado), avaliação e ficha",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 108,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "rota longa executada no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f41.spec.ts",
+            "line": 82,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "resolução 2 pela UI: negociação na paisagem com toque ligado; habilidade e troca de orientação",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 122,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "rota longa executada em paisagem",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f41.spec.ts",
+            "line": 113,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "resolução 2 pela UI: negociação na paisagem com toque ligado; habilidade e troca de orientação",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 99,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "rota longa executada em paisagem",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f41.spec.ts",
+            "line": 113,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "resolução 2 pela UI: negociação na paisagem com toque ligado; habilidade e troca de orientação",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 108444,
+      "annotations": []
+    },
+    {
+      "test": "jornada contínua: save da v0.4.5 (fim do MVP) → solstício → Bacia → Gateway → Desperto → conclusão",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 98546,
+      "annotations": []
+    },
+    {
+      "test": "jornada contínua: save da v0.4.5 (fim do MVP) → solstício → Bacia → Gateway → Desperto → conclusão",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 94,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "jornada completa por teclado no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 39,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "jornada contínua: save da v0.4.5 (fim do MVP) → solstício → Bacia → Gateway → Desperto → conclusão",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 93,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "jornada completa por teclado no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 39,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Rastro Antigo pela interface e export/import do Desperto preservam essência e Rank",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 33459,
+      "annotations": []
+    },
+    {
+      "test": "Rastro Antigo pela interface e export/import do Desperto preservam essência e Rank",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 96,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "teclado e portabilidade",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 176,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Rastro Antigo pela interface e export/import do Desperto preservam essência e Rank",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 92,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "teclado e portabilidade",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 176,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "aqueduto + contrassenha (Ladrão de Ruído, pelo toque): sem prancha, em silêncio",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 131,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "toque em paisagem",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 200,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "aqueduto + contrassenha (Ladrão de Ruído, pelo toque): sem prancha, em silêncio",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 98,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "toque em paisagem",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 200,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "aqueduto + contrassenha (Ladrão de Ruído, pelo toque): sem prancha, em silêncio",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 30631,
+      "annotations": []
+    },
+    {
+      "test": "Desperto em retrato: botão da segunda habilidade, Roubar a Voz e Defeito com aviso",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 99,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "retrato",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 231,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "Desperto em retrato: botão da segunda habilidade, Roubar a Voz e Defeito com aviso",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 18000,
+      "annotations": []
+    },
+    {
+      "test": "Desperto em retrato: botão da segunda habilidade, Roubar a Voz e Defeito com aviso",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 109,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "retrato",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 231,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "derrota no Reino dos Sonhos: Padrão encerra de vez; Crônica volta ao checkpoint da Bacia",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 45001,
+      "annotations": []
+    },
+    {
+      "test": "derrota no Reino dos Sonhos: Padrão encerra de vez; Crônica volta ao checkpoint da Bacia",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 108,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 261,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "derrota no Reino dos Sonhos: Padrão encerra de vez; Crônica volta ao checkpoint da Bacia",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 91,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\f5.spec.ts",
+            "line": 261,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "menu, criação, sintomas e controles do dispositivo",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 4816,
+      "annotations": []
+    },
+    {
+      "test": "menu, criação, sintomas e controles do dispositivo",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 4252,
+      "annotations": []
+    },
+    {
+      "test": "menu, criação, sintomas e controles do dispositivo",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 4243,
+      "annotations": []
+    },
+    {
+      "test": "Pesadelo: entrar, ficha do Feitiço e HUD do Pesadelo",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 3169,
+      "annotations": []
+    },
+    {
+      "test": "Pesadelo: entrar, ficha do Feitiço e HUD do Pesadelo",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 2118,
+      "annotations": []
+    },
+    {
+      "test": "Pesadelo: entrar, ficha do Feitiço e HUD do Pesadelo",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 2061,
+      "annotations": []
+    },
+    {
+      "test": "background pausa sem catch-up (QA-20)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 2916,
+      "annotations": []
+    },
+    {
+      "test": "background pausa sem catch-up (QA-20)",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 2679,
+      "annotations": []
+    },
+    {
+      "test": "background pausa sem catch-up (QA-20)",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 2705,
+      "annotations": []
+    },
+    {
+      "test": "pior caso do HUD de toque em retrato e paisagem, escalas e canhoto",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 113,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "layout de toque",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\hud-composition.spec.ts",
+            "line": 96,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "pior caso do HUD de toque em retrato e paisagem, escalas e canhoto",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 13348,
+      "annotations": []
+    },
+    {
+      "test": "pior caso do HUD de toque em retrato e paisagem, escalas e canhoto",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 9672,
+      "annotations": []
+    },
+    {
+      "test": "HUD do Desperto: duas habilidades, essência, interação e consumíveis sem sobreposição",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 101,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "layout de toque",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\hud-composition.spec.ts",
+            "line": 130,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "HUD do Desperto: duas habilidades, essência, interação e consumíveis sem sobreposição",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 8547,
+      "annotations": []
+    },
+    {
+      "test": "HUD do Desperto: duas habilidades, essência, interação e consumíveis sem sobreposição",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 8439,
+      "annotations": []
+    },
+    {
+      "test": "ataque analógico: dois dedos, repetição, setor e liberação",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 102,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "gestos mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\mobile-combat.spec.ts",
+            "line": 27,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "ataque analógico: dois dedos, repetição, setor e liberação",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 4102,
+      "annotations": []
+    },
+    {
+      "test": "ataque analógico: dois dedos, repetição, setor e liberação",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 4082,
+      "annotations": []
+    },
+    {
+      "test": "pesado: mirar sem gastar, cancelar sem atacar, soltar confirma direção",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 106,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "gestos mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\mobile-combat.spec.ts",
+            "line": 58,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "pesado: mirar sem gastar, cancelar sem atacar, soltar confirma direção",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 3496,
+      "annotations": []
+    },
+    {
+      "test": "pesado: mirar sem gastar, cancelar sem atacar, soltar confirma direção",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 3361,
+      "annotations": []
+    },
+    {
+      "test": "cancelamento do navegador, pausa e rotação limpam gestos",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 100,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "gestos mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\mobile-combat.spec.ts",
+            "line": 90,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "cancelamento do navegador, pausa e rotação limpam gestos",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 1498,
+      "annotations": []
+    },
+    {
+      "test": "cancelamento do navegador, pausa e rotação limpam gestos",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 1574,
+      "annotations": []
+    },
+    {
+      "test": "controles cabem em 360×640, escalas e modo canhoto sem colisão",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 117,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "layout mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\mobile-combat.spec.ts",
+            "line": 111,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "controles cabem em 360×640, escalas e modo canhoto sem colisão",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 4568,
+      "annotations": []
+    },
+    {
+      "test": "controles cabem em 360×640, escalas e modo canhoto sem colisão",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 4659,
+      "annotations": []
+    },
+    {
+      "test": "entrada: tempo em reverso, papel e controle; mundo pausado; reload retoma; movimento reduzido estático",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 18267,
+      "annotations": []
+    },
+    {
+      "test": "entrada: tempo em reverso, papel e controle; mundo pausado; reload retoma; movimento reduzido estático",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 95,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "desktop e paisagem",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\passage.spec.ts",
+            "line": 37,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "entrada: tempo em reverso, papel e controle; mundo pausado; reload retoma; movimento reduzido estático",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 17235,
+      "annotations": []
+    },
+    {
+      "test": "saída: espaço intermediário, relato, feitos, avaliação e dádiva; reload não duplica; acordar uma vez",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 23022,
+      "annotations": []
+    },
+    {
+      "test": "saída: espaço intermediário, relato, feitos, avaliação e dádiva; reload não duplica; acordar uma vez",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 22221,
+      "annotations": []
+    },
+    {
+      "test": "saída: espaço intermediário, relato, feitos, avaliação e dádiva; reload não duplica; acordar uma vez",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 22273,
+      "annotations": []
+    },
+    {
+      "test": "movimento reduzido: quadros estáticos com avanço manual",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 4234,
+      "annotations": []
+    },
+    {
+      "test": "movimento reduzido: quadros estáticos com avanço manual",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 106,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "uma execução",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\passage.spec.ts",
+            "line": 99,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "movimento reduzido: quadros estáticos com avanço manual",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 109,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "uma execução",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\passage.spec.ts",
+            "line": 99,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / QA-26)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 2657,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        }
+      ]
+    },
+    {
+      "test": "gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / QA-26)",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 85,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        },
+        {
+          "type": "skip",
+          "description": "cenário de desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 19,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "gamepad padrão: analógico move, Start pausa, desconexão pausa (XP-03 / QA-26)",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 88,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        },
+        {
+          "type": "skip",
+          "description": "cenário de desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 19,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 3035,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        }
+      ]
+    },
+    {
+      "test": "offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 2652,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        }
+      ]
+    },
+    {
+      "test": "offline após primeiro carregamento + save no IndexedDB (XP-05 / QA-21)",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 90,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        },
+        {
+          "type": "skip",
+          "description": "um cenário mobile basta",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 55,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "export no \"PC\" e import no \"celular\" preservam o estado (XP-06 / QA-22)",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 3602,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        }
+      ]
+    },
+    {
+      "test": "export no \"PC\" e import no \"celular\" preservam o estado (XP-06 / QA-22)",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 0,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        },
+        {
+          "type": "skip",
+          "description": "executa o par PC→mobile uma vez",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 80,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "export no \"PC\" e import no \"celular\" preservam o estado (XP-06 / QA-22)",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 0,
+      "annotations": [
+        {
+          "type": "serial",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 0,
+            "column": 0
+          }
+        },
+        {
+          "type": "skip",
+          "description": "executa o par PC→mobile uma vez",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\platform.spec.ts",
+            "line": 80,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "campo isolado: barreira contra IA real, três Aspectos, saída sem alterar saves ou backups",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 31049,
+      "annotations": []
+    },
+    {
+      "test": "campo isolado: barreira contra IA real, três Aspectos, saída sem alterar saves ou backups",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 91,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "fluxo completo no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\test-field.spec.ts",
+            "line": 24,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "campo isolado: barreira contra IA real, três Aspectos, saída sem alterar saves ou backups",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 87,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "fluxo completo no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\test-field.spec.ts",
+            "line": 24,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "não importa um estado de laboratório como campanha",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 423,
+      "annotations": []
+    },
+    {
+      "test": "não importa um estado de laboratório como campanha",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 85,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "validação de import no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\test-field.spec.ts",
+            "line": 104,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "não importa um estado de laboratório como campanha",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 100,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "validação de import no desktop",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\test-field.spec.ts",
+            "line": 104,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "campo mobile: gesto da habilidade, painel e controles nas quatro resoluções",
+      "project": "desktop-1280",
+      "status": "skipped",
+      "durationMs": 116,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "toque no mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\test-field.spec.ts",
+            "line": 114,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "campo mobile: gesto da habilidade, painel e controles nas quatro resoluções",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 4496,
+      "annotations": []
+    },
+    {
+      "test": "campo mobile: gesto da habilidade, painel e controles nas quatro resoluções",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 4508,
+      "annotations": []
+    },
+    {
+      "test": "diálogo mantém foco, Espaço funciona e Esc fecha sem empilhar pausa",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 5777,
+      "annotations": []
+    },
+    {
+      "test": "diálogo mantém foco, Espaço funciona e Esc fecha sem empilhar pausa",
+      "project": "mobile-retrato-390",
+      "status": "expected",
+      "durationMs": 5386,
+      "annotations": []
+    },
+    {
+      "test": "diálogo mantém foco, Espaço funciona e Esc fecha sem empilhar pausa",
+      "project": "mobile-paisagem-844",
+      "status": "expected",
+      "durationMs": 5449,
+      "annotations": []
+    },
+    {
+      "test": "movimento durante ataque e retícula real no mouse, sem mira fantasma na entrada",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 1288,
+      "annotations": []
+    },
+    {
+      "test": "movimento durante ataque e retícula real no mouse, sem mira fantasma na entrada",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 102,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "mouse e teclado; multitouch coberto na suíte mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\vigilia-revision.spec.ts",
+            "line": 54,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "movimento durante ataque e retícula real no mouse, sem mira fantasma na entrada",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 100,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "mouse e teclado; multitouch coberto na suíte mobile",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\vigilia-revision.spec.ts",
+            "line": 54,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "oficina acessível e livro das bombas pela interface",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 11321,
+      "annotations": []
+    },
+    {
+      "test": "oficina acessível e livro das bombas pela interface",
+      "project": "mobile-retrato-390",
+      "status": "skipped",
+      "durationMs": 88,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "percurso com teclado; diálogo roda nas três resoluções",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\vigilia-revision.spec.ts",
+            "line": 69,
+            "column": 8
+          }
+        }
+      ]
+    },
+    {
+      "test": "oficina acessível e livro das bombas pela interface",
+      "project": "mobile-paisagem-844",
+      "status": "skipped",
+      "durationMs": 92,
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "percurso com teclado; diálogo roda nas três resoluções",
+          "location": {
+            "file": "C:\\Users\\Felip\\projetos\\FelpZone\\shadow-slave-echoes-of-fate\\apps\\web\\e2e\\vigilia-revision.spec.ts",
+            "line": 69,
+            "column": 8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dispatch, getPlayerView, stateHash } from '../src/index';
-import { cid, fightCreature, idle, interactWith, newNightmare, talk, tile, walkTo } from './bot';
+import { cid, leaveVigilia, fightCreature, idle, interactWith, newNightmare, talk, tile, walkTo } from './bot';
 
 /** QA-03 / GDD-02: três abordagens materialmente distintas resolvem o cerco. */
 describe('A Vigília Partida — três rotas', () => {
@@ -23,12 +23,16 @@ describe('A Vigília Partida — três rotas', () => {
     // a criatura ainda está na torre (distraída): voltar direto ao canal
     expect(interactWith(s, 'grade')).toBe(true);
     expect(s.flags['resolution']).toBe('evacuate_cistern');
+    leaveVigilia(s);
     expect(s.phase).toBe('evaluation');
     expect(s.evaluation!.dimensions.descoberta).toBeGreaterThanOrEqual(0.5);
   });
 
-  it('rota 2: confronto — derrotar a criatura', () => {
+  it('rota 2: confronto — levar suprimentos e derrotar a criatura', () => {
     const s = newNightmare(12);
+    expect(interactWith(s, 'item_bandagem_alo')).toBe(true);
+    expect(interactWith(s, 'item_cantil_cor')).toBe(true);
+    expect(interactWith(s, 'item_bandagem_cis')).toBe(true);
     expect(walkTo(s, tile('cisterna', 13, 3), 4000, 16)).toBe(true);
     const ok = fightCreature(s, 12000);
     expect(ok).toBe(true);
@@ -62,6 +66,7 @@ describe('A Vigília Partida — três rotas', () => {
     interactWith(s, 'sino');
     interactWith(s, 'portao_selado');
     interactWith(s, 'portao_selado');
+    leaveVigilia(s);
     expect(s.phase).toBe('evaluation');
     const v = getPlayerView(s);
     expect(v.evaluation?.aspectName).toBeTruthy();

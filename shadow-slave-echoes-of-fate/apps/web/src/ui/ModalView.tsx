@@ -1,5 +1,6 @@
-import { vigilia } from '@eof/content';
-import type { PlayerView } from '@eof/engine';
+import { useEffect, useRef } from 'react';
+import { npcDefById } from '@eof/content';
+import type { Modal, PlayerView } from '@eof/engine';
 import { portraitDataUrl } from '@eof/visual';
 import type { GameRuntime } from '../runtime/GameRuntime';
 import { Awakening, ChapterEnd, DreamCrossing, NightmareEntry, SpellAppraisal } from './SpellPassage';
@@ -23,7 +24,7 @@ export function ModalView({ view, runtime, onNewGame, onCheckpoint }: { view: Pl
           <p>Causa: {view.deathCause}.</p>
           {dream
             ? <p className="fine">No Reino dos Sonhos a morte é real. Lugar: {view.mapName}.</p>
-            : <p className="fine">Minuto de cenário: {view.scenarioMinute ?? '—'}. Pistas conhecidas: {view.knowledge.length}/4.</p>}
+            : <p className="fine">Minuto de cenário: {view.scenarioMinute ?? '—'}. Pistas encontradas: {view.knowledge.length}.</p>}
           {view.character?.mode === 'cronica'
             ? <button data-nav autoFocus onClick={onCheckpoint}>Voltar ao último checkpoint (Crônica)</button>
             : <p className="fine">Modo padrão: a morte é definitiva.</p>}
@@ -34,18 +35,36 @@ export function ModalView({ view, runtime, onNewGame, onCheckpoint }: { view: Pl
   }
   const m = view.modal;
   if (!m) return null;
-  const npc = m.npcId ? vigilia.npcs.find((n) => n.id === m.npcId) : undefined;
+  return <Conversation m={m} runtime={runtime} />;
+}
+
+function Conversation({ m, runtime }: { m: Modal; runtime: GameRuntime }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const lines = useRef<HTMLDivElement>(null);
+  const lastChoice = useRef(-Infinity);
+  const response = `${m.title}|${m.lines.join('|')}|${m.options.map((o) => o.id).join('|')}`;
+  useEffect(() => {
+    if (lines.current) lines.current.scrollTop = 0;
+    if (!panel.current?.contains(document.activeElement)) panel.current?.querySelector<HTMLButtonElement>('.modal-options button')?.focus();
+  }, [response]);
+  const npc = m.npcId ? npcDefById[m.npcId] : undefined;
+  const choose = (optionId: string) => {
+    if (performance.now() - lastChoice.current < 100) return;
+    lastChoice.current = performance.now();
+    runtime.command(runtime.isTestField && m.kind === 'inspect' ? { type: 'closeModal' } : { type: 'dialogChoice', payload: { optionId } });
+  };
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div className={`panel modal-${m.kind}`}>
+    <div className="overlay conversation-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" onKeyDown={(e) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }}>
+      <div ref={panel} className={`panel conversation modal-${m.kind}`}>
         <div className="modal-head">
           {npc && <img className="portrait" src={portraitDataUrl(npc.appearance, 72)} alt={`Retrato de ${npc.name}`} width={72} height={72} />}
           <h2 id="modal-title">{m.title}</h2>
+          {m.options.some((o) => o.id === 'close') && <button className="dialog-close" aria-label="Fechar diálogo" onClick={() => choose('close')}>×</button>}
         </div>
-        <div className="modal-lines" aria-live="polite">{m.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
+        <div ref={lines} className="modal-lines" tabIndex={0} aria-live="polite">{m.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
         <div className="modal-options">
           {m.options.map((o, i) => (
-            <button key={o.id} data-nav autoFocus={i === 0} onClick={() => runtime.command(runtime.isTestField && m.kind === 'inspect' ? { type: 'closeModal' } : { type: 'dialogChoice', payload: { optionId: o.id } })}>{o.label}</button>
+            <button key={o.id} data-nav autoFocus={i === 0} onClick={() => choose(o.id)}>{o.label}</button>
           ))}
         </div>
       </div>

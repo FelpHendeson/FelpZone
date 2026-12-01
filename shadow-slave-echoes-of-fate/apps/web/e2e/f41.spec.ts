@@ -1,7 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-import { createCharacter, enterNightmare, interact, passAppraisal, readState, talk, closeModal } from './ui-bot';
+import { expect, test, type Page } from './fixtures';
+import { createCharacter, enterNightmare, interact, passAppraisal, readState, talk, closeModal, leaveVigilia } from './ui-bot';
 
-const OUT = './test-results/f41-regression';
+const OUT = process.env['EOF_EVIDENCE'] ?? './test-results/f41-regression';
 
 async function touchOn(page: Page) {
   await page.getByRole('button', { name: 'Configurações' }).click();
@@ -94,6 +94,9 @@ test('resolução 1 pela UI: evacuação (teclado), avaliação e ficha', async 
   await talk(page, 'iara', /canal velho/);
   expect((await readState(page)).flags['evacuating']).toBe(true);
   expect(await interact(page, 'grade')).toBe(true);
+  await closeModal(page);
+  await page.screenshot({ path: `${OUT}/depois-desktop-1280-estrada.png` });
+  await leaveVigilia(page);
   await expect(page.getByText('Evacuação pelo canal antigo')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText(/A prova terminou/)).toBeVisible();
   await page.getByRole('button', { name: 'Pular para o resultado' }).click();
@@ -124,6 +127,9 @@ test('resolução 2 pela UI: negociação na paisagem com toque ligado; habilida
   expect(await interact(page, 'sino')).toBe(true);
   expect(await interact(page, 'portao_selado')).toBe(true);
   expect(await interact(page, 'portao_selado')).toBe(true);
+  await closeModal(page);
+  await page.screenshot({ path: `${OUT}/depois-mobile-paisagem-844-estrada.png` });
+  await leaveVigilia(page);
   await expect(page.getByText('O portão aberto pela verdade')).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: `${OUT}/depois-mobile-paisagem-844-avaliacao.png` });
   await passAppraisal(page);

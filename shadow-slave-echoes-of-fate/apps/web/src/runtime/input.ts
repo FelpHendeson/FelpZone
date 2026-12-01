@@ -62,14 +62,18 @@ export class InputAdapter {
   private uiQueue: UiAction[] = [];
   private lastHeldMask = 0;
   private gpPrev: boolean[] = [];
+  private gpPrevAxes: number[] = [];
   private gpSprintToggle = false;
   private seq = 0;
   lastDevice: Device = 'keyboard';
   mouseAim: { x: number; y: number } | null = null;
+  pointerInWorld = false;
   gamepadConnected = false;
   onGamepadLost: (() => void) | null = null;
   onUi: ((a: UiAction) => void) | null = null;
   enabled = true;
+  /** Modais possuem o teclado; Tab, Espaço e setas continuam nativos. */
+  gameplayBlocked = false;
   private nextTouchAttackTick = 0;
   readonly touch: TouchState = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, aiming: false, aimAction: null, aimCancelled: false, manualAim: false, aimCommit: false, held: new Set(), pressedQueue: [], sprintToggle: false };
 
@@ -79,6 +83,11 @@ export class InputAdapter {
     const down = (e: KeyboardEvent) => {
       if (isTextField(e.target)) return;
       const code = e.code;
+      if (this.gameplayBlocked) {
+        if (code === 'Escape' && !e.repeat) { e.preventDefault(); this.onUi?.('pause'); }
+        return;
+      }
+      if (e.target instanceof Element && e.target.closest('button') && ['Space', 'Enter', 'Tab'].includes(code)) return;
       this.lastDevice = 'keyboard';
       const ui = this.uiFor(code);
       if (ui) { e.preventDefault(); if (!e.repeat) { this.uiQueue.push(ui); this.onUi?.(ui); } return; }
@@ -89,13 +98,19 @@ export class InputAdapter {
     const up = (e: KeyboardEvent) => { this.keys.delete(e.code); };
     const blur = () => this.clear();
     const pdown = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || !(e.target instanceof HTMLCanvasElement)) return;
+      if (this.gameplayBlocked || e.pointerType !== 'mouse' || !(e.target instanceof HTMLCanvasElement)) return;
       this.lastDevice = 'keyboard';
+      this.pointerInWorld = true;
       const code = `Mouse${e.button}`;
       if (!this.keys.has(code)) this.edgeQueue.add(code);
       this.keys.add(code);
     };
     const pup = (e: PointerEvent) => { if (e.pointerType === 'mouse') this.keys.delete(`Mouse${e.button}`); };
+    const pmove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      this.pointerInWorld = e.target instanceof HTMLCanvasElement;
+      if (this.pointerInWorld) this.lastDevice = 'keyboard';
+    };
     const ctx = (e: MouseEvent) => { if (e.target instanceof HTMLCanvasElement) e.preventDefault(); };
     const gpc = () => { this.gamepadConnected = true; };
     const gpd = () => { this.gamepadConnected = navigator.getGamepads?.().some((g) => g) ?? false; this.clear(); this.onGamepadLost?.(); };
@@ -104,6 +119,7 @@ export class InputAdapter {
     target.addEventListener('blur', blur);
     target.addEventListener('pointerdown', pdown);
     target.addEventListener('pointerup', pup);
+    target.addEventListener('pointermove', pmove);
     target.addEventListener('pointercancel', blur);
     target.addEventListener('contextmenu', ctx);
     target.addEventListener('gamepadconnected', gpc);
@@ -114,6 +130,7 @@ export class InputAdapter {
       target.removeEventListener('blur', blur);
       target.removeEventListener('pointerdown', pdown);
       target.removeEventListener('pointerup', pup);
+      target.removeEventListener('pointermove', pmove);
       target.removeEventListener('pointercancel', blur);
       target.removeEventListener('contextmenu', ctx);
       target.removeEventListener('gamepadconnected', gpc);
@@ -142,6 +159,11 @@ export class InputAdapter {
     this.touch.aimCancelled = false; this.touch.manualAim = false; this.touch.aimCommit = false;
     this.touch.sprintToggle = false; this.nextTouchAttackTick = 0;
     this.lastHeldMask = 0;
+    // Um botão segurado ao fechar um diálogo não vira uma pressão nova no mundo.
+    const pads = typeof navigator !== 'undefined' ? navigator.getGamepads?.() : [];
+    const gp = Array.from(pads ?? []).find((p) => p?.connected);
+    this.gpPrev = gp?.buttons.map((b) => b.pressed) ?? [];
+    this.gpPrevAxes = gp ? [...gp.axes] : [];
   }
 
   consumeUi(): UiAction[] { const q = this.uiQueue; this.uiQueue = []; return q; }
@@ -179,9 +201,11 @@ export class InputAdapter {
       const l = applyDeadzone(gp.axes[0] ?? 0, gp.axes[1] ?? 0, dz);
       const r = applyDeadzone(gp.axes[2] ?? 0, gp.axes[3] ?? 0, dz);
       const any = l.x !== 0 || l.y !== 0 || r.x !== 0 || r.y !== 0 || gp.buttons.some((bt) => bt.pressed);
-      if (any) this.lastDevice = 'gamepad';
+      const changed = gp.buttons.some((bt, i) => bt.pressed && !this.gpPrev[i]) || gp.axes.some((a, i) => Math.abs(a - (this.gpPrevAxes[i] ?? 0)) > 0.05);
+      if (any && changed) this.lastDevice = 'gamepad';
+      this.gpPrevAxes = [...gp.axes];
       if (l.x !== 0 || l.y !== 0) { kx = l.x; ky = l.y; }
-      if (r.x !== 0 || r.y !== 0) { ax = r.x; ay = r.y; }
+      if (this.lastDevice === 'gamepad' && (r.x !== 0 || r.y !== 0)) { ax = r.x; ay = r.y; }
       for (const { index, action } of GAMEPAD_MAP) {
         const down = gp.buttons[index]?.pressed ?? false;
         const was = this.gpPrev[index] ?? false;

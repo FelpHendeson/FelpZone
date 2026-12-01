@@ -15,38 +15,40 @@
     { "id": "clue_livro", "title": "Livro de distribuição", "text": "As cotas batem copo a copo com o que foi bebido. O nível da cisterna, não: caiu o dobro. A água está indo embora por baixo." },
     { "id": "clue_pegadas", "title": "Pegadas junto à grade", "text": "Pés descalços, pequenos, recentes. Entram e saem pela grade do canal velho. Alguém passa por ali — e volta." },
     { "id": "clue_marca", "title": "Marca na trava", "text": "O ferro da trava foi forçado com uma ponta chata de dentes gastos. As ferramentas dos aprendizes têm exatamente esse desgaste." },
-    { "id": "clue_toques", "title": "Registro de toques", "text": "Na noite em que o portão foi selado: três toques de sino e, ao lado, a rubrica do capitão. Embaixo, em letra apertada: 'ninguém sai até a muralha cair'." }
+    { "id": "clue_toques", "title": "Registro de toques", "text": "Na noite em que o portão foi selado: três toques de sino e, ao lado, a rubrica do capitão. Embaixo, em letra apertada: 'ninguém sai até a muralha cair'." },
+    { "id": "clue_bombas", "title": "Livro de serviço das bombas", "text": "A última troca de turno terminou no meio de uma frase. A comporta de limpeza ficou aberta; a cisterna esvazia pelo dreno. Na margem, alguém desenhou o túnel por onde a água sai. Cabe uma pessoa abaixada." }
   ],
   "objects": [
     { "id": "poster_1", "map": "clinica", "kind": "poster", "x": 5, "y": 5, "label": "Cartaz de triagem", "text": "TRIAGEM — Infectados devem permanecer em observação. Desmaios e visões são esperados. Não resista ao sono." },
     { "id": "poster_2", "map": "clinica", "kind": "poster", "x": 14, "y": 2, "label": "Aviso de controles", "text": "Mova-se livremente, mire, ataque, esquive. Em menus e diálogos o tempo para. A pausa congela tudo." },
     { "id": "water_clinica", "map": "clinica", "kind": "barrel", "x": 1, "y": 11, "label": "Bebedouro", "stock": 99 },
     { "id": "symptom_bed", "map": "clinica", "kind": "symptom_bed", "x": 11, "y": 9, "label": "Leito de observação" },
-
     { "id": "livro", "map": "alojamento", "kind": "clue", "clue": "clue_livro", "x": 14, "y": 3, "label": "Livro de distribuição" },
     { "id": "barril_alo", "map": "alojamento", "kind": "barrel", "x": 12, "y": 5, "label": "Barril de água", "stock": 3 },
     { "id": "cama_alo", "map": "alojamento", "kind": "bed", "x": 8, "y": 9, "label": "Catre (descansar)" },
     { "id": "item_pederneira", "map": "alojamento", "kind": "item", "item": "pederneira", "qty": 1, "x": 5, "y": 6, "label": "Pederneira" },
     { "id": "item_racao_alo", "map": "alojamento", "kind": "item", "item": "racao", "qty": 1, "x": 20, "y": 2, "label": "Ração seca" },
     { "id": "item_bandagem_alo", "map": "alojamento", "kind": "item", "item": "bandagem", "qty": 2, "x": 7, "y": 12, "label": "Bandagens" },
-
-    { "id": "caixote_ferramentas", "map": "corredor", "kind": "item", "item": "pe_de_cabra", "qty": 1, "x": 14, "y": 6, "label": "Pé-de-cabra no caixote" },
+    { "id": "caixote_ferramentas", "map": "oficina", "kind": "item", "item": "pe_de_cabra", "qty": 1, "x": 18, "y": 3, "label": "Pé-de-cabra na bancada" },
     { "id": "item_cantil_cor", "map": "corredor", "kind": "item", "item": "cantil", "qty": 1, "x": 25, "y": 8, "label": "Cantil" },
-
     { "id": "pegadas", "map": "cisterna", "kind": "clue", "clue": "clue_pegadas", "x": 18, "y": 16, "label": "Pegadas no lodo" },
     { "id": "grade", "map": "cisterna", "kind": "grate", "x": 22, "y": 17, "label": "Grade do canal" },
     { "id": "braseiro_1", "map": "cisterna", "kind": "brazier", "x": 4, "y": 6, "label": "Braseiro" },
     { "id": "braseiro_2", "map": "cisterna", "kind": "brazier", "x": 9, "y": 12, "label": "Braseiro" },
     { "id": "item_bandagem_cis", "map": "cisterna", "kind": "item", "item": "bandagem", "qty": 1, "x": 25, "y": 2, "label": "Bandagem" },
-
     { "id": "sino", "map": "torre", "kind": "bell", "x": 8, "y": 7, "label": "Sino da vigília" },
     { "id": "registro", "map": "torre", "kind": "clue", "clue": "clue_toques", "x": 7, "y": 8, "label": "Registro de toques" },
     { "id": "braseiro_torre", "map": "torre", "kind": "brazier", "x": 13, "y": 4, "label": "Braseiro" },
     { "id": "item_racao_torre", "map": "torre", "kind": "item", "item": "racao", "qty": 1, "x": 3, "y": 9, "label": "Ração seca" },
-
     { "id": "trava", "map": "portao", "kind": "clue", "clue": "clue_marca", "x": 14, "y": 1, "label": "Trava do portão" },
     { "id": "portao_selado", "map": "portao", "kind": "gate", "x": 11, "y": 1, "label": "Portão selado" },
-    { "id": "item_cantil_por", "map": "portao", "kind": "item", "item": "cantil", "qty": 1, "x": 3, "y": 11, "label": "Cantil" }
+    { "id": "item_cantil_por", "map": "portao", "kind": "item", "item": "cantil", "qty": 1, "x": 3, "y": 11, "label": "Cantil" },
+    { "id": "livro_bombas", "map": "oficina", "kind": "clue", "clue": "clue_bombas", "x": 18, "y": 4, "label": "Livro de serviço das bombas" },
+    { "id": "roda_bombas", "map": "oficina", "kind": "pump", "x": 11, "y": 11, "label": "Roda da comporta" },
+    { "id": "bandagens_oficina", "map": "oficina", "kind": "item", "item": "bandagem", "qty": 2, "x": 20, "y": 5, "label": "Estojo de primeiros socorros" },
+    { "id": "marco_estrada", "map": "estrada", "kind": "nightmare_exit", "x": 26, "y": 6, "label": "Seguir pela estrada" },
+    { "id": "agua_estrada", "map": "estrada", "kind": "barrel", "x": 4, "y": 4, "label": "Cantil deixado nas pedras", "stock": 2 },
+    { "id": "ataduras_estrada", "map": "estrada", "kind": "item", "item": "bandagem", "qty": 2, "x": 3, "y": 8, "label": "Ataduras no alforje" }
   ],
   "npcs": [
     { "id": "iara", "name": "Iara", "role": "Responsável pela água", "map": "alojamento", "spawn": "iara", "trust": 10, "goal": "evacuar", "appearance": { "body": 0, "hair": 2, "skin": 2, "hairColor": 0 } },

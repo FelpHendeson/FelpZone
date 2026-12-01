@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dispatch, rngInit, rngNextU32, type GameState } from '../src/index';
-import { cid, fightCreature, idle, interactWith, newNightmare, talk, tile, walkTo } from './bot';
+import { cid, leaveVigilia, fightCreature, idle, interactWith, newNightmare, talk, tile, walkTo } from './bot';
 
 type Strategy = 'evacuacao' | 'confronto' | 'negociacao' | 'passivo';
 const STRATS: Strategy[] = ['evacuacao', 'confronto', 'negociacao', 'passivo'];
@@ -45,6 +45,7 @@ function play(seed: number, strat: Strategy): GameState {
       }
     }
   } catch { /* bot travou (ex.: NPC morto): registra resultado como está */ }
+  leaveVigilia(s);
   // completa o tempo sem resolver
   let guard = 0;
   while (s.phase === 'nightmare' && guard++ < 40) { close(s); idle(s, 1800); }

@@ -140,6 +140,16 @@
       "behavior": "hunt_sound_pack",
       "memoryId": "mem_badalo",
       "combatProfileId": "combat_bell"
+    },
+    {
+      "id": "cre_saltling",
+      "name": "Cria de Sal",
+      "rank": 1,
+      "cores": 1,
+      "habitat": "oficina",
+      "behavior": "hunt_vibration",
+      "memoryId": "mem_faca",
+      "combatProfileId": "combat_saltling"
     }
   ],
   "memories": [
@@ -212,10 +222,13 @@
         "corredor",
         "cisterna",
         "torre",
-        "portao"
+        "portao",
+        "oficina",
+        "estrada"
       ],
       "creatureIds": [
-        "cre_salt"
+        "cre_salt",
+        "cre_saltling"
       ],
       "resolutionIds": [
         "evacuate_cistern",
@@ -308,6 +321,21 @@
           "recoveryMs": 720,
           "reach": 56,
           "damage": 15
+        }
+      ]
+    },
+    {
+      "id": "combat_saltling",
+      "moveSpeed": 95,
+      "colliderRadius": 11,
+      "attacks": [
+        {
+          "id": "saltling_lunge",
+          "windupMs": 550,
+          "activeMs": 120,
+          "recoveryMs": 750,
+          "reach": 50,
+          "damage": 11
         }
       ]
     }

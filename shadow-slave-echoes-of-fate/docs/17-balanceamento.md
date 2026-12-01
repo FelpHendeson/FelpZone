@@ -17,3 +17,7 @@ Aceite: monotonicidade básica, probabilidades válidas, sem overflow, contatos 
 
 ## Parâmetros F5 [A]
 F5 em dream.ts: estudo limitado a duas pastas; essência máxima 60, regeneração +1/90 ticks ativos (1,5 s); prancha 4 s e ruído 300; marco 0,7 s e ruído 420. Habilidade 2 em abilities.ts: Ouvir a Linha custo 8, Rastro Antigo custo 8, Roubar a Voz custo 10; este alcança 5 tiles, dura 6 s, recarrega em 12 s e avisa o Defeito um uso antes do limiar 3. Nenhum desses números é cânone. IA/combate específicos em dreamAi.ts, catalog.json e combat.ts. Relatório [32](32-relatorio-f5.md).
+
+## F5.1 — primeira calibragem da Vigília ampliada
+Rastejante novo: 100 PV (antes 70), proteção 7 e dano 18. Duas crias opcionais dividem atenção na Casa das Bombas. Não há scaling por jogador/dispositivo. Suprimentos, fogo, sino, fôlego e ferimentos importam; resolver por diálogo/evacuação continua possível. Nenhuma duração mínima artificial foi adicionada.
+Sonda headless de 24 sementes/4 estratégias: 6/6 evacuações, 6/6 negociações, 2/6 confrontos sem preparação garantida, 0/6 passivas; 10 mortes. São resultados de um bot específico, não taxa esperada de jogadores nem validação de diversão. A rota dedicada de confronto passou após levar bandagens/cantil e reservar fôlego. O teste histórico F4.5 usa fixture de 70 PV e sem as crias, preservando a regressão dos saves antigos; rotas atuais usam o conteúdo ampliado. Playtest humano ainda necessário para ajustar dificuldade e ritmo.

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { createCharacter, enterNightmare, readState, tile, walkTo } from './ui-bot';
 
 /**

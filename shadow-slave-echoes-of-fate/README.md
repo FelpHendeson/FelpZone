@@ -1,6 +1,8 @@
 # Shadow Slave: Echoes of Fate
 
-Projeto FelpZone de Action RPG single-player inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida. Versão atual: v0.5.0 (F5).** Do Primeiro Pesadelo ao retorno como Desperto: preparação na clínica, solstício, Bacia dos Sinos, Gateway e treino de essência/segunda habilidade. A revisão F4.5 e o Campo de testes permanecem disponíveis. [Plano F5](docs/31-plano-f5.md) · [Relatório e validação](docs/32-relatorio-f5.md) · [Estado atual](docs/19-roadmap.md#estado-atual). Jogo: https://echoes-of-fate-game.vercel.app (build em `/version.json`). F6 depende de novo pedido.
+Projeto FelpZone de Action RPG single-player inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida. Versão atual: v0.5.1 (revisão F5.1).** Do Primeiro Pesadelo ao retorno como Desperto: preparação na clínica, solstício, Bacia dos Sinos, Gateway e treino de essência/segunda habilidade. A revisão F4.5 e o Campo de testes permanecem disponíveis. [Plano F5](docs/31-plano-f5.md) · [Relatório e validação](docs/32-relatorio-f5.md) · [Estado atual](docs/19-roadmap.md#estado-atual). Jogo: https://echoes-of-fate-game.vercel.app (build em `/version.json`). F6 depende de novo pedido.
+
+**F5.1:** movimento durante ataques, esquiva com cancelamento, retícula de mouse, diálogos com foco/rolagem e revisão de escrita. Novas trajetórias têm Casa das Bombas, duas crias e uma saída jogável da Vigília. Saves já dentro do Pesadelo mantêm seu percurso. [Relatório 33](docs/33-revisao-jogabilidade-vigilia.md).
 
 **Correções após a revisão F4.5:** Engolir o Som filtra os passos antes da percepção da criatura; a mira assistida considera apenas criaturas vistas. Regressões e validação em [relatório 30](docs/30-revisao-f4-5.md#correções-de-percepção-após-a-revisão).
 
@@ -60,9 +62,9 @@ npm run e2e      # Playwright
 ```
 
 ## Dados de conteúdo
-- [Catálogo JSON](data/catalog.json) — amostra original de conteúdo para a engine futura.
+- [Catálogo JSON](data/catalog.json) — conteúdo original consumido pela engine.
 - [JSON Schema](data/catalog.schema.json) — contrato estrutural.
 - [Regras de validação](data/README.md).
 
 ## Ordem de leitura
-Visão → Lore → GDD → Progressão → Aspectos → Narrativa → TDD → QA → Roadmap. O restante detalha sistemas. Todas as regras numéricas são propostas a testar. Cânone [C], interpretação [I], original [O], adaptação [A], extrapolação [E]; ver fontes. A documentação não reproduz o enredo nem assegura permissão para distribuir uma adaptação. Não contém código do jogo.
+Visão → Lore → GDD → Progressão → Aspectos → Narrativa → TDD → QA → Roadmap. O restante detalha sistemas. Todas as regras numéricas são propostas a testar. Cânone [C], interpretação [I], original [O], adaptação [A], extrapolação [E]; ver fontes. A documentação não reproduz o enredo nem assegura permissão para distribuir uma adaptação. A implementação está em packages/ e apps/web/; os documentos descrevem seu contrato e suas entregas.

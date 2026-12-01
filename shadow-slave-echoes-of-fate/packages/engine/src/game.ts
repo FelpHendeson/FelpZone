@@ -7,6 +7,7 @@ import { creatureAct, creatureThink, npcAct, npcThink, shouldThink } from './ai'
 import { emit } from './events';
 import { lineOfSight, exitAtTile, seesBody, spawnPoint } from './world';
 import { spawnCreature, spawnDummy, spawnNpc, spawnPlayer } from './entities';
+import { setupVigilia } from './vigiliaExpansion';
 import { dreamCreatureAct, dreamCreatureThink, isDreamCreature } from './dreamAi';
 import { despertoObjectives, dreamLoot, dreamObjectives, essenceTick, isContinuable, prepObjectives, setupClinicPrep, upgradeState } from './dream';
 
@@ -108,6 +109,7 @@ function beginNightmare(state: GameState): void {
   addItem(state, 'cano', 1);
   for (const id of ['iara', 'neral', 'tovin', 'sela']) spawnNpc(state, id);
   spawnCreature(state);
+  setupVigilia(state);
   state.flags['scenarioTicks'] = 0;
   state.needs = { thirst: 25, fatigue: 20 };
   // F4.5: entrada apresentada como sequência (tempo em reverso → papel → controle). O modal mantém o mundo
@@ -116,7 +118,8 @@ function beginNightmare(state: GameState): void {
     kind: 'notice', title: 'A Vigília Partida', sequence: 'entrada',
     lines: [
       'Você é ajudante de manutenção da Vigília. Ninguém aqui sabe o seu nome; sabem que você conserta as bombas da cisterna.',
-      'A água está acabando. O portão foi selado por dentro. Algo na cisterna caça pelo som.',
+      'A bomba trabalha sem parar, mas a cisterna esvazia. Iara discute com o capitão. Tovin esconde alguma coisa na mão.',
+      'A Casa das Bombas fica na saída sul do corredor. Você conhece aquele barulho: a comporta não devia estar aberta. Há arranhões do lado de dentro da porta.',
       'Rompa o cerco antes que a vigília caia.',
     ],
     options: [{ id: 'close', label: 'Assumir o controle' }],
@@ -257,6 +260,7 @@ export function step(state: GameState, input: InputFrame): void {
   p.noise = 0;
   const hpBefore = p.hp;
   const { interact } = playerControl(state, p, input);
+  if (p.action === 'interact' && state.objects[p.interactTarget ?? '']?.kind === 'pump') p.noise = 180;
   if (interact) startInteraction(state, p);
   if (state.modal) { state.revision++; return; }
 
@@ -427,12 +431,14 @@ const OBJECTIVES = (s: GameState): string[] => {
   if (s.phase === 'dream') return dreamObjectives(s);
   if (s.phase === 'desperto') return despertoObjectives(s);
   if (s.phase !== 'nightmare') return [];
+  if (s.flags['nightmareAftermath']) return ['O cerco foi rompido. Fale com quem alcançou a estrada.', 'Siga até o marco a leste para deixar a Vigília para trás.'];
   const k = (id: string) => s.knowledge.includes(id);
   const has = (id: string) => s.inventory.some((i) => i.itemId === id);
   const f = s.flags;
   const p = s.entities['player'];
   const urgent: string[] = [];
   const out: string[] = [];
+  if (f['vigiliaExpanded'] && !f['pumpFixed']) out.push('A água escapa pela Casa das Bombas, ao sul do corredor. A bancada guarda ferramentas; há movimento lá dentro.');
   if (p && p.wounds.some((w) => !w.treated)) urgent.push(has('bandagem') ? 'Você está sangrando: use uma bandagem (item rápido).' : 'Você está sangrando: procure bandagens — cuidar do ferimento vem antes de lutar.');
   if (s.needs.thirst >= 70) urgent.push('Sede alta: beba num barril ou cantil.');
   const minute = Math.floor(Number(f['scenarioTicks'] ?? 0) / SCENARIO_MINUTE_TICKS);
@@ -558,7 +564,7 @@ export function getPlayerView(state: GameState): PlayerView {
     threatPerceived: threat,
     exits: (mapById[mapId]?.exits ?? []).map((x) => ({
       id: x.id, x: x.x * TILE, y: x.y * TILE, w: x.w * TILE, h: x.h * TILE,
-      toName: mapById[x.to]?.name ?? x.to, blocked: !!x.blockedByFlag && state.flags[x.blockedByFlag] === true,
+      toName: mapById[x.to]?.name ?? x.to, blocked: (!!x.blockedByFlag && state.flags[x.blockedByFlag] === true) || (!!x.requiresFlag && !state.flags[x.requiresFlag]),
     })),
     collapsed: state.flags['collapse'] === true && mapId === 'corredor',
     realm: mdef?.realm ?? 'desperto',

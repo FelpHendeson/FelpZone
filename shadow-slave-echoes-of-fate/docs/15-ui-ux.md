@@ -58,3 +58,9 @@ Menu → Campo de testes abre uma sessão temporária, com painel inicialmente a
 
 ## F5 — Reino dos Sonhos e Desperto
 Travessia do solstício, Despertar e conclusão têm sequências próprias, puláveis e estáticas com movimento reduzido; não reproduzem a entrada histórica do Pesadelo. HUD/ficha distinguem Adormecido e Desperto. A essência desbloqueada aparece também no HUD mobile. Segunda habilidade: R no teclado, Y no gamepad, botão Desperto no arco de toque com nome/recarga, confirmar ao soltar e cancelar no ×. O arco cresce e a área reservada para interação acompanha; validar as duas habilidades com consumíveis, interação e escalas/canhoto nas oito dimensões da F4.5. Ver [32](32-relatorio-f5.md).
+
+## F5.1 — diálogo, foco e mira
+Modal bloqueia bindings de gameplay: Espaço, Enter e Tab operam os controles nativos; Tab fica no diálogo e Esc fecha/cancela sem abrir outro painel por trás. Gamepad navega somente o diálogo superior. Fala e respostas têm rolagem independente; fechar fica no cabeçalho. Em paisagem curta, fala e respostas ocupam duas colunas. Repetição de Enter/Espaço não avança respostas em cadeia. Inspeção e diálogo usam retratos do catálogo completo, incluindo NPCs F5.
+Mouse só mira após entrar no canvas: não há alvo fantasma no canto na entrada. Retícula de contraste no ponto real, tamanho em pixels de tela, destaque apenas para criatura vista e setor sutil do alcance corpo a corpo. A retícula distante não é promessa de alcance à distância; o setor permanece junto ao corpo. Toque mantém ataque analógico, alcance e cancelamento. Ver testes vigilia-revision.spec.ts e HUD geométrico.
+
+Foco inicial na ficha fica em Fechar. Um botão de gamepad mantido durante o fechamento não reabre a interação; um analógico estático não toma a mira de uma atividade nova do mouse. O A usado para abrir diálogo não seleciona também sua primeira resposta.

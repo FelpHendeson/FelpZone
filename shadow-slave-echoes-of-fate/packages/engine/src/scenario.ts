@@ -7,6 +7,7 @@ import { emit } from './events';
 import { lineOfSight } from './world';
 import type { Entity, GameState, Modal } from './types';
 import { finishNightmare } from './evaluation';
+import { aftermathTalk, beginVigiliaAftermath, completePump, vigiliaChoice, vigiliaInteraction } from './vigiliaExpansion';
 import { F5_DIALOGS, buildF5Dialog, completeF5Channel, f5Choice, f5ObjectLabel, openF5Dialog, startF5Interaction } from './dream';
 
 // ---------------------------------------------------------------- inventário
@@ -70,7 +71,7 @@ export function findInteractable(state: GameState, p: Entity): Interactable | nu
   }
   for (const id of Object.keys(state.entities).sort()) {
     const n = state.entities[id]!;
-    if (n.kind !== 'npc' || n.mapId !== p.mapId || n.action === 'dead' || n.ai?.mode === 'escaped') continue;
+    if (n.kind !== 'npc' || n.mapId !== p.mapId || n.action === 'dead' || (n.ai?.mode === 'escaped' && !state.flags['nightmareAftermath'])) continue;
     const d = dist(n.pos, p.pos);
     if (d > reach + 10) continue;
     const sc = score(n.pos, d);
@@ -123,6 +124,7 @@ export function startInteraction(state: GameState, p: Entity): void {
     return;
   }
   if (startF5Interaction(state, p, o)) return;
+  if (vigiliaInteraction(state, o)) return;
   switch (o.kind) {
     case 'poster':
       state.modal = { kind: 'inspect', objectId: o.id, title: def?.label ?? 'Cartaz', lines: [def?.text ?? ''], options: [{ id: 'close', label: 'Fechar' }] };
@@ -210,6 +212,7 @@ export function completeChannel(state: GameState, p: Entity): void {
   const o = state.objects[id];
   if (!o) return;
   switch (o.kind) {
+    case 'pump': completePump(state); break;
     case 'grate':
       o.open = true;
       emit(state, 'grateOpened', p.id, undefined, true);
@@ -261,13 +264,15 @@ const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: Dia
     greeting: (s) => s.phase === 'desperto'
       ? '“Desperto. Vi pouca gente voltar com esse olhar.”'
       : s.phase === 'awakened'
-        ? '“Você voltou. O exame já mostra a marca do Feitiço. Tem um homem da Diretoria na sala norte: fale com ele antes do solstício.”'
-        : '“Febre, tontura, vozes? É o Feitiço. Quando o sono vier, deixa vir. A briga é do outro lado.”',
+        ? 'Dalva larga a caneta quando você se mexe. “Calma. Não levanta de uma vez. Você arrancou o soro duas vezes enquanto dormia.”'
+        : 'Dalva encosta os dedos no seu pulso e olha o relógio. “Tá mais rápido. Você conseguiu dormir alguma coisa desde ontem?”',
     options: [
       { id: 'dalva_ask', label: 'O que acontece quando eu dormir?', available: (s) => s.phase === 'symptoms',
-        apply: () => ['“Uma prova. Cada um tem a sua. Uns acordam diferentes. Outros não acordam.”', '“Presta atenção em tudo lá dentro. O que você descobre pesa mais do que o que você carrega.”'] },
+        apply: () => ['“Eu queria ter uma resposta melhor. É uma prova, mas eu não sei qual vai ser a sua.”', 'Ela afrouxa a pulseira de observação. “Se encontrar gente lá dentro, escuta. Você não precisa resolver tudo batendo.”'] },
       { id: 'dalva_after', label: 'E agora?', available: (s) => s.phase === 'awakened',
-        apply: () => ['“Agora você se prepara. No solstício o sono leva você de novo — e dessa vez pra um lugar que existe de verdade.”', '“Oren sabe mais do que eu sobre o outro lado. E o registro do Feitiço tá na sua ficha.”'] },
+        apply: () => ['“Primeiro, água. Depois você me conta o que conseguir.”', '“Oren, da Diretoria, tá na sala norte. Ele vai falar do solstício. Eu já pedi pra esperar você comer, mas pode ir quando estiver de pé.”'] },
+      { id: 'dalva_nightmare', label: 'Tinha gente lá. Parecia de verdade.', available: (s) => s.phase === 'awakened',
+        apply: (s) => [s.evaluation?.survivors.length ? '“Você lembra o nome de alguém?” Dalva espera. Não pega a caneta. “Pode falar. Eu tô ouvindo.”' : 'Dalva puxa a cadeira para perto. “Não precisa me contar tudo agora.”', '“Tem gente que acorda achando que foi só um sonho. Depois passa dias esperando ouvir uma voz de lá. Você não é o primeiro.”'] },
       { id: 'dalva_exit', label: 'Posso sair da clínica?', available: (s) => s.phase === 'awakened',
         apply: () => ['“Não antes do solstício. Porta de triagem só abre com ordem médica, e a minha ordem é você ficar.”'] },
       { id: 'dalva_others', label: 'Mais alguém do meu solstício voltou?', available: (s) => s.phase === 'desperto',
@@ -277,15 +282,17 @@ const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: Dia
   iara: {
     greeting: (s) => minuteOf(s) >= 12
       ? '“Acabou. A cisterna tá raspando o fundo. Mais umas horas e alguém cai de sede antes daquela coisa achar a gente.”'
-      : '“Meio copo por pessoa até de manhã, e olhe lá. Se não veio ajudar, sai da frente do barril.”',
+      : 'Iara segura uma caneca contra a luz. Não chega à metade. “A bomba tá ligada desde a troca de turno. Olha isso.” Ela bate com a unha no estanho. “Você é da manutenção, não é?”',
     options: [
       { id: 'iara_ask', label: 'Por que a água some tão rápido?', available: () => true,
-        apply: (s) => { if (once(s, 'iara_ask')) addTrust(s, 'iara', 4); learn(s, 'k_agua'); return ['“Não é a gente bebendo. Eu conto cada copo.”', '“O livro de distribuição tá no alojamento. Compara as cotas com o nível e me diz que eu tô errada.”']; } },
+        apply: (s) => { if (once(s, 'iara_ask')) addTrust(s, 'iara', 4); learn(s, 'k_agua'); return ['“Sei o que você tá pensando. Não, ninguém andou pegando escondido. Eu anoto até o que derrama.”', s.flags['vigiliaExpanded'] ? '“O livro tá ali. E a oficina fica ao sul do corredor. A bomba não costuma fazer aquele barulho.”' : '“O livro tá ali, se quiser conferir. A conta fecha. O nível é que não.”']; } },
+      { id: 'iara_pump', label: 'Fechei o dreno. A água parou de escapar.', available: (s) => !!s.flags['pumpFixed'] && !s.flags['iara_pump'],
+        apply: (s) => { s.flags['iara_pump'] = true; addTrust(s, 'iara', 12); return ['Iara pousa a caneca. Fica escutando por um instante. “Parou mesmo.”', '“Obrigada. Vai dar pra encher os cantis de quem sair. Agora só falta fazer o capitão deixar.”']; } },
       { id: 'iara_evacuate', label: 'Tem um canal velho debaixo da cisterna. Dá pra sair por ele.',
-        available: (s) => !s.flags['iara_convinced'] && (know(s, 'clue_pegadas') || !!s.flags['sela_canal']),
+        available: (s) => !s.flags['iara_convinced'] && (know(s, 'clue_pegadas') || know(s, 'clue_bombas') || !!s.flags['sela_canal']),
         apply: (s) => {
-          const evidence = (know(s, 'clue_livro') ? 1 : 0) + (know(s, 'clue_pegadas') ? 1 : 0) + (s.flags['sela_canal'] ? 1 : 0);
-          if (evidence < 2 && trust(s, 'iara') < 20) { addTrust(s, 'iara', -2); return ['“Canal? Lá embaixo é onde aquela coisa dorme. Não levo ninguém pro escuro por causa de um palpite.”', '(Ela quer prova: o livro, as pegadas junto à grade ou alguém que já tenha usado a passagem.)']; }
+          const evidence = (know(s, 'clue_livro') ? 1 : 0) + (know(s, 'clue_pegadas') ? 1 : 0) + (know(s, 'clue_bombas') ? 1 : 0) + (s.flags['sela_canal'] ? 1 : 0);
+          if (evidence < 2 && trust(s, 'iara') < 20) { return ['“Você viu a saída ou tá achando que ela existe? Não é a mesma coisa.”', '“Confere as pegadas perto da grade. Ou fala com a mulher que apareceu molhada ontem. Preciso de alguma coisa além de um desenho.”']; }
           s.flags['iara_convinced'] = true;
           addTrust(s, 'iara', 10);
           emit(s, 'promise', 'player', { npc: 'iara', promise: 'abrir_canal' });
@@ -300,15 +307,15 @@ const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: Dia
     ],
   },
   neral: {
-    greeting: (s) => s.flags['neral_yielded'] ? '“O portão é com você agora. Só não me pede pra abrir com as minhas mãos.”' : '“Ninguém passa da muralha. Lá fora é névoa e o que vive nela. Aqui dentro, pelo menos, eu sei contra o que estou.”',
+    greeting: (s) => s.flags['neral_yielded'] ? 'Neral se afasta da passagem. “A chave é com você.”' : 'Neral está consertando a fivela do escudo. A tira já arrebentou uma vez. “Se foi a Iara que mandou, a resposta continua sendo não.”',
     options: [
       { id: 'neral_ask', label: 'Por que o portão foi selado?', available: () => true,
-        apply: (s) => { if (once(s, 'neral_ask')) addTrust(s, 'neral', 3); return ['“Porque gente com medo abre portão. E portão aberto de noite é cova pra todo mundo.”']; } },
+        apply: (s) => { if (once(s, 'neral_ask')) addTrust(s, 'neral', 3); return ['“Na última vigília, seis saíram pra buscar lenha. Um voltou. Ele ficou batendo até a mão quebrar.”', 'Ele passa a tira por dentro da fivela. “A gente abriu. Foi assim que a cisterna ficou daquele jeito.”']; } },
       { id: 'neral_resist', label: 'Vamos atrás da criatura. Juntos.', available: (s) => !s.flags['resistance'] && !s.flags['neral_yielded'],
         apply: (s) => {
           const c = s.entities['creature'];
           const ok = trust(s, 'neral') >= 8 || minuteOf(s) >= 12 || s.stats.hitsLanded > 0 || (c !== undefined && c.hp < c.hpMax);
-          if (!ok) { addTrust(s, 'neral', 2); return ['“Com esse cano? Volta quando ela estiver sangrando. Aí a gente conversa.”']; }
+          if (!ok) { if (once(s, 'neral_refused')) addTrust(s, 'neral', 2); return ['Ele olha para o cano na sua mão, depois para o próprio escudo. “Eu mal consigo levantar isso.”', '“A coisa recua do fogo. Se acender os braseiros e achar um jeito de ferir, eu consigo ajudar.”']; }
           s.flags['resistance'] = true;
           if (!s.stats.approaches.includes('alianca')) s.stats.approaches.push('alianca');
           emit(s, 'promise', 'player', { npc: 'neral', promise: 'resistencia' });
@@ -329,10 +336,10 @@ const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: Dia
     ],
   },
   tovin: {
-    greeting: (s) => s.flags['tovin_confessed'] ? '“Por favor… não conta pro capitão que fui eu que falei.”' : '“Só tô arrumando as ferramentas. Não vi nada. Ninguém me pediu nada.”',
+    greeting: (s) => s.flags['tovin_confessed'] ? 'Tovin esfrega o bolso vazio. “Você falou com ele? O que ele disse?”' : 'Tovin conta as ferramentas e perde a conta quando vê você. Começa de novo. “Tá faltando uma chave. Quer dizer, uma peça. Tô procurando.”',
     options: [
       { id: 'tovin_ask', label: 'Você tá nervoso.', available: () => true,
-        apply: (s) => { if (once(s, 'tovin_ask')) addTrust(s, 'tovin', 2); return ['“Todo mundo tá. Tem um bicho na cisterna e o capitão grita com quem respira alto.”']; } },
+        apply: (s) => { if (once(s, 'tovin_ask')) addTrust(s, 'tovin', 2); return ['“Não dormi. Cada vez que fecha o olho, parece que o sino toca de novo.”', 'Ele olha para o corredor. “Você ouviu três toques, mais cedo?”']; } },
       { id: 'tovin_reassure', label: 'Ninguém vai te castigar por falar a verdade.', available: (s) => !s.flags['tovin_reassured'],
         apply: (s) => { s.flags['tovin_reassured'] = true; addTrust(s, 'tovin', 8); emit(s, 'promise', 'player', { npc: 'tovin', promise: 'proteger' }); return ['“…Você jura?”', '(Você prometeu protegê-lo.)']; } },
       { id: 'tovin_accuse', label: 'A trava foi forçada com ferramenta de aprendiz.', available: (s) => know(s, 'clue_marca') && !s.flags['tovin_confessed'],
@@ -346,15 +353,15 @@ const DIALOGS: Record<string, { greeting: (s: GameState) => string; options: Dia
           }
           addTrust(s, 'tovin', -5);
           const ai = s.entities['tovin']?.ai; if (ai) ai.fear = (ai.fear ?? 0) + 10;
-          return ['“Qualquer um pega aquelas ferramentas! Não fui eu!”', '(Ele tem medo de alguém. Outra prova — ou confiança — pode fazê-lo falar.)'];
+          return ['“São da oficina, não são minhas.” Ele segura o bolso com força. “Se você tiver a ordem escrita, mostra. Não vou ser o único a levar a culpa.”'];
         } },
     ],
   },
   sela: {
-    greeting: (s) => s.flags['sela_canal'] ? '“O canal continua lá. Abre a grade e eu mostro o caminho.”' : '“Não chega perto. Eu não sou da sua muralha.”',
+    greeting: (s) => s.flags['sela_canal'] ? 'Sela prende o cabelo com um pedaço de corda. “A água tá mais baixa. Se for abrir a grade, vai logo.”' : 'Sela torce a barra da roupa. A poça aos pés dela está ficando branca de sal. “A água eu não peguei do barril. Pode avisar a mulher lá de cima.”',
     options: [
       { id: 'sela_ask', label: 'Como você entrou aqui?', available: () => true,
-        apply: (s) => { if (once(s, 'sela_ask')) addTrust(s, 'sela', 4); return ['“Do jeito que eu vou sair. Sem ninguém ver.”']; } },
+        apply: (s) => { if (once(s, 'sela_ask')) addTrust(s, 'sela', 4); return ['“Tentei o portão primeiro. Mandaram esperar do lado de fora.”', 'Ela puxa a manga sobre um arranhão. “Achei outro lugar. Não vou esperar o capitão mudar de ideia pra sair.”']; } },
       { id: 'sela_canal', label: 'Aquelas pegadas junto à grade são suas.', available: (s) => !s.flags['sela_canal'] && (know(s, 'clue_pegadas') || trust(s, 'sela') >= 8),
         apply: (s) => { s.flags['sela_canal'] = true; addTrust(s, 'sela', 6); learn(s, 'k_canal'); return ['“São. O canal velho sai do outro lado da muralha. A grade cede com uma alavanca — mas faz barulho, e aquilo escuta tudo.”']; } },
       { id: 'sela_follow', label: 'Vem pro alojamento. Aqui não é seguro.', available: (s) => !s.flags['sela_follow'],
@@ -369,6 +376,7 @@ function npcTitle(id: string): string {
 }
 
 export function openDialog(state: GameState, npcId: string): void {
+  if (state.flags['nightmareAftermath']) { aftermathTalk(state, npcId); return; }
   if (F5_DIALOGS[npcId]) { openF5Dialog(state, npcId); return; }
   const d = DIALOGS[npcId];
   if (!d) return;
@@ -390,6 +398,7 @@ export function chooseOption(state: GameState, optionId: string): { ok: boolean;
   if (!m.options.some((o) => o.id === optionId)) return { ok: false, reason: 'opção indisponível' };
   if (optionId === 'close') { state.modal = undefined; return { ok: true }; }
   if (m.kind === 'confirm') {
+    if (vigiliaChoice(state, optionId)) return { ok: true };
     const f5 = f5Choice(state, optionId);
     if (f5) return f5;
     state.modal = undefined;
@@ -426,6 +435,7 @@ const nightmare = catalog.nightmares.find((n) => n.id === 'nm_vigilia')!;
 export const FINAL_COLLAPSE_MINUTE = 30;
 
 export function scenarioClock(state: GameState): void {
+  if (state.flags['nightmareAftermath']) return;
   const t = Number(state.flags['scenarioTicks'] ?? 0) + 1;
   state.flags['scenarioTicks'] = t;
   if (t % SCENARIO_MINUTE_TICKS !== 0) return;
@@ -453,6 +463,7 @@ function applyScenarioEvent(state: GameState, effect: string): void {
       state.flags['patrol'] = true;
       break;
     case 'water_critical':
+      if (state.flags['pumpFixed']) { emit(state, 'warning', undefined, { text: 'O turno da água chegou. Desta vez, Iara ainda tem o que distribuir.' }, true); break; }
       state.flags['water_critical'] = true;
       for (const o of Object.values(state.objects)) if (o.kind === 'barrel' && o.mapId !== 'clinica') o.stock = Math.max(0, (o.stock ?? 0) - 1);
       break;
@@ -499,7 +510,7 @@ export function threatPerceived(state: GameState, p: Entity): boolean {
 // ---------------------------------------------------------------- resolução
 
 export function checkPassiveResolutions(state: GameState): void {
-  if (state.phase !== 'nightmare') return;
+  if (state.phase !== 'nightmare' || state.flags['nightmareAftermath']) return;
   const c = state.entities['creature'];
   if (c && (c.action === 'dead' || c.ai?.mode === 'escaped' || c.ai?.repelled) && !state.flags['resolved']) {
     if (!state.stats.approaches.includes('confronto')) state.stats.approaches.push('confronto');
@@ -514,10 +525,12 @@ export function checkPassiveResolutions(state: GameState): void {
 
 export function resolve(state: GameState, resolutionId: string): void {
   if (state.flags['resolved']) return; // encerramento atômico (GDD-05)
+  if (!state.entities['player'] || state.entities['player'].action === 'dead' || state.entities['player'].hp <= 0) return;
   state.flags['resolved'] = true;
   state.flags['resolution'] = resolutionId;
   emit(state, 'resolution', 'player', { id: resolutionId }, true);
-  finishNightmare(state, resolutionId);
+  if (state.flags['vigiliaExpanded']) beginVigiliaAftermath(state);
+  else finishNightmare(state, resolutionId);
 }
 
 export { itemById };

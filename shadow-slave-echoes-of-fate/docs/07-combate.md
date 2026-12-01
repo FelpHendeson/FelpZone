@@ -27,3 +27,7 @@ Teclado/mouse, touch multitouch, gamepad convergem a Move/Aim/Attack/Dodge/Block
 
 ## F5 — criaturas por espécie
 Tempos, alcance, dano e raio de contato vêm do perfil da espécie. O Rastejante preserva seu duelo F4.5. Sineiro da Névoa usa varredura em arco, antecipação visual e chamada da matilha; território, som, névoa e abrigo influem na perseguição. Sem scaling e sem estatísticas diferentes por dispositivo. As habilidades Rank 1 continuam úteis na travessia; a segunda exige Despertar/essência. Ver [31](31-plano-f5.md).
+
+## F5.1 — atacar sem ficar plantado
+Durante preparação, contato e recuperação, o jogador se desloca a 70% do passo no leve e 35% no pesado. Colisão e deslizamento por paredes continuam autoritativos; o estado do ataque não é convertido em movimento nem há hits extras. Mira gira na recuperação, mas fica comprometida no contato. A esquiva pode cancelar a preparação do leve e a recuperação de ambos; não cancela contato nem preparação do pesado. Custo único e validação de fôlego preservados. Stagger continua prendendo por sua duração própria.
+Novas Vigílias: Rastejante com 100 PV, proteção 7, dano 18 e perfil de investida anterior. Crias da oficina: 32 PV, proteção 1, raio 11, movimento 95 u/s, antecipação 550 ms, contato 120 ms, recuperação 750 ms, alcance 50 e dano 11. Território fixo e percepção por som/visão; podem ser evitadas. Campo de testes e criaturas já gravadas continuam com seus valores. A rota de confronto automatizada agora recolhe suprimentos e trata ferimentos; matar o caçador abre a estrada, sem avaliação instantânea.

@@ -66,7 +66,7 @@ export function buildExitMarkers(scene: Phaser.Scene, v: PlayerView): Phaser.Gam
  * Leitura de combate do jogador: retícula de mira sempre visível e arco de alcance
  * real (mesmos raio/ângulo da engine) durante a preparação/golpe.
  */
-export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity, preview?: { x: number; y: number; heavy: boolean; cancelled: boolean }): void {
+export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity, preview?: { x: number; y: number; heavy: boolean; cancelled: boolean; mouse?: boolean }): void {
   g.clear();
   if (p.action === 'dead') return;
   if (preview && !preview.cancelled) {
@@ -75,7 +75,7 @@ export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity,
     const half = Math.acos(spec.cosHalf);
     // Full real reach while aiming, before committing a heavy attack; no fake ranged area.
     g.lineStyle(1, 0x88d9e0, 0.3).strokeCircle(p.x, p.y, spec.range);
-    g.fillStyle(0x88d9e0, 0.14).slice(p.x, p.y, spec.range, angle - half, angle + half, false).fillPath();
+    g.fillStyle(0x88d9e0, preview.mouse ? 0.04 : 0.14).slice(p.x, p.y, spec.range, angle - half, angle + half, false).fillPath();
     g.lineStyle(1.5, 0xb8f1ed, 0.9);
     g.beginPath(); g.arc(p.x, p.y, spec.range, angle - half, angle + half, false); g.strokePath();
     g.lineBetween(p.x, p.y, p.x + Math.cos(angle - half) * spec.range, p.y + Math.sin(angle - half) * spec.range);
@@ -84,9 +84,11 @@ export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity,
   }
   const ang = Math.atan2(p.fy, p.fx);
   // retícula: tique curto na direção da mira
-  g.lineStyle(2, PALN.marfim, 0.55);
-  g.lineBetween(p.x + p.fx * 20, p.y + p.fy * 20, p.x + p.fx * 30, p.y + p.fy * 30);
-  g.fillStyle(PALN.marfim, 0.7).fillCircle(p.x + p.fx * 34, p.y + p.fy * 34, 1.8);
+  if (!preview) {
+    g.lineStyle(2, PALN.marfim, 0.55);
+    g.lineBetween(p.x + p.fx * 20, p.y + p.fy * 20, p.x + p.fx * 30, p.y + p.fy * 30);
+    g.fillStyle(PALN.marfim, 0.7).fillCircle(p.x + p.fx * 34, p.y + p.fy * 34, 1.8);
+  }
   if (p.action !== 'windup' && p.action !== 'active') return;
   const heavy = p.attackKind === 'heavy';
   const spec = heavy ? COMBAT.heavy : COMBAT.light;

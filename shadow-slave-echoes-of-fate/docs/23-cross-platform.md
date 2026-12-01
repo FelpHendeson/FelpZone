@@ -31,3 +31,6 @@ XP-01 mesma build web; XP-02 conclusão touch e teclado; XP-03 gamepad compatív
 
 ## F5 — paridade
 Fases dream e desperto usam LIVE_PHASES no runtime, input, áudio e cena. Segunda habilidade R/Y/Desperto; ações/custos iguais em todos os dispositivos. HUD mobile mostra essência desbloqueada e reserva o arco ampliado. Checkpoints Crônica abrangem Reino dos Sonhos e abrigo. Saves schema 1 continuam válidos com campos novos opcionais; upgradeState reabre apenas conclusão antiga do MVP. Morte mais recente impede Continuar em slots antigos. Configurações e Campo de testes mantêm seus contratos. Hardware real continua pendente; ver [32](32-relatorio-f5.md).
+
+## F5.1 — fluidez e diálogo
+Mesmo movimento durante ataque/cancelamento de esquiva em teclado, toque e gamepad (engine única). Modais retêm foco e não capturam Espaço/Tab como comandos de combate. Layout de fala/respostas adapta-se a paisagem curta, mantendo alvos de 48 px. Retícula de mouse só no canvas e independente do zoom. Validação via Chromium/Playwright em desktop e mobile emulado; não certifica hardware Android/iOS, Safari ou gamepad físico.

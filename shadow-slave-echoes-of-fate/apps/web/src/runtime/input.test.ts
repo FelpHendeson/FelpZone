@@ -1,9 +1,36 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COMBAT, buttonBit } from '@eof/engine';
 import { DEFAULT_BINDINGS, InputAdapter } from './input';
 
 const make = () => new InputAdapter({ deadzone: 0.15, aimAssist: true, bindings: DEFAULT_BINDINGS });
 const p = { x: 0, y: 0, fx: 1, fy: 0 };
+afterEach(() => vi.unstubAllGlobals());
+
+describe('modal e troca de dispositivo', () => {
+  const pad = () => ({ connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) });
+  it('botão A segurado através de clear não vira outra interação', () => {
+    const g = pad(); g.buttons[0]!.pressed = true;
+    vi.stubGlobal('navigator', { getGamepads: () => [g] });
+    const a = make(); a.clear();
+    expect(a.sample(1, p, []).pressed & buttonBit('interact')).toBe(0);
+    g.buttons[0]!.pressed = false; a.sample(2, p, []);
+    g.buttons[0]!.pressed = true;
+    expect(a.sample(3, p, []).pressed & buttonBit('interact')).not.toBe(0);
+  });
+  it('analógico mantido não rouba a mira do mouse; novo gesto devolve controle ao gamepad', () => {
+    const g = pad(); g.axes[3] = 0.8;
+    vi.stubGlobal('navigator', { getGamepads: () => [g] });
+    const a = make(); a.sample(1, p, []);
+    expect(a.lastDevice).toBe('gamepad');
+    a.lastDevice = 'keyboard'; a.mouseAim = { x: 100, y: 0 };
+    const mouse = a.sample(2, p, []);
+    expect(a.lastDevice).toBe('keyboard');
+    expect(mouse.aimY).toBe(0);
+    g.axes[3] = -0.8;
+    expect(a.sample(3, p, []).aimY).toBeLessThan(0);
+    expect(a.lastDevice).toBe('gamepad');
+  });
+});
 
 describe('mobile combat adapter', () => {
   it('repeats the basic attack only at the existing weapon cadence, then stops on release', () => {

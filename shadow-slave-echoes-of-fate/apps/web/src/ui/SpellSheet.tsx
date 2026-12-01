@@ -23,7 +23,7 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
             <h2 id="sheet-title">{c?.name}</h2>
             <p className="fine">{origin?.name} · modo {c?.mode === 'cronica' ? 'Crônica' : 'Padrão'}</p>
           </div>
-          <button data-nav className="close" onClick={onClose} aria-label="Fechar">×</button>
+          <button data-nav autoFocus className="close" onClick={onClose} aria-label="Fechar">×</button>
         </div>
         <div className="sheet-grid">
           <section>
