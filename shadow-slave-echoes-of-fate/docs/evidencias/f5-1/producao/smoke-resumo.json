@@ -1,0 +1,42 @@
+{
+  "version": "0.5.1",
+  "build": "0.5.1+95358f3.2026-12-01",
+  "commit": "95358f31f3043ee609913dfbf865765be3591101",
+  "deployment": "dpl_AfEs7YM7s3XEqmJzv6LneHUzjHpC",
+  "baseURL": "https://echoes-of-fate-game.vercel.app",
+  "scope": "Contextos Playwright isolados; trajeto e comandos pela interface; saves sintéticos ou criação de QA",
+  "stats": {
+    "startTime": "2026-12-01T01:12:05.117Z",
+    "duration": 111399.64600000001,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "test": "resolução 1 pela UI: evacuação (teclado), avaliação e ficha",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 83196
+    },
+    {
+      "test": "diálogo mantém foco, Espaço funciona e Esc fecha sem empilhar pausa",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 8459
+    },
+    {
+      "test": "movimento durante ataque e retícula real no mouse, sem mira fantasma na entrada",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 2930
+    },
+    {
+      "test": "oficina acessível e livro das bombas pela interface",
+      "project": "desktop-1280",
+      "status": "expected",
+      "durationMs": 13446
+    }
+  ]
+}

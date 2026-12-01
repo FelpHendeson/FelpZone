@@ -38,7 +38,7 @@ Vigília, oficina, estrada, crias, falas, estatísticas e consequências são or
 
 ## Validação
 
-- `npm run check`: conteúdo (14 mapas, 49 objetos, 8 NPCs, 3 Aspectos, 5 espécies), lint, TypeScript, **108/108 testes de lógica**, mais uma regressão de save nos sintomas (109 testes ao todo) e build v0.5.1 aprovados.
+- `npm run check`: conteúdo (14 mapas, 49 objetos, 8 NPCs, 3 Aspectos, 5 espécies), lint, TypeScript, **109/109 testes de lógica** e build v0.5.1 aprovados.
 - Rodada direcionada de navegador: **9 aprovados, 9 pulados por dispositivo, zero falhas**, em 3,9 min. Incluiu evacuação, negociação, oficina, movimento/retícula, teclado de diálogo e multitouch.
 - Suíte completa: **55 aprovados, 50 pulados por escopo, 0 falhas, 0 flaky**, em 13,3 min (35 cenários × 3 projetos). [Resultado por cenário](evidencias/f5-1/e2e-resumo.json).
 - Depois dessa rodada, a revisão de foco/animação e a conferência no Work motivaram uma rodada adicional de controles. Ela revelou 2 falhas: cursor que não assumia o mouse e conversa que voltava a abrir. A correção registra o estado atual dos botões ao limpar o input; botão mantido não vira novo pressionamento após fechar modal. Só atividade nova do gamepad assume a indicação de dispositivo; um analógico estático não rouba a mira. Fixtures de teclado isolam a API física de gamepad e o caso específico usa um gamepad simulado. A rodada de diagnóstico posterior passou (14 aprovados, 4 pulados). Os cenários de menu/criação/offline também foram isolados de entrada física externa: apenas o caso explícito de Gamepad API utiliza seu simulador.
@@ -54,4 +54,8 @@ Validação em Chromium no Windows e mobile emulado; não houve teste em Android
 
 ## Publicação
 
-Código, documentação e capturas seguem diretamente na main, após validação final dos controles. Conferir o deploy automático existente em `/version.json` e por smoke na interface pública; registrar a publicação nesta seção.
+- Publicação diretamente na **main**: [a05aa6b](https://github.com/FelpHendeson/FelpZone/commit/a05aa6b86c8a9f29568f2242c827af28b96f6e2b) (revisão completa) e [95358f3](https://github.com/FelpHendeson/FelpZone/commit/95358f31f3043ee609913dfbf865765be3591101) (save ainda nos sintomas). O primeiro deploy foi cancelado ainda na fila para incluir esse ajuste antes da publicação.
+- Deploy final de código **READY**, produção/main: `dpl_AfEs7YM7s3XEqmJzv6LneHUzjHpC`. [version.json](https://echoes-of-fate-game.vercel.app/version.json) respondeu HTTP 200 e `0.5.1+95358f3.2026-12-01` (data UTC do build; publicação em 30/11 no fuso do proprietário).
+- **Smoke público: 4 aprovados, 0 falhas, 0 flaky**, 1,9 min: criação e evacuação pela oficina/cisterna até a estrada, avaliação e ficha; teclado/foco/fechamento e A mantido no diálogo; movimento atacando/retícula; livro/ferramenta da oficina. Tudo por UI, em contextos isolados, sem acesso ao save pessoal. [Resultado](evidencias/f5-1/producao/smoke-resumo.json).
+- Capturas inspecionadas da produção: [estrada com sobreviventes](evidencias/f5-1/producao/depois-desktop-1280-estrada.png), [avaliação](evidencias/f5-1/producao/depois-desktop-1280-avaliacao.png), [ficha](evidencias/f5-1/producao/depois-desktop-1280-ficha-adormecido.png), [mira](evidencias/f5-1/producao/desktop-mira-alcance.png) e [oficina](evidencias/f5-1/producao/desktop-oficina-livro.png). Os locais usam o kit procedural atual; a estrada ainda não tem uma direção de arte exclusiva de exterior.
+- Este registro segue em commit posterior de documentação/evidências; o hash de produção pode mudar com ele sem mudar o código jogável validado. **F5.1 concluída e publicada.** Próxima ação: revisão do proprietário das falas, ritmo e controles no aparelho físico. F6 não iniciada.

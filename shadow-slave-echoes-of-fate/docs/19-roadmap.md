@@ -31,14 +31,14 @@ Atualizado em 30/11/2026.
 
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.5.1 — revisão F5.1** implementada; publicação em validação final |
+| Versão implementada | **v0.5.1 — revisão F5.1** concluída e publicada |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
-| Versão publicada | **v0.5.0** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.0+7804095.2026-11-30`; deploy `dpl_HVKYRwLXzpeYk2Y3NUJPJ9ogXsUJ` de produção `READY`, com smoke pela interface aprovado. Commit posterior de documentação pode mudar o hash sem alterar o código jogável; ver [relatório 32](32-relatorio-f5.md#publicação) |
-| Etapa | Revisão F5.1 implementada e em validação final de publicação: mobilidade/diálogo/mira e Vigília ampliada. 108 testes de lógica, suíte completa com 55 E2E aprovados; F6 não iniciada; relatório 33 |
+| Versão publicada | **v0.5.1** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.1+95358f3.2026-12-01` (data UTC do build), deploy `dpl_AfEs7YM7s3XEqmJzv6LneHUzjHpC` `READY`; 4 testes públicos aprovados. Commit posterior de documentação pode mudar o hash sem alterar o código; [relatório 33](33-revisao-jogabilidade-vigilia.md#publicação) |
+| Etapa | **F5.1 concluída e publicada.** 109 testes de lógica; suíte completa 55 E2E aprovados/50 pulados; rodada final de controles 26 aprovados/13 pulados; 4 testes públicos aprovados, zero falhas finais. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |
 | Incompleto / não validado | Android/iOS físicos, Safari real, gamepad físico e ergonomia física da F5; F6/Segundo Pesadelo não implementados |
-| Próxima etapa | concluir validação/publicação da F5.1, playtest do proprietário; F6 exige novo pedido |
+| Próxima etapa | playtest do proprietário das falas, ritmo e controles da F5.1 no aparelho físico; F6 exige novo pedido |
 | Depende do proprietário | revisão criativa da Bacia e do Despertar, teste em aparelho físico; autorizar F6 e distribuição (IP) |
 
 O proprietário autorizou a F5, substituindo o gate anterior (ver plano 31). F6 continua bloqueada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md) · [F4.4](29-campo-testes.md) · [F4.5](30-revisao-f4-5.md) · [F5](32-relatorio-f5.md) · [F5.1](33-revisao-jogabilidade-vigilia.md).
