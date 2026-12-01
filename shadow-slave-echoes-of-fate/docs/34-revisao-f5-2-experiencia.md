@@ -40,6 +40,10 @@ A engine continua autoritativa: tempos, dano, colisão e determinismo não mudar
   - capturas de atmosfera em sete áreas.
 - **Limites:** tudo em Chromium/Windows e mobile emulado; não houve aparelho físico, Safari real nem gamepad físico.
 
+## Publicação
+- Push normal na `main`: [e8018af](https://github.com/FelpHendeson/FelpZone/commit/e8018af) (voz do Feitiço e peso do combate) e [d4917dc](https://github.com/FelpHendeson/FelpZone/commit/d4917dc) (atmosfera e documentação).
+- Deploy automático da Vercel conferido: `/version.json` respondeu `0.5.2+d4917dc.2026-12-01`, e o bundle publicado contém o código novo. Não houve smoke de navegador contra a produção nesta entrega.
+
 ## Próximas entregas desta revisão (planejadas, não feitas)
 - Névoa da Bacia menos uniforme.
 - Paredes com altura aparente e personagens maiores na tela.
