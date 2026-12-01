@@ -10,6 +10,34 @@ function spellHistory(runtime: GameRuntime) {
   return s.chronicle.filter((e) => e.type !== 'abilityUsed').flatMap((e) => spellMessages(e, s)).slice(-12).reverse();
 }
 
+/**
+ * F5.2 — runas do Feitiço: o registro da alma como uma lista curta de runas (forma inspirada na novel [C]; rótulos e
+ * textos originais em português [O]). Só o que o Feitiço já concedeu aparece; o resto fica como traço.
+ */
+function Runes({ view }: { view: PlayerView }) {
+  const ev = view.evaluation;
+  const r = view.soulRank;
+  const rank = r >= 2 ? 'Desperto' : r >= 1 ? 'Adormecido' : 'Aspirante (sem Rank)';
+  const abilities = [view.ability?.name, view.ability2?.name].filter(Boolean).join(' · ');
+  const rows: [string, string][] = [
+    ['Nome', view.character?.name ?? '—'],
+    ['Nome Verdadeiro', '—'],
+    ['Rank', rank],
+    ['Alma', r >= 1 ? `Núcleo ${r >= 2 ? 'Desperto' : 'Adormecido'}. Fragmentos: ${view.soulFragments}/1000.` : '—'],
+    ['Memórias', view.memories.map((m) => m.name).join(', ') || '—'],
+    ['Ecos', '—'],
+    ['Atributos', ev?.attributes.join(', ') || '—'],
+    ['Aspecto', ev ? `${ev.aspectName} (${ev.aspectRankName})` : '—'],
+    ['Habilidades', abilities || '—'],
+    ['Defeito', ev?.flawName ?? '—'],
+  ];
+  return (
+    <div className="runes" aria-label="Runas do Feitiço">
+      {rows.map(([k, v]) => <p key={k}><span className="rune-k">{k}:</span> <span className={`rune-v ${v === '—' ? 'unknown' : ''}`}>{v}</span></p>)}
+    </div>
+  );
+}
+
 /** Ficha do Feitiço + inventário + diário. Separa Rank da alma e do Aspecto; oculta o desconhecido (UX-02). */
 export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runtime: GameRuntime; onClose: () => void }) {
   const c = view.character;
@@ -17,7 +45,7 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
   const effect = view.ability?.effect;
   const abText = effect ? ABILITY_NAMES[effect] : undefined;
   const ab2 = view.ability2 ? ABILITY_NAMES[view.ability2.effect] : undefined;
-  const rankName = view.soulRank >= 2 ? 'Desperto' : view.soulRank >= 1 ? 'Adormecido' : 'Humano infectado (sem Rank)';
+  const rankName = view.soulRank >= 2 ? 'Desperto' : view.soulRank >= 1 ? 'Adormecido' : 'Aspirante — humano infectado, sem Rank';
   const info = ev ? ASPECT_INFO[ev.aspectId] : undefined;
   const origin = vigilia.creation.origins.find((o) => o.id === c?.origin);
   return (
@@ -32,6 +60,7 @@ export function SpellSheet({ view, runtime, onClose }: { view: PlayerView; runti
           </div>
           <button data-nav autoFocus className="close" onClick={onClose} aria-label="Fechar">×</button>
         </div>
+        <Runes view={view} />
         <div className="sheet-grid">
           <section>
             <h3>Alma</h3>

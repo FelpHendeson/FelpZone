@@ -75,7 +75,14 @@ A engine continua autoritativa: tempos, dano, colisão e determinismo não mudar
 ## Publicação da entrega 2
 - [489dead](https://github.com/FelpHendeson/FelpZone/commit/489dead) na `main`. `/version.json` respondeu `0.5.2+489dead.2026-12-01`, e o bundle publicado contém a trama nova.
 
+## Entrega 3: paredes, névoa, abrigo e runas
+- **Paredes com altura aparente:** face frontal sombreada, com juntas, nas paredes que dão para o piso ao sul (vista 3/4).
+- **Névoa da Bacia:** bancos densos ancorados no mundo que deslizam devagar (parados com movimento reduzido), em vez de um véu uniforme. O véu base ficou mais leve (0,42).
+- **Abrigo elevado:** pedra clara com borda própria (aresta clara em cima, sombra de queda ao sul e a leste).
+- **Defeito corrigido:** `noiseRect` só aceita cor hexadecimal, e a cor clareada chegava como `rgb()`; a plataforma saía preta.
+- **Registro do Feitiço:** a ficha abre com um bloco de runas (Nome, Nome Verdadeiro, Rank, Alma, Memórias, Ecos, Atributos, Aspecto, Habilidades, Defeito). A forma é inspirada na novel [C]; os textos são originais. O que ainda não foi concedido aparece como traço.
+- **Validação:** `npm run check` com **114/114 testes de lógica**. Testes de navegador (composição do HUD, câmera, F5.2, F5, habilidades e Campo de testes): **21 aprovados, 27 pulados por dispositivo e 0 falhas** (8,3 min).
+- **Vocabulário:** o Rank zero passa a se chamar "Aspirante" no HUD e na ficha.
+
 ## Próximas entregas desta revisão (planejadas, não feitas)
-- Névoa da Bacia menos uniforme.
-- Paredes com altura aparente e personagens maiores na tela.
-- Registro de runas como tela própria.
+- Personagens maiores e mais detalhados na tela; animações de golpe dos rigs.

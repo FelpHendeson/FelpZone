@@ -141,7 +141,7 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
   return (
     <div className={`hud ${settings.leftHanded ? 'left-handed' : ''}`}>
       <section className="hud-status" aria-label="Estado">
-        <div className="hud-name">{view.character?.name ?? ''} <small>{view.soulRank >= 2 ? 'Desperto' : view.soulRank >= 1 ? 'Adormecido' : 'Humano'}</small></div>
+        <div className="hud-name">{view.character?.name ?? ''} <small>{view.soulRank >= 2 ? 'Desperto' : view.soulRank >= 1 ? 'Adormecido' : 'Aspirante'}</small></div>
         <Bar id="vida" label="Vida" value={p.hp} max={p.hpMax} tone="hp" />
         <Bar id="stamina" label="Stamina" value={p.stamina} max={p.staminaMax} tone="st" />
         {p.essence !== null && <Bar id="essencia" label={view.soulRank >= 2 ? 'Essência' : 'Essência (controle bloqueado)'} value={p.essence} max={p.essenceMax ?? 100} tone={view.soulRank >= 2 ? 'es live' : 'es'} />}

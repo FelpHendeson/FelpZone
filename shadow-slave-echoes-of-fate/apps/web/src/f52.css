@@ -26,3 +26,11 @@
 .app:has(.combat-touch) .spell-feed { top: calc(var(--center-top) + 34px); width: var(--center-w); }
 .app:has(.combat-touch) .spell-msg { font-size: 11px; padding: 2px 8px; }
 @media (orientation: landscape) { .app:has(.combat-touch) .spell-feed { top: calc(var(--e-t) + 90px); } }
+
+/* runas do Feitiço na ficha: lista curta, serifada, sobre um fundo de glifos */
+.runes { position: relative; margin: 0.6rem 0 1rem; padding: 0.7rem 1rem; border: 1px solid #4a5068; border-radius: 6px; background: radial-gradient(ellipse at 50% 0%, rgba(138, 159, 200, 0.12), rgba(6, 8, 14, 0.6) 70%); columns: 2 260px; column-gap: 2rem; overflow: hidden; }
+.runes::before { content: "ᚱᚢᚾᛖ ᛊᛟᚢᛚ ᚠᛖᛁᛏ ᛁᚲᛟ ᚦᚨᛚ ᚹᛁᚷ ᛁᛚᛁᚨ ᚾᚢᚲᛚ ᛖᛟ ᚱᚢᚾᛖ ᛊᛟᚢᛚ ᚠᛖᛁᛏ ᛁᚲᛟ ᚦᚨᛚ ᚹᛁᚷ ᛁᛚᛁᚨ"; position: absolute; inset: 0; font-size: 2.2rem; line-height: 1.6; letter-spacing: 0.4em; color: rgba(185, 200, 236, 0.05); pointer-events: none; word-break: break-all; }
+.runes p { position: relative; margin: 0.18em 0; font: 0.9rem/1.4 Georgia, serif; break-inside: avoid; }
+.rune-k { color: #b7a078; letter-spacing: 0.04em; }
+.rune-v { color: #e6ebf7; text-shadow: 0 0 8px rgba(138, 159, 200, 0.35); }
+.rune-v.unknown { color: #7d7f88; text-shadow: none; }

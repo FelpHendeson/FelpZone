@@ -633,11 +633,12 @@ function drawReeds(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
 function drawShelter(ctx: Ctx, realm: Realm, q: Quality): void {
   // plataforma de pedra elevada: bloco claro com borda e sombra projetada (lê-se "acima do lodo")
   const th = THEMES[realm];
-  noiseRect(ctx, 0, 0, TILE, TILE, shade(th.wallTop, 0.95), q === 'high' ? 10 : 4, 811, 2, 0.4);
-  ctx.strokeStyle = rgb(5, 6, 10, 0.35); ctx.lineWidth = 1;
-  ctx.strokeRect(0.5, 0.5, TILE - 1, TILE - 1);
-  ctx.fillStyle = rgb(5, 6, 10, 0.25); ctx.fillRect(0, 28, TILE, 4);
-  ctx.strokeStyle = shade(th.wallTop, 1.25); ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(TILE, 16); ctx.moveTo(16, 0); ctx.lineTo(16, TILE); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+  // F5.2: pedra clara sem grade; a borda da plataforma é desenhada pela área (atmosphere.buildGround)
+  // noiseRect só aceita hex: usa a cor da paleta e clareia por cima (antes shade() devolvia rgb() e a pedra saía preta)
+  noiseRect(ctx, 0, 0, TILE, TILE, th.wallTop, q === 'high' ? 9 : 3, 811, 0, 0);
+  ctx.fillStyle = 'rgba(235, 240, 232, 0.1)'; ctx.fillRect(0, 0, TILE, TILE);
+  const r = seqRng(812);
+  for (let k = 0; k < (q === 'high' ? 5 : 2); k++) { ctx.fillStyle = rgb(30, 36, 32, 0.18); ellipse(ctx, r() * TILE, r() * TILE, 2 + r() * 3, 1 + r() * 2); ctx.fill(); }
 }
 
 function drawPlanks(ctx: Ctx, realm: Realm, v: number): void {

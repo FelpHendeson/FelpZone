@@ -50,6 +50,25 @@ export function buildGround(scene: Phaser.Scene, def: MapDef, realm: Realm, seed
     if (def.tiles[y]?.[x - 1] === '#') g.fillStyle(0x05060a, 0.14).fillRect(x * TILE, y * TILE, 4, TILE);
     if (def.tiles[y]?.[x + 1] === '#') g.fillStyle(0x05060a, 0.1).fillRect(x * TILE + TILE - 3, y * TILE, 3, TILE);
   }
+  // F5.2: borda do abrigo elevado — aresta clara em cima, sombra de queda ao sul e a leste
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (def.tiles[y]![x] !== 'H') continue;
+    const H = (dx: number, dy: number) => def.tiles[y + dy]?.[x + dx] === 'H';
+    if (!H(0, -1)) g.fillStyle(0xffffff, 0.16).fillRect(x * TILE, y * TILE, TILE, 2);
+    if (!H(-1, 0)) g.fillStyle(0xffffff, 0.1).fillRect(x * TILE, y * TILE, 2, TILE);
+    if (!H(0, 1)) { g.fillStyle(0x05060a, 0.45).fillRect(x * TILE, y * TILE + TILE - 6, TILE, 6); g.fillStyle(0x05060a, 0.3).fillRect(x * TILE, y * TILE + TILE, TILE, 8); }
+    if (!H(1, 0)) { g.fillStyle(0x05060a, 0.35).fillRect(x * TILE + TILE - 4, y * TILE, 4, TILE); g.fillStyle(0x05060a, 0.22).fillRect(x * TILE + TILE, y * TILE + 4, 6, TILE); }
+  }
+  // F5.2: face frontal das paredes que dão para o piso ao sul (vista 3/4): a parede ganha altura aparente
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (def.tiles[y]![x] !== '#' || SOLID.has(def.tiles[y + 1]?.[x] ?? '#')) continue;
+    const fy = y * TILE + TILE - 13;
+    g.fillStyle(0x07080c, 0.5).fillRect(x * TILE, fy, TILE, 13);
+    g.fillStyle(0x000000, 0.22).fillRect(x * TILE, fy + 8, TILE, 5);
+    g.fillStyle(0xffffff, 0.1).fillRect(x * TILE, fy, TILE, 1);
+    for (let k = 0; k < 4; k++) g.fillStyle(0x000000, 0.28).fillRect(x * TILE + ((k * 8 + (y % 2) * 4) % TILE), fy + 1, 1, 6);
+    g.fillStyle(0x000000, 0.2).fillRect(x * TILE, fy + 6, TILE, 1);
+  }
   c.add(g);
   return c;
 }

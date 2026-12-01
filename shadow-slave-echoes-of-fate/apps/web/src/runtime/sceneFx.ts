@@ -132,7 +132,8 @@ export class Lighting {
     return true;
   }
   /** reach (F5): raio da abertura em volta do personagem — neblina/escuridão do Reino dos Sonhos limitam a visão. */
-  draw(v: PlayerView, darkness: number, tint: number, player: { x: number; y: number } = v.player, reach = 150): void {
+  /** banks (F5.2): bancos de névoa ancorados no mundo, deslizando devagar (Bacia) — densidade irregular em vez de véu uniforme. */
+  draw(v: PlayerView, darkness: number, tint: number, player: { x: number; y: number } = v.player, reach = 150, banks?: { timeMs: number; color: number }): void {
     if (!this.ensure()) return;
     const rt = this.rt!; const brush = this.brush!;
     const cam = this.scene.cameras.main;
@@ -152,6 +153,22 @@ export class Lighting {
     hole(player.x, player.y, reach);
     hole(player.x, player.y, reach * 0.6);
     for (const o of v.objects) if (o.kind === 'brazier' && o.lit) { hole(o.x, o.y, LIGHT_RADIUS * 1.5); hole(o.x, o.y, LIGHT_RADIUS); }
+    if (banks) {
+      const S = 230; const drift = banks.timeMs / 1000 * 9;
+      const x0 = Math.floor((scrollX - S) / S); const y0 = Math.floor((scrollY - S) / S);
+      const x1 = Math.ceil((scrollX + cam.width / cam.zoom + S) / S); const y1 = Math.ceil((scrollY + cam.height / cam.zoom + S) / S);
+      brush.setTint(banks.color);
+      for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
+        const hsh = Math.abs(Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453) % 1;
+        if (hsh < 0.45) continue;
+        const wx = gx * S + ((drift * (0.6 + hsh)) % S); const wy = gy * S + hsh * S * 0.6;
+        const sx = (wx - scrollX - cam.width / 2) * cam.zoom + cam.width / 2;
+        const sy = (wy - scrollY - cam.height / 2) * cam.zoom + cam.height / 2;
+        brush.setDisplaySize(S * 1.6 * cam.zoom, S * 0.9 * cam.zoom).setAlpha(0.25 + hsh * 0.3);
+        rt.draw(brush, sx, sy);
+      }
+      brush.clearTint().setAlpha(1);
+    }
   }
   destroy(): void { this.rt?.destroy(); this.rt = null; }
 }

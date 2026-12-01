@@ -478,7 +478,8 @@ export class WorldScene extends Phaser.Scene {
       const m = v.scenarioMinute ?? 0;
       if (v.realm === 'sonhos') {
         // F5: neblina clara (Bacia) ou escuridão (aqueduto); a abertura acompanha o alcance de visão da área
-        this.lighting.draw(v, v.dark ? 0.8 : 0.5, v.dark ? 0x06070b : 0x5d6770, this.interp(v.player, alpha), v.dark ? v.sight * 0.8 : v.sight * 0.7);
+        this.lighting.draw(v, v.dark ? 0.8 : 0.42, v.dark ? 0x06070b : 0x5d6770, this.interp(v.player, alpha), v.dark ? v.sight * 0.8 : v.sight * 0.7,
+          v.dark ? undefined : { timeMs: this.rt.settings.reducedMotion ? 0 : this.time.now, color: 0x8f9a9e });
       } else {
         const dark = night ? Math.min(0.72, 0.5 + (m >= 18 ? 0.1 : 0) + (m >= 24 ? 0.08 : 0)) : v.phase === 'symptoms' ? 0.22 : 0.12;
         const tint = night ? (m >= 18 ? 0x1a0c10 : 0x0b0c14) : 0x10141e;
