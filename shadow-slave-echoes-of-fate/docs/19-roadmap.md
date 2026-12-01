@@ -31,9 +31,9 @@ Atualizado em 30/11/2026.
 
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.5.2 — F5.2, entregas 1 e 2** (voz do Feitiço, peso do combate, atmosfera, trama pessoal e Vigília real); revisão em andamento |
+| Versão implementada | **v0.5.2 — F5.2, entregas 1 a 3** (voz do Feitiço, combate, atmosfera, trama pessoal, Vigília real, paredes/névoa/abrigo e runas); revisão em andamento |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
-| Versão publicada | **v0.5.2** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.2+489dead.2026-12-01` (entrega 2 da F5.2: história); bundle publicado conferido |
+| Versão publicada | **v0.5.2** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.2+cc92ecf.2026-12-01` (entrega 3 da F5.2: paredes, névoa, abrigo e runas) |
 | Etapa | **F5.2 em andamento** (experiência Shadow Slave, pedido do proprietário). Entrega 1: 109 testes de lógica; 19 E2E direcionados aprovados/20 pulados, 0 falhas. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |

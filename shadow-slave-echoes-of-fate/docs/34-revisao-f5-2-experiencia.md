@@ -84,5 +84,8 @@ A engine continua autoritativa: tempos, dano, colisão e determinismo não mudar
 - **Validação:** `npm run check` com **114/114 testes de lógica**. Testes de navegador (composição do HUD, câmera, F5.2, F5, habilidades e Campo de testes): **21 aprovados, 27 pulados por dispositivo e 0 falhas** (8,3 min).
 - **Vocabulário:** o Rank zero passa a se chamar "Aspirante" no HUD e na ficha.
 
+## Publicação da entrega 3
+- [cc92ecf](https://github.com/FelpHendeson/FelpZone/commit/cc92ecf): `/version.json` respondeu `0.5.2+cc92ecf.2026-12-01`.
+
 ## Próximas entregas desta revisão (planejadas, não feitas)
 - Personagens maiores e mais detalhados na tela; animações de golpe dos rigs.
