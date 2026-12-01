@@ -72,6 +72,9 @@ A engine continua autoritativa: tempos, dano, colisão e determinismo não mudar
 - **Testes de navegador:** passagens, F5, F5.2, revisão da Vigília e rotas F4.1, com **23 aprovados, 25 pulados por dispositivo e 0 falhas** (11,3 min).
 - **Testes:** `packages/engine/test/story.test.ts` com 5 casos (vínculo, abertura, bilhete em save antigo, pedra/vestígio/Brann, lembrança única, Defeito/conclusão). `npm run check`: **114/114 testes de lógica**, conteúdo com 51 objetos, lint, TypeScript e build.
 
+## Publicação da entrega 2
+- [489dead](https://github.com/FelpHendeson/FelpZone/commit/489dead) na `main`. `/version.json` respondeu `0.5.2+489dead.2026-12-01`, e o bundle publicado contém a trama nova.
+
 ## Próximas entregas desta revisão (planejadas, não feitas)
 - Névoa da Bacia menos uniforme.
 - Paredes com altura aparente e personagens maiores na tela.
