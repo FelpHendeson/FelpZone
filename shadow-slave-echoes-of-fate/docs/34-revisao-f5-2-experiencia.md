@@ -97,5 +97,8 @@ Pedido do proprietário a partir de uma captura do celular: a criação parecia 
 - **Validação:** `npm run check` com 114/114 testes de lógica. Testes de navegador (F5.2, rotas F4.1, Crônica, fluxo geral e revisão da Vigília): **25 aprovados, 14 pulados por dispositivo e 0 falhas** (6,6 min).
 - **Testes:** os caminhos de teste continuam os de um jogador. O utilitário dos testes abre "Opções avançadas" para preencher a seed. Há capturas da tela em retrato, paisagem e desktop (`e2e/f52.spec.ts`).
 
+## Publicação da entrega 4
+- [80ab1c9](https://github.com/FelpHendeson/FelpZone/commit/80ab1c9): `/version.json` respondeu `0.5.2+80ab1c9.2026-12-01`.
+
 ## Próximas entregas desta revisão (planejadas, não feitas)
 - Personagens maiores e mais detalhados na tela; animações de golpe dos rigs.
