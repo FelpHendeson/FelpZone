@@ -7,6 +7,7 @@ export { FixedLoop } from './loop';
 export { createGame, dispatch, step, getPlayerView, serialize, load, stateHash, validateCreation, isContinuable, type GameConfig } from './game';
 export { isLegacyMvpEnd, upgradeState, F5, DOSSIERS, DREAM_MAPS } from './dream';
 export { ABILITY_RULES } from './abilities';
+export { bondForExperiences, type Bond } from './story';
 export { ReplayRecorder, replay, type ReplayLog } from './replay';
 export { makeEnvelope, validateEnvelope, migrate, MAX_IMPORT_BYTES, SAVE_FORMAT, type SaveEnvelope, type SaveIssue } from './save';
 export { P as COMBAT, CREATURE, computeDamage } from './combat';

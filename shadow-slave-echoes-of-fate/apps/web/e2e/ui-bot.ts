@@ -191,7 +191,8 @@ export async function createCharacter(page: Page, name: string, opts: { cronica?
   const boxes = page.locator('input[type="checkbox"]');
   for (const i of [0, 2, 3]) await boxes.nth(i).check();
   if (opts.cronica) await page.getByText('Checkpoints a cada transição de área.').click();
-  if (opts.seed) await page.getByLabel('Seed (opcional)').fill(opts.seed);
+  // F5.2: a seed fica em "Opções avançadas" (recolhida)
+  if (opts.seed) { await page.getByText('Opções avançadas').click(); await page.getByLabel('Seed (opcional)').fill(opts.seed); }
   await page.getByRole('button', { name: 'Começar' }).click();
   await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
 }

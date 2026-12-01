@@ -68,11 +68,15 @@ const BONDS: Record<string, Bond> = {
 
 const ORDER = ['exp_irmaos', 'exp_promessa', 'exp_enchente', 'exp_telhados', 'exp_arquivo', 'exp_silencio'];
 
-/** Vínculo principal: a primeira experiência escolhida que tem um vínculo (ordem estável). */
-export function bondOf(state: GameState): Bond {
-  const exp = state.character?.experiences ?? [];
+/** Vínculo a partir das experiências (pura; usada também na tela de criação). */
+export function bondForExperiences(exp: readonly string[]): Bond {
   const id = ORDER.find((e) => exp.includes(e)) ?? 'exp_silencio';
   return BONDS[id]!;
+}
+
+/** Vínculo principal: a primeira experiência escolhida que tem um vínculo (ordem estável). */
+export function bondOf(state: GameState): Bond {
+  return bondForExperiences(state.character?.experiences ?? []);
 }
 
 /** Vozes que o Defeito pode apagar, a do vínculo principal primeiro. */

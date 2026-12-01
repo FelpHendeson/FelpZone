@@ -87,3 +87,18 @@ test('capturas de atmosfera: clínica, Pesadelo e Bacia', async ({ page }, info)
     await page.screenshot({ path: `${OUT}/${info.project.name}-atmosfera-${mapId}.png` });
   }
 });
+
+test('tela de criação: ficha de triagem, aparência, lembranças e vínculo', async ({ page }, info) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Nova trajetória' }).click();
+  await page.screenshot({ path: `${OUT}/${info.project.name}-criacao-inicio.png` });
+  await page.getByLabel('Nome').fill('Felipa Ferreira');
+  await page.getByRole('radio', { name: 'Pele: Escura' }).click();
+  await page.getByRole('button', { name: 'Cabelo: próximo' }).click();
+  const boxes = page.locator('input[type="checkbox"]');
+  for (const i of [2, 0, 3]) await boxes.nth(i).check();
+  await expect(page.locator('.bond-note')).toContainText('Nico');
+  await expect(page.getByRole('button', { name: 'Começar' })).toBeEnabled();
+  await page.locator('.creation-step').nth(2).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${OUT}/${info.project.name}-criacao-lembrancas.png` });
+});

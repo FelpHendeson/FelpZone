@@ -87,5 +87,15 @@ A engine continua autoritativa: tempos, dano, colisão e determinismo não mudar
 ## Publicação da entrega 3
 - [cc92ecf](https://github.com/FelpHendeson/FelpZone/commit/cc92ecf): `/version.json` respondeu `0.5.2+cc92ecf.2026-12-01`.
 
+## Entrega 4: tela de criação
+Pedido do proprietário a partir de uma captura do celular: a criação parecia um formulário.
+- **Ficha de triagem do Cinturão de Sal:** névoa e glifos discretos ao fundo, título "Nova trajetória" com a linha "Quem você era antes do Feitiço".
+- **Aparência:** retrato de 160 px ao lado do nome, que virou um campo sublinhado. Corpo e cabelo usam setas ‹ › (alvos de 44 px); pele e cor do cabelo usam amostras de cor clicáveis (radios acessíveis).
+- **Etapas numeradas em cartões:** 1 Ofício, 2 O que o corpo aguenta, 3 Três lembranças e 4 Como a morte funciona. A seed fica em "Opções avançadas".
+- **Lembranças e vínculo:** ao escolher as lembranças aparece "Quem fica do lado de fora: Nico, seu irmão mais novo", ligando a criação à trama pessoal (`bondForExperiences`).
+- **Barra fixa embaixo:** Voltar, o que falta ("Escolha mais 2 lembranças") e Começar.
+- **Validação:** `npm run check` com 114/114 testes de lógica. Testes de navegador (F5.2, rotas F4.1, Crônica, fluxo geral e revisão da Vigília): **25 aprovados, 14 pulados por dispositivo e 0 falhas** (6,6 min).
+- **Testes:** os caminhos de teste continuam os de um jogador. O utilitário dos testes abre "Opções avançadas" para preencher a seed. Há capturas da tela em retrato, paisagem e desktop (`e2e/f52.spec.ts`).
+
 ## Próximas entregas desta revisão (planejadas, não feitas)
 - Personagens maiores e mais detalhados na tela; animações de golpe dos rigs.
