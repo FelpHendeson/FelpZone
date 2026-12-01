@@ -3,6 +3,7 @@ import { TILE } from './constants';
 import { emit } from './events';
 import { setAction } from './combat';
 import { seesBody } from './world';
+import { bondVoices } from './story';
 import type { AbilityState, Entity, GameState, PlayerView } from './types';
 
 /**
@@ -149,12 +150,8 @@ function voiceTarget(state: GameState, p: Entity): Entity | undefined {
 
 /** Vínculos que o Defeito Vozes que se Apagam pode apagar (vêm da criação). Registros objetivos nunca são apagados. */
 function bondsOf(state: GameState): string[] {
-  const exp = state.character?.experiences ?? [];
-  const out: string[] = [];
-  if (exp.includes('exp_irmaos')) out.push('a voz dos irmãos que você criou');
-  if (exp.includes('exp_promessa')) out.push('a voz de quem ouviu a sua promessa');
-  out.push('a voz de quem cuidou de você no abrigo', 'a voz de quem dividia a fila da ração com você');
-  return out;
+  // F5.2: a primeira voz é a do vínculo principal da trajetória (story.ts)
+  return bondVoices(state);
 }
 
 /** Defeito (ASP-03): aviso explícito no uso anterior ao limiar; no limiar, uma voz querida é esquecida. */

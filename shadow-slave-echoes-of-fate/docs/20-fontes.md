@@ -36,3 +36,8 @@ Compêndio oficial The Nightmare Spell (mesmo endereço primário acima): solst�
 
 ## F5.1 — nova consulta das fontes primárias
 Em 30/11/2026 foram reabertos os capítulos oficiais [15](https://www.webnovel.com/book/22196546206090805/59929756203806543), [23](https://www.webnovel.com/book/22196546206090805/60110342667163249) e o [compêndio](https://www.webnovel.com/book/shadow-slave_22196546206090805/the-nightmare-spell_62497733776301988). Fundamentam prova com conflito central, humanos/criaturas, suspeita de reconstrução histórica e avaliação intermediária por feitos. O cap. 15 lista vários oponentes no Primeiro Pesadelo de Sunny. A criatura única mencionada no cap. 23 refere-se à que pode cruzar para a realidade quando o infectado fracassa; não é limite de inimigos dentro da prova. A ampliação da Vigília e os diálogos são originais [O]; consequências, números, suprimentos e elipse até a estrada são adaptações [A]. Não se copiou cena ou diálogo da novel.
+
+## F5.2: voz do Feitiço e trama pessoal
+- [C] Forma: o Feitiço comunica fatos da alma em anúncios curtos entre colchetes (capítulo 15; compêndio). Os textos do jogo são originais, em português; nenhum anúncio da novel é reproduzido.
+- [C] Pesadelos são tidos como reconstruções da história do Reino dos Sonhos (compêndio). [O] A pedra da Vigília no Campo das Torres é uma criação deste jogo apoiada nisso: o registro histórico diz que ninguém saiu, em contraste com a prova do jogador.
+- [O] Os vínculos da criação (Nico, Rena, Tula, Pipo, Aurélio e Mara), o bilhete, a lembrança no abrigo e a conclusão pessoal são originais.

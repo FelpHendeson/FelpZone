@@ -14,7 +14,7 @@ const isInt = (v: Json): v is number => typeof v === 'number' && Number.isIntege
 const SOLID_OR_FLOOR = new Set(['#', '.', ',', '~', 'b', 'c', 't', 'o', 'G', 'P', 'R', 'r', 'H', '=', 'X', 'D']);
 /** tiles onde um ator pode estar (spawns, passagens, saídas, objetos) */
 const WALKABLE = new Set(['.', ',', 'r', 'H', '=']);
-const HANDLED_KINDS = new Set(['poster', 'barrel', 'symptom_bed', 'clue', 'bed', 'item', 'grate', 'brazier', 'bell', 'gate', 'dossier', 'marker', 'shelter', 'gap', 'citadel_gate', 'gateway', 'pump', 'nightmare_exit']);
+const HANDLED_KINDS = new Set(['poster', 'barrel', 'symptom_bed', 'clue', 'bed', 'item', 'grate', 'brazier', 'bell', 'gate', 'dossier', 'marker', 'shelter', 'gap', 'citadel_gate', 'gateway', 'pump', 'nightmare_exit', 'letter', 'memorial']);
 const REALMS = new Set(['desperto', 'pesadelo', 'sonhos']);
 export const KNOWN_ABILITY_EFFECTS = new Set([
   'salt_line', 'hear_the_line', 'salt_wall', 'sentinel_form', 'sworn_refuge',

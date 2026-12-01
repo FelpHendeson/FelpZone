@@ -7,6 +7,7 @@ import { emit } from './events';
 import { spawnDreamCreature, spawnDummy, spawnNpc, spawnPlayer } from './entities';
 import { lureToMarker } from './dreamAi';
 import { hasItem, know, learn, removeItem } from './scenario';
+import { bondOf, memorialLines } from './story';
 import type { CommandResult, Entity, GameState, MapObjectState, Modal } from './types';
 
 /**
@@ -68,6 +69,8 @@ export function upgradeState(s: GameState): GameState {
     if (!s.entities['player']) spawnPlayer(s, 'clinica', 'awake');
   }
   if (s.phase === 'awakened' && s.flags['testField'] !== true) setupClinicPrep(s);
+  // F5.2: jornadas já em curso recebem os objetos novos da Bacia (pedra dos nomes) sem alterar o resto
+  if (s.phase === 'dream') ensureObjects(s, ['baixio', 'torres', 'aqueduto', 'ponte', 'farol']);
   return s;
 }
 
@@ -166,6 +169,8 @@ export function f5ObjectLabel(state: GameState, o: MapObjectState): string | und
     case 'gap': return state.flags['bridge_fixed'] ? 'Prancha sobre o vão' : hasItem(state, 'prancha') ? 'Cobrir o vão com a prancha' : 'Examinar o vão';
     case 'citadel_gate': return state.flags['farol_open'] ? 'Portão aberto' : 'Chamar o vigia';
     case 'gateway': return 'Tocar o Gateway';
+    case 'letter': return 'Ler o bilhete';
+    case 'memorial': return 'Examinar a pedra dos nomes';
     default: return undefined;
   }
 }
@@ -197,6 +202,21 @@ export function startF5Interaction(state: GameState, p: Entity, o: MapObjectStat
     case 'marker':
       channel(state, p, o.id, F5.markerMs, F5.markerNoise);
       return true;
+    case 'letter': {
+      // F5.2: quem ficou do lado de fora (vínculo da criação)
+      const b = bondOf(state);
+      if (!state.flags['letterRead']) { state.flags['letterRead'] = true; emit(state, 'letterRead', p.id, { bond: b.id }, true); }
+      state.modal = { kind: 'inspect', objectId: o.id, title: `Bilhete de ${b.name}`, lines: [...b.letter, `(${b.name}, ${b.who}, deixou isto com a enfermeira.)`], options: [{ id: 'close', label: 'Guardar o bilhete' }] };
+      return true;
+    }
+    case 'memorial': {
+      // F5.2: a Vigília existiu — vestígio da prova no Reino dos Sonhos
+      const first = !know(state, 'k_vigilia_real');
+      learn(state, 'k_vigilia_real');
+      if (first) emit(state, 'vestige', p.id, { nightmare: 'A Vigília Partida' }, true);
+      state.modal = { kind: 'inspect', objectId: o.id, title: 'Pedra dos nomes', lines: memorialLines(state), options: [{ id: 'close', label: 'Guardar na memória' }] };
+      return true;
+    }
     case 'shelter':
       state.modal = {
         kind: 'confirm', objectId: o.id, title: 'Abrigo elevado',
@@ -352,11 +372,21 @@ export function completeChapter(state: GameState): boolean {
     lines: [
       `${name} sobreviveu ao Primeiro Pesadelo, atravessou a Bacia dos Sinos e voltou pelo Gateway do Farol Mudo.`,
       'Agora você controla a própria essência, e o Aspecto respondeu com uma segunda habilidade.',
+      ...storyCoda(state),
       'O Segundo Pesadelo e o que vem depois não estão nesta versão. A trajetória fica salva: você pode continuar treinando na clínica.',
     ],
     options: [{ id: 'close', label: 'Continuar na clínica' }],
   };
   return true;
+}
+
+/** F5.2: fecho da trama pessoal — quem espera lá fora e o que a Bacia guardou da prova. */
+function storyCoda(state: GameState): string[] {
+  const b = bondOf(state);
+  const lost = (state.abilities?.forgottenVoices ?? []).includes(b.voice);
+  const out = [lost ? `Lá fora, ${b.name} espera. Você sabe disso — só não lembra mais como soa a voz.` : `Lá fora, ${b.name} espera. Dessa vez, você tem o que contar.`];
+  if (know(state, 'k_vigilia_real')) out.push('Em algum lugar da Bacia, uma pedra ainda guarda os nomes da Vigília. Você sabe que eles mereciam outro fim.');
+  return out;
 }
 
 // ================================================================ essência e espólio
@@ -482,6 +512,11 @@ export const F5_DIALOGS: Record<string, F5Dialog> = {
         apply: (s) => { openFarol(s, 'protocolo'); return ['“Triagem do Cinturão de Sal. Faz tempo que não chega ninguém de lá inteiro.”', '(O portão se abre.)']; } },
       { id: 'brann_ilse', label: 'Ilse chegou comigo. Ouça nós dois.', available: (s) => !s.flags['farol_open'] && !!s.flags['ilse_treated'] && ilseNearGate(s),
         apply: (s) => { openFarol(s, 'testemunho'); return ['Ilse se aproxima do portão. “Eu tava presa nas torres. Essa pessoa me ajudou a descer.” Brann pede que os dois contem ao mesmo tempo como atravessaram.', 'Ele escuta as vozes se atropelando, faz mais uma pergunta a Ilse e solta a tranca. “Tá. Entra. Um de cada vez.”']; } },
+      { id: 'brann_vigilia', label: 'Você conhece a Vigília da Cisterna?', available: (s) => know(s, 'k_vigilia_real') && !s.flags['brann_vigilia'],
+        apply: (s) => { s.flags['brann_vigilia'] = true; return [
+          '“Uma das torres de Veyr. No Silêncio Longo mandaram selar todas, pra nada subir pelos canais.”',
+          '“Os vigias mais velhos dizem que o sino de lá tocou três vezes e parou. Ninguém abriu. Por que a pergunta?”',
+        ]; } },
       { id: 'brann_gateway', label: 'O que tem lá dentro?', available: () => true,
         apply: (s) => { learn(s, 'k_gateway'); return ['“A âncora. Um Gateway. A Cidadela foi erguida em volta dele, pedra por pedra, por gente que já morreu.”', '“Quem atravessa volta pro mundo de vocês. Quem volta Desperta.”']; } },
     ],

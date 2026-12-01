@@ -211,7 +211,7 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
   );
 }
 
-const WARN_EVENTS = new Set(['warning', 'scenarioEvent', 'actionRejected', 'markerRung', 'packCall', 'lineSensed', 'flawWarning', 'flawTriggered', 'bridgeFixed', 'farolOpened', 'loot']);
+const WARN_EVENTS = new Set(['memoryFlash', 'warning', 'scenarioEvent', 'actionRejected', 'markerRung', 'packCall', 'lineSensed', 'flawWarning', 'flawTriggered', 'bridgeFixed', 'farolOpened', 'loot']);
 
 function rejectText(d: Record<string, string | number | boolean | null>): string {
   const reason = String(d['reason'] ?? '');
@@ -227,6 +227,7 @@ function f5Text(type: string, d: Record<string, string | number | boolean | null
     case 'lineSensed': return `Ouvir a Linha: ${d['who'] === 'criatura' ? 'uma criatura esbarrou' : 'alguém atravessou'} a ${String(d['line'] ?? 'linha').toLowerCase()}.`;
     case 'flawWarning': return `Defeito — ${String(d['text'] ?? '')}`;
     case 'flawTriggered': return `Vozes que se Apagam: você não consegue mais lembrar ${String(d['bond'] ?? 'uma voz')}.`;
+    case 'memoryFlash': return String(d['text'] ?? '');
     case 'bridgeFixed': return 'A prancha cobre o vão. O caminho para a outra margem está aberto.';
     case 'farolOpened': return 'O portão do Farol se abre.';
     case 'loot': return d['fragments'] ? `A criatura se desfaz. Você absorve ${String(d['fragments'])} fragmentos de alma${d['memory'] ? ' — e uma Memória responde ao seu chamado' : ''}.` : '';

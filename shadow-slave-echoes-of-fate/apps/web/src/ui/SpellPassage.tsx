@@ -67,7 +67,7 @@ const Spell = ({ children }: { children: ReactNode }) => <p className="spell-lin
 export function NightmareEntry({ view, runtime }: { view: PlayerView; runtime: GameRuntime }) {
   const reduced = runtime.settings.reducedMotion;
   const steps: Step[] = [
-    { key: 'inicio', hold: 2600, body: <><Spell>Primeiro Pesadelo.</Spell><Spell>A prova vai começar.</Spell></> },
+    { key: 'inicio', hold: 2600, body: <><Spell>Aspirante.</Spell><Spell>O Feitiço do Pesadelo reconhece a sua alma. A Primeira Prova vai começar.</Spell></> },
     { key: 'tempo', hold: 5200, body: <div className="rewind">
       <Spell>Reconstruindo o acontecimento…</Spell>
       <p className="rewind-years" aria-live="polite"><span>trezentos anos</span><span>cem anos</span><span>vinte anos</span><span>esta noite</span></p>

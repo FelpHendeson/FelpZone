@@ -6,6 +6,7 @@ import { advanceAction, bleed, effectiveStaminaMax, playerControl } from './comb
 import { creatureAct, creatureThink, npcAct, npcThink, shouldThink } from './ai';
 import { emit } from './events';
 import { lineOfSight, exitAtTile, seesBody, spawnPoint } from './world';
+import { bondOf } from './story';
 import { spawnCreature, spawnDummy, spawnNpc, spawnPlayer } from './entities';
 import { setupVigilia } from './vigiliaExpansion';
 import { dreamCreatureAct, dreamCreatureThink, isDreamCreature } from './dreamAi';
@@ -91,6 +92,7 @@ function beginSymptoms(state: GameState): void {
     lines: [
       'Três dias de febre. Na fila da triagem, você desmaiou e acordou com uma pulseira de observação no pulso.',
       'A enfermeira diz que é o Feitiço. Que o sono virá, e que ninguém sabe dizer o que existe do outro lado dele.',
+      bondOf(state).seen,
       'Enquanto as pernas ainda obedecem, há um saco de treino no canto e cartazes nas paredes.',
     ],
     options: [{ id: 'close', label: 'Levantar-se' }],
@@ -238,6 +240,13 @@ function rest(state: GameState): CommandResult {
   emit(state, 'rested', 'player');
   // F5: o abrigo elevado é um ponto seguro — checkpoint sinalizado no modo Crônica
   if (phase === 'dream' && state.mode === 'cronica') emit(state, 'checkpoint', 'player', { map: p.mapId });
+  // F5.2: no primeiro descanso do abrigo, a lembrança de quem ficou do lado de fora (a menos que o Defeito a tenha apagado)
+  if (phase === 'dream' && !state.flags['memoryFlash']) {
+    state.flags['memoryFlash'] = true;
+    const b = bondOf(state);
+    const lost = (state.abilities?.forgottenVoices ?? []).includes(b.voice);
+    emit(state, 'memoryFlash', 'player', { text: lost ? `No silêncio do abrigo, você tenta lembrar ${b.voice}. Não vem nada.` : b.memory }, true);
+  }
   return { ok: true };
 }
 
@@ -591,7 +600,7 @@ export function getPlayerView(state: GameState): PlayerView {
   return view;
 }
 
-const PUBLIC_EVENTS = new Set(['creatureSlain', 'markerRung', 'packCall', 'bridgeFixed', 'farolOpened', 'lineSensed', 'flawWarning', 'flawTriggered', 'gatewayCrossed', 'studied', 'ilseHelped', 'chapterComplete', 'hit', 'miss', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
+const PUBLIC_EVENTS = new Set(['memoryFlash', 'vestige', 'creatureSlain', 'markerRung', 'packCall', 'bridgeFixed', 'farolOpened', 'lineSensed', 'flawWarning', 'flawTriggered', 'gatewayCrossed', 'studied', 'ilseHelped', 'chapterComplete', 'hit', 'miss', 'blocked', 'guardBreak', 'hitEvaded', 'telegraph', 'death', 'dodge', 'clueFound', 'itemPicked', 'drink', 'itemUsed', 'scenarioEvent', 'warning', 'bellRung', 'grateOpened', 'gateOpened', 'braziersLit', 'evacuation', 'creatureRepelled', 'actionRejected', 'loot', 'abilityUsed', 'rested', 'wound', 'mapTransfer']);
 
 const INTENT_LABEL: Record<string, string> = {
   rotina: 'rotina', fugir: 'fugindo', buscar_cuidado: 'ferido(a)', discutir_com_neral: 'indo discutir com o capitão',

@@ -52,6 +52,9 @@ export function spellMessages(e: GameEvent, s: GameState): SpellMessage[] {
     case 'flawTriggered':
       push(`Defeito: ${String(d['bond'] ?? 'uma voz')} se apaga da sua memória.`, 'flaw');
       break;
+    case 'vestige':
+      push(`Você encontrou um vestígio da sua prova: ${String(d['nightmare'] ?? 'Primeiro Pesadelo')}.`, 'rank');
+      break;
     case 'gatewayCrossed':
       push('Você atravessou um Gateway. Âncora: Farol Mudo.', 'rank');
       break;

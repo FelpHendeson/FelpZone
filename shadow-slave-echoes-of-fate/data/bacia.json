@@ -15,10 +15,13 @@
     { "id": "clue_diario", "title": "Diário encharcado", "text": "Páginas de um batedor que não voltou: \"Terceiro dia. Os sinos tocam três vezes à noite e nada responde. Não sigo. Os marcos de pedra tocam duas, e o eco vai para o leste.\"" },
     { "id": "clue_aqueduto", "title": "Inscrição do aqueduto", "text": "Na parede, em letras de Veyr: \"Quando os sinais se calaram, fechamos os canais para que nada subisse por eles.\" Alguém riscou por cima: \"mentira\". Não há como saber quem tinha razão." },
     { "id": "k_gateway", "title": "Gate e Gateway", "text": "Oren: um Gate é um rasgo, por onde as criaturas do Reino dos Sonhos invadem o nosso mundo. Um Gateway é uma âncora: é por ele que um Adormecido volta, e é voltando que se Desperta. A Cidadela do Farol Mudo foi erguida em volta de um Gateway." },
+    { "id": "k_vigilia_real", "title": "A pedra da Vigília", "text": "No Campo das Torres há uma pedra de Veyr com os nomes da Vigília da Cisterna, selada na noite dos três toques. Pelo registro, ninguém atravessou o portão. O Pesadelo reconstruiu aquela noite; o passado de verdade não mudou." },
     { "id": "k_ilse", "title": "O que Ilse viu", "text": "Ilse chegou com o mesmo solstício. Viu uma luz parada no leste, além da ponte, e ouviu sinos tocarem três vezes no escuro. Não seguiu esses sinos." }
   ],
   "objects": [
     { "id": "arquivo_triagem", "map": "clinica", "kind": "dossier", "x": 18, "y": 2, "label": "Arquivo da triagem" },
+    { "id": "bilhete", "map": "clinica", "kind": "letter", "x": 2, "y": 10, "label": "Bilhete dobrado" },
+    { "id": "pedra_vigilia", "map": "torres", "kind": "memorial", "x": 9, "y": 6, "label": "Pedra dos nomes" },
     { "id": "haste_baixio", "map": "baixio", "kind": "item", "x": 4, "y": 14, "label": "Haste de ferro", "item": "haste", "qty": 1 },
     { "id": "raiz_baixio", "map": "baixio", "kind": "item", "x": 12, "y": 2, "label": "Raízes de junco", "item": "raiz_junco", "qty": 2 },
     { "id": "bolsa_batedor", "map": "baixio", "kind": "item", "x": 25, "y": 12, "label": "Bolsa de um batedor", "item": "bandagem", "qty": 1 },

@@ -44,8 +44,35 @@ A engine continua autoritativa: tempos, dano, colisão e determinismo não mudar
 - Push normal na `main`: [e8018af](https://github.com/FelpHendeson/FelpZone/commit/e8018af) (voz do Feitiço e peso do combate) e [d4917dc](https://github.com/FelpHendeson/FelpZone/commit/d4917dc) (atmosfera e documentação).
 - Deploy automático da Vercel conferido: `/version.json` respondeu `0.5.2+d4917dc.2026-12-01`, e o bundle publicado contém o código novo. Não houve smoke de navegador contra a produção nesta entrega.
 
+## Entrega 2: história
+- **Quem ficou do lado de fora [O]** (`packages/engine/src/story.ts`). As experiências da criação definem um vínculo, por prioridade estável:
+
+  | Experiência | Vínculo |
+  |---|---|
+  | Criou irmãos | Nico, o irmão mais novo |
+  | Cumpriu uma promessa | Rena |
+  | Atravessou a enchente | Tula, a balseira |
+  | Conhece os telhados | Pipo |
+  | Organizou registros | Aurélio, o arquivista |
+  | Não ser notada na fila | Mara |
+
+  O vínculo aparece em quatro momentos:
+  - **Abertura:** é a última imagem antes de apagar.
+  - **Clínica:** depois do Pesadelo, há um bilhete na clínica, também em saves antigos.
+  - **Bacia:** no primeiro descanso do abrigo, uma lembrança da voz dele.
+  - **Conclusão:** "Lá fora, Nico espera."
+
+  O Defeito "Vozes que se Apagam" apaga primeiro essa voz, e a conclusão registra a perda.
+- **A Vigília existiu [C base · O texto]:**
+  - No Campo das Torres, a "Pedra dos nomes" traz o registro histórico (selada na noite dos três toques; ninguém atravessou o portão) e o contrasta com quem o jogador salvou na prova.
+  - O Feitiço anuncia "[Você encontrou um vestígio da sua prova: A Vigília Partida.]" uma única vez.
+  - O Brann ganha uma fala sobre as torres seladas no Silêncio Longo.
+  - Jornadas já em curso recebem a pedra ao carregar.
+- **Abertura do Pesadelo:** "[Aspirante.] [O Feitiço do Pesadelo reconhece a sua alma. A Primeira Prova vai começar.]" (texto original).
+- **Testes de navegador:** passagens, F5, F5.2, revisão da Vigília e rotas F4.1, com **23 aprovados, 25 pulados por dispositivo e 0 falhas** (11,3 min).
+- **Testes:** `packages/engine/test/story.test.ts` com 5 casos (vínculo, abertura, bilhete em save antigo, pedra/vestígio/Brann, lembrança única, Defeito/conclusão). `npm run check`: **114/114 testes de lógica**, conteúdo com 51 objetos, lint, TypeScript e build.
+
 ## Próximas entregas desta revisão (planejadas, não feitas)
 - Névoa da Bacia menos uniforme.
 - Paredes com altura aparente e personagens maiores na tela.
 - Registro de runas como tela própria.
-- Narração do Feitiço nos momentos-chave da história e amarração da trajetória do personagem do início ao Despertar.
