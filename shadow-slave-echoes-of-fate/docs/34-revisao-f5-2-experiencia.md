@@ -1,0 +1,47 @@
+# F5.2: experiência Shadow Slave (v0.5.2)
+
+**30/11/2026 · main · pedido do proprietário.** Pedido: melhorar visual, combate, jogabilidade, HUD e história para que o jogo dê a sensação de ser um personagem de Shadow Slave, aproveitando a estrutura "gamificada" da novel. É uma revisão do capítulo existente; a F6 continua sem autorização.
+
+## Entrega 1: a voz do Feitiço, o peso do combate e a atmosfera
+
+### Voz do Feitiço [C: forma · O: texto]
+Na novel, o Feitiço comunica fatos da alma do portador em anúncios curtos entre colchetes. Aqui:
+
+- **Anúncios:** os textos são originais, em português, e derivam só de eventos autoritativos da própria trajetória:
+  - morte de criatura ("[Você matou uma Besta Adormecida: Rastejante de Sal.]", com Rank e Classe do catálogo);
+  - estilhaços, fragmentos de alma e Memória recebidos;
+  - Rank Desperto e Gateway atravessado;
+  - primeira resposta de cada habilidade;
+  - Defeito acionado.
+- **Evento novo `creatureSlain`:** emitido na engine só quando o golpe que mata vem do jogador. As regras não mudam.
+- **Apresentação:** os anúncios aparecem no topo, acima de diálogos, e não capturam toque. No toque, ficam na coluna central reservada.
+- **Ficha:** a seção "Anúncios do Feitiço" monta o histórico a partir da crônica, que é persistida no save.
+
+### Peso do combate (só na apresentação)
+A engine continua autoritativa: tempos, dano, colisão e determinismo não mudaram.
+
+- **Rastro do golpe:** desenhado no arco e no alcance reais da arma quando o golpe do jogador entra na janela ativa.
+- **Impacto:** zoom curto de câmera somado ao zoom base, além de tremor; ambos mais fortes no pesado.
+- **Morte:** a criatura morta pelo jogador se desfaz em partículas de essência que fluem até o personagem.
+- **Barra de vida:** aparece sobre criaturas vistas e já feridas, nunca sobre as que só foram ouvidas.
+- **Movimento reduzido:** sem zoom e sem partículas em voo.
+
+### Atmosfera
+- **Piso:** o Pesadelo deixou de ter borda em cada tile; a grade sumiu. A Bacia passou a ser lodo e terra com pedriscos, sem juntas.
+- **Variação de chão por área (seed fixa):** manchas grandes de ferrugem e cinza no Pesadelo, de musgo e lodo na Bacia, e encardido na clínica. Há também uma sombra de contato aos pés das paredes.
+- **Partículas por plano:** cinza com brasas raras no Pesadelo, névoa e fiapos na Bacia, poeira na clínica. Há menos no perfil low e ficam paradas com movimento reduzido.
+- **Defeito corrigido:** a borracha da iluminação usava a textura da aura, que tem um círculo tracejado, e desenhava anéis no chão (visíveis inclusive nas capturas da F5.1). Agora usa um pincel macio sem contorno.
+
+## Validação
+- **`npm run check`:** aprovado, com 14 mapas, 49 objetos, 8 NPCs, 3 Aspectos, 5 espécies, lint, TypeScript, **109/109 testes de lógica** e build.
+- **Testes de navegador direcionados:** composição do HUD, câmera, F5.2, passagens e F5, com **19 aprovados e 20 pulados por dispositivo, 0 falhas** (8,4 min).
+- **Teste novo `e2e/f52.spec.ts`:**
+  - golpe que mata pela interface (mouse), anúncio da morte e do estilhaço, e o histórico na ficha;
+  - capturas de atmosfera em sete áreas.
+- **Limites:** tudo em Chromium/Windows e mobile emulado; não houve aparelho físico, Safari real nem gamepad físico.
+
+## Próximas entregas desta revisão (planejadas, não feitas)
+- Névoa da Bacia menos uniforme.
+- Paredes com altura aparente e personagens maiores na tela.
+- Registro de runas como tela própria.
+- Narração do Feitiço nos momentos-chave da história e amarração da trajetória do personagem do início ao Despertar.

@@ -127,7 +127,8 @@ export class Lighting {
     if (this.rt && this.rt.width === width && this.rt.height === height) return true;
     this.rt?.destroy();
     this.rt = this.scene.add.renderTexture(0, 0, width, height).setOrigin(0, 0).setScrollFactor(0).setDepth(90000);
-    this.brush ??= this.scene.make.image({ key: 'fx_aura', add: false });
+    // F5.2: pincel macio sem contorno (a aura tinha um círculo tracejado que aparecia como anéis no chão)
+    this.brush ??= this.scene.make.image({ key: 'fx_blot', add: false });
     return true;
   }
   /** reach (F5): raio da abertura em volta do personagem — neblina/escuridão do Reino dos Sonhos limitam a visão. */

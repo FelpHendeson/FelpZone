@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { createGame, dispatch, makeEnvelope, type GameState } from '../../../packages/engine/src/index';
 import { load, serialize } from '../../../packages/engine/src/game';
 import { readState } from './ui-bot';
+import { adormecido, prepareAndSleep } from '../../../packages/engine/test/f5-helpers';
 
 /**
  * F5.2 — voz do Feitiço e peso do combate. Fixture: Pesadelo com o Rastejante já ferido ao lado do personagem
@@ -61,4 +62,28 @@ test('golpe que mata: o Feitiço anuncia a morte, o estilhaço e a ficha guarda 
   await page.keyboard.press('Tab');
   await expect(page.locator('.spell-history')).toContainText('Rastejante de Sal');
   await page.screenshot({ path: `${OUT}/ficha-anuncios.png` });
+});
+
+/** Capturas de atmosfera por área (fixture só posiciona o personagem; nada é jogado aqui). */
+test('capturas de atmosfera: clínica, Pesadelo e Bacia', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-retrato-390', 'desktop e paisagem');
+  test.setTimeout(180_000);
+  const places: [string, string, number, number][] = [
+    ['clinica', 'awakened', 11, 7], ['alojamento', 'nightmare', 8, 8], ['cisterna', 'nightmare', 13, 3],
+    ['baixio', 'dream', 10, 12], ['torres', 'dream', 9, 9], ['ponte', 'dream', 6, 7], ['farol', 'dream', 13, 13],
+  ];
+  for (const [mapId, phase, tx, ty] of places) {
+    const s = adormecido('asp_guardiao', 5);
+    if (phase !== 'awakened') prepareAndSleep(s, ['dos_rotas', 'dos_protocolo']);
+    if (phase === 'nightmare') { s.phase = 'nightmare'; }
+    const p = s.entities['player']!;
+    p.mapId = mapId; p.pos = { x: tx * 32 + 16, y: ty * 32 + 16 };
+    await page.addInitScript(() => localStorage.setItem('eof.settings.v1', JSON.stringify({ hints: false })));
+    await page.goto('/?debug=1');
+    page.once('dialog', (d) => d.accept());
+    await page.locator('input[type="file"]').setInputFiles({ name: 'cap.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(makeEnvelope(load(serialize(s)), 'e2e', 'cap'))) });
+    await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${OUT}/${info.project.name}-atmosfera-${mapId}.png` });
+  }
 });

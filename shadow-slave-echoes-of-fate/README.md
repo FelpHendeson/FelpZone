@@ -1,6 +1,8 @@
 # Shadow Slave: Echoes of Fate
 
-Projeto FelpZone de Action RPG single-player inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida. Versão atual: v0.5.1 (revisão F5.1).** Do Primeiro Pesadelo ao retorno como Desperto: preparação na clínica, solstício, Bacia dos Sinos, Gateway e treino de essência/segunda habilidade. A revisão F4.5 e o Campo de testes permanecem disponíveis. [Plano F5](docs/31-plano-f5.md) · [Relatório e validação](docs/32-relatorio-f5.md) · [Estado atual](docs/19-roadmap.md#estado-atual). Jogo: https://echoes-of-fate-game.vercel.app (build em `/version.json`). F6 depende de novo pedido.
+Projeto FelpZone de Action RPG single-player inspirado em Shadow Slave de Guiltythree. **Projeto de fã não oficial; sem licença presumida. Versão atual: v0.5.2 (revisão F5.2 em andamento).** Do Primeiro Pesadelo ao retorno como Desperto: preparação na clínica, solstício, Bacia dos Sinos, Gateway e treino de essência/segunda habilidade. A revisão F4.5 e o Campo de testes permanecem disponíveis. [Plano F5](docs/31-plano-f5.md) · [Relatório e validação](docs/32-relatorio-f5.md) · [Estado atual](docs/19-roadmap.md#estado-atual). Jogo: https://echoes-of-fate-game.vercel.app (build em `/version.json`). F6 depende de novo pedido.
+
+**F5.2:** o Feitiço anuncia mortes, estilhaços, fragmentos, Memórias e Rank entre colchetes; golpes têm rastro e impacto; criaturas mortas se desfazem em essência; atmosfera por plano. [Relatório 34](docs/34-revisao-f5-2-experiencia.md).
 
 **F5.1:** movimento durante ataques, esquiva com cancelamento, retícula de mouse, diálogos com foco/rolagem e revisão de escrita. Novas trajetórias têm Casa das Bombas, duas crias e uma saída jogável da Vigília. Saves já dentro do Pesadelo mantêm seu percurso. [Relatório 33](docs/33-revisao-jogabilidade-vigilia.md).
 

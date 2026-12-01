@@ -5,6 +5,9 @@ import { BellRig, CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PA
 import type { GameRuntime } from './GameRuntime';
 import { DummyRig, Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, spark } from './sceneFx';
 import { CombatFeel } from './combatFeel';
+import { Ambient, buildGround } from './atmosphere';
+
+const seedOf = (id: string) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 100003; return h; };
 
 type Rig = HumanRig | CrawlerRig | DummyRig | BellRig;
 
@@ -48,6 +51,7 @@ export class WorldScene extends Phaser.Scene {
   /** F5.2: rastro do golpe, impacto, essência absorvida, barras de vida */
   private feel: CombatFeel | null = null;
   private baseZoom = 1;
+  private ambient: Ambient | null = null;
   private waves: { x: number; y: number; dx: number; dy: number; t0: number; mapId: string }[] = [];
   private calls: { x: number; y: number; t0: number; mapId: string }[] = [];
 
@@ -62,6 +66,7 @@ export class WorldScene extends Phaser.Scene {
     this.vignette = this.add.graphics().setScrollFactor(0).setDepth(100000);
     this.combatFx = this.add.graphics().setDepth(99980);
     this.feel = new CombatFeel(this);
+    this.ambient = new Ambient(this, this.quality);
     this.cursorFx = this.add.graphics().setDepth(99990);
     this.markFx = this.add.graphics().setDepth(-4900);
     this.senseFx = this.add.graphics().setDepth(99970);
@@ -123,6 +128,8 @@ export class WorldScene extends Phaser.Scene {
         c.add(this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0));
       }
     });
+    // F5.2: variação de chão por área e sombra de contato das paredes (tira a cara de grade)
+    c.add(buildGround(this, def, realm, seedOf(v.mapId)));
     // F4.5: borda externa legível — além das paredes há "fora do mapa", não um defeito de render.
     // Sombra projetada pelas muralhas + faixa de pedra bruta, desenhadas sob o mapa.
     const mw = (def.tiles[0]?.length ?? 0) * TILE; const mh = def.tiles.length * TILE;
@@ -464,6 +471,7 @@ export class WorldScene extends Phaser.Scene {
     const boost = this.feel?.zoomBoost() ?? 0;
     if (Math.abs(cam.zoom - this.baseZoom * (1 + boost)) > 1e-4) cam.setZoom(this.baseZoom * (1 + boost));
     this.feel?.draw(v, p);
+    this.ambient?.update(v.realm === 'sonhos' ? 'sonhos' : v.realm === 'pesadelo' ? 'pesadelo' : 'desperto', seedOf(v.mapId), this.time.now, this.rt.settings.reducedMotion);
     // F4.5: iluminação desenhada DEPOIS de mover a câmera (antes ficava um quadro atrasada em relação ao personagem)
     if (this.lighting) {
       const night = v.phase === 'nightmare';

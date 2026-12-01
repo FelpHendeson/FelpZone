@@ -93,6 +93,20 @@ function drawFloor(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
   const seed = (realm === 'desperto' ? 100 : 200) + v;
   noiseRect(ctx, 0, 0, TILE, TILE, th.floor, q === 'high' ? 16 : 0, seed, 2, 0.18);
   ctx.lineWidth = 1;
+  if (realm === 'sonhos') {
+    // F5.2: Bacia — lodo e terra batida, sem juntas: manchas úmidas, pedriscos e musgo
+    const r = seqRng(seed * 13 + 5);
+    for (let k = 0; k < 3; k++) {
+      const g = ctx.createRadialGradient(r() * TILE, r() * TILE, 1, 16, 16, 18 + r() * 10);
+      g.addColorStop(0, rgb(20, 28, 24, 0.28)); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, TILE, TILE);
+    }
+    for (let k = 0; k < (q === 'high' ? 9 : 4); k++) {
+      ctx.fillStyle = r() > 0.5 ? shade(th.wallTop, 0.75 + r() * 0.3) : mix(PAL.ruinas, th.floor, 0.3);
+      ellipse(ctx, r() * TILE, r() * TILE, 0.8 + r() * 1.4, 0.6 + r()); ctx.fill();
+    }
+    return;
+  }
   if (realm === 'desperto') {
     // ladrilhos de clínica 16x16 com rejunte e chanfro
     for (let i = 0; i < 2; i++) {
@@ -122,8 +136,9 @@ function drawFloor(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
     const xa = 8 + Math.floor(r() * 14), xb = 4 + Math.floor(r() * 22);
     ctx.moveTo(xa + 0.5, 0); ctx.lineTo(xa + 0.5, yMid);
     ctx.moveTo(xb + 0.5, yMid); ctx.lineTo(xb + 0.5, TILE);
-    ctx.moveTo(0, 31.5); ctx.lineTo(TILE, 31.5);
-    ctx.moveTo(31.5, 0); ctx.lineTo(31.5, TILE);
+    // F5.2: sem borda em todo tile (formava uma grade); as lajes se juntam só onde a variação pede
+    if (v === 0) { ctx.moveTo(0, 31.5); ctx.lineTo(TILE * 0.6, 31.5); }
+    if (v === 2) { ctx.moveTo(31.5, 0); ctx.lineTo(31.5, TILE * 0.7); }
     ctx.stroke();
     ctx.strokeStyle = rgb(255, 255, 255, 0.07);
     ctx.beginPath();
@@ -735,6 +750,9 @@ export function registerTextures(scene: Phaser.Scene, quality: Quality): void {
     c.beginPath(); c.moveTo(8, 1); c.quadraticCurveTo(15, 12, 13, 17); c.quadraticCurveTo(8, 23, 3, 17); c.quadraticCurveTo(1, 12, 8, 1); c.fill();
   });
   ensureTexture(scene, 'fx_telegraph', TELEGRAPH_LEN, 44, drawTelegraph);
+  // F5.2: mancha macia (variação de chão em escala de área) e fiapo de névoa
+  ensureTexture(scene, 'fx_blot', 128, 128, (c) => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 63); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.55, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+  ensureTexture(scene, 'fx_wisp', 256, 96, (c) => { const g = c.createRadialGradient(128, 126, 6, 128, 126, 120); g.addColorStop(0, 'rgba(235,240,240,0.55)'); g.addColorStop(1, 'rgba(235,240,240,0)'); c.save(); c.scale(1, 0.38); c.fillStyle = g; c.fillRect(0, 0, 256, 253); c.restore(); });
   ensureRigBase(scene);
 }
 
