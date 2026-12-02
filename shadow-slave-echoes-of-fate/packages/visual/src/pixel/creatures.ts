@@ -35,35 +35,63 @@ function drawCrawler(px: Px, dir: Dir, st: CreatureState, f: number): void {
   // sombra
   rect(px, cx - 9, 20, 18, 1, 'rgba(5,6,10,0.45)'); rect(px, cx - 7, 21, 14, 1, 'rgba(5,6,10,0.3)');
   const legPhase = st === 'walk' ? f % 2 : 0;
-  const leg = (x: number, y: number, dx: number, dy: number) => { px(x, y, SALT[0]); px(x + dx, y + dy, SALT[0]); px(x + dx * 2, y + dy * 2 + 1, SALT[1]); };
+  // F5.5: pata articulada (joelho alto, pé claro) — antes eram traços curtos e o corpo lia como caixote
+  const leg = (x: number, y: number, dx: number) => {
+    px(x, y, SALT[1]); px(x + dx, y - 1, SALT[2]); px(x + dx * 2, y - 2, SALT[3]); px(x + dx * 3, y - 1, SALT[2]);
+    px(x + dx * 4, y, SALT[1]); px(x + dx * 4, y + 1, SALT[0]);
+    px(x + dx, y, SALT[0]); px(x + dx * 2, y - 1, SALT[0]); px(x + dx * 3, y, SALT[0]); // contorno de baixo
+  };
+  const eye = dead ? SALT[0] : '#ff9a7a';
+  const open = st === 'windup' || st === 'active' ? 1 : 0;
   if (dir === 'side') {
-    // de lado: corpo comprido, patas embaixo, cabeça à direita
-    for (let k = 0; k < 3; k++) { const lx = cx - 6 + k * 5; const up = (k + legPhase) % 2 ? -1 : 0; leg(lx, cy + 3 + up, -1, 1); leg(lx + 2, cy + 3 - up, 1, 1); }
-    rect(px, cx - 9, cy - 3, 16 + stretch, 6, SALT[2]); rect(px, cx - 9, cy - 3, 16 + stretch, 1, SALT[3]); rect(px, cx - 9, cy + 2, 16 + stretch, 1, SALT[1]);
-    for (let k = 0; k < 3; k++) rect(px, cx - 7 + k * 5, cy - 3, 1, 5, SALT[1]);
-    rect(px, cx - 10, cy - 2, 1, 4, SALT[0]); rect(px, cx - 9, cy - 4, 16 + stretch, 1, SALT[0]); rect(px, cx - 9, cy + 3, 16 + stretch, 1, SALT[0]);
-    const hx = cx + 7 + stretch;
-    rect(px, hx, cy - 2, 4, 4, FLESH[2]); rect(px, hx, cy - 2, 4, 1, FLESH[3]); px(hx + 2, cy - 1, dead ? SALT[0] : '#f6e4c0');
-    const open = st === 'windup' || st === 'active' ? 1 : 0;
+    // de lado: dorso corcunda de placas, carne entre elas, cabeça à direita
+    const L = 17 + stretch; const x0 = cx - 10; const bottom = cy + 2;
+    for (let k = 0; k < 3; k++) { const lx = x0 + 3 + k * 5; const up = (k + legPhase) % 2 ? -1 : 0; leg(lx, bottom + 1 + up, -1); leg(lx + 2, bottom + 1 - up, 1); }
+    for (let i = 0; i < L; i++) {
+      const hh = Math.round(3 + 3 * Math.sin((Math.PI * (i + 0.5)) / L));
+      const top = bottom - hh; const x = x0 + i;
+      rect(px, x, top, 1, hh + 1, (i % 4 === 3) ? FLESH[1] : SALT[2]);
+      px(x, top, i % 4 === 3 ? FLESH[2] : SALT[3]);
+      if (i % 4 !== 3) px(x, bottom, SALT[1]);
+      px(x, top - 1, SALT[0]); px(x, bottom + 1, SALT[0]);
+    }
+    px(x0 - 1, bottom - 1, SALT[0]); px(x0 - 1, bottom, SALT[0]);
+    const hx = x0 + L;
+    rect(px, hx, cy - 2, 4, 4, FLESH[2]); rect(px, hx, cy - 2, 4, 1, FLESH[3]); rect(px, hx, cy + 2, 4, 1, FLESH[0]); px(hx + 2, cy - 1, eye);
     px(hx + 4, cy - 2 - open, FLESH[0]); px(hx + 5, cy - 2 - open, FLESH[1]); px(hx + 4, cy + 1 + open, FLESH[0]); px(hx + 5, cy + 1 + open, FLESH[1]);
     rect(px, hx + 4, cy - 1, 1, 2, FLESH[0]);
     return;
   }
-  // de frente/costas: oval de placas, patas dos dois lados
+  // de frente/costas: carapaça oval de placas com carne entre as placas e espinha clara no meio
+  // carapaça larga e baixa (lê como bicho rente ao chão, não como bola): três placas com juntas escuras
+  const top = cy - 4 - (dir === 'down' ? stretch : 0); const h = 9 + stretch;
   for (let k = 0; k < 3; k++) {
-    const ly = cy - 3 + k * 3; const up = (k + legPhase) % 2 ? -1 : 0;
-    leg(cx - 8, ly + up, -1, 0); leg(cx + 7, ly - up, 1, 0);
+    const ly = top + 2 + k * 3; const up = (k + legPhase) % 2 ? -1 : 0;
+    leg(cx - 8, ly + up, -1); leg(cx + 7, ly - up, 1);
   }
-  const top = cy - 6 - (dir === 'down' ? stretch : 0); const h = 11 + stretch;
-  rect(px, cx - 6, top, 12, h, SALT[2]); rect(px, cx - 7, top + 1, 14, h - 2, SALT[2]);
-  rect(px, cx - 6, top, 12, 1, SALT[3]); rect(px, cx - 6, top + h - 1, 12, 1, SALT[1]);
-  for (let k = 1; k < 4; k++) rect(px, cx - 6, top + k * 3, 12, 1, SALT[1]);
-  rect(px, cx - 6, top - 1, 12, 1, SALT[0]); rect(px, cx - 6, top + h, 12, 1, SALT[0]); rect(px, cx - 8, top + 1, 1, h - 2, SALT[0]); rect(px, cx + 7, top + 1, 1, h - 2, SALT[0]);
+  for (let r = 0; r < h; r++) {
+    const t = (r + 0.5 - h / 2) / (h / 2);
+    const hw = Math.max(4, Math.round(8.5 * Math.sqrt(Math.max(0, 1 - t * t * t * t))));
+    const y = top + r; const seam = (r === 2 || r === 5) && r < h - 1;
+    rect(px, cx - hw, y, hw * 2, 1, seam ? SALT[1] : SALT[2]);
+    if (!seam) { px(cx - hw, y, SALT[3]); px(cx - hw + 1, y, SALT[3]); px(cx + hw - 1, y, SALT[1]); }
+    if (r === 0 || r === 3 || r === 6) rect(px, cx - hw + 2, y, hw * 2 - 4, 1, SALT[3]); // borda iluminada de cada placa
+    px(cx, y, seam ? FLESH[1] : r % 3 === 1 ? SALT[3] : SALT[2]); // espinha
+    px(cx - hw - 1, y, SALT[0]); px(cx + hw, y, SALT[0]);
+  }
+  rect(px, cx - 5, top - 1, 10, 1, SALT[0]); rect(px, cx - 5, top + h, 10, 1, SALT[0]);
   if (dir === 'down') {
+    // cabeça baixa e larga, olhos vermelhos e mandíbulas curvas (abrem na antecipação)
     const hy = top + h;
-    rect(px, cx - 2, hy, 4, 3, FLESH[2]); rect(px, cx - 2, hy, 4, 1, FLESH[3]); px(cx - 1, hy + 1, dead ? SALT[0] : '#f6e4c0'); px(cx + 1, hy + 1, dead ? SALT[0] : '#f6e4c0');
-    const open = st === 'windup' || st === 'active' ? 1 : 0;
-    px(cx - 3 - open, hy + 3, FLESH[0]); px(cx - 2 - open, hy + 4, FLESH[1]); px(cx + 2 + open, hy + 3, FLESH[0]); px(cx + 1 + open, hy + 4, FLESH[1]);
+    rect(px, cx - 3, hy, 6, 3, FLESH[2]); rect(px, cx - 3, hy, 6, 1, FLESH[3]); rect(px, cx - 3, hy + 3, 6, 1, FLESH[0]);
+    px(cx - 2, hy + 1, eye); px(cx + 1, hy + 1, eye);
+    for (const s of [-1, 1]) {
+      const bx = s < 0 ? cx - 4 - open : cx + 3 + open;
+      px(bx, hy + 2, FLESH[1]); px(bx, hy + 3, FLESH[2]); px(bx + s * -1, hy + 4, FLESH[3]); px(bx, hy + 4, FLESH[0]); px(bx + s, hy + 2, FLESH[0]);
+    }
+  } else {
+    // de costas: ferrão de sal na cauda
+    px(cx - 1, top + h + 1, SALT[3]); px(cx, top + h + 1, SALT[2]); px(cx, top + h + 2, SALT[0]);
   }
 }
 

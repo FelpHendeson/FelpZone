@@ -94,7 +94,19 @@ function water(px: Px, realm: PxRealm, v: number): void {
   for (let r = 0; r < 3; r++) {
     const y = 3 + r * 5 + (v % 2); const x = (r * 6 + v * 3) % 12;
     rect(px, x, y, 3, 1, t.water[3]); rect(px, x + 3, y + 1, 2, 1, t.water[2]);
+    if (r === v % 3) px(x + 1, y, '#8fb4c4'); // brilho: a água reflete a pouca luz (contraste com o chão no escuro)
   }
+}
+
+/** F5.5: água logo abaixo de terra firme — borda de pedra e sombra caindo na água (desnível 3/4). */
+function waterEdge(px: Px, realm: PxRealm, v: number): void {
+  const t = PX_THEMES[realm];
+  water(px, realm, v);
+  rect(px, 0, 0, 16, 2, t.cap[2]); rect(px, 0, 0, 16, 1, t.cap[3]);
+  for (let x = (v * 3) % 5; x < 16; x += 5) px(x, 1, t.cap[1]);
+  rect(px, 0, 2, 16, 1, t.cap[0]);
+  rect(px, 0, 3, 16, 2, t.water[0]);
+  for (let x = (v * 5) % 4; x < 16; x += 4) px(x, 5, t.water[0]);
 }
 
 function reeds(px: Px, realm: PxRealm, v: number): void {
@@ -247,7 +259,7 @@ function rubble(px: Px, realm: PxRealm): void {
 // ---------------------------------------------------------------- registro
 
 export type PxTileName =
-  | 'floor' | 'wet' | 'water' | 'reeds' | 'wall' | 'wallface' | 'pillar' | 'crate' | 'table' | 'bed' | 'shelter' | 'planks'
+  | 'floor' | 'wet' | 'water' | 'wateredge' | 'reeds' | 'wall' | 'wallface' | 'pillar' | 'crate' | 'table' | 'bed' | 'shelter' | 'planks'
   | 'gap' | 'gap_plank' | 'grate_closed' | 'grate_open' | 'gate_closed' | 'gate_open' | 'cgate_closed' | 'cgate_open' | 'rubble';
 
 /** Desenha um tile de 16 × 16 px de arte num canvas de 32 × 32 (cada pixel de arte = 2 × 2). */
@@ -257,6 +269,7 @@ export function drawPxTile(ctx: CanvasRenderingContext2D, name: PxTileName, real
     case 'floor': return floor(px, realm, v);
     case 'wet': return wet(px, realm, v);
     case 'water': return water(px, realm, v);
+    case 'wateredge': return waterEdge(px, realm, v);
     case 'reeds': return reeds(px, realm, v);
     case 'wall': return wallTop(px, realm, v);
     case 'wallface': return wallFace(px, realm, v);

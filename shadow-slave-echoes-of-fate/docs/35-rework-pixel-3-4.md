@@ -55,10 +55,8 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 - [024c23b](https://github.com/FelpHendeson/FelpZone/commit/024c23b) na `main`. `/version.json` respondeu `0.5.3+024c23b.2026-12-02` (data UTC do build).
 
 ## O que ainda falta neste rework
-- Objetos (cartazes, barris, marcos, Gateway etc.) ainda no desenho vetorial anterior.
-- Efeitos de golpe e impacto em pixel (o rastro atual é vetorial).
-- Água com bordas (autotile) e animação de tiles.
-- Polimento das criaturas e a câmera em escala inteira com rolagem subpixel, como no Lab 02.
+- Água: só a borda norte (F5.5); faltam as bordas laterais e a animação de tiles. Números de dano ainda em fonte serifada, não em pixel.
+- Polimento do Sineiro (ainda fino) e a câmera em escala inteira com rolagem subpixel, como no Lab 02.
 
 ## F5.4: leitura do combate e HUD após o playtest (v0.5.4)
 **01/12/2026 · pedido do proprietário:** "teste o jogo você mesmo agora e avalie", seguido de "pode aplicar" para os itens 1 e 2 da avaliação.
@@ -87,3 +85,39 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 - Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo (inclui o playtest de produção, que só roda com `PLAYTEST_URL`) e 0 falhas, em 16,3 min. A composição do HUD em retrato e em paisagem passou.
 
 **Publicação F5.4.** [670a8ce](https://github.com/FelpHendeson/FelpZone/commit/670a8ce) na `main`; `/version.json` respondeu `0.5.4+670a8ce.2026-12-02`.
+
+## F5.5: objetos, golpes e cisterna em pixel art (v0.5.5)
+**01/12/2026 · pedido do proprietário:** "pode fazer", para jogar de novo em produção e seguir com o item 3 da avaliação.
+
+**Conferência da v0.5.4 em produção.** O aviso de ataque fica por cima do jogador e da mira, e os objetivos somem com a ameaça. O FPS ficou em 60. A luta automática terminou de novo com a morte do jogador (Rastejante com 68/100 de vida, 12 golpes dados e 7 recebidos).
+
+**Problemas novos vistos:**
+- **Legenda do minimapa:** mostrava bolinhas de 36 px. A regra `.sw` da tela de criação (F5.2) vazava para a legenda e agora está restrita a `.swatches .sw`.
+- **Rastejante:** lia como um caixote listrado.
+
+**O que mudou** (só apresentação; a engine não mudou):
+
+1. **Objetos (`pixel/objects.ts`).** Os 20 objetos interativos foram para pixel 3/4 em 16 × 16 px de arte, com filtro nítido:
+   - barril e braseiro (apagado e aceso) em pé; antes, vistos do teto, liam como ralos;
+   - cartaz, pista, item (saco) e leito de observação com prancheta;
+   - saída do canal, sino, marco de Veyr, escada do abrigo, Gateway, arquivo, bomba d'água, saída do Pesadelo, grade e portão.
+
+   O brilho em cruz continua marcando o que se pega ou lê, e a seta marca as saídas. O desenho vetorial antigo dos objetos saiu de `textures.ts`.
+2. **Água.** Tile `wateredge`: a água com terra firme ao norte ganha uma borda de pedra e uma faixa de sombra (desnível 3/4). `tileKey` recebe `above`. A ondulação tem um ponto de brilho por tile, para separar água de chão no escuro.
+3. **Golpe e impacto (`combatFeel.ts`, `sceneFx.ts`).**
+   - O rastro virou uma meia-lua de quadrados de 2 unidades (1 px de arte) no arco real: ponta varrendo, borda clara, cauda pontilhada. Fica dourada no pesado.
+   - A faísca virou uma estrela de quatro pontas com lascas em oito direções. Com redução de movimento fica só a estrela.
+   - A essência absorvida também virou quadrados.
+4. **Rastejante e Cria (`pixel/creatures.ts`).**
+   - Carapaça larga e baixa em três placas, com juntas escuras e espinha clara.
+   - Patas articuladas e claras, que antes sumiam no chão.
+   - Olhos vermelhos e mandíbulas curvas que abrem na antecipação.
+   - Dorso corcunda de lado e ferrão de costas.
+
+**Capturas inspecionadas:**
+- `f5-2`: clínica, cisterna, Baixio com Sineiros, Rastejante e Cria;
+- `playtest`: golpe leve e pesado no saco de treino, com rastro e estrela; aviso de ataque e cisterna.
+
+**Validação F5.5.**
+- `npm run check`: aprovado, com 114/114 testes de lógica, lint, TypeScript e build.
+- Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo e 0 falhas, em 16,1 min.

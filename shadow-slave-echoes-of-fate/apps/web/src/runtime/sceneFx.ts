@@ -117,10 +117,36 @@ export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity,
   }
 }
 
-/** Faísca de impacto (anel que se abre) — curta e sem flash em redução de movimento. */
+/**
+ * Faísca de impacto em pixel art (F5.5): estrela de quatro pontas que pisca e lascas quadradas que voam
+ * em oito direções. Com redução de movimento, só a estrela (sem lascas em voo).
+ */
 export function spark(scene: Phaser.Scene, x: number, y: number, color: number, reducedMotion: boolean): void {
-  const ring = scene.add.circle(x, y, 6, color, 0).setStrokeStyle(2, color, 0.9).setDepth(99990);
-  scene.tweens.add({ targets: ring, scale: reducedMotion ? 1.4 : 2.6, alpha: 0, duration: reducedMotion ? 160 : 240, onComplete: () => ring.destroy() });
+  const g = scene.add.graphics().setDepth(99990);
+  const cx = Math.round(x / 2) * 2; const cy = Math.round(y / 2) * 2;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
+  const dur = reducedMotion ? 140 : 260;
+  const t0 = scene.time.now;
+  const draw = () => {
+    const k = Math.min(1, (scene.time.now - t0) / dur);
+    g.clear();
+    // estrela: cresce e some (2 px de arte de espessura)
+    const arm = Math.round((4 + 6 * Math.min(1, k * 3)) / 2) * 2;
+    const a = k < 0.5 ? 1 : 1 - (k - 0.5) * 2;
+    g.fillStyle(0xffffff, a).fillRect(cx - 1, cy - arm, 2, arm * 2).fillRect(cx - arm, cy - 1, arm * 2, 2);
+    g.fillStyle(color, a).fillRect(cx - 3, cy - 3, 6, 6);
+    g.fillStyle(0xffffff, a).fillRect(cx - 1, cy - 1, 2, 2);
+    if (!reducedMotion) {
+      dirs.forEach(([dx, dy], i) => {
+        const d = 6 + k * (i < 4 ? 18 : 13);
+        const px = Math.round((cx + dx * d) / 2) * 2; const py = Math.round((cy + dy * d + k * k * 6) / 2) * 2;
+        g.fillStyle(i % 2 ? color : 0xffffff, 1 - k).fillRect(px - 1, py - 1, 2, 2);
+      });
+    }
+    if (k >= 1) { scene.events.off('update', draw); g.destroy(); }
+  };
+  scene.events.on('update', draw);
+  draw();
 }
 
 /**

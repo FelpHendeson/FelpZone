@@ -125,7 +125,7 @@ export class WorldScene extends Phaser.Scene {
       for (let x = 0; x < row.length; x++) {
         const ch = row[x]!;
         const open = ch === 'G' ? grateOpen : ch === 'P' ? gateOpen : ch === 'X' ? gapOpen : ch === 'D' ? citadelOpen : false;
-        const k = tileKey(ch, realm, x, y, { open, collapsed: v.collapsed, below: def.tiles[y + 1]?.[x] });
+        const k = tileKey(ch, realm, x, y, { open, collapsed: v.collapsed, below: def.tiles[y + 1]?.[x], above: def.tiles[y - 1]?.[x] });
         c.add(this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0));
       }
     });

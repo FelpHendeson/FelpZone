@@ -38,8 +38,8 @@
 .stepper-k { color: #8f8c93; font-size: 0.85rem; }
 .stepper-v { text-align: center; color: #ece4d2; font-family: Georgia, serif; }
 .stepper .arrow { width: 44px; height: 44px; padding: 0; font-size: 1.4rem; line-height: 1; border-radius: 50%; }
-.sw { flex: none; width: 36px; height: 36px; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; border-radius: 50%; border: 2px solid #2a2d38; box-shadow: 0 0 0 2px transparent; }
-.sw.on { border-color: #0b0d13; box-shadow: 0 0 0 2px #e9d9a8; }
+.swatches .sw { flex: none; width: 36px; height: 36px; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; border-radius: 50%; border: 2px solid #2a2d38; box-shadow: 0 0 0 2px transparent; }
+.swatches .sw.on { border-color: #0b0d13; box-shadow: 0 0 0 2px #e9d9a8; }
 
 .creation-step { margin-top: 1.2rem; }
 .creation-step h3 { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.55rem; font-family: Georgia, serif; font-weight: normal; color: #ece4d2; }

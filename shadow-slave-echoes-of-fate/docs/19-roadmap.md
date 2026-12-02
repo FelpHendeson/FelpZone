@@ -31,10 +31,10 @@ Atualizado em 01/12/2026.
 
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.5.4: F5.4, leitura do combate e HUD após o playtest** (dicas em fila, objetivos fora da luta, mira discreta, aviso de ataque por cima) sobre o rework pixel art 3/4 da F5.3 |
+| Versão implementada | **v0.5.5: F5.5, objetos, golpes e cisterna em pixel art** (20 objetos 3/4, rastro e faísca em pixel, borda da água, Rastejante redesenhado) sobre a F5.4 (leitura do combate e HUD) e o rework 3/4 da F5.3 |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
 | Versão publicada | **v0.5.4** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.4+670a8ce.2026-12-02` (leitura do combate e HUD após playtest) |
-| Etapa | **F5.4 após playtest em produção** ([relatório 35](35-rework-pixel-3-4.md#f54-leitura-do-combate-e-hud-após-o-playtest-v054)). Faltam da F5.3: objetos, efeitos de golpe em pixel e autotile da água; revisão do fôlego no duelo exige rever os contratos da F4.5. F6 não iniciada |
+| Etapa | **F5.5 após playtest em produção** ([relatório 35](35-rework-pixel-3-4.md#f55-objetos-golpes-e-cisterna-em-pixel-art-v055)). Faltam: bordas laterais e animação da água, números de dano em pixel, Sineiro, câmera em escala inteira; revisão do fôlego no duelo exige rever os contratos da F4.5. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |
 | Incompleto / não validado | Android/iOS físicos, Safari real, gamepad físico e ergonomia física da F5; F6/Segundo Pesadelo não implementados |

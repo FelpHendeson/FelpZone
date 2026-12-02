@@ -64,17 +64,31 @@ export class CombatFeel {
     const g = this.g;
     g.clear();
     const now = this.scene.time.now;
-    // rastro do golpe: arco luminoso que se fecha da borda para dentro
-    this.swipes = this.swipes.filter((s) => now - s.t0 < (s.heavy ? 220 : 160));
+    // F5.5: rastro do golpe em pixel art — meia-lua em quadrados de 2 unidades (1 px de arte), varrendo de um lado
+    // ao outro do arco real; borda clara, miolo tingido, cauda que se desfaz em pontilhado
+    this.swipes = this.swipes.filter((s) => now - s.t0 < (s.heavy ? 240 : 170));
     for (const s of this.swipes) {
-      const k = (now - s.t0) / (s.heavy ? 220 : 160);
-      const color = s.heavy ? 0xf0dcae : 0xe8f2ff;
-      for (let i = 0; i < 3; i++) {
-        const r = s.range - i * 5;
-        g.lineStyle((s.heavy ? 5 : 3.5) - i, color, (0.85 - i * 0.25) * (1 - k));
-        g.beginPath();
-        g.arc(s.x, s.y, r, s.ang - s.half * (1 - k * 0.3), s.ang + s.half * (1 - k * 0.3));
-        g.strokePath();
+      const k = (now - s.t0) / (s.heavy ? 240 : 170);
+      const head = Math.min(1, k * 2.2); // a ponta varre o arco na primeira metade
+      const tail = Math.max(0, k * 1.6 - 0.6); // a cauda alcança depois
+      const thick = s.heavy ? 4 : 3;
+      const edge = s.heavy ? 0xfff2d0 : 0xffffff; const core = s.heavy ? 0xe0b36a : 0xa9d8f0; const dim = s.heavy ? 0x9c6a3a : 0x5f86b0;
+      const a0 = s.ang - s.half; const span = s.half * 2;
+      const steps = Math.ceil((span * s.range) / 2);
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        if (u < tail || u > head) continue;
+        const ang = a0 + span * u;
+        const life = (u - tail) / Math.max(0.001, head - tail); // 0 = cauda, 1 = ponta
+        for (let j = 0; j < thick; j++) {
+          // afina nas pontas da meia-lua
+          if (j > 0 && (u < 0.12 || u > 0.88) && j >= thick - 1) continue;
+          const r = s.range - j * 2;
+          const x = Math.round((s.x + Math.cos(ang) * r) / 2) * 2; const y = Math.round((s.y + Math.sin(ang) * r) / 2) * 2;
+          if (life < 0.3 && ((x + y) / 2) % 2 === 0) continue; // cauda pontilhada
+          const col = j === 0 ? edge : life < 0.35 ? dim : core;
+          g.fillStyle(col, j === 0 ? 1 : 0.85).fillRect(x - 1, y - 1, 2, 2);
+        }
       }
     }
     // essência absorvida: sobe, paira e corre até o personagem
@@ -87,8 +101,9 @@ export class CombatFeel {
       const ex = m.x + m.ox * rise; const ey = m.y + m.oy * rise;
       const e = fly * fly;
       const x = ex + (player.x - ex) * e; const y = ey + (player.y - 8 - ey) * e;
-      g.fillStyle(0xb9c8ec, 0.9 * (1 - fly * 0.6)).fillCircle(x, y, 2.4 - fly);
-      g.fillStyle(0xffffff, 0.6 * (1 - fly)).fillCircle(x, y, 1);
+      const qx = Math.round(x / 2) * 2; const qy = Math.round(y / 2) * 2;
+      g.fillStyle(0xb9c8ec, 0.9 * (1 - fly * 0.6)).fillRect(qx - 2, qy - 2, 4, 4);
+      g.fillStyle(0xffffff, 0.8 * (1 - fly)).fillRect(qx - 1, qy - 1, 2, 2);
     }
     // barra de vida das criaturas vistas e feridas (nunca de quem só foi ouvido)
     for (const e of v.entities) {
