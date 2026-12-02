@@ -148,3 +148,5 @@ Um playtest local falhou uma vez sem mensagem, no caminho do jogador automático
 - Suíte de navegador completa: 60 aprovados, 61 pulados e 2 que não passaram na rodada de 24,6 min. A rodada foi lenta, com a máquina sob carga.
 - **Jornada F5 no desktop:** o jogador automático, que anda em tempo real, morreu para os Sineiros no Campo das Torres. Isolada, passou 2 de 2 na v0.5.6 e 1 de 1 na v0.5.5. Instabilidade de tempo real, não regressão (a engine não mudou).
 - **Composição do HUD em paisagem:** isolada, passou 2 de 2.
+
+**Publicação F5.6.** [3a64177](https://github.com/FelpHendeson/FelpZone/commit/3a64177) na `main`; `/version.json` respondeu `0.5.6+3a64177.2026-12-02`.
