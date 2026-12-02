@@ -133,6 +133,7 @@ const impact: Draw = (px) => {
 import heroiV1 from './tentativas/heroi-v1.json' with { type: 'json' };
 import heroiV2 from './tentativas/heroi-v2.json' with { type: 'json' };
 import heroiV3 from './tentativas/heroi-v3.json' with { type: 'json' };
+import heroi32 from './tentativas/heroi32-v1.json' with { type: 'json' };
 
 interface SpriteJson { name: string; palette: Palette; frames: { name: string; ms?: number; rows: string[] }[] }
 /** Converte um quadro do JSON da skill em Sprite com o tamanho real da grade. */
@@ -144,6 +145,11 @@ const heroFrames = (s: SpriteJson) => s.frames.map((_, i) => fromJson(s, i).draw
 
 // ---------------------------------------------------------------- folha
 export const GROUPS: Group[] = [
+  {
+    title: 'Tentativa: herói 32×32 (forja 3D + retoque)',
+    note: 'Volume calculado com luz de cima-esquerda, sombra projetada de 1 px, mechas no cabelo e contorno seletivo; olhos e boca à mão.',
+    sprites: [fromJson(heroi32, 0, '32×32 v1')],
+  },
   {
     title: 'Tentativa: herói 16×24 (skill pixel-art)',
     note: 'v1 → v3 por tentativa e erro: braços separados, topete, pernas com uma linha só de contorno.',

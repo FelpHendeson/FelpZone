@@ -2,6 +2,14 @@
 
 Uma entrada por tentativa que ensinou algo. Formato: **o que**, **o que deu errado ou certo**, **regra que fica**. A mais recente no topo.
 
+## 2026-12-02 — Herói 32×32 pela forja (`tentativas/heroi32.mjs`)
+
+- **Pedido do dono:** o herói 16×24 ficou "simples demais". Causa: 16×24 só comporta 2 tons por material e olho de 1 px; riqueza pede 32 px (tabela em regras › Nível GBA).
+- **Passada 1:** rosto sujo (sombra projetada da franja + linha interna escurecendo a pele duas vezes), franja serrilhada virou manchas, tronco em elipsoide fez anéis de luz (listras), boneco atarracado.
+- **Passada 2:** linha interna só dos lados e embaixo (em cima quem manda é a sombra projetada, 1 px direto acima); tronco como cilindro vertical (luz em faixas verticais, como pano); franja com mechas de 3–4 px; pernas mais longas.
+- **Passada 3:** mechas radiais a partir do topo da cabeça (22 na volta) → o cabelo deixou de ser bola lisa.
+- **Regras que ficam:** (1) tronco/braço/perna = cilindro, não elipsoide; (2) nunca duas regras escurecendo o mesmo pixel; (3) cabelo sem mechas parece capacete ou bola, em qualquer tamanho; (4) o lado da sombra do rosto com 2 tons escuros fica pesado: no máximo 1 coluna do tom mais escuro.
+
 ## 2026-12-02 — Herói 16×24 parado (lab Geral 01, `tentativas/heroi-v1..v3`)
 
 - **v1:** lia como pessoa, mas o tronco era um bloco azul (braços invisíveis) e o cabelo um capacete liso. Respirar descendo o corpo todo trocou 99 pixels: pesado demais.

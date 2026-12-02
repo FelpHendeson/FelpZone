@@ -21,6 +21,7 @@ node .claude/skills/pixel-art/scripts/px.mjs render labs/geral/01-sprites/tentat
 ```
 
 - **Herói 16×24:** v1 (braços invisíveis, cabelo de capacete) → v2 (braços separados, topete) → v3 (pernas com uma linha só de contorno, zero avisos). As lições estão no diário da skill.
+- **Herói 32×32:** gerado por `tentativas/heroi32.mjs` com a forja da skill (formas 3D simples → luz, sombra projetada, mechas e contorno seletivo) e retocado à mão. Rode `node labs/geral/01-sprites/tentativas/heroi32.mjs` para regravar o JSON.
 
 ## O que testar
 

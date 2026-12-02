@@ -30,6 +30,40 @@ function oklch(h) {
 }
 const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 
+/** OKLCh → #rrggbb; reduz o croma até caber no sRGB. */
+function fromOklch(L, C, h) {
+  for (let c = C; c >= 0; c -= 0.25) {
+    const a = (c / 100) * Math.cos((h * Math.PI) / 180), b = (c / 100) * Math.sin((h * Math.PI) / 180), l0 = L / 100;
+    const l = (l0 + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (l0 - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (l0 - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+    if (rgb.every((v) => v >= -0.0005 && v <= 1.0005))
+      return '#' + rgb.map((v) => { v = Math.min(1, Math.max(0, v)); v = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; return Math.round(v * 255).toString(16).padStart(2, '0'); }).join('');
+  }
+  return '#000000';
+}
+
+/** Gira o matiz h em direção ao alvo t, no máximo `deg` graus, pelo caminho mais curto. */
+const toward = (h, t, deg) => { let d = ((t - h + 540) % 360) - 180; d = Math.max(-deg, Math.min(deg, d)); return (h + d + 360) % 360; };
+
+/**
+ * Rampa a partir de uma cor base (o tom do meio). Regras da pesquisa (Slynyrd, tutoriais de GBA):
+ * sombras giram para o roxo (~300°), luzes para o amarelo (~90°), até ~20° por degrau;
+ * croma máximo no meio, menor nas pontas; degraus de luminosidade maiores no escuro.
+ */
+function ramp(base, n = 5, shift = 18) {
+  const c = oklch(base), mid = Math.floor((n - 1) / 2), out = [];
+  for (let i = 0; i < n; i++) {
+    const k = i - mid; // negativo = sombra
+    const L = Math.max(8, Math.min(97, c.L + (k < 0 ? k * 13 : k * (c.L > 75 ? 6 : 10))));
+    const h = k < 0 ? toward(c.h, 300, -k * shift) : toward(c.h, 90, k * shift * 0.8);
+    const C = c.C * (1 - Math.abs(k) * 0.16) * (k > 0 && L > 88 ? 0.6 : 1);
+    out.push(fromOklch(L, C, h));
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------ leitura
 const CLEAR = new Set(['.', ' ']);
 function load(path) {
@@ -131,6 +165,13 @@ function check(s) {
       if (Math.abs(A.L - B.L) < 2.5 && Math.abs(A.C - B.C) < 2.5 && hueDiff(A.h, B.h) < 12) out.aviso.push(`paleta: ${keys[i]} e ${keys[j]} são quase a mesma cor — junte`);
     }
 
+  // contorno = cor mais escura do sprite (regra dos retratos de GBA)
+  if (outline.size) {
+    const oL = Math.max(...[...outline].filter((k) => pal[k]).map((k) => oklch(pal[k]).L));
+    const darker = [...used].filter((k) => !outline.has(k) && pal[k] && oklch(pal[k]).L < oL);
+    if (darker.length) out.aviso.push(`contorno: ${darker.join(' ')} mais escuro(s) que o contorno — o contorno deve ser a cor mais escura`);
+  }
+
   // rampas
   for (const ramp of s.ramps ?? []) {
     const cs = ramp.map((k) => pal[k]).filter(Boolean).map(oklch);
@@ -219,7 +260,14 @@ function render(s, path) {
 
 // ------------------------------------------------------------------ CLI
 const [cmd, file, outPath] = process.argv.slice(2);
-if (!cmd || !file) { console.log('uso: node px.mjs check|render <sprite.json> [saida.png]'); process.exit(2); }
+if (cmd === 'ramp') {
+  // node px.mjs ramp <#base> [tons=5] [graus=18]
+  const r = ramp(file, Number(outPath ?? 5), Number(process.argv[5] ?? 18));
+  console.log(r.join(' '));
+  console.log(r.map((x) => { const c = oklch(x); return `L${c.L.toFixed(0)} C${c.C.toFixed(0)} h${c.h.toFixed(0)}`; }).join(' · '));
+  process.exit(0);
+}
+if (!cmd || !file) { console.log('uso: node px.mjs check|render <sprite.json> [saida.png] | ramp <#base> [tons] [graus]'); process.exit(2); }
 const sprite = load(file);
 if (cmd === 'check') {
   const r = check(sprite);

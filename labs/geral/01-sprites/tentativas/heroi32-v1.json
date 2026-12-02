@@ -1,0 +1,89 @@
+{
+ "name": "heroi32-v1",
+ "outline": [
+  "o"
+ ],
+ "palette": {
+  "o": "#1a1020",
+  "k": "#7d4e4d",
+  "n": "#ac715f",
+  "s": "#d89a6e",
+  "S": "#ebc190",
+  "h": "#4a1a24",
+  "H": "#8c4a2e",
+  "j": "#b97a4a",
+  "b": "#3b3a7b",
+  "B": "#3e64b0",
+  "c": "#69acd1",
+  "R": "#8d1a44",
+  "r": "#c8383e",
+  "m": "#787b86",
+  "M": "#dde4e7"
+ },
+ "ramps": [
+  [
+   "k",
+   "n",
+   "s",
+   "S"
+  ],
+  [
+   "h",
+   "H",
+   "j"
+  ],
+  [
+   "b",
+   "B",
+   "c"
+  ],
+  [
+   "R",
+   "r"
+  ],
+  [
+   "m",
+   "M"
+  ]
+ ],
+ "frames": [
+  {
+   "name": "parado",
+   "ms": 450,
+   "rows": [
+    "................................",
+    "................................",
+    "............hhhhhhhh............",
+    "..........hhjjHHHHhHo...........",
+    ".........hjHjjHHHHhHHo..........",
+    "........hjjjHjHHHhhHhHo.........",
+    "........hjjHjHHHHhhhHhho........",
+    ".......hjHjjHjHhHhhHhhho........",
+    ".......hHjjnjhHhHnHhhhho........",
+    ".......hjHnsnHHhnsnhkkho........",
+    ".......hjhsssnHnsssknkho........",
+    ".......hHhssoonsssoonkho........",
+    "........ohssMbsssnMbkhho........",
+    "........hHSsbbssnnbbkho.........",
+    ".........ohnnnnnnkkkho..........",
+    "..........ohhnnnnkkho...........",
+    "..........borRRRRRRRob..........",
+    ".........bbrrrrrrrrRbBo.........",
+    ".........bcbrrRRRrrBBBo.........",
+    "........bcBBBBBbbrrRbBo.........",
+    "........bcBbcccBBbrRbBbo........",
+    "........bcBbcccBBbrrbBBo........",
+    "........bbbbbbbbbbrRbbbo........",
+    ".......kssshHHHHHHhhbsso........",
+    ".......kssnbbbbbbbbbbsso........",
+    "........onkbBBBBBBBBbnko........",
+    ".........obBBBBBBBBBBoo.........",
+    "..........oohhbbbhhho...........",
+    "...........hHHhooHHHo...........",
+    "...........hHHhohHHHo...........",
+    "...........hHHhohHHHo...........",
+    "...........hHho..oHho..........."
+   ]
+  }
+ ]
+}

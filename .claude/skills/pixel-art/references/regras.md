@@ -66,6 +66,34 @@ Cada regra tem o porquê. Números são pontos de partida, não lei: confirme ol
 - **Teste repetido 3×3** (a borda tem que encaixar). Ruído determinístico (hash por x,y), nunca aleatório por quadro.
 - **Detalhe do tile mais calmo que o personagem** (menos contraste, menos saturação). Por quê: o personagem tem que saltar do fundo.
 
+## Nível GBA (rodada 2 da pesquisa)
+
+Regras concretas dos tutoriais de retrato de Fire Emblem (GBA) e do Pixelblog (Slynyrd). Use quando "correto" não basta e o sprite precisa ficar rico.
+
+**Tamanho e tons andam juntos** (é o que mais limita a riqueza):
+
+| Tela | Tons por material | Olho | Contorno |
+| --- | --- | --- | --- |
+| 16 px | 2 (base + sombra) | 1×1 ou 1×2 | preto/escuro simples |
+| 24–32 px | 3 (luz + base + sombra) | 2×2 com 1 px de brilho | sel-out começa a valer |
+| 48 px | 3–4 | 3×3 com pupila/íris/pálpebra | sel-out + AA |
+| 64 px+ | 4–5 | completo | idem |
+
+- **Personagem com cara e detalhe pede 32×32.** Em 16×24 dá para ficar correto, não rico.
+- **Paleta GBA de retrato:** 16 cores com transparente e contorno; **5 tons de pele** é o padrão; 3 materiais × 3 tons como base; materiais muito escuros (cabelo preto) usam 2 tons + o contorno como terceiro.
+- **O contorno é a cor mais escura do sprite.** Nada mais escuro que ele (a ferramenta acusa).
+- **Rampa no estilo Slynyrd:** comece pelo tom do meio (o mais saturado), gire o matiz ~20° por degrau (máximo), luminosidade subindo sempre sem tocar 0 nem 100, saturação no pico no meio e caindo nas pontas. Use `px.mjs ramp <#base>`.
+- **Para onde gira o matiz:** sombras vão para o **roxo**; amarelo e laranja escurecem passando por laranja → vermelho; verde e azul escurecem por azul-petróleo → azul. Luzes se afastam do roxo.
+- **Rampas compartilham tons:** o escuro do cabelo pode ser o do couro; louro pode pegar as sombras da pele.
+- **Sombreado quase binário:** cada forma tem o tom principal no lado da luz e o segundo no da sombra, sem degradê. **Leve o tom principal até a borda do lado iluminado** (é o que mata o pillow shading). Dentro da sombra, tudo desce um tom.
+- **Sombra projetada** sob saliências (franja na testa, cabelo na nuca, gola, cachecol no peito): um tom abaixo, faixa de 1 px.
+- **Linhas e curvas com só dois comprimentos de degrau**, que diferem em 1 (2-1-2-1 ou 3-2-3-2). Espada e acabamento retos ficam melhor com uma curva mínima.
+- **AA é a técnica que mais pesa nesse estilo:** 1–2 px por canto, nunca mais; tom mais escuro "puxa" a borda para dentro (molda a curva sem mexer no contorno). AA que copia o degrau do contorno = faixa; tire pixels.
+- **Cabelo:** curvas por degraus na silhueta de cima, **mechas sombreadas como triângulos**, **ponta de mecha com 1 px**, linha escura entre mechas, não fio por fio (fio é mais fino que um pixel).
+- **Sel-out em 4 passos:** (1) contorno escuro em volta; (2) do lado da luz troque pelo tom escuro do material; (3) mantenha o escuro onde encosta no fundo do lado da sombra/embaixo; (4) opcional: 1 px de meio-tom entre contorno e corpo.
+- **Materiais:** pele = sombra macia, quente, brilho sutil; metal = contraste alto, brilho de 1–2 px nítido, reflexo na sombra; pano = sombra que segue a dobra, quase sem brilho; gema = brilho quase branco e cor saturada.
+- **Ordem de construção:** rosto/cabeça primeiro (é o foco e define a escala) → cabelo → pescoço e ombros → tronco → maiores detalhes (capa) → detalhes que quebram a silhueta (acabamentos).
+
 ## Fontes
 
-Regras resumidas de: [Androidarts — Pixel art tutorial](https://www.androidarts.com/pixtut/pixelart.htm), [Pixel Parmesan — Anti-aliasing fundamentals](https://pixelparmesan.com/anti-aliasing-fundamentals-for-pixel-artists), [Lospec — Pixel art outlines, part 2](https://lospec.com/articles/pixel-art-outlines-part-2-using-color), [rh-reborn — GBA palettes](https://rh-reborn.github.io/gba-and-ds-rom-hacking-guide/palettes-and-colours.html). Os números de rampa (ΔL, graus de matiz) são valores de partida nossos, para calibrar por tentativa.
+Regras resumidas de: [Androidarts — Pixel art tutorial](https://www.androidarts.com/pixtut/pixelart.htm), [Pixel Parmesan — Anti-aliasing fundamentals](https://pixelparmesan.com/anti-aliasing-fundamentals-for-pixel-artists), [Lospec — Pixel art outlines, part 2](https://lospec.com/articles/pixel-art-outlines-part-2-using-color), [rh-reborn — GBA palettes](https://rh-reborn.github.io/gba-and-ds-rom-hacking-guide/palettes-and-colours.html). Rodada 2: [Slynyrd — Pixelblog 1, Color Palettes](https://www.slynyrd.com/blog/2018/1/10/pixelblog-1-color-palettes), [Slynyrd — Pixelblog 6, Light and Shadow](https://www.slynyrd.com/blog/2018/6/15/pixelblog-6-light-and-shadow), [Slynyrd — Pixelblog 22, Top Down Character Sprites](https://www.slynyrd.com/blog/2019/10/21/pixelblog-22-top-down-character-sprites), [Slynyrd — Pixelblog 55, Top Down Character Animation](https://slynyrd.com/blog/2025/3/24/pixelblog-55-top-down-character-animation), [BuskHusker — GBA Portraiting Tutorials](https://feuniverse.us/t/buskhuskers-gba-portraiting-tutorials/10927), [Pixnote — Characters](https://pixnote.net/en/learn/character), [Pixnote — Shading](https://pixnote.net/en/learn/shading). Os números de rampa (ΔL, graus de matiz) da ferramenta são valores de partida nossos, calibrados por tentativa.
