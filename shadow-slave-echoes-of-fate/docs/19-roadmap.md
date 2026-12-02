@@ -33,7 +33,7 @@ Atualizado em 30/11/2026.
 |---|---|
 | Versão implementada | **v0.5.3: F5.3, rework visual para pixel art 3/4** (personagens, cenário e criaturas) sobre a F5.2 |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
-| Versão publicada | **v0.5.2** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.2+80ab1c9.2026-12-01` (F5.2 até a entrega 4: tela de criação) |
+| Versão publicada | **v0.5.3** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.3+024c23b.2026-12-02` (rework pixel art 3/4) |
 | Etapa | **F5.3 entregue em partes** (pedido do proprietário: arte 3/4 no estilo do labs). 114 testes de lógica; 48 E2E aprovados/45 pulados, 0 falhas. Faltam objetos, efeitos de golpe em pixel e autotile da água. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |

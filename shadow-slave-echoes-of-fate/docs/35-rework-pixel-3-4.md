@@ -51,6 +51,9 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 - **Capturas inspecionadas** (`e2e/f52.spec.ts`, em `test-results`): clínica, alojamento, cisterna, baixio, torres, ponte, Farol e uma cena com Sineiros, Rastejante e Cria.
 - **Limites:** Chromium/Windows e mobile emulado; não houve aparelho físico, Safari real nem gamepad físico.
 
+## Publicação
+- [024c23b](https://github.com/FelpHendeson/FelpZone/commit/024c23b) na `main`. `/version.json` respondeu `0.5.3+024c23b.2026-12-02` (data UTC do build).
+
 ## O que ainda falta neste rework
 - Objetos (cartazes, barris, marcos, Gateway etc.) ainda no desenho vetorial anterior.
 - Efeitos de golpe e impacto em pixel (o rastro atual é vetorial).
