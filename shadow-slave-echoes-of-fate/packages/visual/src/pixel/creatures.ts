@@ -107,32 +107,44 @@ function drawBell(px: Px, dir: Dir, st: CreatureState, f: number): void {
   }
   const bob = st === 'walk' ? (f % 2) : st === 'idle' ? f : 0;
   const step = st === 'walk' ? (f % 2 ? 1 : -1) : 0;
-  // pernas
-  rect(px, cx - 3 + step, base - 6, 2, 6, HIDE[1]); rect(px, cx + 1 - step, base - 6, 2, 6, HIDE[1]);
-  px(cx - 4 + step, base - 1, HIDE[0]); px(cx + 3 - step, base - 1, HIDE[0]);
-  // tronco
+  // F5.5: corpo de manto curvado (silhueta larga em trapézio, barra esfarrapada) — antes era um tronco fino de 6 px
+  px(cx - 4 + step, base - 1, HIDE[0]); px(cx - 3 + step, base - 1, HIDE[1]); px(cx + 2 - step, base - 1, HIDE[1]); px(cx + 3 - step, base - 1, HIDE[0]);
   const ty = base - 17 + bob;
-  rect(px, cx - 3, ty, 6, 11, HIDE[2]); rect(px, cx - 3, ty, 2, 11, HIDE[3]); rect(px, cx + 2, ty, 1, 11, HIDE[1]);
-  rect(px, cx - 4, ty, 1, 11, HIDE[0]); rect(px, cx + 3, ty, 1, 11, HIDE[0]);
-  // braços: parados ao lado; antecipação = erguidos e abertos; golpe = varridos à frente
-  const armColor = HIDE[1]; const claw = SALT[3];
+  const robeH = 15 - bob;
+  for (let r = 0; r < robeH; r++) {
+    const hw = 4 + Math.floor((r * 4) / robeH); // ombros 8 px → barra 14 px
+    const y = ty + r; const last = r === robeH - 1;
+    rect(px, cx - hw, y, hw * 2, 1, HIDE[2]);
+    px(cx - hw, y, HIDE[3]); px(cx - hw + 1, y, HIDE[3]); px(cx + hw - 1, y, HIDE[1]); px(cx + hw - 2, y, HIDE[1]);
+    if (r > 3 && r % 3 === 0) px(cx - 1 + (r % 2), y, HIDE[1]); // dobras
+    px(cx - hw - 1, y, HIDE[0]); px(cx + hw, y, HIDE[0]);
+    if (last) for (let x = cx - hw; x < cx + hw; x++) if ((x + f) % 3 === 0) px(x, y + 1, HIDE[1]); // farrapos
+  }
+  rect(px, cx - 4, ty - 1, 8, 1, HIDE[0]);
+  // braços longos (2 px), garras de três dedos; parados pendem até o joelho, erguidos na antecipação, varridos no golpe
+  const claw = SALT[3];
+  const limb = (x: number, y: number) => { px(x, y, HIDE[1]); px(x + 1, y, HIDE[2]); };
+  const hand = (x: number, y: number, side: number) => { px(x, y, claw); px(x + side, y + 1, claw); px(x - side, y + 1, claw); px(x, y + 1, SALT[1]); px(x, y + 2, claw); };
   const arm = (side: -1 | 1) => {
-    const sx = cx + side * 4;
-    if (st === 'windup') { for (let k = 0; k < 7; k++) px(sx + side * Math.floor(k / 2), ty - k, armColor); px(sx + side * 4, ty - 7, claw); px(sx + side * 3, ty - 8, claw); }
-    else if (st === 'active') { for (let k = 0; k < 8; k++) px(sx + side * (k > 4 ? 4 - (k - 4) : k), ty + 4 + k, armColor); px(sx, ty + 12, claw); px(sx + side, ty + 13, claw); }
-    else { for (let k = 0; k < 10; k++) px(sx + side * (k > 6 ? 1 : 0), ty + 1 + k, armColor); px(sx + side, ty + 11, claw); px(sx + side * 2, ty + 11, claw); }
+    const sx = side < 0 ? cx - 6 : cx + 5;
+    if (st === 'windup') { for (let k = 0; k < 8; k++) limb(sx + side * Math.floor(k / 2), ty + 1 - k); hand(sx + side * 4, ty - 9, side); }
+    else if (st === 'active') { for (let k = 0; k < 9; k++) limb(sx + side * (k > 4 ? 8 - k : k), ty + 3 + k); hand(sx, ty + 12, side); }
+    else { for (let k = 0; k < 11; k++) limb(sx + side * (k > 7 ? 1 : 0), ty + 1 + k); hand(sx + side, ty + 12, side); }
   };
   if (dir === 'up') { arm(-1); arm(1); }
-  // cabeça de sino (cúpula), brilho na antecipação
-  const hy = ty - 8;
+  // cabeça de sino maior (cúpula), brilho na antecipação
+  const hy = ty - 9;
   const glow = st === 'windup';
-  rect(px, cx - 5, hy + 2, 10, 6, BRONZE[2]); rect(px, cx - 4, hy, 8, 2, BRONZE[2]); rect(px, cx - 6, hy + 6, 12, 2, BRONZE[1]);
-  rect(px, cx - 4, hy, 3, 2, BRONZE[3]); rect(px, cx - 5, hy + 2, 2, 4, BRONZE[3]);
-  rect(px, cx - 4, hy - 1, 8, 1, BRONZE[0]); rect(px, cx - 6, hy + 2, 1, 4, BRONZE[0]); rect(px, cx + 5, hy + 2, 1, 4, BRONZE[0]); rect(px, cx - 6, hy + 8, 12, 1, BRONZE[0]);
+  rect(px, cx - 6, hy + 2, 12, 6, BRONZE[2]); rect(px, cx - 4, hy, 8, 2, BRONZE[2]); rect(px, cx - 7, hy + 7, 14, 2, BRONZE[1]);
+  rect(px, cx - 4, hy, 3, 2, BRONZE[3]); rect(px, cx - 6, hy + 2, 2, 5, BRONZE[3]); rect(px, cx + 4, hy + 2, 2, 5, BRONZE[1]);
+  rect(px, cx - 4, hy - 1, 8, 1, BRONZE[0]); px(cx - 5, hy, BRONZE[0]); px(cx + 4, hy, BRONZE[0]); px(cx - 5, hy + 1, BRONZE[0]); px(cx + 4, hy + 1, BRONZE[0]);
+  rect(px, cx - 7, hy + 2, 1, 5, BRONZE[0]); rect(px, cx + 6, hy + 2, 1, 5, BRONZE[0]); rect(px, cx - 8, hy + 7, 1, 2, BRONZE[0]); rect(px, cx + 7, hy + 7, 1, 2, BRONZE[0]);
+  rect(px, cx - 7, hy + 9, 14, 1, BRONZE[0]);
+  px(cx - 1, hy - 2, BRONZE[0]); px(cx, hy - 2, BRONZE[0]); // argola
   // rachadura e badalo
-  px(cx + 1, hy + 1, BRONZE[0]); px(cx + 2, hy + 2, BRONZE[0]); px(cx + 1, hy + 3, BRONZE[0]);
-  if (dir !== 'up') { px(cx, hy + 7, glow ? GLOW : SALT[3]); if (glow) { px(cx - 1, hy + 7, GLOW); px(cx + 1, hy + 7, GLOW); } }
-  if (glow && f === 1) { px(cx - 7, hy + 1, GLOW); px(cx + 7, hy + 1, GLOW); px(cx - 8, hy + 4, GLOW); px(cx + 8, hy + 4, GLOW); }
+  px(cx + 1, hy + 1, BRONZE[0]); px(cx + 2, hy + 2, BRONZE[0]); px(cx + 1, hy + 3, BRONZE[0]); px(cx + 2, hy + 4, BRONZE[0]);
+  if (dir !== 'up') { px(cx, hy + 8, glow ? GLOW : SALT[3]); px(cx - 1, hy + 8, glow ? GLOW : BRONZE[0]); if (glow) px(cx + 1, hy + 8, GLOW); }
+  if (glow && f === 1) { px(cx - 8, hy + 1, GLOW); px(cx + 8, hy + 1, GLOW); px(cx - 9, hy + 4, GLOW); px(cx + 9, hy + 4, GLOW); }
   if (dir !== 'up') { arm(-1); arm(1); }
   if (st === 'hurt') { px(cx - 2, hy + 4, '#ffffff'); px(cx + 2, hy + 4, '#ffffff'); }
 }

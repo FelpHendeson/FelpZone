@@ -55,8 +55,8 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 - [024c23b](https://github.com/FelpHendeson/FelpZone/commit/024c23b) na `main`. `/version.json` respondeu `0.5.3+024c23b.2026-12-02` (data UTC do build).
 
 ## O que ainda falta neste rework
-- Água: só a borda norte (F5.5); faltam as bordas laterais e a animação de tiles. Números de dano ainda em fonte serifada, não em pixel.
-- Polimento do Sineiro (ainda fino) e a câmera em escala inteira com rolagem subpixel, como no Lab 02.
+- Água: só a borda norte (F5.5); faltam as bordas laterais e a animação de tiles. 
+- Câmera em escala inteira com rolagem subpixel, como no Lab 02.
 
 ## F5.4: leitura do combate e HUD após o playtest (v0.5.4)
 **01/12/2026 · pedido do proprietário:** "teste o jogo você mesmo agora e avalie", seguido de "pode aplicar" para os itens 1 e 2 da avaliação.
@@ -123,3 +123,28 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 - Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo e 0 falhas, em 16,1 min.
 
 **Publicação F5.5.** [2986aef](https://github.com/FelpHendeson/FelpZone/commit/2986aef) na `main`; `/version.json` respondeu `0.5.5+2986aef.2026-12-02`.
+
+## F5.6: Sineiro e números de dano em pixel (v0.5.6)
+**02/12/2026 · pedido do proprietário:** "pode seguir", para os pendentes Sineiro e números de dano.
+
+1. **Sineiro (`pixel/creatures.ts`).** O tronco fino de 6 px virou um manto curvado em trapézio: 8 px nos ombros, 14 px na barra esfarrapada, com dobras e luz à esquerda.
+   - A cabeça de sino ficou maior, com argola, rachadura e badalo.
+   - Os braços ganharam 2 px de espessura e garras claras de três dedos.
+   - Os estados (parado, antecipação com braços erguidos e brilho, golpe varrido, morte) e o arco de aviso no chão não mudaram.
+2. **Números de dano (`sceneFx.ts`, `pixelNumber`).** Fonte própria de 3 × 5 px de arte, com contorno escuro de 1 px e a fileira de baixo sombreada. A textura é gerada uma vez por valor e cor, com filtro nítido e 1 px de arte = 2 unidades.
+   - Cores: dano no jogador em vermelho, no alvo em marfim, golpe pesado em ouro.
+   - Nascem acima da cabeça dos humanos e acima do corpo das criaturas.
+   - Os rótulos "errou", "bloqueado" e "esquivou" continuam em texto, porque são palavras.
+
+**Validação F5.6.** Capturas inspecionadas:
+- Baixio com dois Sineiros, Rastejante e Cria;
+- clínica com golpes no saco de treino;
+- luta na cisterna, com o número de dano no jogador.
+
+Um playtest local falhou uma vez sem mensagem, no caminho do jogador automático, e passou ao repetir.
+
+**Suíte F5.6.**
+- `npm run check`: aprovado, com 114/114 testes de lógica.
+- Suíte de navegador completa: 60 aprovados, 61 pulados e 2 que não passaram na rodada de 24,6 min. A rodada foi lenta, com a máquina sob carga.
+- **Jornada F5 no desktop:** o jogador automático, que anda em tempo real, morreu para os Sineiros no Campo das Torres. Isolada, passou 2 de 2 na v0.5.6 e 1 de 1 na v0.5.5. Instabilidade de tempo real, não regressão (a engine não mudou).
+- **Composição do HUD em paisagem:** isolada, passou 2 de 2.

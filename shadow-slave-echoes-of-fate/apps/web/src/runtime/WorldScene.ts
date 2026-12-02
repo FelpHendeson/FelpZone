@@ -3,7 +3,7 @@ import { mapById } from '@eof/content';
 import { TILE, LIGHT_RADIUS, LIVE_PHASES, type PlayerView, type ViewEntity } from '@eof/engine';
 import { BellRig, PixelCreatureRig, PixelHumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
 import type { GameRuntime } from './GameRuntime';
-import { Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, spark } from './sceneFx';
+import { Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, pixelNumber, spark } from './sceneFx';
 import { CombatFeel } from './combatFeel';
 import { Ambient, buildGround } from './atmosphere';
 
@@ -22,7 +22,7 @@ export class WorldScene extends Phaser.Scene {
   private objs = new Map<string, Phaser.GameObjects.Image>();
   private glows = new Map<string, Phaser.GameObjects.Image>();
   private vignette: Phaser.GameObjects.Graphics | null = null;
-  private floaters: { text: Phaser.GameObjects.Text; life: number }[] = [];
+  private floaters: { text: Phaser.GameObjects.Text | Phaser.GameObjects.Image; life: number }[] = [];
   private seen = new Set<string>();
   private quality: 'low' | 'high' = 'high';
   private camTarget = new Phaser.Math.Vector2();
@@ -277,9 +277,9 @@ export class WorldScene extends Phaser.Scene {
         const ent = target === 'player' ? v.player : v.entities.find((x) => x.id === target);
         if (!ent) continue;
         const dmg = Number(ev.data?.['damage'] ?? 0);
-        const t = this.add.text(ent.x, ent.y - 26, dmg.toFixed(0), {
-          fontFamily: 'Georgia, serif', fontSize: '14px', color: target === 'player' ? '#D47B72' : '#E7DFD0', stroke: '#101219', strokeThickness: 3,
-        }).setOrigin(0.5).setDepth(99999);
+        // F5.6: número em pixel art (dano no jogador em vermelho; no alvo, marfim; pesado em ouro)
+        const heavyHit = ev.data?.['kind'] === 'heavy' && target !== 'player';
+        const t = pixelNumber(this, ent.x, ent.y - (ent.kind === 'creature' ? 30 : 56), dmg.toFixed(0), target === 'player' ? '#E0867A' : heavyHit ? '#F0DCAE' : '#F1EAD9', target === 'player' ? '#9C4A42' : heavyHit ? '#B5853F' : '#9A927F');
         this.floaters.push({ text: t, life: 700 });
         spark(this, ent.x, ent.y - 6, target === 'player' ? PALN.perigo : PALN.marfim, this.rt.settings.reducedMotion);
         if (target === 'player') { this.hurtFlash(); if (!this.rt.settings.reducedMotion) this.shakeUntil = this.time.now + 120; }

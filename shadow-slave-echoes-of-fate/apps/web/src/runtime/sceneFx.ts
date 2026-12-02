@@ -117,6 +117,39 @@ export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity,
   }
 }
 
+/** Fonte de 3 × 5 px de arte para números de dano (F5.6): uma linha por fileira, 1 = aceso. */
+const DIGITS: Record<string, string[]> = {
+  '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'],
+  '3': ['111', '001', '011', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'],
+  '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'],
+  '9': ['111', '101', '111', '001', '111'],
+};
+
+/**
+ * Número de dano em pixel art (F5.6): textura nítida gerada uma vez por valor e cor, com contorno escuro de 1 px
+ * e fileira de baixo sombreada; 1 px de arte = 2 unidades de mundo, como personagens e tiles.
+ */
+export function pixelNumber(scene: Phaser.Scene, x: number, y: number, text: string, color: string, shade: string): Phaser.GameObjects.Image {
+  const chars = [...text].filter((c) => DIGITS[c]);
+  const key = `dmg_${chars.join('')}_${color}`;
+  if (!scene.textures.exists(key)) {
+    const w = chars.length * 4 + 1; const h = 7;
+    const tex = scene.textures.createCanvas(key, w, h)!;
+    const ctx = tex.getContext();
+    const on = (cx: number, cy: number) => { const ch = chars[Math.floor(cx / 4)]; const col = cx % 4; return !!ch && col < 3 && cy >= 0 && cy < 5 && DIGITS[ch]![cy]![col] === '1'; };
+    for (let py = 0; py < h; py++) for (let pxx = 0; pxx < w; pxx++) {
+      const gx = pxx - 1; const gy = py - 1;
+      if (on(gx, gy)) { ctx.fillStyle = gy === 4 ? shade : color; ctx.fillRect(pxx, py, 1, 1); continue; }
+      let edge = false;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (gx + dx >= 0 && on(gx + dx, gy + dy)) edge = true;
+      if (edge) { ctx.fillStyle = '#101219'; ctx.fillRect(pxx, py, 1, 1); }
+    }
+    tex.refresh();
+    tex.setFilter(1);
+  }
+  return scene.add.image(Math.round(x / 2) * 2, Math.round(y / 2) * 2, key).setScale(2).setOrigin(0.5).setDepth(99999);
+}
+
 /**
  * Faísca de impacto em pixel art (F5.5): estrela de quatro pontas que pisca e lascas quadradas que voam
  * em oito direções. Com redução de movimento, só a estrela (sem lascas em voo).
