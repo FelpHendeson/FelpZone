@@ -134,6 +134,7 @@ import heroiV1 from './tentativas/heroi-v1.json' with { type: 'json' };
 import heroiV2 from './tentativas/heroi-v2.json' with { type: 'json' };
 import heroiV3 from './tentativas/heroi-v3.json' with { type: 'json' };
 import heroi32 from './tentativas/heroi32-v1.json' with { type: 'json' };
+import protagonista from './tentativas/protagonista-v1.json' with { type: 'json' };
 
 interface SpriteJson { name: string; palette: Palette; frames: { name: string; ms?: number; rows: string[] }[] }
 /** Converte um quadro do JSON da skill em Sprite com o tamanho real da grade. */
@@ -145,6 +146,11 @@ const heroFrames = (s: SpriteJson) => s.frames.map((_, i) => fromJson(s, i).draw
 
 // ---------------------------------------------------------------- folha
 export const GROUPS: Group[] = [
+  {
+    title: 'Protagonista original: evolução (26×40)',
+    note: 'Clínica → Adormecido no Pesadelo → Desperto → fase avançada. Desenho por formas planas, luz quase binária de cima-esquerda, contorno seletivo; ≤ 15 cores por fase.',
+    sprites: protagonista.frames.map((_, i) => fromJson(protagonista, i, ['clínica', 'adormecido', 'desperto', 'avançado'][i])),
+  },
   {
     title: 'Tentativa: herói 32×32 (forja 3D + retoque)',
     note: 'Volume calculado com luz de cima-esquerda, sombra projetada de 1 px, mechas no cabelo e contorno seletivo; olhos e boca à mão.',
@@ -208,6 +214,7 @@ export const GROUPS: Group[] = [
 
 /** Animações mostradas em movimento: sequência de desenhos e duração de cada quadro. */
 export const ANIMATIONS: { label: string; frames: Draw[]; ms: number; w?: number; h?: number }[] = [
+  { label: 'evolução', frames: heroFrames(protagonista), ms: 1100, w: 26, h: 40 },
   { label: 'herói v3 parado', frames: heroFrames(heroiV3), ms: 450, w: 16, h: 24 },
   { label: 'Eco parado', frames: [grid(ECO, ECO_PAL), grid(ECO_2, ECO_PAL)], ms: 420 },
   { label: 'água', frames: [water(0), water(1)], ms: 520 },

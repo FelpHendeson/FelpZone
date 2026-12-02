@@ -52,6 +52,7 @@ A folha mostra cada quadro em: **1× fundo escuro · 2× escuro · 2× claro · 
 
 - `node .claude/skills/pixel-art/scripts/px.mjs ramp '#d89a6e' 5` — gera uma rampa a partir do tom do meio (sombra gira para o roxo, luz para o amarelo, saturação no pico no meio). Use em vez de escolher cores no olho.
 - `scripts/forja.mjs` — **bloco 3D simples → grade**: monte o sprite com elipsoides, cilindros e polígonos em ordem de trás para a frente; ela aplica luz quase binária, sombra projetada de 1 px, linha interna entre partes, mechas radiais no cabelo e contorno seletivo. O resultado é o **ponto de partida**: retoque olhos, boca, mechas e brilhos com `marca(x, y, letra)` e revise com `px.mjs`. Exemplo completo: `labs/geral/01-sprites/tentativas/heroi32.mjs`.
+- `scripts/traco.mjs` — **desenho por formas planas, sem luz automática**: `poli` (forma cheia), `lado` (faixa de luz ou sombra num lado da forma), `sombra` (sombra projetada de uma parte da frente na de trás), `linha`, `carimbo` (grade colada) e `contornar` (contorno com sel-out). Você decide cada tom; resultado mais limpo e menos "boneco de borracha" que a forja. Exemplo: `labs/geral/01-sprites/tentativas/protagonista.mjs`.
 - Use a forja para personagens e criaturas de 24 px ou mais; ícones e tiles pequenos saem melhores direto na grade à mão.
 
 ## Referências (carregue só a que precisa)

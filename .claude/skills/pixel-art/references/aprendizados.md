@@ -2,6 +2,14 @@
 
 Uma entrada por tentativa que ensinou algo. Formato: **o que**, **o que deu errado ou certo**, **regra que fica**. A mais recente no topo.
 
+## 2026-12-02 — Protagonista original 26×40, evolução em 4 fases (`tentativas/protagonista.mjs`)
+
+- **Pedido do dono:** o herói 32×32 da forja ficou "cringe" (cabeção, cores de brinquedo, cara de boneco de borracha). Pediu um personagem de uma novel; recusado por ser personagem protegido, feito um protagonista original do jogo no lugar.
+- **O que mudou o resultado:** proporção adulta (~3,6 cabeças, 26×40), paleta escura e dessaturada, 3/4 em vez de frente, desenho por formas planas com o tom decidido à mão (`traco.mjs`) em vez de luz automática.
+- **Passada 1:** braço de perto fundido no tronco, tronco quadrado, fase 3 marrom sobre marrom (pele, couro e calça viraram uma massa).
+- **Passada 2:** `sombra()` projeta o braço e a perna de perto nas partes de trás; tronco mais estreito; gibão azul-escuro contra pele morena e bronze.
+- **Regras que ficam:** (1) "fofo" vem de cabeça grande + cor saturada + volume redondo: para sério, cabeça ≤ 1/3,5 da altura e paleta dessaturada; (2) cada fase/roupa precisa de um material que contraste em matiz com a pele (azul/verde contra pele quente); (3) parte da frente sempre projeta 1 px de sombra na de trás; (4) arma longa na diagonal atrás do corpo dá silhueta forte de graça.
+
 ## 2026-12-02 — Herói 32×32 pela forja (`tentativas/heroi32.mjs`)
 
 - **Pedido do dono:** o herói 16×24 ficou "simples demais". Causa: 16×24 só comporta 2 tons por material e olho de 1 px; riqueza pede 32 px (tabela em regras › Nível GBA).

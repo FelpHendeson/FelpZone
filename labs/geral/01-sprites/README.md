@@ -23,6 +23,8 @@ node .claude/skills/pixel-art/scripts/px.mjs render labs/geral/01-sprites/tentat
 - **Herói 16×24:** v1 (braços invisíveis, cabelo de capacete) → v2 (braços separados, topete) → v3 (pernas com uma linha só de contorno, zero avisos). As lições estão no diário da skill.
 - **Herói 32×32:** gerado por `tentativas/heroi32.mjs` com a forja da skill (formas 3D simples → luz, sombra projetada, mechas e contorno seletivo) e retocado à mão. Rode `node labs/geral/01-sprites/tentativas/heroi32.mjs` para regravar o JSON.
 
+- **Protagonista original (26×40), evolução em 4 fases:** `tentativas/protagonista.mjs`, desenhado com o `traco.mjs` da skill (formas planas, tom decidido parte por parte, sombra projetada entre partes, contorno seletivo). Visual próprio: pele morena, cabelo cinza com trancinha, olhos âmbar, essência azul-esverdeada.
+
 ## O que testar
 
 1. Os ícones se leem no zoom 2× e 3× (o tamanho real num jogo)?
