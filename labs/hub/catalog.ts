@@ -59,6 +59,13 @@ export const SECTIONS: Section[] = [
     id: 'geral',
     title: 'Geral',
     description: 'Experimentos de jogo que não pertencem a um projeto: técnicas de render, física, efeitos, ideias soltas.',
-    labs: [],
+    labs: [
+      {
+        path: 'geral/01-sprites/',
+        title: '01 — Sprites',
+        question: 'Que tipos de sprite dá para fazer só com código, sem IA de imagem nem arquivos de fora, e com que qualidade?',
+        status: 'Em teste',
+      },
+    ],
   },
 ];
