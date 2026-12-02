@@ -121,3 +121,5 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 **Validação F5.5.**
 - `npm run check`: aprovado, com 114/114 testes de lógica, lint, TypeScript e build.
 - Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo e 0 falhas, em 16,1 min.
+
+**Publicação F5.5.** [2986aef](https://github.com/FelpHendeson/FelpZone/commit/2986aef) na `main`; `/version.json` respondeu `0.5.5+2986aef.2026-12-02`.
