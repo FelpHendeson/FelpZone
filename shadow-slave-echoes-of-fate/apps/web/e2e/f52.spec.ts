@@ -102,3 +102,30 @@ test('tela de criação: ficha de triagem, aparência, lembranças e vínculo', 
   await page.locator('.creation-step').nth(2).scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${OUT}/${info.project.name}-criacao-lembrancas.png` });
 });
+
+/** F5.3: capturas das criaturas em pixel art (fixture só posiciona; nada é jogado aqui). */
+test('capturas de criaturas e pessoas em pixel art', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'desktop');
+  const s = adormecido('asp_guardiao', 9);
+  prepareAndSleep(s, ['dos_rotas', 'dos_protocolo']);
+  const p = s.entities['player']!;
+  p.mapId = 'baixio'; p.pos = { x: 10 * 32 + 16, y: 11 * 32 + 16 };
+  const place = (id: string, dx: number, dy: number, fx: number, fy: number) => {
+    const e = s.entities[id]!; e.mapId = 'baixio'; e.pos = { x: p.pos.x + dx, y: p.pos.y + dy }; e.facing = { x: fx, y: fy };
+    e.ai = { ...e.ai!, mode: 'wander', timer: 99999, goal: { mapId: 'baixio', x: e.pos.x, y: e.pos.y }, home: { mapId: 'baixio', x: e.pos.x, y: e.pos.y } };
+  };
+  place('sineiro_a', 110, -30, -1, 0);
+  place('sineiro_b', -120, 20, 0, 1);
+  place('rastejante', 40, 90, 0, -1);
+  const cria = JSON.parse(JSON.stringify(s.entities['rastejante'])) as typeof p;
+  cria.id = 'cria_cap'; cria.species = 'cre_saltling'; cria.radius = 10; s.entities['cria_cap'] = cria;
+  place('cria_cap', -60, 100, 1, 0);
+  for (const id of ['sineiro_a', 'sineiro_b', 'rastejante', 'cria_cap']) s.entities[id]!.ai!.mode = 'wander';
+  await page.addInitScript(() => localStorage.setItem('eof.settings.v1', JSON.stringify({ hints: false })));
+  await page.goto('/?debug=1');
+  page.once('dialog', (d) => d.accept());
+  await page.locator('input[type="file"]').setInputFiles({ name: 'cap.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(makeEnvelope(load(serialize(s)), 'e2e', 'cap'))) });
+  await page.waitForFunction(() => !!(window as unknown as { __eof?: unknown }).__eof);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${OUT}/${info.project.name}-criaturas.png` });
+});

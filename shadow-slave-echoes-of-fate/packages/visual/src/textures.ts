@@ -1,6 +1,10 @@
 import type Phaser from 'phaser';
 import { capsule, ellipse, ensureTexture, hatch, noiseRect, roundRect, type Ctx } from './canvas';
 import { PAL, hash2, mix, rgb, rnd, seqRng, shade } from './palette';
+import { drawPxTile, type PxTileName } from './pixel/tiles';
+
+/** Tiles que, ao sul de uma parede, escondem a face frontal (parede contínua, pilar, água funda). */
+const SOLID_BELOW = new Set(['#', '~']);
 
 export type Quality = 'low' | 'high';
 export type Realm = 'desperto' | 'pesadelo' | 'sonhos';
@@ -35,10 +39,11 @@ const pickVariant = (x: number, y: number): number => {
 
 const tk = (realm: Realm, name: string, v = 0): string => `tile_${realm}_${name}_${v}`;
 
-export function tileKey(ch: string, realm: Realm, x: number, y: number, state?: { open?: boolean; collapsed?: boolean }): string {
+/** below (F5.3): tile ao sul — parede com chão abaixo mostra a face frontal (vista 3/4). */
+export function tileKey(ch: string, realm: Realm, x: number, y: number, state?: { open?: boolean; collapsed?: boolean; below?: string }): string {
   const v = pickVariant(x, y);
   switch (ch) {
-    case '#': return tk(realm, 'wall', hash2(x, y, 77) & 3);
+    case '#': return tk(realm, state?.below !== undefined && !SOLID_BELOW.has(state.below) ? 'wallface' : 'wall', hash2(x, y, 77) & 3);
     case ',': return tk(realm, 'wet', v);
     case '~': return tk(realm, 'water', hash2(x, y, 5) & 3);
     case 'b': return tk(realm, 'bed');
@@ -171,92 +176,8 @@ function drawFloor(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
   }
 }
 
-function drawWet(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
-  drawFloor(ctx, realm, v, q);
-  const th = THEMES[realm];
-  const r = seqRng(500 + v * 13 + (realm === 'desperto' ? 0 : 50));
-  ctx.fillStyle = shade(th.water, 1.05);
-  ctx.globalAlpha = 0.5;
-  for (let k = 0; k < 3; k++) {
-    ellipse(ctx, 6 + r() * 20, 6 + r() * 20, 5 + r() * 7, 3 + r() * 4, r() * 3);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  // reflexo (sinal do piso molhado: não só cor, também traço claro)
-  ctx.strokeStyle = rgb(138, 159, 200, q === 'high' ? 0.45 : 0.35);
-  ctx.beginPath();
-  ctx.moveTo(6 + v * 2, 10); ctx.lineTo(13 + v * 2, 8);
-  ctx.moveTo(15, 22 - v); ctx.lineTo(24, 20 - v);
-  ctx.stroke();
-}
 
-function drawWall(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
-  const th = THEMES[realm];
-  const seed = (realm === 'desperto' ? 300 : 400) + v;
-  noiseRect(ctx, 0, 0, TILE, TILE, th.wall, q === 'high' ? 18 : 0, seed, 4, 0.45);
-  // blocos
-  ctx.strokeStyle = shade(th.wall, 0.55);
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let row = 0; row < 4; row++) {
-    const y = 8 + row * 8;
-    ctx.moveTo(0, y + 0.5); ctx.lineTo(TILE, y + 0.5);
-    const off = (row + v) % 2 === 0 ? 8 : 0;
-    for (let x = off; x < TILE; x += 16) { ctx.moveTo(x + 0.5, y - 8); ctx.lineTo(x + 0.5, y); }
-  }
-  ctx.stroke();
-  // face superior (altura) — banda clara no topo
-  const g = ctx.createLinearGradient(0, 0, 0, 8);
-  g.addColorStop(0, th.wallTop);
-  g.addColorStop(1, shade(th.wallTop, 0.75));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, TILE, 7);
-  ctx.fillStyle = shade(th.wallTop, 1.25);
-  ctx.fillRect(0, 0, TILE, 1);
-  ctx.fillStyle = rgb(10, 10, 14, 0.6);
-  ctx.fillRect(0, 7, TILE, 1);
-  // base escura (pé da parede)
-  ctx.fillStyle = rgb(8, 8, 12, 0.55);
-  ctx.fillRect(0, 28, TILE, 4);
-  if (realm === 'desperto') {
-    ctx.fillStyle = th.accent;
-    ctx.globalAlpha = 0.7;
-    ctx.fillRect(0, 18, TILE, 2);
-    ctx.globalAlpha = 1;
-  } else if (q === 'high' && v >= 2) {
-    // escorrido de ferrugem
-    ctx.fillStyle = th.accent;
-    ctx.globalAlpha = 0.5;
-    const x = 6 + v * 5;
-    ctx.fillRect(x, 8, 2, 14 + v * 2);
-    ctx.fillRect(x + 1, 22, 1, 6);
-    ctx.globalAlpha = 1;
-  }
-  if (q === 'high') {
-    ctx.fillStyle = rgb(231, 223, 208, 0.05);
-    for (let k = 0; k < 10; k++) ctx.fillRect(Math.floor(rnd(k, 3, seed) * 31), 9 + Math.floor(rnd(k, 4, seed) * 18), 1, 1);
-  }
-}
 
-function drawWater(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
-  const th = THEMES[realm];
-  noiseRect(ctx, 0, 0, TILE, TILE, th.water, q === 'high' ? 8 : 0, 600 + v, 0);
-  const r = seqRng(700 + v * 3);
-  ctx.strokeStyle = rgb(138, 159, 200, 0.28);
-  ctx.lineWidth = 1;
-  for (let k = 0; k < 3; k++) {
-    const cx = r() * TILE, cy = r() * TILE;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 4 + r() * 6, Math.PI * 1.1, Math.PI * 1.9);
-    ctx.stroke();
-  }
-  // profundidade: centro mais escuro
-  const g = ctx.createRadialGradient(16, 16, 2, 16, 16, 22);
-  g.addColorStop(0, rgb(0, 0, 0, 0.25));
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, TILE, TILE);
-}
 
 function propShadow(ctx: Ctx, x: number, y: number, w: number, h: number, r: number): void {
   ctx.fillStyle = rgb(5, 6, 10, 0.45);
@@ -298,56 +219,8 @@ function drawBedShape(ctx: Ctx, realm: Realm, q: Quality, symptom: boolean): voi
   }
 }
 
-function drawCrate(ctx: Ctx, realm: Realm): void {
-  const th = THEMES[realm];
-  propShadow(ctx, 4, 4, 24, 24, 1);
-  ctx.fillStyle = shade(th.wood, 1.15);
-  ctx.fillRect(4, 4, 24, 24);
-  ctx.strokeStyle = shade(th.wood, 0.55); ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let y = 10; y < 28; y += 6) { ctx.moveTo(4, y + 0.5); ctx.lineTo(28, y + 0.5); }
-  ctx.moveTo(5, 5); ctx.lineTo(27, 27); ctx.stroke();
-  ctx.strokeStyle = PAL.abismo; ctx.strokeRect(4.5, 4.5, 23, 23);
-  ctx.fillStyle = rgb(255, 230, 190, 0.12); ctx.fillRect(5, 5, 22, 1);
-  ctx.fillStyle = PAL.ouro; ctx.globalAlpha = 0.7;
-  for (const [x, y] of [[6, 6], [25, 6], [6, 25], [25, 25]] as const) ctx.fillRect(x, y, 1, 1);
-  ctx.globalAlpha = 1;
-}
 
-function drawTable(ctx: Ctx, realm: Realm): void {
-  const th = THEMES[realm];
-  propShadow(ctx, 2, 6, 28, 20, 2);
-  ctx.fillStyle = th.wood;
-  roundRect(ctx, 2, 6, 28, 20, 2); ctx.fill();
-  ctx.strokeStyle = shade(th.wood, 0.65); ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let y = 10; y < 26; y += 4) { ctx.moveTo(3, y + 0.5); ctx.lineTo(29, y + 0.5 + (y % 8 === 0 ? 0.5 : 0)); }
-  ctx.stroke();
-  ctx.strokeStyle = PAL.abismo; roundRect(ctx, 2.5, 6.5, 27, 19, 2); ctx.stroke();
-  // papel e frasco
-  ctx.fillStyle = shade(PAL.marfim, 0.85);
-  ctx.save(); ctx.translate(11, 15); ctx.rotate(-0.2); ctx.fillRect(-4, -5, 8, 10); ctx.restore();
-  ctx.fillStyle = realm === 'desperto' ? th.accent : PAL.essencia;
-  ellipse(ctx, 22, 13, 2.5, 2.5); ctx.fill();
-}
 
-function drawPillar(ctx: Ctx, realm: Realm, q: Quality): void {
-  const th = THEMES[realm];
-  ctx.fillStyle = rgb(5, 6, 10, 0.5);
-  ellipse(ctx, 18, 19, 12, 11); ctx.fill();
-  const g = ctx.createRadialGradient(13, 12, 2, 16, 16, 13);
-  g.addColorStop(0, shade(th.wallTop, 1.15));
-  g.addColorStop(1, shade(th.wall, 0.9));
-  ctx.fillStyle = g;
-  ellipse(ctx, 16, 16, 12, 12); ctx.fill();
-  ctx.strokeStyle = PAL.abismo; ctx.lineWidth = 1.2; ctx.stroke();
-  ctx.strokeStyle = rgb(255, 255, 255, 0.12);
-  ellipse(ctx, 16, 16, 8, 8); ctx.stroke();
-  if (q === 'high') {
-    ellipse(ctx, 16, 16, 12, 12);
-    hatch(ctx, 4, 4, 24, 24, 3, PAL.abismo, 0.15, -1);
-  }
-}
 
 function drawBars(ctx: Ctx, realm: Realm, open: boolean): void {
   const th = THEMES[realm];
@@ -410,30 +283,6 @@ function drawGate(ctx: Ctx, realm: Realm, q: Quality, open: boolean): void {
   }
 }
 
-function drawRubble(ctx: Ctx, realm: Realm, q: Quality): void {
-  drawFloor(ctx, realm, 1, q);
-  const th = THEMES[realm];
-  const r = seqRng(realm === 'desperto' ? 901 : 902);
-  const stones: [number, number, number][] = [];
-  for (let k = 0; k < 9; k++) stones.push([4 + r() * 24, 4 + r() * 24, 3 + r() * 5]);
-  stones.sort((a, b) => a[1] - b[1]);
-  for (const [x, y, s] of stones) {
-    ctx.fillStyle = rgb(5, 6, 10, 0.5);
-    ellipse(ctx, x + 1.5, y + 2, s, s * 0.8); ctx.fill();
-  }
-  for (const [x, y, s] of stones) {
-    ctx.fillStyle = mix(th.wallTop, th.wall, 0.3 + r() * 0.4);
-    ctx.beginPath();
-    for (let a = 0; a < 6; a++) {
-      const ang = (a / 6) * Math.PI * 2, rr = s * (0.7 + r() * 0.4);
-      const px = x + Math.cos(ang) * rr, py = y + Math.sin(ang) * rr * 0.85;
-      if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = PAL.abismo; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = rgb(255, 255, 255, 0.12); ctx.fillRect(x - s * 0.4, y - s * 0.5, s * 0.6, 1);
-  }
-}
 
 // ------------------------------------------------------------------ objects
 
@@ -618,71 +467,10 @@ function drawObject(ctx: Ctx, kind: string, q: Quality): void {
 
 // ------------------------------------------------------------------ F5: Bacia dos Sinos
 
-function drawReeds(ctx: Ctx, realm: Realm, v: number, q: Quality): void {
-  drawWet(ctx, realm, v, q);
-  const r = seqRng(700 + v * 17);
-  const th = THEMES[realm];
-  for (let k = 0; k < (q === 'high' ? 11 : 6); k++) {
-    const x = 3 + r() * 26; const y = 6 + r() * 24; const h = 7 + r() * 9; const lean = (r() - 0.5) * 5;
-    ctx.strokeStyle = mix(PAL.ruinas, th.accent, r() * 0.35); ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + lean * 0.4, y - h * 0.6, x + lean, y - h); ctx.stroke();
-    ctx.fillStyle = shade(th.accent, 0.8); ellipse(ctx, x + lean, y - h, 1, 2.2); ctx.fill();
-  }
-}
 
-function drawShelter(ctx: Ctx, realm: Realm, q: Quality): void {
-  // plataforma de pedra elevada: bloco claro com borda e sombra projetada (lê-se "acima do lodo")
-  const th = THEMES[realm];
-  // F5.2: pedra clara sem grade; a borda da plataforma é desenhada pela área (atmosphere.buildGround)
-  // noiseRect só aceita hex: usa a cor da paleta e clareia por cima (antes shade() devolvia rgb() e a pedra saía preta)
-  noiseRect(ctx, 0, 0, TILE, TILE, th.wallTop, q === 'high' ? 9 : 3, 811, 0, 0);
-  ctx.fillStyle = 'rgba(235, 240, 232, 0.1)'; ctx.fillRect(0, 0, TILE, TILE);
-  const r = seqRng(812);
-  for (let k = 0; k < (q === 'high' ? 5 : 2); k++) { ctx.fillStyle = rgb(30, 36, 32, 0.18); ellipse(ctx, r() * TILE, r() * TILE, 2 + r() * 3, 1 + r() * 2); ctx.fill(); }
-}
 
-function drawPlanks(ctx: Ctx, realm: Realm, v: number): void {
-  const th = THEMES[realm];
-  ctx.fillStyle = th.water; ctx.fillRect(0, 0, TILE, TILE);
-  for (let k = 0; k < 4; k++) {
-    ctx.fillStyle = shade(th.wallTop, 0.85 + ((k + v) % 3) * 0.08);
-    ctx.fillRect(0, k * 8, TILE, 7);
-    ctx.fillStyle = rgb(5, 6, 10, 0.45); ctx.fillRect(0, k * 8 + 7, TILE, 1);
-  }
-  ctx.fillStyle = rgb(5, 6, 10, 0.3); ctx.fillRect(((v * 13) % 24) + 2, 3, 3, 2);
-}
 
-function drawGap(ctx: Ctx, realm: Realm, q: Quality, plank: boolean): void {
-  // vão: água funda correndo entre bordas quebradas; com a prancha, tábuas atravessam
-  drawWater(ctx, realm, 2, q);
-  const th = THEMES[realm];
-  ctx.fillStyle = shade(th.wallTop, 0.7);
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, 0); ctx.lineTo(4, 10); ctx.lineTo(8, 20); ctx.lineTo(3, 32); ctx.lineTo(0, 32); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(26, 0); ctx.lineTo(29, 12); ctx.lineTo(25, 22); ctx.lineTo(29, 32); ctx.lineTo(32, 32); ctx.fill();
-  ctx.strokeStyle = PAL.perigo; ctx.globalAlpha = plank ? 0 : 0.5; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
-  ctx.strokeRect(1.5, 1.5, 29, 29); ctx.setLineDash([]); ctx.globalAlpha = 1;
-  if (plank) {
-    ctx.fillStyle = rgb(5, 6, 10, 0.4); ctx.fillRect(0, 9, TILE, 15);
-    ctx.fillStyle = th.wood; ctx.fillRect(0, 8, TILE, 14);
-    ctx.strokeStyle = shade(th.wood, 0.55); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(TILE, 15); ctx.stroke();
-    ctx.fillStyle = PAL.abismo; ctx.fillRect(4, 10, 2, 2); ctx.fillRect(26, 18, 2, 2);
-  }
-}
 
-function drawCitadelGate(ctx: Ctx, realm: Realm, open: boolean): void {
-  const th = THEMES[realm];
-  if (open) {
-    noiseRect(ctx, 0, 0, TILE, TILE, th.floor, 6, 912);
-    ctx.fillStyle = shade(th.accent, 0.8); ctx.fillRect(0, 0, TILE, 3); ctx.fillRect(0, 29, TILE, 3);
-    return;
-  }
-  ctx.fillStyle = th.wood; ctx.fillRect(0, 0, TILE, TILE);
-  ctx.strokeStyle = shade(th.wood, 0.5); ctx.lineWidth = 1;
-  for (let x = 4; x < TILE; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, TILE); ctx.stroke(); }
-  ctx.fillStyle = th.accent; ctx.fillRect(0, 6, TILE, 4); ctx.fillRect(0, 22, TILE, 4);
-  ctx.fillStyle = PAL.abismo; for (const x of [5, 16, 27]) { ctx.fillRect(x, 7, 2, 2); ctx.fillRect(x, 23, 2, 2); }
-}
 
 // ------------------------------------------------------------------ fx / rig base
 
@@ -713,31 +501,16 @@ function drawTelegraph(ctx: Ctx, w: number, h: number): void {
 export function registerTextures(scene: Phaser.Scene, quality: Quality): void {
   if (typeof document === 'undefined') return;
   const q = quality;
+  // F5.3: tiles em pixel art 3/4 (pixel/tiles.ts), 16 × 16 px de arte em 32 × 32 unidades, filtro nítido
+  const px = (realm: Realm, name: PxTileName, v = 0) => {
+    const key = tk(realm, name, v);
+    ensureTexture(scene, key, TILE, TILE, (c) => { c.imageSmoothingEnabled = false; drawPxTile(c, name, realm, v); });
+    scene.textures.get(key).setFilter(1);
+  };
   for (const realm of REALMS) {
-    for (let v = 0; v < 4; v++) {
-      ensureTexture(scene, tk(realm, 'floor', v), TILE, TILE, (c) => drawFloor(c, realm, v, q));
-      ensureTexture(scene, tk(realm, 'wet', v), TILE, TILE, (c) => drawWet(c, realm, v, q));
-      ensureTexture(scene, tk(realm, 'wall', v), TILE, TILE, (c) => drawWall(c, realm, v, q));
-      ensureTexture(scene, tk(realm, 'water', v), TILE, TILE, (c) => drawWater(c, realm, v, q));
-    }
-    const onFloor = (fn: (c: Ctx) => void) => (c: Ctx) => { drawFloor(c, realm, 0, q); fn(c); };
-    ensureTexture(scene, tk(realm, 'bed'), TILE, TILE, onFloor((c) => drawBedShape(c, realm, q, false)));
-    ensureTexture(scene, tk(realm, 'crate'), TILE, TILE, onFloor((c) => drawCrate(c, realm)));
-    ensureTexture(scene, tk(realm, 'table'), TILE, TILE, onFloor((c) => drawTable(c, realm)));
-    ensureTexture(scene, tk(realm, 'pillar'), TILE, TILE, onFloor((c) => drawPillar(c, realm, q)));
-    ensureTexture(scene, tk(realm, 'grate_closed'), TILE, TILE, (c) => { drawWater(c, realm, 0, q); drawBars(c, realm, false); });
-    ensureTexture(scene, tk(realm, 'grate_open'), TILE, TILE, (c) => { drawWater(c, realm, 1, q); drawBars(c, realm, true); });
-    ensureTexture(scene, tk(realm, 'gate_closed'), TILE, TILE, (c) => drawGate(c, realm, q, false));
-    ensureTexture(scene, tk(realm, 'gate_open'), TILE, TILE, (c) => drawGate(c, realm, q, true));
-    ensureTexture(scene, tk(realm, 'rubble'), TILE, TILE, (c) => drawRubble(c, realm, q));
-    // F5 — juncos, abrigo elevado, tabuleiro da ponte, vão e portão da Cidadela
-    for (let v = 0; v < 4; v++) ensureTexture(scene, tk(realm, 'reeds', v), TILE, TILE, (c) => drawReeds(c, realm, v, q));
-    ensureTexture(scene, tk(realm, 'shelter'), TILE, TILE, (c) => drawShelter(c, realm, q));
-    for (let v = 0; v < 2; v++) ensureTexture(scene, tk(realm, 'planks', v), TILE, TILE, (c) => drawPlanks(c, realm, v));
-    ensureTexture(scene, tk(realm, 'gap'), TILE, TILE, (c) => drawGap(c, realm, q, false));
-    ensureTexture(scene, tk(realm, 'gap_plank'), TILE, TILE, (c) => drawGap(c, realm, q, true));
-    ensureTexture(scene, tk(realm, 'cgate_closed'), TILE, TILE, (c) => drawCitadelGate(c, realm, false));
-    ensureTexture(scene, tk(realm, 'cgate_open'), TILE, TILE, (c) => drawCitadelGate(c, realm, true));
+    for (let v = 0; v < 4; v++) for (const n of ['floor', 'wet', 'wall', 'wallface', 'water', 'reeds'] as const) px(realm, n, v);
+    for (let v = 0; v < 2; v++) px(realm, 'planks', v);
+    for (const n of ['bed', 'crate', 'table', 'pillar', 'grate_closed', 'grate_open', 'gate_closed', 'gate_open', 'rubble', 'shelter', 'gap', 'gap_plank', 'cgate_closed', 'cgate_open'] as const) px(realm, n);
   }
   for (const k of OBJECT_KINDS) ensureTexture(scene, `obj_${k}`, TILE, TILE, (c) => drawObject(c, k, q));
   ensureTexture(scene, 'obj_brazier_lit', TILE, TILE, (c) => drawObject(c, 'brazier_lit', q));

@@ -1,15 +1,15 @@
 import Phaser from 'phaser';
 import { mapById } from '@eof/content';
 import { TILE, LIGHT_RADIUS, LIVE_PHASES, type PlayerView, type ViewEntity } from '@eof/engine';
-import { BellRig, CrawlerRig, HumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
+import { BellRig, PixelCreatureRig, PixelHumanRig, objectKey, registerTextures, tileKey, PALN, type Realm } from '@eof/visual';
 import type { GameRuntime } from './GameRuntime';
-import { DummyRig, Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, spark } from './sceneFx';
+import { Lighting, buildExitMarkers, drawCombatOverlay, pinToScreen, spark } from './sceneFx';
 import { CombatFeel } from './combatFeel';
 import { Ambient, buildGround } from './atmosphere';
 
 const seedOf = (id: string) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 100003; return h; };
 
-type Rig = HumanRig | CrawlerRig | DummyRig | BellRig;
+type Rig = PixelHumanRig | PixelCreatureRig;
 
 /**
  * Apresentação pura: lê snapshots (PlayerView) e interpola; nunca aplica dano ou colisão (COM-06).
@@ -52,6 +52,7 @@ export class WorldScene extends Phaser.Scene {
   private feel: CombatFeel | null = null;
   private baseZoom = 1;
   private ambient: Ambient | null = null;
+  private rigWeapon = new Map<string, 'cano' | 'haste' | null>();
   private waves: { x: number; y: number; dx: number; dy: number; t0: number; mapId: string }[] = [];
   private calls: { x: number; y: number; t0: number; mapId: string }[] = [];
 
@@ -124,7 +125,7 @@ export class WorldScene extends Phaser.Scene {
       for (let x = 0; x < row.length; x++) {
         const ch = row[x]!;
         const open = ch === 'G' ? grateOpen : ch === 'P' ? gateOpen : ch === 'X' ? gapOpen : ch === 'D' ? citadelOpen : false;
-        const k = tileKey(ch, realm, x, y, { open, collapsed: v.collapsed });
+        const k = tileKey(ch, realm, x, y, { open, collapsed: v.collapsed, below: def.tiles[y + 1]?.[x] });
         c.add(this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0));
       }
     });
@@ -220,20 +221,19 @@ export class WorldScene extends Phaser.Scene {
       if (raw.kind === 'player' && !LIVE_PHASES.includes(v.phase) && v.phase !== 'ended') continue;
       live.add(raw.id);
       const e = this.interp(raw, alpha);
+      // F5.3: humanos em pixel art 3/4; a arma da mão vem do inventário (cano no Pesadelo, haste na Bacia)
+      const weapon: 'cano' | 'haste' | null = e.kind === 'player'
+        ? (v.inventory.some((i) => i.itemId === 'haste') ? 'haste' : v.inventory.some((i) => i.itemId === 'cano') ? 'cano' : null)
+        : e.id === 'neral' ? 'cano' : e.id === 'brann' ? 'haste' : null;
       let rig = this.rigs.get(e.id);
+      if (rig && e.kind !== 'creature' && this.rigWeapon.get(e.id) !== weapon) { rig.destroy(); this.rigs.delete(e.id); rig = undefined; }
       if (!rig) {
-        rig = e.speciesId === 'dummy'
-          ? new DummyRig(this)
-          : e.speciesId === 'cre_bell'
-          ? new BellRig(this, { quality: this.quality })
-          : e.kind === 'creature'
-          ? new CrawlerRig(this, { quality: this.quality })
-          : new HumanRig(this, e.appearance ?? { body: 1, hair: 0, skin: 1, hairColor: 0 }, {
-            kind: e.kind === 'player' ? 'player' : 'npc',
-            weapon: e.kind === 'player' ? v.inventory.some((i) => i.itemId === 'cano' || i.itemId === 'haste') : e.id === 'neral' || e.id === 'brann',
-            quality: this.quality,
-          });
-        if (e.speciesId === 'cre_saltling') rig.container.setScale(0.68);
+        this.rigWeapon.set(e.id, weapon);
+        // F5.3: criaturas e o saco de treino também em pixel art (BellRig garante a textura do arco do Sineiro)
+        if (e.speciesId === 'cre_bell' && !this.textures.exists('fx_sweep')) new BellRig(this, { quality: this.quality }).destroy();
+        rig = e.kind === 'creature'
+          ? new PixelCreatureRig(this, e.speciesId ?? 'cre_salt')
+          : new PixelHumanRig(this, { id: e.id, appearance: e.appearance ?? { body: 1, hair: 0, skin: 1, hairColor: 0 }, outfit: e.kind === 'player' ? 'player' : e.id, weapon, player: e.kind === 'player' });
         this.rigs.set(e.id, rig);
       }
       rig.update(e, dt, this.time.now, this.rt.settings.reducedMotion);

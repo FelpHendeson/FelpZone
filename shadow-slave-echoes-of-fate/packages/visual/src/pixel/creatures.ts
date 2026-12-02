@@ -1,0 +1,212 @@
+/**
+ * F5.3 — criaturas em pixel art 3/4 (geradas por código). Uma folha por espécie: direções baixo, cima e lado
+ * (a esquerda é espelhada), estados parado, andar, antecipação, golpe, recuperação, dano e morte.
+ * O aviso do ataque (linha da investida / arco da varredura) continua desenhado por cima, no chão, sem depender
+ * só do pixel: é obrigatório em low e high.
+ */
+import type Phaser from 'phaser';
+import type { ViewEntity } from '@eof/engine';
+import { PIXEL_SCALE } from './echoes';
+
+type Px = (x: number, y: number, c: string) => void;
+type Dir = 'down' | 'up' | 'side';
+export type CreatureState = 'idle' | 'walk' | 'windup' | 'active' | 'recovery' | 'hurt' | 'death';
+const STATES: CreatureState[] = ['idle', 'walk', 'windup', 'active', 'recovery', 'hurt', 'death'];
+const FRAMES: Record<CreatureState, number> = { idle: 2, walk: 4, windup: 2, active: 1, recovery: 1, hurt: 1, death: 1 };
+const DIRS: Dir[] = ['down', 'up', 'side'];
+
+const SALT = ['#3a2f3c', '#6b6070', '#a8a0aa', '#e7dfd0'] as const; // contorno, sombra, base, luz (crosta de sal)
+const FLESH = ['#3a1e26', '#6e3540', '#9c5058', '#c97a72'] as const;
+const BRONZE = ['#2e2620', '#5b4a3a', '#8c7660', '#c9b08a'] as const;
+const HIDE = ['#1c2420', '#2f3d36', '#45564c', '#61766a'] as const;
+const GLOW = '#f0d6a0';
+
+const rect = (px: Px, x: number, y: number, w: number, h: number, c: string) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(i, j, c); };
+
+/** Rastejante (e Cria): corpo baixo de placas, 6 patas, mandíbulas. Quadro de 32 × 24 px de arte. */
+function drawCrawler(px: Px, dir: Dir, st: CreatureState, f: number): void {
+  const crouch = st === 'windup' ? 1 : 0;
+  const stretch = st === 'active' ? 3 : 0;
+  const shake = st === 'windup' && f === 1 ? 1 : 0;
+  const dead = st === 'death';
+  const cx = 16 + shake; const cy = 13 + crouch;
+  // sombra
+  rect(px, cx - 9, 20, 18, 1, 'rgba(5,6,10,0.45)'); rect(px, cx - 7, 21, 14, 1, 'rgba(5,6,10,0.3)');
+  const legPhase = st === 'walk' ? f % 2 : 0;
+  const leg = (x: number, y: number, dx: number, dy: number) => { px(x, y, SALT[0]); px(x + dx, y + dy, SALT[0]); px(x + dx * 2, y + dy * 2 + 1, SALT[1]); };
+  if (dir === 'side') {
+    // de lado: corpo comprido, patas embaixo, cabeça à direita
+    for (let k = 0; k < 3; k++) { const lx = cx - 6 + k * 5; const up = (k + legPhase) % 2 ? -1 : 0; leg(lx, cy + 3 + up, -1, 1); leg(lx + 2, cy + 3 - up, 1, 1); }
+    rect(px, cx - 9, cy - 3, 16 + stretch, 6, SALT[2]); rect(px, cx - 9, cy - 3, 16 + stretch, 1, SALT[3]); rect(px, cx - 9, cy + 2, 16 + stretch, 1, SALT[1]);
+    for (let k = 0; k < 3; k++) rect(px, cx - 7 + k * 5, cy - 3, 1, 5, SALT[1]);
+    rect(px, cx - 10, cy - 2, 1, 4, SALT[0]); rect(px, cx - 9, cy - 4, 16 + stretch, 1, SALT[0]); rect(px, cx - 9, cy + 3, 16 + stretch, 1, SALT[0]);
+    const hx = cx + 7 + stretch;
+    rect(px, hx, cy - 2, 4, 4, FLESH[2]); rect(px, hx, cy - 2, 4, 1, FLESH[3]); px(hx + 2, cy - 1, dead ? SALT[0] : '#f6e4c0');
+    const open = st === 'windup' || st === 'active' ? 1 : 0;
+    px(hx + 4, cy - 2 - open, FLESH[0]); px(hx + 5, cy - 2 - open, FLESH[1]); px(hx + 4, cy + 1 + open, FLESH[0]); px(hx + 5, cy + 1 + open, FLESH[1]);
+    rect(px, hx + 4, cy - 1, 1, 2, FLESH[0]);
+    return;
+  }
+  // de frente/costas: oval de placas, patas dos dois lados
+  for (let k = 0; k < 3; k++) {
+    const ly = cy - 3 + k * 3; const up = (k + legPhase) % 2 ? -1 : 0;
+    leg(cx - 8, ly + up, -1, 0); leg(cx + 7, ly - up, 1, 0);
+  }
+  const top = cy - 6 - (dir === 'down' ? stretch : 0); const h = 11 + stretch;
+  rect(px, cx - 6, top, 12, h, SALT[2]); rect(px, cx - 7, top + 1, 14, h - 2, SALT[2]);
+  rect(px, cx - 6, top, 12, 1, SALT[3]); rect(px, cx - 6, top + h - 1, 12, 1, SALT[1]);
+  for (let k = 1; k < 4; k++) rect(px, cx - 6, top + k * 3, 12, 1, SALT[1]);
+  rect(px, cx - 6, top - 1, 12, 1, SALT[0]); rect(px, cx - 6, top + h, 12, 1, SALT[0]); rect(px, cx - 8, top + 1, 1, h - 2, SALT[0]); rect(px, cx + 7, top + 1, 1, h - 2, SALT[0]);
+  if (dir === 'down') {
+    const hy = top + h;
+    rect(px, cx - 2, hy, 4, 3, FLESH[2]); rect(px, cx - 2, hy, 4, 1, FLESH[3]); px(cx - 1, hy + 1, dead ? SALT[0] : '#f6e4c0'); px(cx + 1, hy + 1, dead ? SALT[0] : '#f6e4c0');
+    const open = st === 'windup' || st === 'active' ? 1 : 0;
+    px(cx - 3 - open, hy + 3, FLESH[0]); px(cx - 2 - open, hy + 4, FLESH[1]); px(cx + 2 + open, hy + 3, FLESH[0]); px(cx + 1 + open, hy + 4, FLESH[1]);
+  }
+}
+
+/** Sineiro: tronco estreito, cabeça de sino em bronze, dois braços longos com garras. Quadro de 32 × 32 px de arte. */
+function drawBell(px: Px, dir: Dir, st: CreatureState, f: number): void {
+  const cx = 16; const base = 28;
+  rect(px, cx - 7, base, 14, 1, 'rgba(5,6,10,0.45)'); rect(px, cx - 5, base + 1, 10, 1, 'rgba(5,6,10,0.3)');
+  const dead = st === 'death';
+  if (dead) {
+    rect(px, cx - 9, base - 5, 18, 4, HIDE[2]); rect(px, cx - 9, base - 5, 18, 1, HIDE[3]); rect(px, cx - 10, base - 4, 1, 3, HIDE[0]);
+    rect(px, cx + 6, base - 7, 6, 6, BRONZE[2]); rect(px, cx + 6, base - 7, 6, 1, BRONZE[3]);
+    return;
+  }
+  const bob = st === 'walk' ? (f % 2) : st === 'idle' ? f : 0;
+  const step = st === 'walk' ? (f % 2 ? 1 : -1) : 0;
+  // pernas
+  rect(px, cx - 3 + step, base - 6, 2, 6, HIDE[1]); rect(px, cx + 1 - step, base - 6, 2, 6, HIDE[1]);
+  px(cx - 4 + step, base - 1, HIDE[0]); px(cx + 3 - step, base - 1, HIDE[0]);
+  // tronco
+  const ty = base - 17 + bob;
+  rect(px, cx - 3, ty, 6, 11, HIDE[2]); rect(px, cx - 3, ty, 2, 11, HIDE[3]); rect(px, cx + 2, ty, 1, 11, HIDE[1]);
+  rect(px, cx - 4, ty, 1, 11, HIDE[0]); rect(px, cx + 3, ty, 1, 11, HIDE[0]);
+  // braços: parados ao lado; antecipação = erguidos e abertos; golpe = varridos à frente
+  const armColor = HIDE[1]; const claw = SALT[3];
+  const arm = (side: -1 | 1) => {
+    const sx = cx + side * 4;
+    if (st === 'windup') { for (let k = 0; k < 7; k++) px(sx + side * Math.floor(k / 2), ty - k, armColor); px(sx + side * 4, ty - 7, claw); px(sx + side * 3, ty - 8, claw); }
+    else if (st === 'active') { for (let k = 0; k < 8; k++) px(sx + side * (k > 4 ? 4 - (k - 4) : k), ty + 4 + k, armColor); px(sx, ty + 12, claw); px(sx + side, ty + 13, claw); }
+    else { for (let k = 0; k < 10; k++) px(sx + side * (k > 6 ? 1 : 0), ty + 1 + k, armColor); px(sx + side, ty + 11, claw); px(sx + side * 2, ty + 11, claw); }
+  };
+  if (dir === 'up') { arm(-1); arm(1); }
+  // cabeça de sino (cúpula), brilho na antecipação
+  const hy = ty - 8;
+  const glow = st === 'windup';
+  rect(px, cx - 5, hy + 2, 10, 6, BRONZE[2]); rect(px, cx - 4, hy, 8, 2, BRONZE[2]); rect(px, cx - 6, hy + 6, 12, 2, BRONZE[1]);
+  rect(px, cx - 4, hy, 3, 2, BRONZE[3]); rect(px, cx - 5, hy + 2, 2, 4, BRONZE[3]);
+  rect(px, cx - 4, hy - 1, 8, 1, BRONZE[0]); rect(px, cx - 6, hy + 2, 1, 4, BRONZE[0]); rect(px, cx + 5, hy + 2, 1, 4, BRONZE[0]); rect(px, cx - 6, hy + 8, 12, 1, BRONZE[0]);
+  // rachadura e badalo
+  px(cx + 1, hy + 1, BRONZE[0]); px(cx + 2, hy + 2, BRONZE[0]); px(cx + 1, hy + 3, BRONZE[0]);
+  if (dir !== 'up') { px(cx, hy + 7, glow ? GLOW : SALT[3]); if (glow) { px(cx - 1, hy + 7, GLOW); px(cx + 1, hy + 7, GLOW); } }
+  if (glow && f === 1) { px(cx - 7, hy + 1, GLOW); px(cx + 7, hy + 1, GLOW); px(cx - 8, hy + 4, GLOW); px(cx + 8, hy + 4, GLOW); }
+  if (dir !== 'up') { arm(-1); arm(1); }
+  if (st === 'hurt') { px(cx - 2, hy + 4, '#ffffff'); px(cx + 2, hy + 4, '#ffffff'); }
+}
+
+/** Saco de treino da clínica (sem estados de combate). */
+function drawDummy(px: Px, _dir: Dir, st: CreatureState): void {
+  const sway = st === 'hurt' ? 1 : 0;
+  rect(px, 9, 28, 14, 1, 'rgba(5,6,10,0.45)');
+  rect(px, 15, 2, 2, 6, '#4f4a52');
+  rect(px, 11 + sway, 8, 10, 18, '#8a6b4d'); rect(px, 11 + sway, 8, 3, 18, '#a88760'); rect(px, 19 + sway, 8, 2, 18, '#6b513b');
+  rect(px, 11 + sway, 12, 10, 1, '#5c4331'); rect(px, 11 + sway, 21, 10, 1, '#5c4331');
+  rect(px, 10 + sway, 8, 1, 18, '#3e2c20'); rect(px, 21 + sway, 8, 1, 18, '#3e2c20'); rect(px, 11 + sway, 26, 10, 1, '#3e2c20'); rect(px, 11 + sway, 7, 10, 1, '#3e2c20');
+}
+
+const SPECIES: Record<string, { w: number; h: number; ax: number; ay: number; draw: (px: Px, d: Dir, s: CreatureState, f: number) => void; scale: number }> = {
+  cre_salt: { w: 32, h: 24, ax: 16, ay: 20, draw: drawCrawler, scale: 1 },
+  cre_saltling: { w: 32, h: 24, ax: 16, ay: 20, draw: drawCrawler, scale: 0.68 },
+  cre_bell: { w: 32, h: 32, ax: 16, ay: 28, draw: drawBell, scale: 1 },
+  dummy: { w: 32, h: 32, ax: 16, ay: 28, draw: (px, d, s) => drawDummy(px, d, s), scale: 1 },
+};
+
+const fname = (st: CreatureState, dir: Dir, flip: boolean, f: number) => `${st}:${dir}${flip ? 'L' : ''}:${f}`;
+
+/** Monta a folha da espécie (uma vez por cena) com as direções e a esquerda espelhada. */
+export function ensureCreatureSheet(scene: Phaser.Scene, species: string): string {
+  const key = `pxc_${species}`;
+  if (scene.textures.exists(key)) return key;
+  const sp = SPECIES[species] ?? SPECIES['cre_salt']!;
+  const cols = Math.max(...STATES.map((s) => FRAMES[s]));
+  const rows: { st: CreatureState; dir: Dir; flip: boolean }[] = [];
+  for (const st of STATES) for (const dir of DIRS) { rows.push({ st, dir, flip: false }); if (dir === 'side') rows.push({ st, dir, flip: true }); }
+  const c = document.createElement('canvas'); c.width = cols * sp.w; c.height = rows.length * sp.h;
+  const ctx = c.getContext('2d')!;
+  rows.forEach((r, ri) => {
+    for (let f = 0; f < FRAMES[r.st]; f++) {
+      const ox = f * sp.w; const oy = ri * sp.h;
+      const px: Px = (x, y, col) => {
+        if (x < 0 || y < 0 || x >= sp.w || y >= sp.h) return;
+        ctx.fillStyle = col; ctx.fillRect(ox + (r.flip ? sp.w - 1 - x : x), oy + y, 1, 1);
+      };
+      sp.draw(px, r.dir, r.st, f);
+    }
+  });
+  const tex = scene.textures.addCanvas(key, c)!;
+  rows.forEach((r, ri) => { for (let f = 0; f < FRAMES[r.st]; f++) tex.add(fname(r.st, r.dir, r.flip, f), 0, f * sp.w, ri * sp.h, sp.w, sp.h); });
+  tex.setFilter(1);
+  return key;
+}
+
+export class PixelCreatureRig {
+  readonly container: Phaser.GameObjects.Container;
+  private readonly sprite: Phaser.GameObjects.Image;
+  private readonly tele: Phaser.GameObjects.Image | null;
+  private readonly species: string;
+  private dir: Dir = 'down';
+  private flip = false;
+  private t = 0;
+  private last = '';
+  private prevHp = -1;
+  private flash = 0;
+
+  constructor(scene: Phaser.Scene, species: string) {
+    this.species = species;
+    const key = ensureCreatureSheet(scene, species);
+    const sp = SPECIES[species] ?? SPECIES['cre_salt']!;
+    this.container = scene.add.container(0, 0);
+    // aviso no chão: linha da investida (Rastejante/Cria) ou arco (Sineiro) — mesmas texturas do F4.5/F5
+    this.tele = species === 'dummy' ? null : scene.add.image(0, 0, species === 'cre_bell' ? 'fx_sweep' : 'fx_telegraph').setVisible(false);
+    if (this.tele) this.tele.setOrigin(species === 'cre_bell' ? 0.5 : 0, 0.5);
+    this.sprite = scene.add.image(0, 0, key, fname('idle', 'down', false, 0)).setOrigin(sp.ax / sp.w, sp.ay / sp.h).setScale(PIXEL_SCALE * sp.scale);
+    this.container.add(this.tele ? [this.tele, this.sprite] : [this.sprite]);
+  }
+
+  update(v: ViewEntity, dtMs: number, timeMs: number, reducedMotion: boolean): void {
+    this.container.setPosition(v.x, v.y);
+    this.container.setDepth(v.y);
+    if (v.action !== 'dead' && (v.fx !== 0 || v.fy !== 0)) {
+      if (Math.abs(v.fy) > Math.abs(v.fx)) { this.dir = v.fy > 0 ? 'down' : 'up'; this.flip = false; } else { this.dir = 'side'; this.flip = v.fx < 0; }
+    }
+    const st: CreatureState = v.action === 'dead' ? 'death' : v.action === 'stagger' ? 'hurt' : v.action === 'windup' ? 'windup' : v.action === 'active' ? 'active'
+      : v.action === 'recovery' ? 'recovery' : v.action === 'move' || v.action === 'sprint' ? 'walk' : 'idle';
+    if (st !== this.last) { this.t = 0; this.last = st; }
+    this.t += dtMs / 1000;
+    const fps = st === 'walk' ? 8 : st === 'windup' ? (reducedMotion ? 0 : 14) : 2;
+    const n = FRAMES[st];
+    const f = n > 1 ? Math.floor(this.t * fps) % n : 0;
+    this.sprite.setFrame(fname(st, this.dir, this.flip && this.dir === 'side', f));
+    // aviso de ataque: cresce durante a antecipação (obrigatório em low e high)
+    if (this.tele) {
+      const on = v.action === 'windup';
+      this.tele.setVisible(on);
+      if (on) {
+        const ang = Math.atan2(v.fy, v.fx); const p = Math.max(0, Math.min(1, v.actionProgress));
+        this.tele.setRotation(ang).setAlpha(0.55 + 0.45 * p);
+        if (this.species === 'cre_bell') this.tele.setScale(0.3 + 0.2 * p);
+        else this.tele.setScale((0.25 + 0.3 * p) * (this.species === 'cre_saltling' ? 0.7 : 1), 0.5 + 0.5 * p).setPosition(Math.cos(ang) * 10, Math.sin(ang) * 10);
+        if (!reducedMotion && timeMs % 200 < 100) this.tele.setAlpha(Math.min(1, this.tele.alpha + 0.15));
+      }
+    }
+    if (this.prevHp >= 0 && v.hpRatio < this.prevHp - 1e-4) this.flash = reducedMotion ? 60 : 110;
+    this.prevHp = v.hpRatio;
+    this.flash = Math.max(0, this.flash - dtMs);
+    if (this.flash > 0) this.sprite.setTintFill(0xffffff); else if (v.action === 'dead') this.sprite.setTint(0x8a8890); else this.sprite.clearTint();
+  }
+
+  destroy(): void { this.container.destroy(); }
+}

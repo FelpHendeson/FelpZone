@@ -31,16 +31,16 @@ Atualizado em 30/11/2026.
 
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.5.2 — F5.2, entregas 1 a 3** (voz do Feitiço, combate, atmosfera, trama pessoal, Vigília real, paredes/névoa/abrigo e runas); revisão em andamento |
+| Versão implementada | **v0.5.3: F5.3, rework visual para pixel art 3/4** (personagens, cenário e criaturas) sobre a F5.2 |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
 | Versão publicada | **v0.5.2** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.2+80ab1c9.2026-12-01` (F5.2 até a entrega 4: tela de criação) |
-| Etapa | **F5.2 em andamento** (experiência Shadow Slave, pedido do proprietário). Entrega 1: 109 testes de lógica; 19 E2E direcionados aprovados/20 pulados, 0 falhas. F6 não iniciada |
+| Etapa | **F5.3 entregue em partes** (pedido do proprietário: arte 3/4 no estilo do labs). 114 testes de lógica; 48 E2E aprovados/45 pulados, 0 falhas. Faltam objetos, efeitos de golpe em pixel e autotile da água. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |
 | Incompleto / não validado | Android/iOS físicos, Safari real, gamepad físico e ergonomia física da F5; F6/Segundo Pesadelo não implementados |
 | Próxima etapa | playtest do proprietário das falas, ritmo e controles da F5.1 no aparelho físico; F6 exige novo pedido |
 | Depende do proprietário | revisão criativa da Bacia e do Despertar, teste em aparelho físico; autorizar F6 e distribuição (IP) |
 
-O proprietário autorizou a F5, substituindo o gate anterior (ver plano 31). F6 continua bloqueada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md) · [F4.4](29-campo-testes.md) · [F4.5](30-revisao-f4-5.md) · [F5](32-relatorio-f5.md) · [F5.1](33-revisao-jogabilidade-vigilia.md) · [F5.2](34-revisao-f5-2-experiencia.md).
+O proprietário autorizou a F5, substituindo o gate anterior (ver plano 31). F6 continua bloqueada. Histórico de entregas: [MVP](24-relatorio-mvp.md) · [F4.1](26-relatorio-f4-1.md) · [F4.2](27-revisao-hud-mobile.md) · [F4.3](28-relatorio-f4-3-habilidades.md) · [F4.4](29-campo-testes.md) · [F4.5](30-revisao-f4-5.md) · [F5](32-relatorio-f5.md) · [F5.1](33-revisao-jogabilidade-vigilia.md) · [F5.2](34-revisao-f5-2-experiencia.md) · [F5.3](35-rework-pixel-3-4.md).
 
 [Índice](../README.md) · [Fontes e decisões](20-fontes.md)

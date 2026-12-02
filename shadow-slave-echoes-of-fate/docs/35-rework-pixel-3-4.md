@@ -1,0 +1,58 @@
+# F5.3: rework visual para pixel art em perspectiva 3/4 (v0.5.3)
+
+**01/12/2026 · main · pedido do proprietário:** "melhore as artes também, personagem, efeitos, golpes… ao invés de um jogo visto de cima, faça um rework para se tornar um top down, algo como estávamos fazendo nos labs."
+
+## Referência
+O `labs/basilis` (Labs 02, 04 e 05, do mesmo autor) já define a escola visual: pixel art de RPG top-down da era portátil em perspectiva oblíqua 3/4. As regras são estas:
+
+- tile de 16 × 16 px;
+- personagens com 16 × 24 px de corpo, em quadros de 32 × 32;
+- quatro direções (a esquerda é a direita espelhada) e animação por estados;
+- contorno colorido (nunca preto), luz do alto à esquerda e rampas de 4 tons;
+- arma sempre na mão, presa ao ponto `mao-principal`.
+
+Toda a arte é gerada por código, original, sem spritesheets externas nem API de imagem. O contrato de arte do Echoes (procedural, original, sem assets obrigatórios) continua valendo. Mudam a perspectiva e a linguagem: sai o rig vetorial visto do teto, entra a pixel art 3/4.
+
+## O que mudou
+A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresentação.
+
+1. **Personagens (`packages/visual/src/pixel/`).** O sistema do Lab 05 foi portado sem alterar a lógica: molde, poses, pontos, manequim, peças, composição, receita e paleta-mestra. Foram necessárias asserções pontuais para o `noUncheckedIndexedAccess` do Echoes.
+   - **Adaptador `echoes.ts`:**
+     - mapeia a criação do Echoes para a receita do Lab 05 (corpo, cabelo, pele e cor);
+     - define a roupa por personagem (jogador, Dalva, Oren, Iara, Neral, Tovin, Sela, Ilse, Brann);
+     - desenha as armas do jogo em 16 orientações (cano de ferro com ferrugem, haste de Veyr);
+     - monta uma folha final com quatro direções, arma composta e sombra, com filtro nítido.
+   - **`PixelHumanRig`:** escolhe o quadro pelo estado autoritativo:
+
+     | Estado da engine | Animação |
+     |---|---|
+     | morto | morrer |
+     | desequilíbrio | levar dano |
+     | esquiva | dash |
+     | preparação, janela ativa, recuperação | corte, alternando ida e volta |
+     | andar ou correr | andar (mais rápido correndo) |
+     | parado | parado |
+
+     Pisca em branco ao levar dano. A arma muda com o inventário: cano no Pesadelo, haste na Bacia.
+2. **Cenário (`pixel/tiles.ts`).** São 21 tipos de tile por plano (clínica, Pesadelo e Bacia):
+   - **piso:** lajes, ladrilhos ou lodo; piso úmido, água e juncos;
+   - **paredes:** com topo e **face frontal** quando o chão continua ao sul, o que dá a altura 3/4;
+   - **estruturas e móveis:** pilares, caixotes, mesas, camas, abrigo, ponte, vão, grade, portões e entulho.
+
+   As chaves de textura são as mesmas; a cena só passa o tile ao sul de cada parede.
+3. **Criaturas (`pixel/creatures.ts`).** Rastejante de Sal, Cria de Sal, Sineiro da Névoa e o saco de treino ganharam folhas próprias com direções e estados (parado, andar, antecipação, golpe, recuperação, dano, morte). O aviso de ataque continua desenhado no chão por cima, em low e high:
+   - linha de investida no Rastejante e na Cria;
+   - arco de varredura no Sineiro.
+
+## Validação
+- **`npm run check`:** aprovado, com 14 mapas, 51 objetos, 8 NPCs, 3 Aspectos, 5 espécies, lint, TypeScript, **114/114 testes de lógica** e build.
+- **Testes de navegador:** câmera, F5.2, Campo de testes, habilidades, composição do HUD, combate de toque, F5, rotas F4.1, revisão da Vigília e passagens, com **48 aprovados, 45 pulados por dispositivo e 0 falhas** (13,2 min).
+- **Falha que não era do jogo:** numa rodada anterior, o teste do HUD em paisagem estourou o tempo porque um build foi feito enquanto o servidor de preview servia os testes. Isolado, passou em 23 s.
+- **Capturas inspecionadas** (`e2e/f52.spec.ts`, em `test-results`): clínica, alojamento, cisterna, baixio, torres, ponte, Farol e uma cena com Sineiros, Rastejante e Cria.
+- **Limites:** Chromium/Windows e mobile emulado; não houve aparelho físico, Safari real nem gamepad físico.
+
+## O que ainda falta neste rework
+- Objetos (cartazes, barris, marcos, Gateway etc.) ainda no desenho vetorial anterior.
+- Efeitos de golpe e impacto em pixel (o rastro atual é vetorial).
+- Água com bordas (autotile) e animação de tiles.
+- Polimento das criaturas e a câmera em escala inteira com rolagem subpixel, como no Lab 02.
