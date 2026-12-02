@@ -33,7 +33,7 @@ Atualizado em 01/12/2026.
 |---|---|
 | Versão implementada | **v0.5.7: F5.7, água com margens e animação, câmera em escala inteira** sobre a **F5.6, Sineiro e números de dano em pixel**, sobre a **F5.5, objetos, golpes e cisterna em pixel art** (20 objetos 3/4, rastro e faísca em pixel, borda da água, Rastejante redesenhado) sobre a F5.4 (leitura do combate e HUD) e o rework 3/4 da F5.3 |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
-| Versão publicada | **v0.5.6** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.6+3a64177.2026-12-02` (Sineiro e números de dano em pixel art) |
+| Versão publicada | **v0.5.7** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.7+e64f31d.2026-12-02` (água com margens e animação, câmera em escala inteira) |
 | Etapa | **F5.7: rework pixel 3/4 completo** ([relatório 35](35-rework-pixel-3-4.md#f57-água-com-margens-e-animação-câmera-em-escala-inteira-v057)); revisão do fôlego no duelo exige rever os contratos da F4.5. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |

@@ -172,3 +172,5 @@ Um playtest local falhou uma vez sem mensagem, no caminho do jogador automático
 **Validação F5.7.**
 - `npm run check`: aprovado, com 114/114 testes de lógica, lint, TypeScript e build.
 - Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo e 0 falhas, em 14,9 min.
+
+**Publicação F5.7.** [e64f31d](https://github.com/FelpHendeson/FelpZone/commit/e64f31d) na `main`; `/version.json` respondeu `0.5.7+e64f31d.2026-12-02`.
