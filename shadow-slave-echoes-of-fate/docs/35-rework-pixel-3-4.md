@@ -85,3 +85,5 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 **Validação F5.4.**
 - `npm run check`: aprovado, com 114/114 testes de lógica, lint, TypeScript e build.
 - Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo (inclui o playtest de produção, que só roda com `PLAYTEST_URL`) e 0 falhas, em 16,3 min. A composição do HUD em retrato e em paisagem passou.
+
+**Publicação F5.4.** [670a8ce](https://github.com/FelpHendeson/FelpZone/commit/670a8ce) na `main`; `/version.json` respondeu `0.5.4+670a8ce.2026-12-02`.

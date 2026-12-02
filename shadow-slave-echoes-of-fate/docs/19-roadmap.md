@@ -33,7 +33,7 @@ Atualizado em 01/12/2026.
 |---|---|
 | Versão implementada | **v0.5.4: F5.4, leitura do combate e HUD após o playtest** (dicas em fila, objetivos fora da luta, mira discreta, aviso de ataque por cima) sobre o rework pixel art 3/4 da F5.3 |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
-| Versão publicada | **v0.5.3** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.3+024c23b.2026-12-02` (rework pixel art 3/4) |
+| Versão publicada | **v0.5.4** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.4+670a8ce.2026-12-02` (leitura do combate e HUD após playtest) |
 | Etapa | **F5.4 após playtest em produção** ([relatório 35](35-rework-pixel-3-4.md#f54-leitura-do-combate-e-hud-após-o-playtest-v054)). Faltam da F5.3: objetos, efeitos de golpe em pixel e autotile da água; revisão do fôlego no duelo exige rever os contratos da F4.5. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |
