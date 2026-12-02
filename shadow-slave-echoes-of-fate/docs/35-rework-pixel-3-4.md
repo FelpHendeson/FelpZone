@@ -55,8 +55,7 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 - [024c23b](https://github.com/FelpHendeson/FelpZone/commit/024c23b) na `main`. `/version.json` respondeu `0.5.3+024c23b.2026-12-02` (data UTC do build).
 
 ## O que ainda falta neste rework
-- Água: só a borda norte (F5.5); faltam as bordas laterais e a animação de tiles. 
-- Câmera em escala inteira com rolagem subpixel, como no Lab 02.
+- Nada do escopo original do rework fica pendente depois da F5.7. Possíveis próximos passos: escala inteira também abaixo de zoom 1 (telas muito pequenas) e números de dano para palavras ("errou", "bloqueado").
 
 ## F5.4: leitura do combate e HUD após o playtest (v0.5.4)
 **01/12/2026 · pedido do proprietário:** "teste o jogo você mesmo agora e avalie", seguido de "pode aplicar" para os itens 1 e 2 da avaliação.
@@ -150,3 +149,26 @@ Um playtest local falhou uma vez sem mensagem, no caminho do jogador automático
 - **Composição do HUD em paisagem:** isolada, passou 2 de 2.
 
 **Publicação F5.6.** [3a64177](https://github.com/FelpHendeson/FelpZone/commit/3a64177) na `main`; `/version.json` respondeu `0.5.6+3a64177.2026-12-02`.
+
+## F5.7: água com margens e animação, câmera em escala inteira (v0.5.7)
+**02/12/2026 · pedido do proprietário:** "pode seguir", para os dois itens restantes do rework.
+
+1. **Água por máscara de margens (`pixel/tiles.ts`, `drawPxWater`).**
+   - Cada tile `~` olha os quatro vizinhos. Ponte de tábuas (`=`) e vão (`X`) contam como água; qualquer outro vizinho é terra firme.
+   - Norte: coroamento de pedra e sombra caindo na água (o desnível 3/4).
+   - Leste/oeste: meio-fio lateral com sombra para dentro.
+   - Sul: lábio fino e claro.
+   - São 16 máscaras × 4 variações × 2 quadros por plano. A chave é `waterKey`, e o antigo tile `wateredge` (só borda norte, F5.5) foi substituído.
+2. **Água animada (`WorldScene`).** A ondulação desliza 1 px entre dois quadros, trocados a cada 520 ms em todos os tiles de água do mapa. Com redução de movimento, a água fica parada.
+3. **Câmera em escala inteira (`WorldScene.layoutCamera`).**
+   - Como 1 px de arte = 2 unidades, o zoom é arredondado para baixo em múltiplos de 0,5, e cada pixel de arte ocupa um número inteiro de pixels de tela.
+   - Exemplos: 1280 × 720 continua com zoom 2 (4 px de tela por pixel de arte); paisagem 844 × 390 vai de 1,08 para 1; retrato 390 × 844 continua com 1,5.
+   - Abaixo de 1 não há múltiplo útil, e o zoom fica como estava.
+   - O impacto de golpe ainda soma um zoom curto, que sai da escala inteira por um instante.
+4. **Rolagem subpixel.** A câmera segue o personagem numa posição contínua, mas a rolagem aplicada é arredondada ao pixel de tela. A pixel art não "nada" entre pixels, e o movimento continua suave. O tremor de impacto entra antes do arredondamento.
+
+**Capturas inspecionadas:** cisterna (margens norte, leste e oeste), Ponte Quebrada (margens laterais e da ponte) e as demais áreas do `f52.spec.ts`. As provas de câmera (`camera.spec.ts`) passaram nos três dispositivos.
+
+**Validação F5.7.**
+- `npm run check`: aprovado, com 114/114 testes de lógica, lint, TypeScript e build.
+- Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo e 0 falhas, em 14,9 min.

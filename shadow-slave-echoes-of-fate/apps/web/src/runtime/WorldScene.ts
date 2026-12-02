@@ -51,6 +51,11 @@ export class WorldScene extends Phaser.Scene {
   /** F5.2: rastro do golpe, impacto, essência absorvida, barras de vida */
   private feel: CombatFeel | null = null;
   private baseZoom = 1;
+  /** F5.7: tiles de água para trocar o quadro da ondulação (chave do quadro 0). */
+  private waterTiles: { img: Phaser.GameObjects.Image; key0: string }[] = [];
+  private waterFrame = 0;
+  /** F5.7: posição contínua da câmera; a rolagem aplicada é arredondada ao pixel de tela. */
+  private camPos: { x: number; y: number } | null = null;
   private ambient: Ambient | null = null;
   private rigWeapon = new Map<string, 'cano' | 'haste' | null>();
   private waves: { x: number; y: number; dx: number; dy: number; t0: number; mapId: string }[] = [];
@@ -83,7 +88,10 @@ export class WorldScene extends Phaser.Scene {
     const w = this.scale.width;
     const h = this.scale.height;
     // Portrait is a cropped playing field, not a miniature of the entire desktop map.
-    const zoom = w < h ? Phaser.Math.Clamp(w / 260, 1.1, 2.2) : Phaser.Math.Clamp(Math.min(w / 560, h / 360), 0.85, 3);
+    const raw = w < h ? Phaser.Math.Clamp(w / 260, 1.1, 2.2) : Phaser.Math.Clamp(Math.min(w / 560, h / 360), 0.85, 3);
+    // F5.7: escala inteira — 1 px de arte = 2 unidades, então zoom em múltiplos de 0,5 dá um número inteiro de
+    // pixels de tela por pixel de arte (sem pixels de larguras diferentes). Abaixo de 1 não há múltiplo útil.
+    const zoom = raw >= 1 ? Math.floor(raw * 2) / 2 : raw;
     this.baseZoom = zoom;
     this.cameras.main.setZoom(zoom);
     this.applyBounds();
@@ -117,6 +125,7 @@ export class WorldScene extends Phaser.Scene {
     this.mapLayer?.destroy();
     const realm = this.realmOf(v.mapId);
     const c = this.add.container(0, 0).setDepth(-10000);
+    this.waterTiles = [];
     const grateOpen = v.objects.some((o) => o.kind === 'grate' && o.open);
     const gateOpen = v.objects.some((o) => o.kind === 'gate' && o.open);
     const gapOpen = v.objects.some((o) => o.kind === 'gap' && o.open);
@@ -125,8 +134,10 @@ export class WorldScene extends Phaser.Scene {
       for (let x = 0; x < row.length; x++) {
         const ch = row[x]!;
         const open = ch === 'G' ? grateOpen : ch === 'P' ? gateOpen : ch === 'X' ? gapOpen : ch === 'D' ? citadelOpen : false;
-        const k = tileKey(ch, realm, x, y, { open, collapsed: v.collapsed, below: def.tiles[y + 1]?.[x], above: def.tiles[y - 1]?.[x] });
-        c.add(this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0));
+        const k = tileKey(ch, realm, x, y, { open, collapsed: v.collapsed, below: def.tiles[y + 1]?.[x], above: def.tiles[y - 1]?.[x], left: row[x - 1], right: row[x + 1] });
+        const img = this.add.image(x * TILE, y * TILE, k).setOrigin(0, 0);
+        if (ch === '~') { this.waterTiles.push({ img, key0: k }); if (this.waterFrame) img.setTexture(k.slice(0, -1) + '1'); }
+        c.add(img);
       }
     });
     // F5.2: variação de chão por área e sombra de contato das paredes (tira a cara de grade)
@@ -465,9 +476,19 @@ export class WorldScene extends Phaser.Scene {
     const p = this.interp(v.player, alpha);
     this.camTarget.set(p.x, p.y);
     const lerp = this.rt.settings.reducedMotion ? 1 : 0.18;
-    cam.scrollX += (this.camTarget.x - cam.width / 2 - cam.scrollX) * lerp;
-    cam.scrollY += (this.camTarget.y - cam.height / 2 - cam.scrollY) * lerp;
-    if (this.time.now < this.shakeUntil) { cam.scrollX += (Math.random() - 0.5) * 3; cam.scrollY += (Math.random() - 0.5) * 3; }
+    // F5.7: segue em posição contínua e aplica a rolagem arredondada ao pixel de tela (rolagem subpixel sem tremer
+    // a pixel art); limites do mapa continuam valendo porque o Phaser recorta scrollX/Y após a atribuição
+    const cp = this.camPos ??= { x: cam.scrollX, y: cam.scrollY };
+    if (Math.abs(cp.x - cam.scrollX) > TILE * 4 || Math.abs(cp.y - cam.scrollY) > TILE * 4) { cp.x = cam.scrollX; cp.y = cam.scrollY; }
+    cp.x += (this.camTarget.x - cam.width / 2 - cp.x) * lerp;
+    cp.y += (this.camTarget.y - cam.height / 2 - cp.y) * lerp;
+    let sx = cp.x; let sy = cp.y;
+    if (this.time.now < this.shakeUntil) { sx += (Math.random() - 0.5) * 3; sy += (Math.random() - 0.5) * 3; }
+    const z = cam.zoom;
+    cam.scrollX = Math.round(sx * z) / z; cam.scrollY = Math.round(sy * z) / z;
+    // F5.7: água animada (dois quadros); parada com redução de movimento
+    const wf = this.rt.settings.reducedMotion ? 0 : Math.floor(this.time.now / 520) % 2;
+    if (wf !== this.waterFrame) { this.waterFrame = wf; for (const t of this.waterTiles) t.img.setTexture(wf ? t.key0.slice(0, -1) + '1' : t.key0); }
     // F5.2: impacto — zoom curto somado ao zoom base (sem alterar alcance: lógica em unidades de mundo)
     const boost = this.feel?.zoomBoost() ?? 0;
     if (Math.abs(cam.zoom - this.baseZoom * (1 + boost)) > 1e-4) cam.setZoom(this.baseZoom * (1 + boost));

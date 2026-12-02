@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { capsule, ellipse, ensureTexture, type Ctx } from './canvas';
 import { PAL, hash2, rgb, shade } from './palette';
-import { drawPxTile, type PxTileName } from './pixel/tiles';
+import { BANK_E, BANK_N, BANK_S, BANK_W, drawPxTile, drawPxWater, type PxTileName } from './pixel/tiles';
 import { drawPxObject } from './pixel/objects';
 
 /** Tiles que, ao sul de uma parede, escondem a face frontal (parede contínua, pilar, água funda). */
@@ -21,15 +21,23 @@ const pickVariant = (x: number, y: number): number => {
 };
 
 const tk = (realm: Realm, name: string, v = 0): string => `tile_${realm}_${name}_${v}`;
+/** Tiles que contam como água para as margens (ponte de tábuas e vão também estão sobre a água). */
+const WATERY = new Set(['~', '=', 'X']);
+/** Chave do tile de água (F5.7): plano, máscara de margens, variação e quadro. */
+export const waterKey = (realm: Realm, mask: number, v: number, frame: number): string => `tile_${realm}_water${mask}_${v}_${frame}`;
 
 /** below (F5.3): tile ao sul — parede com chão abaixo mostra a face frontal (vista 3/4). */
-export function tileKey(ch: string, realm: Realm, x: number, y: number, state?: { open?: boolean; collapsed?: boolean; below?: string; above?: string }): string {
+export function tileKey(ch: string, realm: Realm, x: number, y: number, state?: { open?: boolean; collapsed?: boolean; below?: string; above?: string; left?: string; right?: string; frame?: number }): string {
   const v = pickVariant(x, y);
   switch (ch) {
     case '#': return tk(realm, state?.below !== undefined && !SOLID_BELOW.has(state.below) ? 'wallface' : 'wall', hash2(x, y, 77) & 3);
     case ',': return tk(realm, 'wet', v);
-    // F5.5: água com terra firme ao norte ganha a borda de pedra (o desnível lê no escuro)
-    case '~': return tk(realm, state?.above !== undefined && state.above !== '~' && state.above !== '=' && state.above !== 'X' ? 'wateredge' : 'water', hash2(x, y, 5) & 3);
+    // F5.7: água com margens (máscara dos 4 vizinhos) e dois quadros de ondulação (frame)
+    case '~': {
+      const land = (c?: string) => c !== undefined && !WATERY.has(c);
+      const mask = (land(state?.above) ? BANK_N : 0) | (land(state?.right) ? BANK_E : 0) | (land(state?.below) ? BANK_S : 0) | (land(state?.left) ? BANK_W : 0);
+      return waterKey(realm, mask, hash2(x, y, 5) & 3, state?.frame ?? 0);
+    }
     case 'b': return tk(realm, 'bed');
     case 'c': return tk(realm, 'crate');
     case 't': return tk(realm, 'table');
@@ -63,7 +71,8 @@ export function objectKey(kind: string, opts?: { lit?: boolean; open?: boolean }
 export function allTileKeys(): string[] {
   const out: string[] = [];
   for (const r of REALMS) {
-    for (const n of ['floor', 'wet', 'wall', 'wallface', 'water', 'wateredge']) for (let v = 0; v < 4; v++) out.push(tk(r, n, v));
+    for (const n of ['floor', 'wet', 'wall', 'wallface']) for (let v = 0; v < 4; v++) out.push(tk(r, n, v));
+    for (let mask = 0; mask < 16; mask++) for (let v = 0; v < 4; v++) for (let fr = 0; fr < 2; fr++) out.push(waterKey(r, mask, v, fr));
     for (const n of ['bed', 'crate', 'table', 'pillar', 'grate_open', 'grate_closed', 'gate_open', 'gate_closed', 'rubble', 'shelter', 'gap', 'gap_plank', 'cgate_open', 'cgate_closed']) out.push(tk(r, n));
     for (let v = 0; v < 4; v++) out.push(tk(r, 'reeds', v));
     for (let v = 0; v < 2; v++) out.push(tk(r, 'planks', v));
@@ -133,8 +142,14 @@ export function registerTextures(scene: Phaser.Scene, _quality: Quality): void {
     scene.textures.get(key).setFilter(1);
   };
   for (const realm of REALMS) {
-    for (let v = 0; v < 4; v++) for (const n of ['floor', 'wet', 'wall', 'wallface', 'water', 'wateredge', 'reeds'] as const) px(realm, n, v);
+    for (let v = 0; v < 4; v++) for (const n of ['floor', 'wet', 'wall', 'wallface', 'reeds'] as const) px(realm, n, v);
     for (let v = 0; v < 2; v++) px(realm, 'planks', v);
+    // F5.7: água — 16 máscaras de margem × 4 variações × 2 quadros
+    for (let mask = 0; mask < 16; mask++) for (let v = 0; v < 4; v++) for (let fr = 0; fr < 2; fr++) {
+      const key = waterKey(realm, mask, v, fr);
+      ensureTexture(scene, key, TILE, TILE, (c) => { c.imageSmoothingEnabled = false; drawPxWater(c, realm, v, mask, fr); });
+      scene.textures.get(key).setFilter(1);
+    }
     for (const n of ['bed', 'crate', 'table', 'pillar', 'grate_closed', 'grate_open', 'gate_closed', 'gate_open', 'rubble', 'shelter', 'gap', 'gap_plank', 'cgate_closed', 'cgate_open'] as const) px(realm, n);
   }
   // F5.5: objetos em pixel art 3/4 (pixel/objects.ts), em pé e com o mesmo filtro nítido dos tiles

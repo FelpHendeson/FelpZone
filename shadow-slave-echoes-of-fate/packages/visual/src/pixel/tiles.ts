@@ -87,26 +87,45 @@ function wet(px: Px, realm: PxRealm, v: number): void {
   px(cx + 1, cy, t.water[3]); px(cx + 2, cy, t.water[3]);
 }
 
-function water(px: Px, realm: PxRealm, v: number): void {
+/** frame (F5.7): 0/1 — a ondulação desliza 1 px entre os quadros (água animada por troca de textura). */
+function water(px: Px, realm: PxRealm, v: number, frame = 0): void {
   const t = PX_THEMES[realm];
   rect(px, 0, 0, 16, 16, t.water[1]);
   for (let k = 0; k < 10; k++) px(Math.floor(hash(k, v, 21) * 16), Math.floor(hash(k, v, 22) * 16), t.water[0]);
   for (let r = 0; r < 3; r++) {
-    const y = 3 + r * 5 + (v % 2); const x = (r * 6 + v * 3) % 12;
+    const y = 3 + r * 5 + (v % 2); const x = ((r * 6 + v * 3) % 12) + (r % 2 ? -frame : frame);
     rect(px, x, y, 3, 1, t.water[3]); rect(px, x + 3, y + 1, 2, 1, t.water[2]);
     if (r === v % 3) px(x + 1, y, '#8fb4c4'); // brilho: a água reflete a pouca luz (contraste com o chão no escuro)
   }
 }
 
-/** F5.5: água logo abaixo de terra firme — borda de pedra e sombra caindo na água (desnível 3/4). */
-function waterEdge(px: Px, realm: PxRealm, v: number): void {
+/** Bits da máscara de margem da água: terra firme ao norte, leste, sul e oeste. */
+export const BANK_N = 1; export const BANK_E = 2; export const BANK_S = 4; export const BANK_W = 8;
+
+/**
+ * F5.7: água com margens de pedra em todos os lados que tocam terra (autotile por máscara de 4 vizinhos).
+ * Norte: coroamento + sombra caindo na água (desnível 3/4). Leste/oeste: meio-fio lateral com sombra para dentro.
+ * Sul: lábio fino e claro (a borda de baixo é vista de cima). Cantos resultam da sobreposição.
+ */
+function waterBank(px: Px, realm: PxRealm, v: number, mask: number, frame: number): void {
   const t = PX_THEMES[realm];
-  water(px, realm, v);
-  rect(px, 0, 0, 16, 2, t.cap[2]); rect(px, 0, 0, 16, 1, t.cap[3]);
-  for (let x = (v * 3) % 5; x < 16; x += 5) px(x, 1, t.cap[1]);
-  rect(px, 0, 2, 16, 1, t.cap[0]);
-  rect(px, 0, 3, 16, 2, t.water[0]);
-  for (let x = (v * 5) % 4; x < 16; x += 4) px(x, 5, t.water[0]);
+  water(px, realm, v, frame);
+  if (mask & BANK_W) { rect(px, 0, 0, 2, 16, t.cap[2]); rect(px, 0, 0, 1, 16, t.cap[3]); rect(px, 2, 0, 1, 16, t.cap[0]); rect(px, 3, 0, 1, 16, t.water[0]); }
+  if (mask & BANK_E) { rect(px, 14, 0, 2, 16, t.cap[1]); rect(px, 13, 0, 1, 16, t.cap[0]); rect(px, 12, 0, 1, 16, t.water[0]); }
+  if (mask & BANK_S) { rect(px, 0, 14, 16, 1, t.cap[0]); rect(px, 0, 15, 16, 1, t.cap[2]); }
+  if (mask & BANK_N) {
+    rect(px, 0, 0, 16, 2, t.cap[2]); rect(px, 0, 0, 16, 1, t.cap[3]);
+    for (let x = (v * 3) % 5; x < 16; x += 5) px(x, 1, t.cap[1]);
+    rect(px, 0, 2, 16, 1, t.cap[0]);
+    rect(px, (mask & BANK_W) ? 4 : 0, 3, 16, 2, t.water[0]);
+    for (let x = (v * 5) % 4; x < 16; x += 4) px(x, 5, t.water[0]);
+  }
+}
+
+/** Tile de água por variação, máscara de margens e quadro de animação (32 × 32, 1 px de arte = 2 × 2). */
+export function drawPxWater(ctx: CanvasRenderingContext2D, realm: PxRealm, v: number, mask: number, frame: number): void {
+  const px: Px = (x, y, c) => { if (x < 0 || y < 0 || x > 15 || y > 15) return; ctx.fillStyle = c; ctx.fillRect(x * 2, y * 2, 2, 2); };
+  waterBank(px, realm, v, mask, frame);
 }
 
 function reeds(px: Px, realm: PxRealm, v: number): void {
@@ -259,7 +278,7 @@ function rubble(px: Px, realm: PxRealm): void {
 // ---------------------------------------------------------------- registro
 
 export type PxTileName =
-  | 'floor' | 'wet' | 'water' | 'wateredge' | 'reeds' | 'wall' | 'wallface' | 'pillar' | 'crate' | 'table' | 'bed' | 'shelter' | 'planks'
+  | 'floor' | 'wet' | 'water' | 'reeds' | 'wall' | 'wallface' | 'pillar' | 'crate' | 'table' | 'bed' | 'shelter' | 'planks'
   | 'gap' | 'gap_plank' | 'grate_closed' | 'grate_open' | 'gate_closed' | 'gate_open' | 'cgate_closed' | 'cgate_open' | 'rubble';
 
 /** Desenha um tile de 16 × 16 px de arte num canvas de 32 × 32 (cada pixel de arte = 2 × 2). */
@@ -269,7 +288,6 @@ export function drawPxTile(ctx: CanvasRenderingContext2D, name: PxTileName, real
     case 'floor': return floor(px, realm, v);
     case 'wet': return wet(px, realm, v);
     case 'water': return water(px, realm, v);
-    case 'wateredge': return waterEdge(px, realm, v);
     case 'reeds': return reeds(px, realm, v);
     case 'wall': return wallTop(px, realm, v);
     case 'wallface': return wallFace(px, realm, v);
