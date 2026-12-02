@@ -96,3 +96,5 @@
 .app:has(.combat-touch) .quickbar button { width: 52px; height: 48px; padding: 3px; font: 10px/1.2 system-ui, sans-serif; }
 .app:has(.combat-touch) .hud-warning:not(.err) { top: 68px; bottom: auto; font: 11px/1.25 system-ui, sans-serif; max-width: 40vw; }
 /* F4.5: composição por orientação em hud-layout.css (substitui os blocos max-width/max-height antigos). */
+/* F5.4: legenda do minimapa recolhida por padrão */
+.map-help summary { cursor: pointer; color: #c9d3dc; min-height: 24px; }

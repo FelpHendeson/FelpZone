@@ -59,3 +59,29 @@ A engine (regras, colisão, combate, determinismo) não mudou; tudo é apresenta
 - Efeitos de golpe e impacto em pixel (o rastro atual é vetorial).
 - Água com bordas (autotile) e animação de tiles.
 - Polimento das criaturas e a câmera em escala inteira com rolagem subpixel, como no Lab 02.
+
+## F5.4: leitura do combate e HUD após o playtest (v0.5.4)
+**01/12/2026 · pedido do proprietário:** "teste o jogo você mesmo agora e avalie", seguido de "pode aplicar" para os itens 1 e 2 da avaliação.
+
+**Playtest em produção (v0.5.3).** Foi jogado pela interface, com teclado e mouse em 1280 × 720, de "Nova trajetória" até a luta na cisterna. Também foi jogado com toque em celular deitado (844 × 390) até o alojamento.
+
+- **FPS:** de 52 a 60.
+- **Luta (jogador automático simples):** o jogador morreu com o Rastejante em 80/100, depois de 9 golpes dados e 7 recebidos.
+- **Problemas de leitura encontrados:**
+  - dicas com botão "Entendi" no topo da tela em plena luta ("Golpe no vazio", "Sem fôlego");
+  - aviso vermelho do Rastejante por baixo do círculo e do arco de mira do mouse, que eram grandes e claros;
+  - o arco do mouse continuava seguindo o cursor com o golpe já travado e discordava do setor real;
+  - painel de objetivos fixo, cobrindo "Ameaça percebida", com a legenda do mapa sempre aberta.
+
+**O que mudou** (só apresentação; a engine não mudou):
+
+1. **Dicas em fila (`Coach.tsx`).** Durante uma ameaça ou um golpe do jogador só aparece a dica de ameaça (por 6 s). As demais esperam a calma. Uma dica aberta sai da frente quando a luta começa e some sozinha em 8 s.
+2. **Objetivos (`Hud.tsx`).** O painel some enquanto houver ameaça percebida e volta depois. A legenda do minimapa ficou recolhida em "Legenda do mapa".
+3. **Mira do mouse (`sceneFx.ts`).** Agora mostra só a borda do alcance real e a ponta, discretas, sem o círculo completo. Com o golpe travado (janela ativa, recuperação, esquiva ou desequilíbrio), não desenha a mira livre. O toque mantém a prévia completa.
+4. **Aviso de ataque das criaturas (`pixel/creatures.ts`).** Saiu do container do corpo e foi para uma camada própria (`TELE_DEPTH`), acima de personagens e da mira do jogador. Ganhou uma sombra escura com a mesma forma, para contrastar com chão claro ou escuro. Some junto quando a criatura sai de vista.
+
+**Testado e desfeito.** A recuperação de fôlego mais rápida (15 → 22/s) quebrou dois contratos de equilíbrio: a repetição de pesado do `combat-f45.test.ts` e a rota 2 do `routes.test.ts`. Foi desfeita. O custo de fôlego continua como na F4.5 e só deve mudar junto com uma revisão do duelo.
+
+**Validação F5.4.**
+- `npm run check`: aprovado, com 114/114 testes de lógica, lint, TypeScript e build.
+- Suíte de navegador completa: 62 aprovados, 61 pulados por dispositivo (inclui o playtest de produção, que só roda com `PLAYTEST_URL`) e 0 falhas, em 16,3 min. A composição do HUD em retrato e em paisagem passou.

@@ -181,11 +181,11 @@ export function Hud({ view, runtime, settings, onPause, onSheet }: { view: Playe
         <button className="icon-btn" onClick={onPause} aria-label="Pausar">II</button>
         <button className={`icon-btn obj-btn ${objOpen ? 'on' : ''}`} onClick={() => setObjOpen((o) => !o)} aria-expanded={objOpen} aria-label="Objetivos">◎</button>
       </div>
-      {objOpen && (
+      {objOpen && !view.threatPerceived && (
         <section className="objectives-panel" aria-label="Objetivos">
           <h3>Objetivos</h3>
           <ul className="objectives">{view.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
-          <p className="map-help">Mapa: claro = você; azul = pessoas; vermelho = ameaça; dourado = objetos; losango = saída; barra clara = Linha de Sal; pontos pequenos = rastros lidos. Apenas áreas conhecidas.</p>
+          <details className="map-help"><summary>Legenda do mapa</summary>Claro = você; azul = pessoas; vermelho = ameaça; dourado = objetos; losango = saída; barra clara = Linha de Sal; pontos pequenos = rastros lidos. Apenas áreas conhecidas.</details>
         </section>
       )}
       <AreaBanner view={view} />

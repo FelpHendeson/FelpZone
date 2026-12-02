@@ -69,13 +69,23 @@ export function buildExitMarkers(scene: Phaser.Scene, v: PlayerView): Phaser.Gam
 export function drawCombatOverlay(g: Phaser.GameObjects.Graphics, p: ViewEntity, preview?: { x: number; y: number; heavy: boolean; cancelled: boolean; mouse?: boolean }): void {
   g.clear();
   if (p.action === 'dead') return;
-  if (preview && !preview.cancelled) {
+  // F5.4: com o mouse, o golpe já travado (janela ativa/recuperação/esquiva) não mostra a mira livre — evitava dois arcos discordantes
+  const locked = p.action === 'active' || p.action === 'recovery' || p.action === 'dodge' || p.action === 'stagger';
+  if (preview?.mouse && !locked) {
+    // mouse: só a borda do alcance real, discreta (o círculo completo cobria o personagem e o aviso do inimigo)
+    const angle = Math.atan2(preview.y, preview.x);
+    const spec = preview.heavy ? COMBAT.heavy : COMBAT.light;
+    const half = Math.acos(spec.cosHalf);
+    g.lineStyle(1.5, 0xb8f1ed, 0.45);
+    g.beginPath(); g.arc(p.x, p.y, spec.range, angle - half, angle + half, false); g.strokePath();
+    g.fillStyle(0xb8f1ed, 0.8).fillCircle(p.x + preview.x * spec.range, p.y + preview.y * spec.range, 2);
+  } else if (preview && !preview.mouse && !preview.cancelled) {
     const angle = Math.atan2(preview.y, preview.x);
     const spec = preview.heavy ? COMBAT.heavy : COMBAT.light;
     const half = Math.acos(spec.cosHalf);
     // Full real reach while aiming, before committing a heavy attack; no fake ranged area.
     g.lineStyle(1, 0x88d9e0, 0.3).strokeCircle(p.x, p.y, spec.range);
-    g.fillStyle(0x88d9e0, preview.mouse ? 0.04 : 0.14).slice(p.x, p.y, spec.range, angle - half, angle + half, false).fillPath();
+    g.fillStyle(0x88d9e0, 0.14).slice(p.x, p.y, spec.range, angle - half, angle + half, false).fillPath();
     g.lineStyle(1.5, 0xb8f1ed, 0.9);
     g.beginPath(); g.arc(p.x, p.y, spec.range, angle - half, angle + half, false); g.strokePath();
     g.lineBetween(p.x, p.y, p.x + Math.cos(angle - half) * spec.range, p.y + Math.sin(angle - half) * spec.range);

@@ -12,6 +12,8 @@ type Px = (x: number, y: number, c: string) => void;
 type Dir = 'down' | 'up' | 'side';
 export type CreatureState = 'idle' | 'walk' | 'windup' | 'active' | 'recovery' | 'hurt' | 'death';
 const STATES: CreatureState[] = ['idle', 'walk', 'windup', 'active', 'recovery', 'hurt', 'death'];
+/** F5.4: aviso de ataque acima do arco de mira (99980) e abaixo da retícula (99990). */
+const TELE_DEPTH = 99985;
 const FRAMES: Record<CreatureState, number> = { idle: 2, walk: 4, windup: 2, active: 1, recovery: 1, hurt: 1, death: 1 };
 const DIRS: Dir[] = ['down', 'up', 'side'];
 
@@ -156,6 +158,7 @@ export class PixelCreatureRig {
   readonly container: Phaser.GameObjects.Container;
   private readonly sprite: Phaser.GameObjects.Image;
   private readonly tele: Phaser.GameObjects.Image | null;
+  private readonly teleShadow: Phaser.GameObjects.Image | null;
   private readonly species: string;
   private dir: Dir = 'down';
   private flip = false;
@@ -169,11 +172,14 @@ export class PixelCreatureRig {
     const key = ensureCreatureSheet(scene, species);
     const sp = SPECIES[species] ?? SPECIES['cre_salt']!;
     this.container = scene.add.container(0, 0);
-    // aviso no chão: linha da investida (Rastejante/Cria) ou arco (Sineiro) — mesmas texturas do F4.5/F5
-    this.tele = species === 'dummy' ? null : scene.add.image(0, 0, species === 'cre_bell' ? 'fx_sweep' : 'fx_telegraph').setVisible(false);
-    if (this.tele) this.tele.setOrigin(species === 'cre_bell' ? 0.5 : 0, 0.5);
+    // aviso no chão: linha da investida (Rastejante/Cria) ou arco (Sineiro) — mesmas texturas do F4.5/F5.
+    // F5.4: fora do container, numa camada acima de personagens e do arco de mira do jogador, com sombra escura para contraste.
+    const tex = species === 'cre_bell' ? 'fx_sweep' : 'fx_telegraph';
+    const ox = species === 'cre_bell' ? 0.5 : 0;
+    this.teleShadow = species === 'dummy' ? null : scene.add.image(0, 0, tex).setOrigin(ox, 0.5).setTintFill(0x07080c).setDepth(TELE_DEPTH - 1).setVisible(false);
+    this.tele = species === 'dummy' ? null : scene.add.image(0, 0, tex).setOrigin(ox, 0.5).setDepth(TELE_DEPTH).setVisible(false);
     this.sprite = scene.add.image(0, 0, key, fname('idle', 'down', false, 0)).setOrigin(sp.ax / sp.w, sp.ay / sp.h).setScale(PIXEL_SCALE * sp.scale);
-    this.container.add(this.tele ? [this.tele, this.sprite] : [this.sprite]);
+    this.container.add([this.sprite]);
   }
 
   update(v: ViewEntity, dtMs: number, timeMs: number, reducedMotion: boolean): void {
@@ -191,15 +197,22 @@ export class PixelCreatureRig {
     const f = n > 1 ? Math.floor(this.t * fps) % n : 0;
     this.sprite.setFrame(fname(st, this.dir, this.flip && this.dir === 'side', f));
     // aviso de ataque: cresce durante a antecipação (obrigatório em low e high)
-    if (this.tele) {
+    if (this.tele && this.teleShadow) {
       const on = v.action === 'windup';
       this.tele.setVisible(on);
+      this.teleShadow.setVisible(on);
       if (on) {
         const ang = Math.atan2(v.fy, v.fx); const p = Math.max(0, Math.min(1, v.actionProgress));
-        this.tele.setRotation(ang).setAlpha(0.55 + 0.45 * p);
-        if (this.species === 'cre_bell') this.tele.setScale(0.3 + 0.2 * p);
-        else this.tele.setScale((0.25 + 0.3 * p) * (this.species === 'cre_saltling' ? 0.7 : 1), 0.5 + 0.5 * p).setPosition(Math.cos(ang) * 10, Math.sin(ang) * 10);
-        if (!reducedMotion && timeMs % 200 < 100) this.tele.setAlpha(Math.min(1, this.tele.alpha + 0.15));
+        this.tele.setRotation(ang).setAlpha(0.7 + 0.3 * p);
+        let sx: number; let sy: number; let px = v.x; let py = v.y;
+        if (this.species === 'cre_bell') { sx = sy = 0.3 + 0.2 * p; } else {
+          sx = (0.25 + 0.3 * p) * (this.species === 'cre_saltling' ? 0.7 : 1); sy = 0.5 + 0.5 * p;
+          px += Math.cos(ang) * 10; py += Math.sin(ang) * 10;
+        }
+        this.tele.setScale(sx, sy).setPosition(px, py);
+        // sombra: mesma forma, um pouco maior, por baixo — o aviso lê sobre chão claro ou escuro
+        this.teleShadow.setRotation(ang).setScale(sx * 1.06, sy * 1.18).setPosition(px, py).setAlpha(0.55);
+        if (!reducedMotion && timeMs % 200 < 100) this.tele.setAlpha(1);
       }
     }
     if (this.prevHp >= 0 && v.hpRatio < this.prevHp - 1e-4) this.flash = reducedMotion ? 60 : 110;
@@ -208,5 +221,8 @@ export class PixelCreatureRig {
     if (this.flash > 0) this.sprite.setTintFill(0xffffff); else if (v.action === 'dead') this.sprite.setTint(0x8a8890); else this.sprite.clearTint();
   }
 
-  destroy(): void { this.container.destroy(); }
+  /** Fora de vista o aviso some junto (a camada dele não acompanha o fade do corpo). */
+  hideTelegraph(): void { this.tele?.setVisible(false); this.teleShadow?.setVisible(false); }
+
+  destroy(): void { this.container.destroy(); this.tele?.destroy(); this.teleShadow?.destroy(); }
 }

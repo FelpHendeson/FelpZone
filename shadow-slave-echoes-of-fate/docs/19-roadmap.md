@@ -27,14 +27,14 @@ Backlog EP-01 estado/tick, EP-02 input/replay, EP-03 colisão/navegação, EP-04
 Riscos: escopo/performance (áreas conectadas, low), touch (protótipo cedo), determinismo (fixed tick), iOS/storage (teste real/export), IP (autorização distribuição), cânone tardio (extrapolação). Sem estimativa inventada. Ver [execução](21-claude-execution.md).
 
 ## Estado atual
-Atualizado em 30/11/2026.
+Atualizado em 01/12/2026.
 
 | Pergunta | Resposta |
 |---|---|
-| Versão implementada | **v0.5.3: F5.3, rework visual para pixel art 3/4** (personagens, cenário e criaturas) sobre a F5.2 |
+| Versão implementada | **v0.5.4: F5.4, leitura do combate e HUD após o playtest** (dicas em fila, objetivos fora da luta, mira discreta, aviso de ataque por cima) sobre o rework pixel art 3/4 da F5.3 |
 | Correções após a revisão | **Publicadas no commit `935df37`**: ruído de Engolir o Som filtrado antes da percepção da IA (com quebra por dano preservada); mira assistida considera apenas criaturas vistas. Regressões e resultados registrados no [relatório 30](30-revisao-f4-5.md#correções-de-percepção-após-a-revisão) |
 | Versão publicada | **v0.5.3** em https://echoes-of-fate-game.vercel.app — `/version.json`: `0.5.3+024c23b.2026-12-02` (rework pixel art 3/4) |
-| Etapa | **F5.3 entregue em partes** (pedido do proprietário: arte 3/4 no estilo do labs). 114 testes de lógica; 48 E2E aprovados/45 pulados, 0 falhas. Faltam objetos, efeitos de golpe em pixel e autotile da água. F6 não iniciada |
+| Etapa | **F5.4 após playtest em produção** ([relatório 35](35-rework-pixel-3-4.md#f54-leitura-do-combate-e-hud-após-o-playtest-v054)). Faltam da F5.3: objetos, efeitos de golpe em pixel e autotile da água; revisão do fôlego no duelo exige rever os contratos da F4.5. F6 não iniciada |
 | Concluído | F1A–F4, revisões F4.1–F4.5 e F5 (solstício, Bacia, Gateway, Desperto, essência/segunda habilidade e conclusão salva), revisão F5.1 de controles e Vigília; relatórios 32/33 |
 | Dispositivos testados | Chromium no Windows, desktop e emulação mobile em 8 dimensões. Não certificada em Android/iOS físicos, Safari real ou gamepad físico. Work: conferência curta de criação/clínica/combate/pausa/ficha em origem local isolada; campanhas completas automatizadas |
 | Incompleto / não validado | Android/iOS físicos, Safari real, gamepad físico e ergonomia física da F5; F6/Segundo Pesadelo não implementados |

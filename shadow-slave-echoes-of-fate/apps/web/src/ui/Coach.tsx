@@ -71,6 +71,8 @@ const saveStore = (s: CoachStore) => { try { localStorage.setItem(KEY, JSON.stri
 export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: GameRuntime; settings: Settings }) {
   const [store, setStore] = useState<CoachStore>(loadStore);
   const [hint, setHint] = useState<HintId | null>(null);
+  // F5.4: dicas na fila — durante uma ameaça só a própria dica de ameaça aparece; o resto espera a calma
+  const [queue, setQueue] = useState<HintId[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   const start = useRef<{ x: number; y: number; fx: number; fy: number } | null>(null);
   const device: Device = runtime.input.lastDevice;
@@ -78,7 +80,7 @@ export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: 
   const mark = (id: StepId) => setStore((s) => (s.done.includes(id) ? s : (() => { const n = { ...s, done: [...s.done, id] }; saveStore(n); return n; })()));
   const showHint = (id: HintId) => setStore((s) => {
     if (s.hints.includes(id)) return s;
-    const n = { ...s, hints: [...s.hints, id] }; saveStore(n); setHint(id); return n;
+    const n = { ...s, hints: [...s.hints, id] }; saveStore(n); setQueue((q) => [...q, id]); return n;
   });
 
   // progresso do tutorial: só por ações reais
@@ -123,9 +125,20 @@ export function Coach({ view, runtime, settings }: { view: PlayerView; runtime: 
     if (view.mapId === 'cisterna' && view.objects.some((o) => o.kind === 'brazier' && !o.lit)) showHint('escuro');
   });
 
+  const calm = !view.threatPerceived && view.player.action !== 'windup' && view.player.action !== 'active';
+  useEffect(() => {
+    if (hint || queue.length === 0 || view.modal) return;
+    const next = queue.find((id) => calm || id === 'ameaca');
+    if (!next) return;
+    setQueue((q) => q.filter((id) => id !== next));
+    setHint(next);
+  }, [hint, queue, view.modal, calm]);
+  // durante a luta uma dica aberta (que não seja a de ameaça) sai da frente
+  useEffect(() => { if (!calm && hint && hint !== 'ameaca') setHint(null); }, [calm, hint]);
+
   useEffect(() => {
     if (!hint) return;
-    const t = setTimeout(() => setHint(null), 9000);
+    const t = setTimeout(() => setHint(null), hint === 'ameaca' ? 6000 : 8000);
     return () => clearTimeout(t);
   }, [hint]);
 

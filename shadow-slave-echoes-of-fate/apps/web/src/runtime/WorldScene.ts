@@ -245,6 +245,7 @@ export class WorldScene extends Phaser.Scene {
     // quem sai da visão some aos poucos NA ÚLTIMA POSIÇÃO VISTA (nenhuma posição nova é revelada)
     for (const [id, rig] of this.rigs) {
       if (live.has(id)) continue;
+      if (rig instanceof PixelCreatureRig) rig.hideTelegraph();
       const f = (this.fade.get(id) ?? 1) - dt / 320;
       if (f <= 0) { rig.destroy(); this.rigs.delete(id); this.fade.delete(id); continue; }
       this.fade.set(id, f);
