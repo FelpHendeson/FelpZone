@@ -11,6 +11,9 @@ export type Palette = Record<string, string>;
 export interface Sprite {
   label: string;
   draw: Draw;
+  /** Tamanho em pixels de arte; padrão 16×16. */
+  w?: number;
+  h?: number;
 }
 
 export interface Group {
@@ -126,8 +129,26 @@ const impact: Draw = (px) => {
   for (const [x, y] of [[4, 4], [12, 4], [4, 12], [12, 12], [3, 8], [13, 8]] as const) px(x, y, '#e0b36a');
 };
 
+// ---------------------------------------------------------------- tentativas (formato JSON da skill pixel-art)
+import heroiV1 from './tentativas/heroi-v1.json' with { type: 'json' };
+import heroiV2 from './tentativas/heroi-v2.json' with { type: 'json' };
+import heroiV3 from './tentativas/heroi-v3.json' with { type: 'json' };
+
+interface SpriteJson { name: string; palette: Palette; frames: { name: string; ms?: number; rows: string[] }[] }
+/** Converte um quadro do JSON da skill em Sprite com o tamanho real da grade. */
+export const fromJson = (s: SpriteJson, frame = 0, label = s.name): Sprite => {
+  const rows = s.frames[frame]!.rows;
+  return { label, draw: grid(rows, s.palette), w: rows[0]!.length, h: rows.length };
+};
+const heroFrames = (s: SpriteJson) => s.frames.map((_, i) => fromJson(s, i).draw);
+
 // ---------------------------------------------------------------- folha
 export const GROUPS: Group[] = [
+  {
+    title: 'Tentativa: herói 16×24 (skill pixel-art)',
+    note: 'v1 → v3 por tentativa e erro: braços separados, topete, pernas com uma linha só de contorno.',
+    sprites: [fromJson(heroiV1, 0, 'v1'), fromJson(heroiV2, 0, 'v2'), fromJson(heroiV3, 0, 'v3')],
+  },
   {
     title: 'Ícones',
     note: 'Desenhados pixel a pixel em grade de texto.',
@@ -180,7 +201,8 @@ export const GROUPS: Group[] = [
 ];
 
 /** Animações mostradas em movimento: sequência de desenhos e duração de cada quadro. */
-export const ANIMATIONS: { label: string; frames: Draw[]; ms: number }[] = [
+export const ANIMATIONS: { label: string; frames: Draw[]; ms: number; w?: number; h?: number }[] = [
+  { label: 'herói v3 parado', frames: heroFrames(heroiV3), ms: 450, w: 16, h: 24 },
   { label: 'Eco parado', frames: [grid(ECO, ECO_PAL), grid(ECO_2, ECO_PAL)], ms: 420 },
   { label: 'água', frames: [water(0), water(1)], ms: 520 },
   { label: 'corte', frames: [slash(0), slash(1), slash(2), slash(3), () => {}], ms: 70 },

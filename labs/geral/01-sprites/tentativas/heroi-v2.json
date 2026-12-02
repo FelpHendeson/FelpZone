@@ -1,0 +1,109 @@
+{
+ "name": "heroi-v2",
+ "outline": [
+  "o"
+ ],
+ "palette": {
+  "o": "#1c1626",
+  "h": "#3e2330",
+  "H": "#74402e",
+  "j": "#b06a3c",
+  "k": "#8e4f44",
+  "n": "#d18e68",
+  "N": "#f4c9a0",
+  "R": "#7e2238",
+  "r": "#c8383e",
+  "b": "#253366",
+  "B": "#3e64b0",
+  "c": "#79aee0",
+  "l": "#4c2e2c",
+  "L": "#8a5a3a"
+ },
+ "ramps": [
+  [
+   "h",
+   "H",
+   "j"
+  ],
+  [
+   "k",
+   "n",
+   "N"
+  ],
+  [
+   "R",
+   "r"
+  ],
+  [
+   "b",
+   "B",
+   "c"
+  ],
+  [
+   "l",
+   "L"
+  ]
+ ],
+ "frames": [
+  {
+   "name": "parado1",
+   "ms": 450,
+   "rows": [
+    ".......oo.......",
+    ".....oojjoo.....",
+    "....ojjjHHHHo...",
+    "...ojjjHHHHHho..",
+    "..ojjHHHHHHHho..",
+    "..ojHjNNNNHHho..",
+    "...oHNNNNNNnho..",
+    "...oHNoNNoNnho..",
+    "...ohNNNNNnnho..",
+    "....onNNNnnko...",
+    ".....oknkko.....",
+    "...ocBrrrRbo....",
+    "..ocBbrrrRobbo..",
+    "..ocBbcBRBobbo..",
+    "..ocBbcBRBobbo..",
+    "..oNnbcBBBonko..",
+    "...oolLLLlloo...",
+    "....ocBBBbo.....",
+    "....ocBBbbo.....",
+    "....obbobbo.....",
+    "....oLlooLlo....",
+    "....oLlooLlo....",
+    "...oLLlooLLlo...",
+    "...oooooooooo..."
+   ]
+  },
+  {
+   "name": "parado2",
+   "ms": 450,
+   "rows": [
+    "................",
+    ".......oo.......",
+    ".....oojjoo.....",
+    "....ojjjHHHHo...",
+    "...ojjjHHHHHho..",
+    "..ojjHHHHHHHho..",
+    "..ojHjNNNNHHho..",
+    "...oHNNNNNNnho..",
+    "...oHNoNNoNnho..",
+    "...ohNNNNNnnho..",
+    "....onNNNnnko...",
+    ".....oknkko.....",
+    "..ocBbrrrRobbo..",
+    "..ocBbcBRBobbo..",
+    "..ocBbcBRBobbo..",
+    "..oNnbcBBBonko..",
+    "...oolLLLlloo...",
+    "....ocBBBbo.....",
+    "....ocBBbbo.....",
+    "....obbobbo.....",
+    "....oLlooLlo....",
+    "....oLlooLlo....",
+    "...oLLlooLLlo...",
+    "...oooooooooo..."
+   ]
+  }
+ ]
+}

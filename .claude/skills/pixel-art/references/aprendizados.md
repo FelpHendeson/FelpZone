@@ -1,0 +1,34 @@
+# Diário de tentativas
+
+Uma entrada por tentativa que ensinou algo. Formato: **o que**, **o que deu errado ou certo**, **regra que fica**. A mais recente no topo.
+
+## 2026-12-02 — Herói 16×24 parado (lab Geral 01, `tentativas/heroi-v1..v3`)
+
+- **v1:** lia como pessoa, mas o tronco era um bloco azul (braços invisíveis) e o cabelo um capacete liso. Respirar descendo o corpo todo trocou 99 pixels: pesado demais.
+- **v2:** braços separados do tronco por uma linha do tom escuro do próprio material no lado da luz e contorno no lado da sombra; mãos de 2 px acima do cinto; topete de 2 px e mecha solta quebram a silhueta. A ferramenta pegou pernas coladas (contorno duplo entre elas).
+- **v3:** uma linha de contorno só entre as pernas e sem os cantos da base. Zero avisos.
+- **Regras que ficam:** (1) braço em personagem pequeno = 2 px de largura, separado por tom escuro, não por preto dos dois lados; (2) respiração: só cabeça e ombros descem 1 px (~67 px trocados), pernas paradas; (3) cabelo precisa de 1–2 pontas fora do oval para não virar capacete; (4) a rampa de pele `#8e4f44 → #d18e68 → #f4c9a0` (matiz 31→50→65) funciona bem; o azul `#253366 → #3e64b0 → #79aee0` também.
+- **Ferramenta:** o 8× precisa de fundo médio (o contorno escuro sumia no fundo escuro); pixel de sombra colado em outro tom da mesma rampa não é órfão.
+
+## 2026-12-02 — Atadura (ícone 16×16, lab Geral 01)
+
+- **Errado:** primeira versão era um retângulo bege com cruz vermelha: leu como placa/cartaz, não como atadura.
+- **Melhorou:** refeita como rolo de lado (espiral na ponta + tira solta). Lê como rolo, mas a espiral em 16 px ficou parecendo letra "e".
+- **Regra:** objeto pequeno precisa do traço que só ele tem, desenhado grande. Espiral em ≤ 16 px vira letra; prefira 1 anel + sombra interna.
+
+## 2026-11 — Rastejante (criatura do Echoes of Fate)
+
+- **Errado:** 1ª versão parecia caixote; 2ª, bola listrada (listras paralelas = banding).
+- **Certo:** carapaça larga e baixa com juntas escuras e espinha, olhos vermelhos saturados como único acento, perna articulada clara contrastando com o corpo.
+- **Regra:** criatura lê pela silhueta das patas e pela cor do olho; listras de segmentos precisam variar de largura.
+
+## 2026-11 — Números de dano (Echoes of Fate)
+
+- **Certo:** fonte 3×5 com contorno escuro e linha de baixo sombreada lê bem sobre qualquer fundo em 2×.
+- **Errado:** arredondar a posição a cada quadro travou o movimento de subida.
+- **Regra:** arredonde só na hora de desenhar a câmera/sprite, nunca o estado de movimento.
+
+## 2026-11 — Água com margens (Echoes of Fate)
+
+- **Certo:** máscara de 4 bits (N/L/S/O) escolhe a margem; 2 quadros de onda a 520 ms deslocando 1 px bastam para parecer viva.
+- **Regra:** tile animado: 2 quadros, deslocamento de 1 px, ruído por hash fixo (não por quadro).

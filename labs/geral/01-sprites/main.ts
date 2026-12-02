@@ -7,8 +7,9 @@ const zoom = document.querySelector<HTMLInputElement>('#zoom')!;
 const grade = document.querySelector<HTMLInputElement>('#grade')!;
 
 /** Desenha num canvas na escala pedida; com a grade ligada, marca a divisão dos pixels de arte. */
-function paint(canvas: HTMLCanvasElement, draw: Draw, scale: number): void {
-  canvas.width = canvas.height = ART * scale;
+function paint(canvas: HTMLCanvasElement, draw: Draw, scale: number, w = ART, h = ART): void {
+  canvas.width = w * scale;
+  canvas.height = h * scale;
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   draw((x, y, color) => {
@@ -18,10 +19,8 @@ function paint(canvas: HTMLCanvasElement, draw: Draw, scale: number): void {
   });
   if (!grade.checked || scale < 4) return;
   ctx.fillStyle = 'rgba(255,255,255,0.07)';
-  for (let i = 1; i < ART; i++) {
-    ctx.fillRect(i * scale, 0, 1, canvas.height);
-    ctx.fillRect(0, i * scale, canvas.width, 1);
-  }
+  for (let i = 1; i < w; i++) ctx.fillRect(i * scale, 0, 1, canvas.height);
+  for (let i = 1; i < h; i++) ctx.fillRect(0, i * scale, canvas.width, 1);
 }
 
 function figure(label: string): { fig: HTMLElement; canvas: HTMLCanvasElement } {
@@ -33,7 +32,7 @@ function figure(label: string): { fig: HTMLElement; canvas: HTMLCanvasElement } 
   return { fig, canvas };
 }
 
-const estaticos: { canvas: HTMLCanvasElement; draw: Draw }[] = [];
+const estaticos: { canvas: HTMLCanvasElement; draw: Draw; w?: number; h?: number }[] = [];
 for (const group of GROUPS) {
   const h = document.createElement('h2');
   h.textContent = group.title;
@@ -44,7 +43,7 @@ for (const group of GROUPS) {
   linha.className = 'linha';
   for (const sprite of group.sprites) {
     const { fig, canvas } = figure(sprite.label);
-    estaticos.push({ canvas, draw: sprite.draw });
+    estaticos.push({ canvas, draw: sprite.draw, w: sprite.w, h: sprite.h });
     linha.append(fig);
   }
   folha.append(h, nota, linha);
@@ -58,7 +57,7 @@ const animados = ANIMATIONS.map((anim) => {
 
 function redraw(): void {
   const scale = Number(zoom.value);
-  for (const s of estaticos) paint(s.canvas, s.draw, scale);
+  for (const s of estaticos) paint(s.canvas, s.draw, scale, s.w, s.h);
   for (const a of animados) a.shown = -1;
 }
 
@@ -69,7 +68,7 @@ function tick(now: number): void {
     const frame = parado.matches ? 0 : Math.floor(now / a.ms) % a.frames.length;
     if (frame === a.shown) continue;
     a.shown = frame;
-    paint(a.canvas, a.frames[frame]!, scale);
+    paint(a.canvas, a.frames[frame]!, scale, a.w, a.h);
   }
   requestAnimationFrame(tick);
 }

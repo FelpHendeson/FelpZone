@@ -24,7 +24,7 @@ describe('sprites', () => {
       sprite.draw((x, y, color) => {
         if (!color) return;
         pintados++;
-        expect(x >= 0 && x < ART && y >= 0 && y < ART, `${sprite.label} em ${x},${y}`).toBe(true);
+        expect(x >= 0 && x < (sprite.w ?? ART) && y >= 0 && y < (sprite.h ?? ART), `${sprite.label} em ${x},${y}`).toBe(true);
       });
       expect(pintados, sprite.label).toBeGreaterThan(0);
     }

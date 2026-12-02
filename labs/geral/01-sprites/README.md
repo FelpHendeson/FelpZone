@@ -11,6 +11,17 @@
 - **Efeito de corte:** 4 quadros de arco calculado e uma estrela de impacto.
 - No topo, as animações rodando; zoom de 2× a 10× e grade de pixels para conferir o desenho.
 
+## Tentativas
+
+A pasta `tentativas/` guarda sprites no formato JSON da skill `pixel-art` (`.claude/skills/pixel-art/`), uma versão por tentativa, para ver a evolução. Revise com:
+
+```bash
+node .claude/skills/pixel-art/scripts/px.mjs check  labs/geral/01-sprites/tentativas/heroi-v3.json
+node .claude/skills/pixel-art/scripts/px.mjs render labs/geral/01-sprites/tentativas/heroi-v3.json
+```
+
+- **Herói 16×24:** v1 (braços invisíveis, cabelo de capacete) → v2 (braços separados, topete) → v3 (pernas com uma linha só de contorno, zero avisos). As lições estão no diário da skill.
+
 ## O que testar
 
 1. Os ícones se leem no zoom 2× e 3× (o tamanho real num jogo)?
