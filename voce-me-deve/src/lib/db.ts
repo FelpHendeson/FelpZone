@@ -26,7 +26,9 @@ async function createRunner(): Promise<Driver> {
   }
   if (url) {
     const { Pool } = await import("pg");
-    const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 5_000 });
+    // "require" já verifica o certificado no pg 8; deixa explícito (e cala o aviso do driver).
+    const connectionString = url.replace(/sslmode=(prefer|require|verify-ca)\b/, "sslmode=verify-full");
+    const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 5_000 });
     if (process.env.VERCEL) (await import("@vercel/functions")).attachDatabasePool(pool);
     const run: Runner = async (text, params = []) => (await pool.query(text, params)).rows;
     return {
