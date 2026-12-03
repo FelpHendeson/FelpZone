@@ -32,7 +32,8 @@ consegue apagar uma dívida, alterar o que foi combinado, encerrar duas vezes ou
 - Next.js 16 (App Router, Server Actions), sem framework de CSS. Pensado para celular e instalável
   como app (PWA: "Adicionar à tela inicial").
 - Postgres. Em desenvolvimento, sem configurar nada, usa o **PGlite** (Postgres embutido, gravado em
-  `.data/`). Em produção, usa `DATABASE_URL` (Neon).
+  `.data/`). Em produção, usa `DATABASE_URL`: hoje um Prisma Postgres (driver `pg`); se
+  o endereço for do Neon, usa o driver HTTP do Neon.
 - Passkeys com `@simplewebauthn/server` e `@simplewebauthn/browser`.
 - Senhas com `scrypt` (do próprio Node), sessões em cookie `httpOnly` com o token guardado em hash.
 
@@ -63,7 +64,7 @@ de outra versão do Playwright: `PW_CHROMIUM_PATH=caminho/do/chrome.exe`.
 ## Publicar na Vercel
 
 1. Importe o repositório com **Root Directory** `voce-me-deve`.
-2. Adicione um banco Postgres pela Marketplace (Neon). Ele cria `DATABASE_URL`.
+2. Adicione um banco Postgres pela Marketplace (Prisma Postgres ou Neon). Ele cria `DATABASE_URL`.
 3. Publique. As tabelas são criadas sozinhas no primeiro acesso.
 
 ## Próximos passos possíveis
