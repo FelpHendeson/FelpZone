@@ -5,6 +5,7 @@ import { conteudo } from "@/content";
 import { ATRIBUTOS, escolhasDisponiveis, estagioDaIdade, fase, interpolar, type Vida } from "@/engine";
 import { useJogo } from "@/state/store";
 import estilos from "./Jogo.module.css";
+import { cabecalhoDoEvento, iconeDe, iconeDinheiro, retratoDe } from "./imagens";
 import LinhaDoTempo from "./LinhaDoTempo";
 import Pessoas from "./Pessoas";
 import { ROTULO_ATRIBUTO, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
@@ -22,7 +23,9 @@ export default function TelaVida({ vida }: { vida: Vida }) {
   return (
     <div className={estilos.tela}>
       <header className={estilos.cabecalho}>
-        <div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={estilos.retrato} src={retratoDe(vida)} alt="" width={64} height={64} />
+        <div className={estilos.cabecalhoTexto}>
           <h1 className={estilos.titulo}>{vida.nome}</h1>
           <p className={estilos.subtitulo}>
             {ROTULO_ESTAGIO[estagioDaIdade(vida.idade)]} · {vida.pais} · nasceu em {vida.anoNascimento}
@@ -37,7 +40,11 @@ export default function TelaVida({ vida }: { vida: Vida }) {
         <ul className={estilos.atributos}>
           {ATRIBUTOS.map((a) => (
             <li key={a} className={estilos.atributo}>
-              <span>{ROTULO_ATRIBUTO[a]}</span>
+              <span className={estilos.rotuloAtributo}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={iconeDe(a)} alt="" width={20} height={20} />
+                {ROTULO_ATRIBUTO[a]}
+              </span>
               <div className={estilos.barra} role="presentation">
                 <div className={estilos.barraCheia} style={{ width: `${vida.atributos[a]}%` }} />
               </div>
@@ -46,7 +53,11 @@ export default function TelaVida({ vida }: { vida: Vida }) {
           ))}
         </ul>
         <div className={estilos.dinheiro}>
-          <span>Dinheiro</span>
+          <span className={estilos.rotuloAtributo}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={iconeDinheiro} alt="" width={20} height={20} />
+            Dinheiro
+          </span>
           <strong>{formatarDinheiro(vida.dinheiro)}</strong>
         </div>
         <p className={estilos.tracos}>{situacaoProfissional(vida)}</p>
@@ -96,6 +107,10 @@ export default function TelaVida({ vida }: { vida: Vida }) {
 
           {etapa === "evento" && evento && (
             <div className={estilos.evento}>
+              {cabecalhoDoEvento(evento.tags) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className={estilos.cena} src={cabecalhoDoEvento(evento.tags)!} alt="" width={1280} height={720} />
+              )}
               <h2>{interpolar(vida, evento.titulo)}</h2>
               <p>{interpolar(vida, evento.texto)}</p>
               <div className={estilos.escolhas}>

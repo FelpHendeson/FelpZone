@@ -37,13 +37,18 @@
 .primario { background: var(--destaque); color: #14110f; font-weight: 700; text-align: center; }
 .primario:hover:not(:disabled) { background: #f0b84a; }
 
-.cabecalho { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.cabecalho { display: flex; align-items: center; gap: 0.6rem; }
+.cabecalhoTexto { flex: 1; min-width: 0; }
+.retrato { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.rotuloAtributo { display: flex; align-items: center; gap: 0.35rem; }
+.rotuloAtributo img { width: 20px; height: 20px; object-fit: contain; }
+.cena { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; margin-bottom: 0.7rem; }
 .idade { font-size: 2rem; font-weight: 700; color: var(--destaque); }
 
 .painel { border: 1px solid #3a322b; border-radius: 10px; padding: 0.9rem; background: #1b1713; }
 
 .atributos { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.atributo { display: grid; grid-template-columns: 6.5rem 1fr 2.2rem; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+.atributo { display: grid; grid-template-columns: 8.2rem 1fr 2.2rem; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
 .barra { height: 8px; border-radius: 4px; background: #332b24; overflow: hidden; }
 .barraCheia { height: 100%; background: var(--destaque); }
 .valor { text-align: right; font-variant-numeric: tabular-nums; }
