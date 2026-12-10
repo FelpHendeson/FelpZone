@@ -1,0 +1,16 @@
+:root {
+  color-scheme: dark;
+  --fundo: #14110f;
+  --texto: #f1e8d8;
+  --destaque: #e0a63a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, sans-serif;
+}

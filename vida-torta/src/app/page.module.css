@@ -1,0 +1,7 @@
+.main {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.main h1 { color: var(--destaque); }
