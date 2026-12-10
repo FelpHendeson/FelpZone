@@ -32,3 +32,6 @@ Thumbs.db
 
 # Cache incremental do TypeScript
 *.tsbuildinfo
+
+# Cache do app Codex (capturas de tela pessoais)
+.codex-attachments/
