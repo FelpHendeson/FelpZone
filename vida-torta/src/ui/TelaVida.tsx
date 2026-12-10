@@ -10,11 +10,27 @@ import LinhaDoTempo from "./LinhaDoTempo";
 import Pessoas from "./Pessoas";
 import { ROTULO_ATRIBUTO, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
 
+const ABAS = [
+  { id: "vida", rotulo: "Vida" },
+  { id: "pessoas", rotulo: "Pessoas" },
+  { id: "linha", rotulo: "Linha do tempo" },
+] as const;
+type IdAba = (typeof ABAS)[number]["id"];
+
 export default function TelaVida({ vida }: { vida: Vida }) {
   const envelhecer = useJogo((s) => s.envelhecer);
   const escolher = useJogo((s) => s.escolher);
   const continuar = useJogo((s) => s.continuar);
-  const [aba, setAba] = useState<"vida" | "pessoas" | "linha">("vida");
+  const [aba, setAba] = useState<IdAba>("vida");
+  const teclaDasAbas = (e: React.KeyboardEvent) => {
+    const i = ABAS.findIndex((a) => a.id === aba);
+    const passo = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!passo) return;
+    e.preventDefault();
+    const proxima = ABAS[(i + passo + ABAS.length) % ABAS.length].id;
+    setAba(proxima);
+    document.getElementById(`aba-${proxima}`)?.focus();
+  };
 
   const etapa = fase(vida);
   const evento = vida.atual ? conteudo.eventos.find((e) => e.id === vida.atual) : undefined;
@@ -24,7 +40,7 @@ export default function TelaVida({ vida }: { vida: Vida }) {
     <div className={estilos.tela}>
       <header className={estilos.cabecalho}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={estilos.retrato} src={retratoDe(vida)} alt="" width={64} height={64} />
+        <img className={estilos.retrato} decoding="async" src={retratoDe(vida)} alt="" width={64} height={64} />
         <div className={estilos.cabecalhoTexto}>
           <h1 className={estilos.titulo}>{vida.nome}</h1>
           <p className={estilos.subtitulo}>
@@ -45,7 +61,7 @@ export default function TelaVida({ vida }: { vida: Vida }) {
                 <img src={iconeDe(a)} alt="" width={20} height={20} />
                 {ROTULO_ATRIBUTO[a]}
               </span>
-              <div className={estilos.barra} role="presentation">
+              <div className={estilos.barra} role="progressbar" aria-label={ROTULO_ATRIBUTO[a]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={vida.atributos[a]}>
                 <div className={estilos.barraCheia} style={{ width: `${vida.atributos[a]}%` }} />
               </div>
               <span className={estilos.valor}>{vida.atributos[a]}</span>
@@ -66,33 +82,24 @@ export default function TelaVida({ vida }: { vida: Vida }) {
         </p>
       </section>
 
-      <div className={estilos.abas} role="tablist">
-        <button
-          role="tab"
-          aria-selected={aba === "vida"}
-          className={`${estilos.botao} ${estilos.aba} ${aba === "vida" ? estilos.abaAtiva : ""}`}
-          onClick={() => setAba("vida")}
-        >
-          Vida
-        </button>
-        <button
-          role="tab"
-          aria-selected={aba === "pessoas"}
-          className={`${estilos.botao} ${estilos.aba} ${aba === "pessoas" ? estilos.abaAtiva : ""}`}
-          onClick={() => setAba("pessoas")}
-        >
-          Pessoas
-        </button>
-        <button
-          role="tab"
-          aria-selected={aba === "linha"}
-          className={`${estilos.botao} ${estilos.aba} ${aba === "linha" ? estilos.abaAtiva : ""}`}
-          onClick={() => setAba("linha")}
-        >
-          Linha do tempo
-        </button>
+      <div className={estilos.abas} role="tablist" aria-label="Seções" onKeyDown={teclaDasAbas}>
+        {ABAS.map((a) => (
+          <button
+            key={a.id}
+            id={`aba-${a.id}`}
+            role="tab"
+            aria-selected={aba === a.id}
+            aria-controls="painel-aba"
+            tabIndex={aba === a.id ? 0 : -1}
+            className={`${estilos.botao} ${estilos.aba} ${aba === a.id ? estilos.abaAtiva : ""}`}
+            onClick={() => setAba(a.id)}
+          >
+            {a.rotulo}
+          </button>
+        ))}
       </div>
 
+      <div id="painel-aba" role="tabpanel" aria-labelledby={`aba-${aba}`}>
       {aba === "linha" ? (
         <LinhaDoTempo historico={vida.historico} />
       ) : aba === "pessoas" ? (
@@ -109,7 +116,7 @@ export default function TelaVida({ vida }: { vida: Vida }) {
             <div className={estilos.evento}>
               {cabecalhoDoEvento(evento.tags) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className={estilos.cena} src={cabecalhoDoEvento(evento.tags)!} alt="" width={1280} height={720} />
+                <img className={estilos.cena} loading="lazy" decoding="async" src={cabecalhoDoEvento(evento.tags)!} alt="" width={1280} height={720} />
               )}
               <h2>{interpolar(vida, evento.titulo)}</h2>
               <p>{interpolar(vida, evento.texto)}</p>
@@ -141,6 +148,7 @@ export default function TelaVida({ vida }: { vida: Vida }) {
           )}
         </section>
       )}
+      </div>
     </div>
   );
 }

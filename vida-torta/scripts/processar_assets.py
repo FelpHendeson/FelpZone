@@ -42,7 +42,7 @@ def processar(nome: str, tipo: str) -> None:
     saida = recorte.resize(TAMANHOS[tipo], Image.LANCZOS)
     OUT.mkdir(parents=True, exist_ok=True)
     saida.save(OUT / f"{nome}.png", optimize=True)
-    saida.save(OUT / f"{nome}.webp", quality=88, method=6)
+    saida.save(OUT / f"{nome}.webp", quality=76 if tipo == "cabecalho" else 88, method=6)
 
 
 def folha_de_contato(nomes: list[str], destino: Path) -> None:
