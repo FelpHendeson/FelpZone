@@ -1,5 +1,5 @@
 // Motor puro (sem React): sorteio com seed, condições e efeitos.
-export const ENGINE_VERSION = 1;
+export const ENGINE_VERSION = 2;
 
 export * from "./tipos";
 export * from "./rng";

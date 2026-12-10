@@ -4,9 +4,32 @@ import {
   eventoElegivel,
   escolhasDisponiveis,
   impactoDosEfeitos,
+  interpolar,
+  limitar,
   probabilidadeMorte,
 } from "./regras";
-import { ATRIBUTOS, type Conteudo, type EntradaHistorico, type Evento, type Vida } from "./tipos";
+import { ATRIBUTOS, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Vida } from "./tipos";
+
+/** Gatilhos que o motor dispara; cada um precisa de ao menos um evento no conteúdo. */
+export const GATILHOS = [
+  "formatura-fundamental",
+  "formatura-medio",
+  "evasao-medio",
+  "formatura-superior",
+  "largou-faculdade",
+  "promocao",
+  "demissao",
+  "aposentadoria",
+  "perda-mae",
+  "perda-pai",
+] as const;
+export type Gatilho = (typeof GATILHOS)[number];
+
+export const CUSTO_DE_VIDA = 1200;
+export const MENSALIDADE = 500;
+export const CUSTO_POR_FILHO = 300;
+export const RENDA_DE_BICO = 600;
+export const PENSAO_MINIMA = 600;
 
 export type Fase = "novoAno" | "evento" | "resultado" | "fim";
 
@@ -42,6 +65,19 @@ function sortearPorPeso(v: Vida, lista: Evento[], quantos: number): Evento[] {
   return escolhidos;
 }
 
+function gerador(v: Vida, c: Conteudo) {
+  return () => {
+    const usados = new Set(v.pessoas.map((p) => p.nome));
+    let nome = sortearDe(v, c.nomes);
+    for (let i = 0; i < 12 && usados.has(nome); i++) nome = sortearDe(v, c.nomes);
+    return { nome, traco: sortearDe(v, c.temperamentos).id };
+  };
+}
+
+function aplicar(v: Vida, c: Conteudo, ef: Efeito): void {
+  aplicarEfeito(v, ef, gerador(v, c), c.carreiras);
+}
+
 function morrer(v: Vida, causa: string): void {
   if (!v.morte) v.morte = { idade: v.idade, causa };
 }
@@ -63,7 +99,7 @@ export function fase(v: Vida): Fase {
 export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
   const semente = opcoes.seed >>> 0;
   const v: Vida = {
-    versao: 1,
+    versao: 2,
     seed: semente,
     rng: semente,
     nome: opcoes.nome.trim().slice(0, 30) || "Sem Nome",
@@ -74,8 +110,11 @@ export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
     atributos: { saude: 0, felicidade: 0, inteligencia: 0, aparencia: 0, carisma: 0 },
     dinheiro: 0,
     flags: {},
-    relacoes: {},
+    pessoas: [],
+    formacao: "nenhuma",
+    escola: { etapa: "nenhuma", nota: 0, anos: 0 },
     carreira: null,
+    pensao: 0,
     tracos: { positivo: "", negativo: "" },
     vistos: [],
     fila: [],
@@ -92,7 +131,115 @@ export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
   }
   v.tracos = { positivo: positivo.id, negativo: negativo.id };
   v.anoNascimento = 1960 + Math.floor(sortear(v) * 60);
+  sortearFamilia(v, c);
   return v;
+}
+
+function sortearFamilia(v: Vida, c: Conteudo): void {
+  const gerar = gerador(v, c);
+  const faixa = (min: number, max: number) => min + Math.floor(sortear(v) * (max - min + 1));
+  const novos: [string, "mae" | "pai" | "irmao", number][] = [["mae", "mae", faixa(20, 34)]];
+  if (sortear(v) < 0.9) novos.push(["pai", "pai", faixa(22, 38)]);
+  if (sortear(v) < 0.5) novos.push(["irmao", "irmao", faixa(0, 8)]);
+  for (const [id, papel, idade] of novos) {
+    const g = gerar();
+    v.pessoas.push({ id, nome: g.nome, papel, relacao: faixa(55, 90), traco: g.traco, idade });
+  }
+}
+
+function forcar(v: Vida, c: Conteudo, gatilho: Gatilho, fila: string[]): void {
+  const candidatos = c.eventos.filter((e) => e.gatilho === gatilho);
+  if (candidatos.length > 0) fila.push(sortearDe(v, candidatos).id);
+}
+
+/** Escola: notas oscilam com a inteligência e as etapas fecham por idade. */
+function escolaAnual(v: Vida, c: Conteudo, fila: string[]): void {
+  const e = v.escola;
+  if (v.idade === 6 && e.etapa === "nenhuma" && v.formacao === "nenhuma") {
+    v.escola = { etapa: "fundamental", nota: v.atributos.inteligencia, anos: 0 };
+  } else if (e.etapa !== "nenhuma") {
+    e.anos += 1;
+    const alvo = v.atributos.inteligencia + (sortear(v) - 0.5) * 30;
+    e.nota = limitar(Math.round(e.nota * 0.65 + alvo * 0.35));
+  }
+  const atual = v.escola;
+  if (atual.etapa === "fundamental" && v.idade >= 15) {
+    v.formacao = "fundamental";
+    v.escola = { etapa: "medio", nota: atual.nota, anos: 0 };
+    forcar(v, c, "formatura-fundamental", fila);
+  } else if (atual.etapa === "medio" && v.idade >= 18) {
+    if (atual.nota >= 40) {
+      v.formacao = "medio";
+      forcar(v, c, "formatura-medio", fila);
+    } else {
+      v.flags["evadiu-medio"] = true;
+      forcar(v, c, "evasao-medio", fila);
+    }
+    v.escola = { etapa: "nenhuma", nota: 0, anos: 0 };
+  } else if (atual.etapa === "superior" && atual.anos >= 4) {
+    if (atual.nota >= 45) {
+      v.formacao = "superior";
+      forcar(v, c, "formatura-superior", fila);
+    } else {
+      v.flags["largou-faculdade"] = true;
+      forcar(v, c, "largou-faculdade", fila);
+    }
+    v.escola = { etapa: "nenhuma", nota: 0, anos: 0 };
+  }
+}
+
+/** Trabalho e dinheiro: renda, custo de vida, promoção, demissão e aposentadoria. */
+function economiaAnual(v: Vida, c: Conteudo, fila: string[]): void {
+  if (v.idade < 18) return;
+  const filhos = v.pessoas.filter((p) => p.papel === "filho" && p.idade < 18).length;
+  let saldo = -(CUSTO_DE_VIDA + filhos * CUSTO_POR_FILHO);
+  if (v.escola.etapa === "superior") saldo -= MENSALIDADE;
+  if (v.idade >= 65) {
+    if (!v.flags.aposentado) {
+      v.flags.aposentado = true;
+      const def = v.carreira && c.carreiras.find((x) => x.id === v.carreira?.id);
+      v.pensao = def ? Math.round(def.niveis[v.carreira!.nivel].salario * 0.6) : PENSAO_MINIMA;
+      v.carreira = null;
+      forcar(v, c, "aposentadoria", fila);
+    }
+    saldo += v.pensao;
+  } else if (v.carreira) {
+    const def = c.carreiras.find((x) => x.id === v.carreira?.id);
+    if (!def) {
+      v.carreira = null;
+    } else {
+      saldo += def.niveis[v.carreira.nivel].salario;
+      v.carreira.anos += 1;
+      const a = v.atributos;
+      const desempenho = (a.inteligencia + a.carisma + a.felicidade) / 3 + (sortear(v) - 0.5) * 30;
+      if (desempenho < 35 && sortear(v) < 0.35) {
+        v.carreira = null;
+        forcar(v, c, "demissao", fila);
+      } else if (v.carreira.anos >= 3 && desempenho >= 60 && v.carreira.nivel < def.niveis.length - 1 && sortear(v) < 0.5) {
+        v.carreira.nivel += 1;
+        v.carreira.anos = 0;
+        forcar(v, c, "promocao", fila);
+      }
+    }
+  } else if (v.escola.etapa === "nenhuma") {
+    saldo += RENDA_DE_BICO;
+  }
+  v.dinheiro += saldo;
+}
+
+/** Pessoas envelhecem, esfriam e (os pais) podem morrer. */
+function pessoasAnuais(v: Vida, c: Conteudo, fila: string[]): void {
+  for (const p of v.pessoas) {
+    if (p.falecida) continue;
+    p.idade += 1;
+    if (p.papel === "amigo" || p.papel === "parceiro" || p.papel === "colega") p.relacao = limitar(p.relacao - 1);
+    if ((p.papel === "mae" || p.papel === "pai") && sortear(v) < probabilidadeMorte(p.idade, 65)) {
+      p.falecida = true;
+      v.flags[`perdeu-${p.papel}`] = true;
+      v.atributos.felicidade = limitar(v.atributos.felicidade - 8);
+      forcar(v, c, p.papel === "mae" ? "perda-mae" : "perda-pai", fila);
+    }
+  }
 }
 
 function desgastePassivo(v: Vida): void {
@@ -134,9 +281,13 @@ function avancarFila(v: Vida, c: Conteudo): Vida {
 export function proximoAno(vida: Vida, c: Conteudo): Vida {
   if (fase(vida) !== "novoAno") throw new Error("proximoAno só vale na fase novoAno");
   const v = structuredClone(vida);
+  const forcados: string[] = [];
   if (v.anos > 0) {
     v.idade += 1;
     desgastePassivo(v);
+    escolaAnual(v, c, forcados);
+    economiaAnual(v, c, forcados);
+    pessoasAnuais(v, c, forcados);
   }
   v.anos += 1;
   if (v.atributos.saude <= 0) {
@@ -149,7 +300,7 @@ export function proximoAno(vida: Vida, c: Conteudo): Vida {
   const quantos = v.idade <= 2 ? 1 : desejados;
   const sorteados = sortearPorPeso(v, elegiveis, quantos);
   for (const e of sorteados) if (e.unico) v.vistos.push(e.id);
-  v.fila = sorteados.map((e) => e.id);
+  v.fila = [...forcados, ...sorteados.map((e) => e.id)];
   return avancarFila(v, c);
 }
 
@@ -171,18 +322,24 @@ export function escolher(vida: Vida, indice: number, c: Conteudo): Vida {
       break;
     }
   }
-  for (const ef of resultado.efeitos) aplicarEfeito(v, ef);
+  // remoções ficam para depois do texto, para o nome ainda aparecer na frase
+  const remocao = (ef: Efeito) => ef.tipo === "pessoa" && ef.acao === "remover";
+  for (const ef of resultado.efeitos) if (!remocao(ef)) aplicar(v, c, ef);
+  const textoDoResultado = interpolar(v, resultado.texto);
+  const rotuloEscolha = interpolar(v, escolha.rotulo);
+  const tituloEvento = interpolar(v, evento.titulo);
+  for (const ef of resultado.efeitos) if (remocao(ef)) aplicar(v, c, ef);
   if (v.atributos.saude <= 0) morrer(v, "Saúde esgotada.");
   const entrada: EntradaHistorico = {
     idade: v.idade,
     eventoId: evento.id,
-    titulo: evento.titulo,
-    escolha: escolha.rotulo,
-    texto: resultado.texto,
+    titulo: tituloEvento,
+    escolha: rotuloEscolha,
+    texto: textoDoResultado,
     impacto: impactoDosEfeitos(resultado.efeitos),
   };
   v.historico.push(entrada);
-  v.resultado = { eventoId: evento.id, texto: resultado.texto, efeitos: resultado.efeitos };
+  v.resultado = { eventoId: evento.id, texto: textoDoResultado, efeitos: resultado.efeitos };
   v.atual = null;
   return v;
 }

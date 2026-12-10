@@ -3,6 +3,16 @@ import { z } from "zod";
 export const ATRIBUTOS = ["saude", "felicidade", "inteligencia", "aparencia", "carisma"] as const;
 export const ESTAGIOS = ["bebe", "crianca", "adolescente", "adulto", "idoso"] as const;
 
+export const FORMACOES = ["nenhuma", "fundamental", "medio", "superior"] as const;
+export const ETAPAS_ESCOLA = ["nenhuma", "fundamental", "medio", "superior"] as const;
+export const PAPEIS = ["mae", "pai", "irmao", "amigo", "parceiro", "filho", "colega"] as const;
+export const FormacaoSchema = z.enum(FORMACOES);
+export const EtapaEscolaSchema = z.enum(ETAPAS_ESCOLA);
+export const PapelSchema = z.enum(PAPEIS);
+export type Formacao = z.infer<typeof FormacaoSchema>;
+export type EtapaEscola = z.infer<typeof EtapaEscolaSchema>;
+export type Papel = z.infer<typeof PapelSchema>;
+
 export const AtributoSchema = z.enum(ATRIBUTOS);
 export const EstagioSchema = z.enum(ESTAGIOS);
 export type Atributo = z.infer<typeof AtributoSchema>;
@@ -14,8 +24,16 @@ export const CondicaoSchema = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("atributo"), atributo: AtributoSchema, ...limites }),
   z.strictObject({ tipo: z.literal("dinheiro"), ...limites }),
   z.strictObject({ tipo: z.literal("flag"), flag: z.string().min(1), valor: z.boolean() }),
-  z.strictObject({ tipo: z.literal("carreira"), id: z.string().min(1).optional() }),
+  z.strictObject({
+    tipo: z.literal("carreira"),
+    id: z.string().min(1).optional(),
+    nivelMin: z.number().int().min(0).optional(),
+    existe: z.boolean().optional(),
+  }),
   z.strictObject({ tipo: z.literal("estagio"), estagio: EstagioSchema }),
+  z.strictObject({ tipo: z.literal("formacao"), min: FormacaoSchema.optional(), max: FormacaoSchema.optional() }),
+  z.strictObject({ tipo: z.literal("escola"), etapa: EtapaEscolaSchema }),
+  z.strictObject({ tipo: z.literal("relacao"), quem: z.string().min(1), existe: z.boolean().optional(), ...limites }),
 ]);
 export type Condicao = z.infer<typeof CondicaoSchema>;
 
@@ -24,6 +42,20 @@ export const EfeitoSchema = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("dinheiro"), delta: z.number() }),
   z.strictObject({ tipo: z.literal("flag"), flag: z.string().min(1), valor: z.boolean() }),
   z.strictObject({ tipo: z.literal("relacao"), quem: z.string().min(1), delta: z.number() }),
+  z.strictObject({
+    tipo: z.literal("pessoa"),
+    acao: z.enum(["adicionar", "remover"]),
+    id: z.string().min(1),
+    papel: PapelSchema.optional(),
+    relacao: z.number().min(0).max(100).optional(),
+  }),
+  z.strictObject({
+    tipo: z.literal("carreira"),
+    acao: z.enum(["entrar", "sair", "promover"]),
+    id: z.string().min(1).optional(),
+  }),
+  z.strictObject({ tipo: z.literal("nota"), delta: z.number() }),
+  z.strictObject({ tipo: z.literal("escola"), acao: z.enum(["matricular", "abandonar"]) }),
   z.strictObject({ tipo: z.literal("morte"), causa: z.string().min(1).max(120) }),
 ]);
 export type Efeito = z.infer<typeof EfeitoSchema>;
@@ -52,6 +84,8 @@ export const EventoSchema = z.strictObject({
   peso: z.number().positive(),
   unico: z.boolean().optional(),
   tags: z.array(z.string().min(1)).min(1),
+  /** Evento só disparado pelo motor (formatura, promoção, demissão, luto), nunca sorteado. */
+  gatilho: z.string().min(1).optional(),
   imagem: z.string().optional(),
   escolhas: z.array(EscolhaSchema).min(1),
 });
@@ -78,7 +112,37 @@ export const FinalSchema = z.strictObject({
 });
 export type Final = z.infer<typeof FinalSchema>;
 
-export type Conteudo = { eventos: Evento[]; tracos: Traco[]; finais: Final[] };
+export const NivelSchema = z.strictObject({ titulo: z.string().min(1), salario: z.number().positive() });
+export const CarreiraSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  nome: z.string().min(1),
+  formacaoMin: FormacaoSchema,
+  niveis: z.array(NivelSchema).min(2),
+});
+export type Carreira = z.infer<typeof CarreiraSchema>;
+
+export const TemperamentoSchema = z.strictObject({ id: z.string().min(1), nome: z.string().min(1) });
+export type Temperamento = z.infer<typeof TemperamentoSchema>;
+
+export type Conteudo = {
+  eventos: Evento[];
+  tracos: Traco[];
+  finais: Final[];
+  carreiras: Carreira[];
+  nomes: string[];
+  temperamentos: Temperamento[];
+};
+
+export const PessoaSchema = z.strictObject({
+  id: z.string().min(1),
+  nome: z.string().min(1),
+  papel: PapelSchema,
+  relacao: z.number().min(0).max(100),
+  traco: z.string().min(1),
+  idade: z.number().int().min(0),
+  falecida: z.boolean().optional(),
+});
+export type Pessoa = z.infer<typeof PessoaSchema>;
 
 const AtributosSchema = z.strictObject({
   saude: z.number(),
@@ -99,7 +163,7 @@ export const HistoricoSchema = z.strictObject({
 export type EntradaHistorico = z.infer<typeof HistoricoSchema>;
 
 export const VidaSchema = z.strictObject({
-  versao: z.literal(1),
+  versao: z.literal(2),
   seed: z.number().int(),
   rng: z.number().int(),
   nome: z.string().min(1),
@@ -110,8 +174,11 @@ export const VidaSchema = z.strictObject({
   atributos: AtributosSchema,
   dinheiro: z.number(),
   flags: z.record(z.string(), z.boolean()),
-  relacoes: z.record(z.string(), z.number()),
-  carreira: z.string().nullable(),
+  pessoas: z.array(PessoaSchema),
+  formacao: FormacaoSchema,
+  escola: z.strictObject({ etapa: EtapaEscolaSchema, nota: z.number(), anos: z.number().int().min(0) }),
+  carreira: z.strictObject({ id: z.string(), nivel: z.number().int().min(0), anos: z.number().int().min(0) }).nullable(),
+  pensao: z.number(),
   tracos: z.strictObject({ positivo: z.string(), negativo: z.string() }),
   vistos: z.array(z.string()),
   fila: z.array(z.string()),

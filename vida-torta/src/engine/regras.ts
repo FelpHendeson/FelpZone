@@ -1,4 +1,4 @@
-import type { Condicao, Efeito, Escolha, Estagio, Evento, Vida } from "./tipos";
+import { FORMACOES, type Condicao, type Efeito, type Escolha, type Estagio, type Evento, type Carreira, type Formacao, type Vida } from "./tipos";
 
 export const limitar = (n: number): number => Math.max(0, Math.min(100, n));
 
@@ -8,6 +8,17 @@ export function estagioDaIdade(idade: number): Estagio {
   if (idade <= 17) return "adolescente";
   if (idade <= 64) return "adulto";
   return "idoso";
+}
+
+export const nivelFormacao = (f: Formacao): number => FORMACOES.indexOf(f);
+
+export function pessoaDe(v: Vida, id: string) {
+  return v.pessoas.find((p) => p.id === id && !p.falecida);
+}
+
+/** Troca {id} pelo nome da pessoa (ou "alguém" se ela não está mais na vida). */
+export function interpolar(v: Vida, texto: string): string {
+  return texto.replace(/\{([a-z0-9-]+)\}/g, (_, id: string) => v.pessoas.find((p) => p.id === id)?.nome ?? "alguém");
 }
 
 export function condicaoOk(v: Vida, c: Condicao): boolean {
@@ -20,8 +31,25 @@ export function condicaoOk(v: Vida, c: Condicao): boolean {
       return (c.min === undefined || v.dinheiro >= c.min) && (c.max === undefined || v.dinheiro <= c.max);
     case "flag":
       return (v.flags[c.flag] ?? false) === c.valor;
-    case "carreira":
-      return c.id === undefined ? v.carreira !== null : v.carreira === c.id;
+    case "carreira": {
+      const tem = v.carreira !== null;
+      if (c.existe === false) return !tem;
+      if (!v.carreira) return false;
+      if (c.id !== undefined && v.carreira.id !== c.id) return false;
+      return c.nivelMin === undefined || v.carreira.nivel >= c.nivelMin;
+    }
+    case "formacao": {
+      const n = nivelFormacao(v.formacao);
+      return (c.min === undefined || n >= nivelFormacao(c.min)) && (c.max === undefined || n <= nivelFormacao(c.max));
+    }
+    case "escola":
+      return v.escola.etapa === c.etapa;
+    case "relacao": {
+      const p = pessoaDe(v, c.quem);
+      if (c.existe === false) return !p;
+      if (!p) return false;
+      return (c.min === undefined || p.relacao >= c.min) && (c.max === undefined || p.relacao <= c.max);
+    }
     case "estagio":
       return estagioDaIdade(v.idade) === c.estagio;
   }
@@ -36,6 +64,7 @@ type OpcoesElegibilidade = { ignorarVistos?: boolean };
 export function eventoElegivel(v: Vida, e: Evento, op: OpcoesElegibilidade = {}): boolean {
   if (e.idadeMin !== undefined && v.idade < e.idadeMin) return false;
   if (e.idadeMax !== undefined && v.idade > e.idadeMax) return false;
+  if (e.gatilho) return false; // só o motor dispara
   if (e.unico && !op.ignorarVistos && v.vistos.includes(e.id)) return false;
   return requisitosOk(v, e.requisitos);
 }
@@ -45,7 +74,9 @@ export function escolhasDisponiveis(v: Vida, e: Evento): Escolha[] {
   return e.escolhas.filter((c) => requisitosOk(v, c.requisitos));
 }
 
-export function aplicarEfeito(v: Vida, ef: Efeito): void {
+export type GeradorDePessoa = () => { nome: string; traco: string };
+
+export function aplicarEfeito(v: Vida, ef: Efeito, gerar?: GeradorDePessoa, carreiras?: Carreira[]): void {
   switch (ef.tipo) {
     case "atributo":
       v.atributos[ef.atributo] = limitar(v.atributos[ef.atributo] + ef.delta);
@@ -56,8 +87,56 @@ export function aplicarEfeito(v: Vida, ef: Efeito): void {
     case "flag":
       v.flags[ef.flag] = ef.valor;
       return;
-    case "relacao":
-      v.relacoes[ef.quem] = limitar((v.relacoes[ef.quem] ?? 50) + ef.delta);
+    case "relacao": {
+      const p = pessoaDe(v, ef.quem);
+      if (p) p.relacao = limitar(p.relacao + ef.delta);
+      return;
+    }
+    case "pessoa": {
+      if (ef.acao === "remover") {
+        v.pessoas = v.pessoas.filter((p) => p.id !== ef.id);
+        return;
+      }
+      if (!gerar || !ef.papel) return;
+      let id = ef.id;
+      if (ef.papel === "filho") {
+        let n = 1;
+        while (pessoaDe(v, id)) id = `filho-${++n}`;
+      }
+      if (pessoaDe(v, id)) return;
+      const g = gerar();
+      v.pessoas.push({ id, nome: g.nome, papel: ef.papel, relacao: ef.relacao ?? 60, traco: g.traco, idade: ef.papel === "filho" ? 0 : Math.max(0, v.idade + (ef.papel === "colega" ? 0 : 1)) });
+      return;
+    }
+    case "carreira": {
+      if (ef.acao === "sair") {
+        v.carreira = null;
+      } else if (ef.acao === "promover") {
+        const def = carreiras?.find((c) => c.id === v.carreira?.id);
+        if (v.carreira && def && v.carreira.nivel < def.niveis.length - 1) {
+          v.carreira.nivel += 1;
+          v.carreira.anos = 0;
+        }
+      } else if (ef.id) {
+        const def = carreiras?.find((c) => c.id === ef.id);
+        if (def && nivelFormacao(v.formacao) >= nivelFormacao(def.formacaoMin)) {
+          v.carreira = { id: def.id, nivel: 0, anos: 0 };
+          v.flags["ja-trabalhou"] = true;
+        }
+      }
+      return;
+    }
+    case "nota":
+      v.escola.nota = limitar(v.escola.nota + ef.delta);
+      return;
+    case "escola":
+      if (ef.acao === "matricular") {
+        if (v.escola.etapa === "nenhuma" && v.formacao === "medio") {
+          v.escola = { etapa: "superior", nota: v.atributos.inteligencia, anos: 0 };
+        }
+      } else if (v.escola.etapa !== "nenhuma") {
+        v.escola = { etapa: "nenhuma", nota: 0, anos: 0 };
+      }
       return;
     case "morte":
       if (!v.morte) v.morte = { idade: v.idade, causa: ef.causa };
@@ -79,6 +158,8 @@ export function impactoDosEfeitos(efeitos: Efeito[]): number {
     if (ef.tipo === "atributo") total += Math.abs(ef.delta);
     else if (ef.tipo === "dinheiro") total += Math.abs(ef.delta) / 100;
     else if (ef.tipo === "relacao") total += Math.abs(ef.delta) / 2;
+    else if (ef.tipo === "carreira" && ef.acao !== "sair") total += 10;
+    else if (ef.tipo === "pessoa" && ef.acao === "adicionar") total += 10;
     else if (ef.tipo === "morte") total += 100;
   }
   return total;

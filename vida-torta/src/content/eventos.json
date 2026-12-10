@@ -1261,6 +1261,11 @@
                 "tipo": "flag",
                 "flag": "emprego-sem-futuro",
                 "valor": true
+              },
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "atendente"
               }
             ]
           }
@@ -1504,6 +1509,13 @@
                 "tipo": "flag",
                 "flag": "em-relacionamento",
                 "valor": true
+              },
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "parceiro",
+                "papel": "parceiro",
+                "relacao": 65
               }
             ]
           },
@@ -1529,6 +1541,13 @@
                 "tipo": "flag",
                 "flag": "em-relacionamento",
                 "valor": true
+              },
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "parceiro",
+                "papel": "parceiro",
+                "relacao": 40
               }
             ]
           }
@@ -2510,6 +2529,4442 @@
                 "tipo": "atributo",
                 "atributo": "saude",
                 "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "formatura-do-fundamental",
+    "titulo": "Fim do fundamental",
+    "texto": "A escola entrega um diploma de fundamental com a mesma emoção de quem entrega um boleto. Dizem que agora vem o ensino médio, a fase em que todo mundo finge ter um plano.",
+    "peso": 1,
+    "tags": [
+      "escola"
+    ],
+    "gatilho": "formatura-fundamental",
+    "escolhas": [
+      {
+        "rotulo": "Comemorar com pizza",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A pizza veio fria, mas a sensação de ter sobrevivido a nove anos de apostila é quente.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -50
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fingir que nada aconteceu",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Você guardou o diploma numa gaveta e o orgulho em outra, mais funda.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "formatura-do-medio",
+    "titulo": "Formatura do ensino médio",
+    "texto": "Capelo torto, beca emprestada e um discurso do orador da turma que ninguém ouviu. Você é oficialmente um adulto com diploma e sem noção.",
+    "peso": 1,
+    "tags": [
+      "escola"
+    ],
+    "gatilho": "formatura-medio",
+    "escolhas": [
+      {
+        "rotulo": "Chorar na foto da turma",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Chorou de verdade. Metade por saudade, metade pelo preço do álbum de formatura.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -150
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Sair antes da cerimônia acabar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Pegou o diploma e o primeiro ônibus. Eficiência é uma forma de afeto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reprovado-no-medio",
+    "titulo": "Sem diploma do médio",
+    "texto": "O ensino médio terminou, mas você não terminou com ele: as notas pediram desculpas e o boletim não aceitou. Sem diploma, o mercado te olha com um sorriso de cartório.",
+    "peso": 1,
+    "tags": [
+      "escola"
+    ],
+    "gatilho": "evasao-medio",
+    "escolhas": [
+      {
+        "rotulo": "Prometer que vai fazer supletivo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Prometeu com convicção. O supletivo ainda não sabe disso.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dizer que o diploma é um conceito burguês",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Falou com tanta segurança que quase ninguém checou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "formatura-superior",
+    "titulo": "Colação de grau",
+    "texto": "Quatro anos, mil cafés e uma dívida emocional depois, o reitor aperta sua mão como quem passa um bastão que ninguém quer. Parabéns: agora você tem diploma e currículo, falta o emprego.",
+    "peso": 1,
+    "tags": [
+      "escola"
+    ],
+    "gatilho": "formatura-superior",
+    "escolhas": [
+      {
+        "rotulo": "Pagar a festa de formatura",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A festa custou o equivalente a três meses de aluguel. A foto saiu ótima.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 6
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -400
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Receber o diploma e ir dormir",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Foi a melhor decisão da faculdade inteira.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "faculdade-largada",
+    "titulo": "Faculdade trancada",
+    "texto": "A faculdade terminou sem diploma: as notas e o bolso avisaram na mesma semana. Você sai com histórias, amigos e uma dívida moral com a mensalidade.",
+    "peso": 1,
+    "tags": [
+      "escola"
+    ],
+    "gatilho": "largou-faculdade",
+    "escolhas": [
+      {
+        "rotulo": "Culpar o sistema",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O sistema, como sempre, não respondeu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dizer que aprendeu na prática",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ninguém acreditou, mas o currículo ficou mais interessante.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prova-surpresa",
+    "titulo": "Prova surpresa",
+    "texto": "O professor entra com um sorriso que não combina com a vida e anuncia uma prova surpresa. A turma inteira inspira em uníssono. É o som da pura dignidade.",
+    "idadeMin": 8,
+    "idadeMax": 17,
+    "peso": 10,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Estudar na última hora",
+        "resultados": [
+          {
+            "chance": 0.55,
+            "texto": "Funcionou: você lembrou de metade do conteúdo e inventou o resto com confiança.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.45,
+            "texto": "Lembrou da matéria errada, com perfeição e detalhes.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Tentar colar",
+        "resultados": [
+          {
+            "chance": 0.4,
+            "texto": "Colou, passou, e ainda sentiu um orgulho perturbador.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.6,
+            "texto": "O professor viu tudo, e a nota virou zero e um sermão.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -9
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Aceitar o destino e chutar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Chutou com estilo e a letra B tem sido sua amiga.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "professor-implicante",
+    "titulo": "Professor implicante",
+    "texto": "Existe um professor que decidiu, por motivos que a ciência desconhece, que você é o problema da turma. Toda pergunta sua vira advertência e todo silêncio vira suspeita.",
+    "idadeMin": 8,
+    "idadeMax": 17,
+    "peso": 7,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Provar que ele está errado",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Estudou por raiva e tirou a melhor nota da sala. A raiva é um combustível renovável.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 8
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Estudou tanto que esgotou e a nota não veio. O professor sorriu.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Virar o puxa-saco da sala",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Funcionou. Você perdeu a dignidade e ganhou meio ponto.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ignorar e viver em paz",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A paz tem preço e a nota pagou.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trabalho-em-grupo",
+    "titulo": "Trabalho em grupo",
+    "texto": "O professor divide a turma em grupos. Como em toda a história da humanidade, uma pessoa faz tudo, duas fingem e uma aparece só para a foto.",
+    "idadeMin": 10,
+    "idadeMax": 22,
+    "peso": 9,
+    "tags": [
+      "escola",
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Fazer tudo sozinho",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Tirou dez e as pessoas do grupo te agradeceram, o que nunca paga a noite em claro.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "colega",
+                "papel": "colega",
+                "relacao": 55
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "Fez tudo e esqueceu de colocar o nome do grupo. Zero coletivo.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ser o que aparece na foto",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Ninguém notou. A nota foi mediana e a consciência, leve.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "colega",
+                "papel": "colega",
+                "relacao": 50
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Os colegas fizeram um grupo de mensagens sem você. Com razão.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Organizar o grupo com planilha",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A planilha ficou linda, ninguém abriu, e você ganhou fama de líder.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tcc-de-madrugada",
+    "titulo": "TCC de madrugada",
+    "texto": "São quatro da manhã, o TCC vence em sete horas e você descobre que a bibliografia tem ABNT, e a ABNT tem opinião. O café já se tornou um órgão.",
+    "idadeMin": 19,
+    "idadeMax": 27,
+    "requisitos": [
+      {
+        "tipo": "escola",
+        "etapa": "superior"
+      }
+    ],
+    "peso": 10,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Virar a noite escrevendo",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Entregou no último minuto, com olheiras e um parágrafo inteiro de agradecimentos para a cafeteira.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 8
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "Dormiu em cima do teclado e entregou um texto que termina em 'asdfgh'.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir prorrogação",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Concederam, com um suspiro audível.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Negaram, sem suspiro nenhum.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Comprar um TCC pronto",
+        "resultados": [
+          {
+            "chance": 0.3,
+            "texto": "Ninguém percebeu. Você terá que viver com isso.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 5
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.7,
+            "texto": "O trabalho era de outro curso. O professor adorou a ironia e reprovou.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": -10
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "republica-estudantil",
+    "titulo": "República estudantil",
+    "texto": "O seu apartamento virou uma república com cinco pessoas, dois sofás, uma geladeira só e um sistema político baseado em quem lava a louça.",
+    "idadeMin": 18,
+    "idadeMax": 24,
+    "requisitos": [
+      {
+        "tipo": "escola",
+        "etapa": "superior"
+      }
+    ],
+    "peso": 8,
+    "tags": [
+      "escola",
+      "casa",
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Assumir a gestão da casa",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Instituiu escala de limpeza. Na primeira semana virou ditador, na segunda virou lenda.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "nota",
+                "delta": -2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -100
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "Houve golpe de Estado por causa de um pote de requeijão.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Sumir no quarto e estudar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O silêncio do quarto cheira a livros e a macarrão instantâneo, mas rende nota.",
+            "efeitos": [
+              {
+                "tipo": "nota",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Entrar na festa que nunca acaba",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Diversão ilimitada, sono zerado e as melhores histórias da faculdade.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -4
+              },
+              {
+                "tipo": "nota",
+                "delta": -4
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "A vizinhança chamou a polícia, e a polícia ficou para a segunda rodada.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              },
+              {
+                "tipo": "nota",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "matricula-na-faculdade",
+    "titulo": "Matrícula na faculdade",
+    "texto": "Há um tipo de gente que escolhe o futuro baseado numa nota de prova e outro que escolhe baseado num boleto. Você está nos dois grupos. A faculdade abre inscrições e espera uma decisão sua.",
+    "idadeMin": 18,
+    "idadeMax": 24,
+    "requisitos": [
+      {
+        "tipo": "formacao",
+        "min": "medio",
+        "max": "medio"
+      },
+      {
+        "tipo": "escola",
+        "etapa": "nenhuma"
+      }
+    ],
+    "peso": 14,
+    "unico": true,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Tentar a faculdade",
+        "resultados": [
+          {
+            "chance": 0.75,
+            "texto": "Passou! Agora tem mensalidade, livros caros e um motivo para dizer que está ocupado.",
+            "efeitos": [
+              {
+                "tipo": "escola",
+                "acao": "matricular"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              }
+            ]
+          },
+          {
+            "chance": 0.25,
+            "texto": "Não passou desta vez. O cursinho agradece a visita.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Seguir direto para o mercado",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A vida ensina mais do que a sala de aula, ou pelo menos cobra mais caro.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer cursinho de novo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O cursinho já te conhece pelo nome e pelo CPF.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -150
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "amigo-da-escola",
+    "titulo": "Seu primeiro melhor amigo",
+    "texto": "No recreio, uma criatura de joelho ralado oferece metade do lanche em troca de silêncio. É o começo de uma amizade que desafia a lógica.",
+    "idadeMin": 6,
+    "idadeMax": 12,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "amigo",
+        "existe": false
+      }
+    ],
+    "peso": 12,
+    "unico": true,
+    "tags": [
+      "relacionamento",
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Dividir o lanche",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Amizade selada em recheio de bolacha. O contrato não tem prazo de validade.",
+            "efeitos": [
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "amigo",
+                "papel": "amigo",
+                "relacao": 70
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Guardar o lanche, mas sorrir",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O sorriso rendeu uma amizade e o lanche rendeu uma lição sobre perdas.",
+            "efeitos": [
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "amigo",
+                "papel": "amigo",
+                "relacao": 55
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Recusar e ficar na sua",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Preferiu a companhia do silêncio, que raramente decepciona nem retribui.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "churrasco-da-familia",
+    "titulo": "Churrasco da família",
+    "texto": "A família inteira se reúne num quintal. Alguém trouxe música, alguém trouxe opinião política e todo mundo trouxe fome.",
+    "idadeMin": 5,
+    "idadeMax": 70,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "mae",
+        "min": 1
+      }
+    ],
+    "peso": 9,
+    "tags": [
+      "familia",
+      "festa"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Aproveitar o churrasco",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Comeu até esquecer o nome dos parentes, mas lembrou de todas as piadas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              },
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ficar na churrasqueira",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Virou herói do espeto, e a família te aplaude como se fosse a lua.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Queimou três quilos de picanha e a dignidade.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -100
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Discutir política com o tio",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ninguém convenceu ninguém, mas todos saíram mais irritados e bem alimentados.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              },
+              {
+                "tipo": "relacao",
+                "quem": "pai",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mae-liga-sem-motivo",
+    "titulo": "A ligação da {mae}",
+    "texto": "O telefone toca. É {mae}. Ela não precisa de nada, só quer saber se você comeu, se agasalhou e se está solteiro.",
+    "idadeMin": 18,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "mae",
+        "min": 1
+      }
+    ],
+    "peso": 8,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Atender e ouvir tudo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ouviu por quarenta minutos. Saiu com a sensação de ter sido amado e um pouco sequestrado.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": 6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Mandar mensagem 'ligo depois'",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Prometeu ligar. A promessa foi para a pilha das coisas esquecidas.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir dinheiro emprestado",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "{mae} suspirou, mandou o dinheiro e uma mensagem de três parágrafos.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 400
+              },
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": -3
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "{mae} recusou com a firmeza de quem já viveu isso antes.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": -6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "conselho-do-pai",
+    "titulo": "Conselho do {pai}",
+    "texto": "{pai} te leva para o quintal para uma conversa séria, daquelas que começam com 'na minha época' e terminam com um ensinamento duvidoso.",
+    "idadeMin": 12,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "pai",
+        "min": 1
+      }
+    ],
+    "peso": 8,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Ouvir com atenção",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Foi um conselho tão bom que você anotou. Raro, e talvez por isso verdadeiro.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "relacao",
+                "quem": "pai",
+                "delta": 5
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "O conselho era 'nunca confie em ninguém que come pizza com garfo'. Ainda funciona.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "relacao",
+                "quem": "pai",
+                "delta": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fingir que está ouvindo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Assentiu em todos os momentos certos e vazou no momento errado.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "pai",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Discordar de tudo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ele ficou ofendido e orgulhoso ao mesmo tempo, que é a emoção mais paterna que existe.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "pai",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "briga-de-irmaos",
+    "titulo": "Briga com {irmao}",
+    "texto": "{irmao} usou o seu carregador, comeu o seu pão e culpou o cachorro. A guerra fria familiar acabou de virar quente.",
+    "idadeMin": 6,
+    "idadeMax": 45,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "irmao",
+        "min": 1
+      }
+    ],
+    "peso": 9,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Revidar na mesma moeda",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Vitória! O sofá agora é território seu, até alguém gritar 'mãe!'.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "irmao",
+                "delta": -6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Virou guerra de trinta anos. Sem prazo para o armistício.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "irmao",
+                "delta": -10
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer as pazes com chocolate",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Chocolate: a diplomacia que nunca falha entre irmãos.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "irmao",
+                "delta": 6
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -30
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Delatar para os pais",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Teve justiça. E teve também a fama de dedo-duro da família.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "irmao",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "amigo-pede-emprestado",
+    "titulo": "{amigo} pede emprestado",
+    "texto": "{amigo} aparece com um sorriso genuíno e um plano financeiro péssimo. 'É só até sexta', ele jura, sem dizer de qual mês.",
+    "idadeMin": 18,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "amigo",
+        "min": 1
+      }
+    ],
+    "peso": 8,
+    "tags": [
+      "dinheiro",
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Emprestar o dinheiro",
+        "resultados": [
+          {
+            "chance": 0.4,
+            "texto": "Pagou de volta, com juros em abraços. Raridade histórica.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 150
+              },
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 6
+              }
+            ]
+          },
+          {
+            "chance": 0.6,
+            "texto": "A sexta chegou, passou, e voltou sem dinheiro. A amizade continua, o saldo não.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -400
+              },
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dizer que também está sem",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Mentira piedosa, de bolso vazio, mas de consciência limpa.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Oferecer ajuda de outro jeito",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ofereceu um currículo revisado. {amigo} fingiu agradecimento.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "briga-com-amigo",
+    "titulo": "Racha com {amigo}",
+    "texto": "Uma discussão sobre o motivo mais bobo do mundo escalou para 'e você não lembra daquela vez em 2009?'. Silêncio absoluto no grupo de mensagens.",
+    "idadeMin": 12,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "amigo",
+        "min": 1
+      }
+    ],
+    "peso": 7,
+    "tags": [
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Pedir desculpas primeiro",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "A amizade sobreviveu e agora tem uma cicatriz com um bom enredo.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 8
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "{amigo} ficou ainda mais bravo por você ter ganhado a corrida das desculpas.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Esperar o outro agir",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Esperou três meses e a amizade voltou como se nada tivesse acontecido.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Esperou três anos e a amizade virou lenda urbana.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": -15
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Mandar um meme",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Memes consertam o que a lógica não alcança.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "casamento-do-amigo",
+    "titulo": "Casamento de {amigo}",
+    "texto": "{amigo} está se casando. Você foi convidado, e o convite diz 'traje esporte fino', o que pode significar qualquer coisa, inclusive nada.",
+    "idadeMin": 20,
+    "idadeMax": 55,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "amigo",
+        "min": 40
+      }
+    ],
+    "peso": 6,
+    "tags": [
+      "festa",
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Ir de terno emprestado",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Chorou na cerimônia e dançou na festa. O terno voltou com manchas que ninguém explica.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -150
+              },
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 5
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "O terno rasgou na hora do bolo. Sorriu como se tivesse planejado.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              },
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Mandar um presente e faltar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O presente chegou, a cadeira ficou vazia, e a culpa ficou no seu lado.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -100
+              },
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ser o padrinho que faz discurso",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Discurso emocionante: metade da sala chorou e a outra fingiu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 4
+              },
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 8
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Discurso longo, piada falha, silêncio. Mas o noivo riu por educação.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "relacao",
+                "quem": "amigo",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "luto-da-mae",
+    "titulo": "Despedida de {mae}",
+    "texto": "{mae} se foi. A casa ficou grande demais e os tempos de verbo ficaram difíceis. Você descobre que ninguém ensina a organizar o que fica.",
+    "peso": 1,
+    "tags": [
+      "familia"
+    ],
+    "gatilho": "perda-mae",
+    "escolhas": [
+      {
+        "rotulo": "Chorar sem pressa",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Chorou o tanto que precisava. Depois lavou o rosto e seguiu, como ela ensinou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Cuidar de tudo sozinho",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Resolveu a papelada, o velório e o almoço. Só não resolveu a si mesmo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -300
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Reunir a família e lembrar das histórias",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Riram, choraram e descobriram que ela era mais engraçada do que parecia.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "relacao",
+                "quem": "pai",
+                "delta": 3
+              },
+              {
+                "tipo": "relacao",
+                "quem": "irmao",
+                "delta": 4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "luto-do-pai",
+    "titulo": "Despedida de {pai}",
+    "texto": "{pai} se foi. Ficam os conselhos duvidosos, as piadas repetidas e a cadeira do quintal onde ele fingia consertar coisas.",
+    "peso": 1,
+    "tags": [
+      "familia"
+    ],
+    "gatilho": "perda-pai",
+    "escolhas": [
+      {
+        "rotulo": "Guardar a cadeira do quintal",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ninguém mais senta nela. Todo mundo olha para ela de vez em quando.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Organizar o churrasco em homenagem",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O churrasco ficou torto, como ele, e muito bom.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -150
+              },
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Chorar escondido no banheiro",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Chorou até a torneira fingir que era ela. Depois saiu e sorriu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "match-no-aplicativo",
+    "titulo": "Match no aplicativo",
+    "texto": "Entre fotos de peixe e frases motivacionais, aparece um perfil com bom humor e foto sem filtro. Você hesita, mas o polegar já foi.",
+    "idadeMin": 18,
+    "idadeMax": 45,
+    "requisitos": [
+      {
+        "tipo": "flag",
+        "flag": "em-relacionamento",
+        "valor": false
+      },
+      {
+        "tipo": "relacao",
+        "quem": "parceiro",
+        "existe": false
+      }
+    ],
+    "peso": 9,
+    "tags": [
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Chamar para um café",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Café bom, conversa melhor. Saíram dali com planos e um pouco de medo.",
+            "efeitos": [
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "parceiro",
+                "papel": "parceiro",
+                "relacao": 65
+              },
+              {
+                "tipo": "flag",
+                "flag": "em-relacionamento",
+                "valor": true
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -30
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Foi agradável, mas só como uma boa conversa de bar. Nenhuma faísca, algum constrangimento.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -30
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Mandar uma cantada elaborada",
+        "resultados": [
+          {
+            "chance": 0.3,
+            "texto": "A cantada funcionou. Ou pelo menos divertiu a ponto de virar encontro.",
+            "efeitos": [
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "parceiro",
+                "papel": "parceiro",
+                "relacao": 60
+              },
+              {
+                "tipo": "flag",
+                "flag": "em-relacionamento",
+                "valor": true
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "chance": 0.7,
+            "texto": "Foi bloqueado com a mesma elegância com que você escreveu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Desinstalar o aplicativo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Respirou fundo e voltou à vida analógica.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jantar-com-os-sogros",
+    "titulo": "Jantar com os sogros",
+    "texto": "Sentado numa mesa com toalha branca, você percebe que as pessoas ali decidem sua pontuação na vida de {parceiro}. Ninguém menciona isso, mas todos olham para o seu garfo.",
+    "idadeMin": 20,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "parceiro",
+        "min": 30
+      }
+    ],
+    "peso": 7,
+    "tags": [
+      "relacionamento",
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Ser charmoso o jantar inteiro",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Conquistou todo mundo, inclusive o cachorro. A sogra pediu a receita do seu sorriso.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 8
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "Exagerou no charme e virou o genro que conta piada demais.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              },
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Elogiar a comida",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Elogiou o peixe ao molho. Era frango. Mas o sorriso compensou.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ficar quieto e comer",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Comeu duas vezes e falou menos que o cachorro. Foi considerado educado.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crise-no-namoro",
+    "titulo": "Discussão sobre a louça",
+    "texto": "A discussão começou na louça e acabou no futuro do relacionamento. {parceiro} disse 'a gente precisa conversar' e você sentiu um frio na alma.",
+    "idadeMin": 20,
+    "idadeMax": 65,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "parceiro",
+        "max": 45
+      }
+    ],
+    "peso": 10,
+    "tags": [
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Conversar com calma",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "A conversa foi longa, honesta e com alguns choros. Saíram mais unidos.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 10
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "A conversa foi longa e sem saída. Deixaram para depois.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Lavar a louça e esperar passar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Lavou tudo, inclusive as panelas de ontem. {parceiro} quase sorriu.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Terminar de vez",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Foi um fim limpo, e a casa ficou silenciosa demais.",
+            "efeitos": [
+              {
+                "tipo": "pessoa",
+                "acao": "remover",
+                "id": "parceiro"
+              },
+              {
+                "tipo": "flag",
+                "flag": "em-relacionamento",
+                "valor": false
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pedido-de-casamento",
+    "titulo": "Anel e joelho no chão",
+    "texto": "Você está com uma caixinha no bolso, um restaurante caro e a clara sensação de que a vida é um filme com roteiro ruim. {parceiro} olha desconfiada.",
+    "idadeMin": 24,
+    "idadeMax": 50,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "parceiro",
+        "min": 65
+      },
+      {
+        "tipo": "flag",
+        "flag": "casado",
+        "valor": false
+      }
+    ],
+    "peso": 6,
+    "unico": true,
+    "tags": [
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Pedir em casamento",
+        "resultados": [
+          {
+            "chance": 0.75,
+            "texto": "Ela disse sim, chorou e estragou o penteado. Foi perfeito.",
+            "efeitos": [
+              {
+                "tipo": "flag",
+                "flag": "casado",
+                "valor": true
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 8
+              },
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 12
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -600
+              }
+            ]
+          },
+          {
+            "chance": 0.25,
+            "texto": "Disse que precisava de tempo. O restaurante serviu a sobremesa em silêncio.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": -4
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Guardar a caixinha para outra ocasião",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A caixinha continuou no bolso, e você, na dúvida.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Sugerir uma viagem no lugar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Foram para a praia. Ainda não decidiram nada, mas deu uma bela foto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -300
+              },
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "filho-a-caminho",
+    "titulo": "Dois risquinhos",
+    "texto": "O teste de farmácia tem duas linhas. Você e {parceiro} se olham em silêncio, depois olham o teste, depois olham o silêncio.",
+    "idadeMin": 22,
+    "idadeMax": 42,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "parceiro",
+        "min": 55
+      },
+      {
+        "tipo": "relacao",
+        "quem": "filho",
+        "existe": false
+      }
+    ],
+    "peso": 8,
+    "unico": true,
+    "tags": [
+      "familia",
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Comemorar e se preparar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Berço, fraldas, apostilas de maternidade e um medo bonito. Nasceu uma criança saudável e barulhenta.",
+            "efeitos": [
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "filho",
+                "papel": "filho",
+                "relacao": 85
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 6
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Entrar em pânico e depois comemorar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O pânico durou nove meses, a alegria muito mais. Nasceu {filho}, e ninguém dorme mais.",
+            "efeitos": [
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "filho",
+                "papel": "filho",
+                "relacao": 80
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "filho-dorme-nunca",
+    "titulo": "{filho} não dorme",
+    "texto": "São três da manhã. {filho} acorda como quem tem uma reunião urgente com você. O mundo inteiro dorme, menos a sua casa.",
+    "idadeMin": 1,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "filho",
+        "min": 1
+      }
+    ],
+    "peso": 9,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Levantar e embalar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Embalou, cantou e inventou uma música sobre a geladeira. Dormiu antes dele.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -3
+              },
+              {
+                "tipo": "relacao",
+                "quem": "filho",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir para {parceiro} cuidar",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "{parceiro} levantou, resmungou e salvou a noite.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "{parceiro} fingiu dormir melhor que você.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Colocar o bebê no carro e dar uma volta",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O carro dormiu junto, mas o motorista terminou em outro bairro.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -60
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              },
+              {
+                "tipo": "relacao",
+                "quem": "filho",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reuniao-da-escola-do-filho",
+    "titulo": "Reunião de pais",
+    "texto": "Na escola de {filho}, a professora fala de 'comportamento exemplar' e depois mostra um desenho com você de chifres. Tudo muito pedagógico.",
+    "idadeMin": 24,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "relacao",
+        "quem": "filho",
+        "min": 1
+      }
+    ],
+    "peso": 7,
+    "tags": [
+      "familia",
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Rir e levar o desenho",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O desenho está na geladeira. Chifres e tudo.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "filho",
+                "delta": 6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dar um sermão em casa",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Sermão longo, resultado curto. O desenho ficou mais artístico.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "filho",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Mudar de assunto e comprar sorvete",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Sorvete resolve: crises, desenhos e a imagem paterna.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "filho",
+                "delta": 5
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -40
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "entrevista-de-emprego",
+    "titulo": "Entrevista de emprego",
+    "texto": "A recrutadora pergunta onde você se vê em cinco anos. Você se vê saindo dessa sala, mas responde 'crescendo com a empresa'.",
+    "idadeMin": 18,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "carreira",
+        "existe": false
+      },
+      {
+        "tipo": "estagio",
+        "estagio": "adulto"
+      }
+    ],
+    "peso": 14,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Concorrer a vaga de atendente",
+        "resultados": [
+          {
+            "chance": 0.8,
+            "texto": "Você foi contratado. O crachá tem seu nome e uma foto em que você parece surpreso.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "atendente"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.2,
+            "texto": "A vaga foi para alguém que sorri melhor. A vida segue.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Concorrer a vaga de operário",
+        "resultados": [
+          {
+            "chance": 0.75,
+            "texto": "Contratado. O galpão cheira a óleo e esperança, em partes iguais.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "operario"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.25,
+            "texto": "O processo seletivo escolheu um cunhado do gerente.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "formacao",
+            "min": "fundamental"
+          }
+        ]
+      },
+      {
+        "rotulo": "Concorrer a vaga de vendedor",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Contratado. Você agora vende coisas que nunca usou, com convicção.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "vendedor"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "Não passou. Seu pitch de vendas foi 'compre, por favor'.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "formacao",
+            "min": "medio"
+          }
+        ]
+      },
+      {
+        "rotulo": "Concorrer a vaga de escritório",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Contratado. A cadeira é ergonômica; o expediente, não.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "escritorio"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "Preferiram um candidato com mais experiência e menos olheiras.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "formacao",
+            "min": "medio"
+          }
+        ]
+      },
+      {
+        "rotulo": "Concorrer a vaga de programador",
+        "resultados": [
+          {
+            "chance": 0.65,
+            "texto": "Contratado. Seu primeiro dia terminou com uma tela preta e uma sensação de profissionalismo.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "programador"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.35,
+            "texto": "O recrutador pediu para você inverter uma árvore binária de olhos fechados. Você não inverteu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "formacao",
+            "min": "superior"
+          }
+        ]
+      },
+      {
+        "rotulo": "Concorrer a vaga de professor",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Contratado. Primeira turma: trinta olhares de dúvida e um que dorme em pé.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "professor"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "A diretora escolheu quem prometeu menos exigência. Não foi você.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "formacao",
+            "min": "superior"
+          }
+        ]
+      },
+      {
+        "rotulo": "Desistir e voltar para casa",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Dormiu até as três da tarde e chamou isso de recarregar as energias.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pedir-aumento",
+    "titulo": "Hora de pedir aumento",
+    "texto": "Você ensaiou o discurso no espelho: voz firme, ombros eretos, sorriso tranquilo. Agora o chefe está na sua frente e as palavras foram fazer um lanche.",
+    "idadeMin": 21,
+    "idadeMax": 62,
+    "requisitos": [
+      {
+        "tipo": "carreira"
+      }
+    ],
+    "peso": 9,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Pedir um aumento",
+        "resultados": [
+          {
+            "chance": 0.4,
+            "texto": "Aprovado! O salário subiu e o chefe fingiu que ia a falência.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "promover"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.6,
+            "texto": "'Vamos avaliar no próximo ciclo'. O próximo ciclo nunca chega.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "carreira",
+            "nivelMin": 0
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir e ameaçar sair",
+        "resultados": [
+          {
+            "chance": 0.3,
+            "texto": "Bluff funcionou. Agora você precisa torcer para ele nunca checar.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "promover"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          },
+          {
+            "chance": 0.7,
+            "texto": "'Boa sorte na nova empresa'. Você nem tem nova empresa.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "sair"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -6
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "carreira",
+            "nivelMin": 0
+          }
+        ]
+      },
+      {
+        "rotulo": "Desistir e voltar ao trabalho",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Voltou para a mesa com a dignidade a tira-colo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "curso-de-aperfeicoamento",
+    "titulo": "Curso de aperfeiçoamento",
+    "texto": "A empresa oferece um curso de aperfeiçoamento. Será aos sábados, duas horas, com café fraco e um instrutor muito animado.",
+    "idadeMin": 21,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "carreira"
+      }
+    ],
+    "peso": 8,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Fazer o curso com atenção",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Aprendeu uma habilidade útil e ganhou um certificado imprimível em seis cores.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -100
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "O curso era sobre planilhas. Você já sabia planilhas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -100
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dormir no fundo da sala",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Dormiu como poucos. O certificado chegou do mesmo jeito.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ignorar o curso e passear",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O sábado foi ótimo e a segunda-feira teve uns olhares.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "happy-hour-da-firma",
+    "titulo": "Happy hour da firma",
+    "texto": "O happy hour virou um evento corporativo em que todos fingem estar de folga e ninguém sabe sobre o que conversar, além do chefe.",
+    "idadeMin": 21,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "carreira"
+      }
+    ],
+    "peso": 9,
+    "tags": [
+      "trabalho",
+      "festa"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Ficar até o final",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Fez networking, rendeu uma amizade e uma ressaca monumental.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -3
+              },
+              {
+                "tipo": "pessoa",
+                "acao": "adicionar",
+                "id": "colega",
+                "papel": "colega",
+                "relacao": 55
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Contou uma piada para o diretor. Ele não riu, nem esqueceu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Tomar um refrigerante e ir embora",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Educado, discreto e invisível. Boa estratégia, ótima companhia para o ônibus.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -30
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pagar uma rodada",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A rodada saiu mais cara que o previsto. A simpatia, não.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reuniao-que-era-email",
+    "titulo": "Reunião que era um e-mail",
+    "texto": "Convocaram você para uma reunião de uma hora. O assunto caberia em duas frases. O diretor ocupou cinquenta e oito minutos com 'alinhamento'.",
+    "idadeMin": 21,
+    "idadeMax": 64,
+    "requisitos": [
+      {
+        "tipo": "carreira"
+      }
+    ],
+    "peso": 10,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Participar ativamente",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Falou três coisas inteligentes e virou lembrado como 'aquela pessoa eficiente'.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Falou uma coisa sem sentido, sorriu, e o diretor anotou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fingir que está anotando",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Rabiscou um gatinho com bigode. O gatinho tem futuro.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer a lista de compras mentalmente",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Saiu com o supermercado inteiro planejado. Ao menos alguém foi produtivo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fofoca-no-escritorio",
+    "titulo": "Fofoca no escritório",
+    "texto": "Descobriram que alguém comeu o iogurte da geladeira. A empresa abre uma investigação digna de série policial.",
+    "idadeMin": 21,
+    "idadeMax": 64,
+    "requisitos": [
+      {
+        "tipo": "carreira"
+      }
+    ],
+    "peso": 8,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Entrar na investigação",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Descobriu o culpado, ganhou respeito e perdeu o iogurte para sempre.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Foi o próprio chefe. Ninguém comentou mais.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Confessar um crime que não cometeu",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A confissão encerrou o caso. A reputação sofreu, mas o iogurte já não importa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ficar fora disso",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Tomou café, olhou pela janela e deixou os outros se destruírem. A paz não tem preço.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bonus-de-fim-de-ano",
+    "titulo": "Bônus de fim de ano",
+    "texto": "O RH manda um e-mail alegre: o bônus saiu. O valor é exatamente o suficiente para comprar a caixa de bombons que a própria empresa enviou.",
+    "idadeMin": 21,
+    "idadeMax": 64,
+    "requisitos": [
+      {
+        "tipo": "carreira",
+        "nivelMin": 1
+      }
+    ],
+    "peso": 8,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Guardar tudo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Guardou o bônus numa poupança com juros de décimos de centavos. Mas é seu.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Gastar com algo inútil",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Comprou uma cafeteira que faz mais barulho do que café.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -100
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dividir com a família",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A família não esquece. Nem de pedir de novo.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": 4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "proposta-concorrente",
+    "titulo": "Proposta da concorrência",
+    "texto": "Um recrutador te manda mensagem: 'vi seu perfil e adoraria conversar'. Ele escreve a mesma mensagem para todos os seus colegas.",
+    "idadeMin": 23,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "carreira",
+        "nivelMin": 1
+      }
+    ],
+    "peso": 6,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Aceitar a proposta",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "A nova empresa paga mais e tem pufe. Também tem cobrança por pufe.",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "promover"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "O pufe era mentira: o trabalho é pior e o chefe é o mesmo, com outro crachá.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Mostrar a proposta ao chefe",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "O chefe prometeu mundos e fundos. Só os fundos chegaram.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 150
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "O chefe ficou ofendido com sua deslealdade. Ficou um clima.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ignorar e continuar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Seguiu sua vida, sem escândalo e sem pufe.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "periodo-de-desemprego",
+    "titulo": "Longo desemprego",
+    "texto": "Os envelopes de currículo ainda estão na mesa. A resposta, quando vem, é 'infelizmente, o seu perfil não é o que procuramos' com vinte emojis.",
+    "idadeMin": 19,
+    "idadeMax": 63,
+    "requisitos": [
+      {
+        "tipo": "carreira",
+        "existe": false
+      },
+      {
+        "tipo": "estagio",
+        "estagio": "adulto"
+      },
+      {
+        "tipo": "formacao",
+        "min": "fundamental"
+      }
+    ],
+    "peso": 12,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Mandar currículo todo dia",
+        "resultados": [
+          {
+            "chance": 0.4,
+            "texto": "A insistência pagou: uma vaga surgiu!",
+            "efeitos": [
+              {
+                "tipo": "carreira",
+                "acao": "entrar",
+                "id": "atendente"
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          },
+          {
+            "chance": 0.6,
+            "texto": "Mandou duzentos currículos e recebeu uma resposta automática.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer bicos para pagar as contas",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Bico de entregador, bico de pintor, bico de tudo. O dinheiro vem em doses pequenas.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dormir até mais tarde",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A vida é breve, e o desemprego também deveria ser.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aperto-financeiro",
+    "titulo": "Contas no vermelho",
+    "texto": "O extrato do banco chega com uma cor que você não pediu. O saldo está negativo e a gerente liga com uma voz serena que parece de filme de terror.",
+    "idadeMin": 18,
+    "idadeMax": 90,
+    "requisitos": [
+      {
+        "tipo": "dinheiro",
+        "max": -1
+      }
+    ],
+    "peso": 30,
+    "tags": [
+      "dinheiro"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Pedir ajuda para {mae}",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "{mae} ajudou, com um sermão cheio de carinho e aritmética.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 500
+              },
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "{mae} disse 'agora vira-te' com todas as letras.",
+            "efeitos": [
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "relacao",
+            "quem": "mae",
+            "min": 40
+          }
+        ]
+      },
+      {
+        "rotulo": "Vender algo que ama",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Vendeu o videogame antigo por um preço humilhante e um respiro financeiro.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 400
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer bicos nos fins de semana",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Passou os fins de semana carregando caixas. O saldo saiu do vermelho; as costas, não.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ignorar e fingir que não vê",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O extrato seguiu piscando. O saldo, não.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "investimento-do-primo",
+    "titulo": "Investimento do primo",
+    "texto": "Seu primo jura que viu uma oportunidade de investimento infalível, com retorno de 300% e um nome em inglês. Ele escreveu 'trade' com 'ê'.",
+    "idadeMin": 21,
+    "idadeMax": 55,
+    "requisitos": [
+      {
+        "tipo": "dinheiro",
+        "min": 100
+      }
+    ],
+    "peso": 6,
+    "tags": [
+      "dinheiro"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Investir uma boa quantia",
+        "resultados": [
+          {
+            "chance": 0.2,
+            "texto": "Funcionou! Foi sorte, e você vai contar isso como talento por anos.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 1500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              }
+            ]
+          },
+          {
+            "chance": 0.8,
+            "texto": "O primo sumiu, a empresa também. O 'ê' continua no seu coração.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -800
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Investir um pouquinho",
+        "resultados": [
+          {
+            "chance": 0.3,
+            "texto": "Uma lucrinho tímido, mas contável.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.7,
+            "texto": "Perdeu pouco, e com muita elegância.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -150
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Recusar com educação",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O primo ficou ofendido e você ficou com o dinheiro. Ótima troca.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promocao-merecida",
+    "titulo": "Promoção",
+    "texto": "O chefe chama você na sala e fala em voz baixa, como quem entrega um segredo de estado. É a promoção! Agora o cargo tem nome novo e o mesmo café ruim.",
+    "peso": 1,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "gatilho": "promocao",
+    "escolhas": [
+      {
+        "rotulo": "Comemorar com a equipe",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Pagou o café de todos. Foi o gesto mais caro e mais barato da carreira.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -50
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir um aumento junto",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Pediu e levou! A empresa estava num bom dia.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "A empresa estava num dia ruim e o chefe lembrou que a sala dele tem porta.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promocao-com-cargo-novo",
+    "titulo": "Cargo novo, problema velho",
+    "texto": "O seu novo cargo tem um título pomposo e responsabilidade que ninguém explicou. A diferença é salarial e silenciosa.",
+    "peso": 1,
+    "tags": [
+      "trabalho"
+    ],
+    "gatilho": "promocao",
+    "escolhas": [
+      {
+        "rotulo": "Aceitar o desafio",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Encarou tudo de peito aberto e descobriu que isso dói.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Delegar o que puder",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Delegou até o café. Ninguém reclamou, o que é mais suspeito que reclamar.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "demissao-inesperada",
+    "titulo": "Demissão",
+    "texto": "Você é chamado para uma sala com a gerente e uma pessoa do RH. Ninguém sorri. A caixa de papelão já estava em cima da mesa.",
+    "peso": 1,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "gatilho": "demissao",
+    "escolhas": [
+      {
+        "rotulo": "Pegar a caixa e sair com dignidade",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Levou o grampeador de brinde. Dignidade tem limites, grampeador não.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -6
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir uma explicação",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A explicação foi 'reestruturação'. Você ficou sem entender, mas com a rescisão.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dar um discurso emocionado",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O discurso foi lindo e inútil. Algumas pessoas choraram, a vaga continua vazia.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "demissao-por-email",
+    "titulo": "Demitido por e-mail",
+    "texto": "O e-mail chegou às 17h58: 'Seu desligamento foi concluído'. Seu acesso ao sistema caiu antes de você terminar de ler.",
+    "peso": 1,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "gatilho": "demissao",
+    "escolhas": [
+      {
+        "rotulo": "Responder 'obrigado pela oportunidade'",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Respondeu com serenidade. Ninguém leu, mas você se sentiu um diplomata.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Postar um texto no LinkedIn",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "O texto viralizou, e três recrutadores te chamaram.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "O texto ficou com quatro curtidas, duas de parentes.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aposentadoria-chegou",
+    "titulo": "Aposentadoria",
+    "texto": "Chegou o dia: o crachá é devolvido, a mesa é limpa e um bolo simples é cortado em fatias milimétricas. Pela primeira vez em décadas, o relógio é só um enfeite.",
+    "peso": 1,
+    "tags": [
+      "trabalho",
+      "dinheiro"
+    ],
+    "gatilho": "aposentadoria",
+    "escolhas": [
+      {
+        "rotulo": "Aproveitar o tempo livre",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Descobriu que 'tempo livre' é a expressão que mais combina com tédio.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Procurar um hobby novo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Começou a pintar azulejos. Os azulejos agradecem em silêncio.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -100
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Continuar acordando às seis",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O corpo não aceita o descanso. Você faz café pra ninguém.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
               }
             ]
           }

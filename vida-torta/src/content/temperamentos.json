@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ciumento",
+    "nome": "Ciumento"
+  },
+  {
+    "id": "generoso",
+    "nome": "Generoso"
+  },
+  {
+    "id": "teimoso",
+    "nome": "Teimoso"
+  },
+  {
+    "id": "fofoqueiro",
+    "nome": "Fofoqueiro"
+  },
+  {
+    "id": "workaholic",
+    "nome": "Viciado em trabalho"
+  },
+  {
+    "id": "bonachao",
+    "nome": "Bonachão"
+  },
+  {
+    "id": "dramatico",
+    "nome": "Dramático"
+  },
+  {
+    "id": "pao-duro",
+    "nome": "Pão-duro"
+  },
+  {
+    "id": "sonhador",
+    "nome": "Sonhador"
+  },
+  {
+    "id": "rabugento",
+    "nome": "Rabugento"
+  }
+]

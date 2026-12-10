@@ -1,9 +1,11 @@
 import { z } from "zod";
-import { EventosSchema, FinalSchema, TracoSchema, type Conteudo } from "@/engine";
+import { CarreiraSchema, EventosSchema, FinalSchema, TemperamentoSchema, TracoSchema, type Conteudo } from "@/engine";
+import carreirasJson from "./carreiras.json";
 import eventosJson from "./eventos.json";
 import finaisJson from "./finais.json";
 import nomesJson from "./nomes.json";
 import paisesJson from "./paises.json";
+import temperamentosJson from "./temperamentos.json";
 import tracosJson from "./tracos.json";
 
 const PaisSchema = z.strictObject({ id: z.string().min(1), nome: z.string().min(1) });
@@ -13,7 +15,10 @@ export const conteudo: Conteudo = {
   eventos: EventosSchema.parse(eventosJson),
   tracos: z.array(TracoSchema).parse(tracosJson),
   finais: z.array(FinalSchema).parse(finaisJson),
+  carreiras: z.array(CarreiraSchema).parse(carreirasJson),
+  nomes: z.array(z.string().min(1)).parse(nomesJson),
+  temperamentos: z.array(TemperamentoSchema).parse(temperamentosJson),
 };
 
 export const paises = z.array(PaisSchema).parse(paisesJson);
-export const nomes = z.array(z.string().min(1)).parse(nomesJson);
+export const nomes = conteudo.nomes;

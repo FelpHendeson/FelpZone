@@ -1,0 +1,116 @@
+[
+  {
+    "id": "atendente",
+    "nome": "Atendente",
+    "formacaoMin": "nenhuma",
+    "niveis": [
+      {
+        "titulo": "Atendente de balcão",
+        "salario": 1500
+      },
+      {
+        "titulo": "Atendente sênior",
+        "salario": 1800
+      },
+      {
+        "titulo": "Gerente de turno",
+        "salario": 2400
+      }
+    ]
+  },
+  {
+    "id": "operario",
+    "nome": "Operário",
+    "formacaoMin": "fundamental",
+    "niveis": [
+      {
+        "titulo": "Auxiliar de linha",
+        "salario": 1800
+      },
+      {
+        "titulo": "Operador de máquina",
+        "salario": 2400
+      },
+      {
+        "titulo": "Encarregado",
+        "salario": 3200
+      }
+    ]
+  },
+  {
+    "id": "vendedor",
+    "nome": "Vendedor",
+    "formacaoMin": "medio",
+    "niveis": [
+      {
+        "titulo": "Vendedor de loja",
+        "salario": 2000
+      },
+      {
+        "titulo": "Vendedor externo",
+        "salario": 3000
+      },
+      {
+        "titulo": "Gerente de vendas",
+        "salario": 4500
+      }
+    ]
+  },
+  {
+    "id": "escritorio",
+    "nome": "Funcionário de escritório",
+    "formacaoMin": "medio",
+    "niveis": [
+      {
+        "titulo": "Assistente administrativo",
+        "salario": 2200
+      },
+      {
+        "titulo": "Analista",
+        "salario": 3200
+      },
+      {
+        "titulo": "Coordenador",
+        "salario": 4800
+      }
+    ]
+  },
+  {
+    "id": "programador",
+    "nome": "Programador",
+    "formacaoMin": "superior",
+    "niveis": [
+      {
+        "titulo": "Desenvolvedor júnior",
+        "salario": 3500
+      },
+      {
+        "titulo": "Desenvolvedor pleno",
+        "salario": 5500
+      },
+      {
+        "titulo": "Tech lead",
+        "salario": 8500
+      }
+    ]
+  },
+  {
+    "id": "professor",
+    "nome": "Professor",
+    "formacaoMin": "superior",
+    "niveis": [
+      {
+        "titulo": "Professor substituto",
+        "salario": 2800
+      },
+      {
+        "titulo": "Professor efetivo",
+        "salario": 3800
+      },
+      {
+        "titulo": "Coordenador pedagógico",
+        "salario": 5200
+      }
+    ]
+  }
+]
