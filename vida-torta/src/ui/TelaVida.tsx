@@ -1,0 +1,119 @@
+"use client";
+
+import { useState } from "react";
+import { conteudo } from "@/content";
+import { ATRIBUTOS, escolhasDisponiveis, estagioDaIdade, fase, type Vida } from "@/engine";
+import { useJogo } from "@/state/store";
+import estilos from "./Jogo.module.css";
+import LinhaDoTempo from "./LinhaDoTempo";
+import { ROTULO_ATRIBUTO, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis } from "./rotulos";
+
+export default function TelaVida({ vida }: { vida: Vida }) {
+  const envelhecer = useJogo((s) => s.envelhecer);
+  const escolher = useJogo((s) => s.escolher);
+  const continuar = useJogo((s) => s.continuar);
+  const [aba, setAba] = useState<"vida" | "linha">("vida");
+
+  const etapa = fase(vida);
+  const evento = vida.atual ? conteudo.eventos.find((e) => e.id === vida.atual) : undefined;
+  const traco = (id: string) => conteudo.tracos.find((t) => t.id === id)?.nome ?? id;
+
+  return (
+    <div className={estilos.tela}>
+      <header className={estilos.cabecalho}>
+        <div>
+          <h1 className={estilos.titulo}>{vida.nome}</h1>
+          <p className={estilos.subtitulo}>
+            {ROTULO_ESTAGIO[estagioDaIdade(vida.idade)]} · {vida.pais} · nasceu em {vida.anoNascimento}
+          </p>
+        </div>
+        <span className={estilos.idade} aria-label={`${vida.idade} anos`}>
+          {vida.idade}
+        </span>
+      </header>
+
+      <section className={estilos.painel} aria-label="Atributos">
+        <ul className={estilos.atributos}>
+          {ATRIBUTOS.map((a) => (
+            <li key={a} className={estilos.atributo}>
+              <span>{ROTULO_ATRIBUTO[a]}</span>
+              <div className={estilos.barra} role="presentation">
+                <div className={estilos.barraCheia} style={{ width: `${vida.atributos[a]}%` }} />
+              </div>
+              <span className={estilos.valor}>{vida.atributos[a]}</span>
+            </li>
+          ))}
+        </ul>
+        <div className={estilos.dinheiro}>
+          <span>Dinheiro</span>
+          <strong>{formatarDinheiro(vida.dinheiro)}</strong>
+        </div>
+        <p className={estilos.tracos}>
+          Traços: {traco(vida.tracos.positivo)} e {traco(vida.tracos.negativo)}
+        </p>
+      </section>
+
+      <div className={estilos.abas} role="tablist">
+        <button
+          role="tab"
+          aria-selected={aba === "vida"}
+          className={`${estilos.botao} ${estilos.aba} ${aba === "vida" ? estilos.abaAtiva : ""}`}
+          onClick={() => setAba("vida")}
+        >
+          Vida
+        </button>
+        <button
+          role="tab"
+          aria-selected={aba === "linha"}
+          className={`${estilos.botao} ${estilos.aba} ${aba === "linha" ? estilos.abaAtiva : ""}`}
+          onClick={() => setAba("linha")}
+        >
+          Linha do tempo
+        </button>
+      </div>
+
+      {aba === "linha" ? (
+        <LinhaDoTempo historico={vida.historico} />
+      ) : (
+        <section className={estilos.painel} aria-live="polite">
+          {etapa === "novoAno" && (
+            <button className={`${estilos.botao} ${estilos.primario}`} onClick={envelhecer}>
+              {vida.anos === 0 ? "Começar a vida" : "Envelhecer um ano"}
+            </button>
+          )}
+
+          {etapa === "evento" && evento && (
+            <div className={estilos.evento}>
+              <h2>{evento.titulo}</h2>
+              <p>{evento.texto}</p>
+              <div className={estilos.escolhas}>
+                {escolhasDisponiveis(vida, evento).map((c, i) => (
+                  <button key={c.rotulo} className={estilos.botao} onClick={() => escolher(i)}>
+                    {c.rotulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {etapa === "resultado" && vida.resultado && (
+            <div>
+              <p className={estilos.resultado}>{vida.resultado.texto}</p>
+              <ul className={estilos.mudancas}>
+                {mudancasVisiveis(vida.resultado.efeitos).map((m, i) => (
+                  <li key={`${m.rotulo}-${i}`} className={`${estilos.chip} ${m.delta >= 0 ? estilos.sobe : estilos.desce}`}>
+                    {m.rotulo} {m.delta >= 0 ? "+" : "−"}
+                    {m.dinheiro ? formatarDinheiro(Math.abs(m.delta)).replace("−", "") : Math.abs(m.delta)}
+                  </li>
+                ))}
+              </ul>
+              <button className={`${estilos.botao} ${estilos.primario}`} onClick={continuar}>
+                Continuar
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

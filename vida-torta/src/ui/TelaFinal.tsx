@@ -1,0 +1,46 @@
+"use client";
+
+import { conteudo } from "@/content";
+import { resumoFinal, type Vida } from "@/engine";
+import { useJogo } from "@/state/store";
+import estilos from "./Jogo.module.css";
+import LinhaDoTempo from "./LinhaDoTempo";
+import { formatarDinheiro } from "./rotulos";
+
+export default function TelaFinal({ vida }: { vida: Vida }) {
+  const novaVida = useJogo((s) => s.novaVida);
+  const resumo = resumoFinal(vida, conteudo);
+
+  return (
+    <div className={estilos.tela}>
+      <h1 className={estilos.titulo}>Fim de {resumo.nome}</h1>
+      <p className={estilos.frase}>{resumo.frase}</p>
+
+      <section className={estilos.painel} aria-label="Resumo da vida">
+        <dl className={estilos.dados}>
+          <dt>Viveu</dt>
+          <dd>
+            {resumo.idade} {resumo.idade === 1 ? "ano" : "anos"} ({resumo.anoNascimento}–{resumo.anoMorte})
+          </dd>
+          <dt>País</dt>
+          <dd>{resumo.pais}</dd>
+          <dt>Causa</dt>
+          <dd>{resumo.causa}</dd>
+          <dt>Patrimônio</dt>
+          <dd>{formatarDinheiro(resumo.patrimonio)}</dd>
+        </dl>
+      </section>
+
+      {resumo.momentos.length > 0 && (
+        <section aria-label="Momentos marcantes">
+          <h2 className={estilos.subtitulo}>Momentos marcantes</h2>
+          <LinhaDoTempo historico={resumo.momentos} />
+        </section>
+      )}
+
+      <button className={`${estilos.botao} ${estilos.primario}`} onClick={novaVida}>
+        Nascer de novo
+      </button>
+    </div>
+  );
+}
