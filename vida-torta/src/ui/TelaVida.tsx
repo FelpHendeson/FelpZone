@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 import { conteudo } from "@/content";
-import { ATRIBUTOS, escolhasDisponiveis, estagioDaIdade, fase, type Vida } from "@/engine";
+import { ATRIBUTOS, escolhasDisponiveis, estagioDaIdade, fase, interpolar, type Vida } from "@/engine";
 import { useJogo } from "@/state/store";
 import estilos from "./Jogo.module.css";
 import LinhaDoTempo from "./LinhaDoTempo";
-import { ROTULO_ATRIBUTO, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis } from "./rotulos";
+import Pessoas from "./Pessoas";
+import { ROTULO_ATRIBUTO, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
 
 export default function TelaVida({ vida }: { vida: Vida }) {
   const envelhecer = useJogo((s) => s.envelhecer);
   const escolher = useJogo((s) => s.escolher);
   const continuar = useJogo((s) => s.continuar);
-  const [aba, setAba] = useState<"vida" | "linha">("vida");
+  const [aba, setAba] = useState<"vida" | "pessoas" | "linha">("vida");
 
   const etapa = fase(vida);
   const evento = vida.atual ? conteudo.eventos.find((e) => e.id === vida.atual) : undefined;
@@ -48,6 +49,7 @@ export default function TelaVida({ vida }: { vida: Vida }) {
           <span>Dinheiro</span>
           <strong>{formatarDinheiro(vida.dinheiro)}</strong>
         </div>
+        <p className={estilos.tracos}>{situacaoProfissional(vida)}</p>
         <p className={estilos.tracos}>
           Traços: {traco(vida.tracos.positivo)} e {traco(vida.tracos.negativo)}
         </p>
@@ -64,6 +66,14 @@ export default function TelaVida({ vida }: { vida: Vida }) {
         </button>
         <button
           role="tab"
+          aria-selected={aba === "pessoas"}
+          className={`${estilos.botao} ${estilos.aba} ${aba === "pessoas" ? estilos.abaAtiva : ""}`}
+          onClick={() => setAba("pessoas")}
+        >
+          Pessoas
+        </button>
+        <button
+          role="tab"
           aria-selected={aba === "linha"}
           className={`${estilos.botao} ${estilos.aba} ${aba === "linha" ? estilos.abaAtiva : ""}`}
           onClick={() => setAba("linha")}
@@ -74,6 +84,8 @@ export default function TelaVida({ vida }: { vida: Vida }) {
 
       {aba === "linha" ? (
         <LinhaDoTempo historico={vida.historico} />
+      ) : aba === "pessoas" ? (
+        <Pessoas pessoas={vida.pessoas} />
       ) : (
         <section className={estilos.painel} aria-live="polite">
           {etapa === "novoAno" && (
@@ -84,12 +96,12 @@ export default function TelaVida({ vida }: { vida: Vida }) {
 
           {etapa === "evento" && evento && (
             <div className={estilos.evento}>
-              <h2>{evento.titulo}</h2>
-              <p>{evento.texto}</p>
+              <h2>{interpolar(vida, evento.titulo)}</h2>
+              <p>{interpolar(vida, evento.texto)}</p>
               <div className={estilos.escolhas}>
                 {escolhasDisponiveis(vida, evento).map((c, i) => (
                   <button key={c.rotulo} className={estilos.botao} onClick={() => escolher(i)}>
-                    {c.rotulo}
+                    {interpolar(vida, c.rotulo)}
                   </button>
                 ))}
               </div>
