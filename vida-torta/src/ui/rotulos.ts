@@ -9,6 +9,19 @@ export const ROTULO_ATRIBUTO = {
   carisma: "Carisma",
 } as const;
 
+export const ROTULO_HABILIDADE = {
+  estudos: "Estudos",
+  teatro: "Teatro",
+  musica: "Música",
+  esportes: "Esportes",
+  informatica: "Informática",
+  cozinha: "Cozinha",
+  rua: "Rua",
+  artes: "Artes",
+  lideranca: "Liderança",
+  idiomas: "Idiomas",
+} as const;
+
 export const ROTULO_ESTAGIO: Record<Estagio, string> = {
   bebe: "Bebê",
   crianca: "Criança",
@@ -28,6 +41,7 @@ export function mudancasVisiveis(efeitos: Efeito[]): Mudanca[] {
   for (const ef of efeitos) {
     if (ef.tipo === "atributo") lista.push({ rotulo: ROTULO_ATRIBUTO[ef.atributo], delta: ef.delta });
     else if (ef.tipo === "dinheiro") lista.push({ rotulo: "Dinheiro", delta: ef.delta, dinheiro: true });
+    else if (ef.tipo === "habilidade") lista.push({ rotulo: ROTULO_HABILIDADE[ef.habilidade], delta: ef.delta });
   }
   return lista;
 }
@@ -79,6 +93,7 @@ export function descreverCondicao(c: Condicao): string {
     min !== undefined && max !== undefined ? `${nome} entre ${f(min)} e ${f(max)}` : min !== undefined ? `${nome} de ${f(min)} ou mais` : `${nome} de até ${f(max ?? 0)}`;
   switch (c.tipo) {
     case "atributo": return faixa(ROTULO_ATRIBUTO[c.atributo], c.min, c.max);
+    case "habilidade": return faixa(ROTULO_HABILIDADE[c.habilidade], c.min, c.max);
     case "dinheiro": return faixa("Dinheiro", c.min, c.max, (n) => formatarDinheiro(n));
     case "flag": return c.valor ? "ter vivido algo antes" : "não ter vivido algo antes";
     case "carreira":

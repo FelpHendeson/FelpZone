@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { conteudo } from "@/content";
-import { ATRIBUTOS, condicaoOk, estagioDaIdade, fase, interpolar, type Vida } from "@/engine";
+import { ATRIBUTOS, condicaoOk, dicasDoTeste, estagioDaIdade, fase, habilidadesEmDestaque, interpolar, situacaoDasAcoes, type Vida } from "@/engine";
 import { useJogo } from "@/state/store";
 import estilos from "./Jogo.module.css";
 import { cabecalhoDoEvento, iconeDe, iconeDinheiro, retratoDe } from "./imagens";
 import LinhaDoTempo from "./LinhaDoTempo";
 import Pessoas from "./Pessoas";
-import { ROTULO_ATRIBUTO, descreverCondicao, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
+import { ROTULO_ATRIBUTO, ROTULO_HABILIDADE, descreverCondicao, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
 
 const ABAS = [
   { id: "vida", rotulo: "Vida" },
@@ -21,6 +21,8 @@ export default function TelaVida({ vida }: { vida: Vida }) {
   const envelhecer = useJogo((s) => s.envelhecer);
   const escolher = useJogo((s) => s.escolher);
   const continuar = useJogo((s) => s.continuar);
+  const agir = useJogo((s) => s.agir);
+  const encerrarAno = useJogo((s) => s.encerrarAno);
   const [aba, setAba] = useState<IdAba>("vida");
   const teclaDasAbas = (e: React.KeyboardEvent) => {
     const i = ABAS.findIndex((a) => a.id === aba);
@@ -80,6 +82,19 @@ export default function TelaVida({ vida }: { vida: Vida }) {
         <p className={estilos.tracos}>
           Traços: {traco(vida.tracos.positivo)} e {traco(vida.tracos.negativo)}
         </p>
+        {habilidadesEmDestaque(vida).length > 0 && (
+          <ul className={estilos.habilidades} aria-label="Habilidades">
+            {habilidadesEmDestaque(vida).map(({ habilidade, nivel }) => (
+              <li key={habilidade} className={estilos.habilidade}>
+                <span>{ROTULO_HABILIDADE[habilidade]}</span>
+                <div className={estilos.barra} role="progressbar" aria-label={ROTULO_HABILIDADE[habilidade]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={nivel}>
+                  <div className={estilos.barraCheia} style={{ width: `${nivel}%` }} />
+                </div>
+                <span className={estilos.valor}>{nivel}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <div className={estilos.abas} role="tablist" aria-label="Seções" onKeyDown={teclaDasAbas}>
@@ -112,6 +127,43 @@ export default function TelaVida({ vida }: { vida: Vida }) {
             </button>
           )}
 
+          {etapa === "agir" && (
+            <div className={estilos.evento}>
+              <h2>Como você vai usar o tempo este ano?</h2>
+              <p className={estilos.pontos} aria-live="polite">
+                Tempo disponível: {vida.agir.pontos} {vida.agir.pontos === 1 ? "ponto" : "pontos"}
+              </p>
+              <div className={estilos.escolhas}>
+                {situacaoDasAcoes(vida, conteudo.acoes).map(({ acao, estado }) => {
+                  const faltam = (acao.requisitos ?? []).filter((r) => !condicaoOk(vida, r));
+                  const feita = estado === "feita";
+                  return (
+                    <button
+                      key={acao.id}
+                      className={`${estilos.botao} ${feita ? estilos.feita : ""}`}
+                      disabled={estado !== "livre"}
+                      aria-disabled={estado !== "livre"}
+                      onClick={() => agir(acao.id)}
+                    >
+                      <span className={estilos.acaoTopo}>
+                        {acao.rotulo}
+                        <small className={estilos.custo}>{feita ? "feito" : `${acao.custo} ${acao.custo === 1 ? "ponto" : "pontos"}`}</small>
+                      </span>
+                      <small className={estilos.requisito}>{acao.descricao}</small>
+                      {estado === "bloqueada" && faltam.length > 0 && (
+                        <small className={estilos.requisito}>Requer: {faltam.map(descreverCondicao).join(" e ")}</small>
+                      )}
+                      {estado === "sem-pontos" && <small className={estilos.requisito}>Sem tempo suficiente este ano</small>}
+                    </button>
+                  );
+                })}
+              </div>
+              <button className={`${estilos.botao} ${estilos.primario}`} onClick={encerrarAno}>
+                {vida.agir.pontos > 0 ? "Passar o ano" : "Viver o ano"}
+              </button>
+            </div>
+          )}
+
           {etapa === "evento" && evento && (
             <div className={estilos.evento}>
               {cabecalhoDoEvento(evento.tags) && (
@@ -130,6 +182,7 @@ export default function TelaVida({ vida }: { vida: Vida }) {
                       return (
                         <button key={c.rotulo} className={estilos.botao} onClick={() => escolher(indice)}>
                           {interpolar(vida, c.rotulo)}
+                          {dicasDoTeste(vida, c).length > 0 && <small className={estilos.requisito}>{dicasDoTeste(vida, c).join(" · ")}</small>}
                         </button>
                       );
                     }

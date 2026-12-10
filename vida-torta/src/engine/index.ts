@@ -6,3 +6,4 @@ export * from "./rng";
 export * from "./regras";
 export * from "./jogo";
 export * from "./conquistas";
+export * from "./acoes";

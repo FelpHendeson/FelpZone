@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { CarreiraSchema, ConquistaSchema, EventosSchema, FinalSchema, TemperamentoSchema, TracoSchema, type Conteudo } from "@/engine";
+import { AcaoSchema, CarreiraSchema, ConquistaSchema, EventosSchema, FinalSchema, TemperamentoSchema, TracoSchema, type Conteudo } from "@/engine";
+import acoesJson from "./acoes.json";
 import carreirasJson from "./carreiras.json";
 import conquistasJson from "./conquistas.json";
 import eventosJson from "./eventos.json";
@@ -14,6 +15,7 @@ const PaisSchema = z.strictObject({ id: z.string().min(1), nome: z.string().min(
 // Validado ao carregar: conteúdo inválido falha aqui (e nos testes), nunca no meio de uma vida.
 export const conteudo: Conteudo = {
   eventos: EventosSchema.parse(eventosJson),
+  acoes: z.array(AcaoSchema).parse(acoesJson),
   tracos: z.array(TracoSchema).parse(tracosJson),
   finais: z.array(FinalSchema).parse(finaisJson),
   conquistas: z.array(ConquistaSchema).parse(conquistasJson),

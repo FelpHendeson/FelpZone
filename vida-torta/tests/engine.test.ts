@@ -9,6 +9,7 @@ import {
   probabilidadeMorte,
   proximo,
   proximoAno,
+  encerrarAcoes,
   resumoFinal,
   VidaSchema,
 } from "@/engine";
@@ -131,6 +132,8 @@ describe("morte", () => {
     const c = { ...conteudo, eventos: [evento] };
     let v = criarVida({ nome: "T", pais: "Banânia", seed: 3 }, c);
     v = proximoAno(v, c);
+    expect(fase(v)).toBe("agir");
+    v = encerrarAcoes(v, c);
     expect(fase(v)).toBe("evento");
     v = escolher(v, 0, c);
     expect(fase(v)).toBe("resultado");

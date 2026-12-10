@@ -1,0 +1,1358 @@
+[
+  {
+    "id": "chorar-por-comida",
+    "rotulo": "Chorar por comida",
+    "descricao": "Anunciar a fome para o bairro inteiro.",
+    "estagios": [
+      "bebe"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "bebe",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "chorar-por-banho",
+    "rotulo": "Chorar por banho e fralda",
+    "descricao": "Reclamar com todo o volume que o pulmão permite.",
+    "estagios": [
+      "bebe"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 1
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "aparencia",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "bebe",
+        "chance": 0.25
+      }
+    ]
+  },
+  {
+    "id": "dormir",
+    "rotulo": "Dormir",
+    "descricao": "A tarefa mais produtiva da sua carreira até aqui.",
+    "estagios": [
+      "bebe"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      }
+    ]
+  },
+  {
+    "id": "observar",
+    "rotulo": "Observar o mundo",
+    "descricao": "Descobrir o que prende a sua atenção: sons, rostos, cores ou bichos.",
+    "estagios": [
+      "bebe"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "artes",
+        "delta": 2
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "bebe",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "sorrir-para-os-pais",
+    "rotulo": "Sorrir para os pais",
+    "descricao": "Arma de persuasão de alcance doméstico.",
+    "estagios": [
+      "bebe"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "bebe",
+        "chance": 0.25
+      }
+    ]
+  },
+  {
+    "id": "fazer-birra",
+    "rotulo": "Fazer birra",
+    "descricao": "Ensaio geral para qualquer reunião de condomínio.",
+    "estagios": [
+      "bebe"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 1
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "bebe",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "engatinhar",
+    "rotulo": "Tentar engatinhar",
+    "descricao": "O chão é perigoso, mas o mundo está lá embaixo.",
+    "estagios": [
+      "bebe"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "esportes",
+        "delta": 3
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "bebe",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "brincar-na-rua",
+    "rotulo": "Brincar na rua",
+    "descricao": "Joelho ralado, pipa presa no fio e muita história pra contar.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 1
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "rua",
+        "delta": 5
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "rua",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "fazer-a-licao",
+    "rotulo": "Fazer a lição",
+    "descricao": "Entregar o dever de casa antes que ele vire dívida.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "estudos",
+        "delta": 5
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "estudo",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "aula-de-teatro",
+    "rotulo": "Aula de teatro",
+    "descricao": "Aprender a chorar na hora certa e a rir na hora errada.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "teatro",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "teatro",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "aula-de-musica",
+    "rotulo": "Aula de música",
+    "descricao": "Flauta, violão ou o que sobrou no armário da escola.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "musica",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "musica",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "esporte",
+    "rotulo": "Treinar um esporte",
+    "descricao": "Futebol de terra batida ou natação em piscina emprestada.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "esportes",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "esporte",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "ler",
+    "rotulo": "Ler um livro",
+    "descricao": "Viajar sem sair do sofá e sem pagar passagem.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "estudos",
+        "delta": 4
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "idiomas",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "estudo",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "jogar-no-computador",
+    "rotulo": "Jogar no computador",
+    "descricao": "Aprender a mexer em tudo, principalmente no que não devia.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "informatica",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "tecnologia",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "ajudar-na-cozinha",
+    "rotulo": "Ajudar na cozinha",
+    "descricao": "Sujar tudo com a melhor das intenções.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "cozinha",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "cozinha",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "fazer-amigos",
+    "rotulo": "Fazer amigos",
+    "descricao": "Trocar figurinha e segredo, às vezes na mesma frase.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "lideranca",
+        "delta": 3
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "relacionamento",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "aprontar",
+    "rotulo": "Aprontar",
+    "descricao": "Planejar uma travessura com nível de detalhe digno de operação militar.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "rua",
+        "delta": 4
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "rua",
+        "chance": 0.6
+      },
+      {
+        "tag": "azar",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "obedecer",
+    "rotulo": "Obedecer",
+    "descricao": "Ser exemplo, ou pelo menos parecer um por algumas horas.",
+    "estagios": [
+      "crianca"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": -1
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "familia",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "estudar-para-a-prova",
+    "rotulo": "Estudar para a prova",
+    "descricao": "Memorizar muita coisa que o cérebro vai deletar depois.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "estudos",
+        "delta": 5
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "estudo",
+        "chance": 0.35
+      },
+      {
+        "tag": "escola",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "curso-de-informatica",
+    "rotulo": "Curso de informática",
+    "descricao": "Aprender a digitar rápido e a esconder a aba aberta.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "informatica",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "tecnologia",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "banda",
+    "rotulo": "Ensaiar com a banda",
+    "descricao": "Barulho coletivo com ambições artísticas.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "musica",
+        "delta": 6
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "musica",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "treinar",
+    "rotulo": "Treinar pesado",
+    "descricao": "Músculo dói, orgulho cresce.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "aparencia",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "esportes",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "esporte",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "teatro-adolescente",
+    "rotulo": "Grupo de teatro",
+    "descricao": "Ensaiar fala, sotaque e cara de surpresa.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "teatro",
+        "delta": 6
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "teatro",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "emprego-de-verao",
+    "rotulo": "Emprego de verão",
+    "descricao": "Ganhar dinheiro e descobrir que acordar cedo é uma agressão.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "dinheiro",
+        "delta": 500
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "lideranca",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "trabalho",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "namorar",
+    "rotulo": "Namorar",
+    "descricao": "Gastar tempo, mensagem e paciência com alguém interessante.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "relacionamento",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "ir-a-festa",
+    "rotulo": "Ir à festa",
+    "descricao": "Social, barulhenta e com consequências no dia seguinte.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 1
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "festa",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "turma-da-rua",
+    "rotulo": "Andar com a turma da rua",
+    "descricao": "Aprender gírias, atalhos e o gosto de assumir riscos.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "habilidade",
+        "habilidade": "rua",
+        "delta": 6
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "rua",
+        "chance": 0.55
+      },
+      {
+        "tag": "azar",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "voluntariado",
+    "rotulo": "Fazer voluntariado",
+    "descricao": "Ajudar os outros e, de quebra, aprender a mandar nos outros.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "lideranca",
+        "delta": 5
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "familia",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "cursinho",
+    "rotulo": "Fazer cursinho",
+    "descricao": "Sacrificar a juventude por uma vaga que ninguém garante.",
+    "estagios": [
+      "adolescente"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "habilidade",
+        "habilidade": "estudos",
+        "delta": 7
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": -2
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "estudo",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "trabalhar-mais",
+    "rotulo": "Trabalhar mais",
+    "descricao": "Hora extra, e-mail fora do horário e um sorriso cansado.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "dinheiro",
+        "delta": 500
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "lideranca",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": -1
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "trabalho",
+        "chance": 0.5
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "carreira"
+      }
+    ]
+  },
+  {
+    "id": "fazer-curso",
+    "rotulo": "Fazer um curso",
+    "descricao": "Aprender algo útil para parar de aprender só por obrigação.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "habilidade",
+        "habilidade": "estudos",
+        "delta": 4
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "estudo",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "academia",
+    "rotulo": "Ir à academia",
+    "descricao": "Pagar mensalidade para uma pessoa mais disposta do que você.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "aparencia",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "esportes",
+        "delta": 4
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "esporte",
+        "chance": 0.3
+      },
+      {
+        "tag": "saude",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "networking",
+    "rotulo": "Fazer networking",
+    "descricao": "Trocar cartão, sorriso e promessas de 'a gente se fala'.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "lideranca",
+        "delta": 4
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "trabalho",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "bico",
+    "rotulo": "Fazer um bico",
+    "descricao": "Dinheiro rápido e quase nenhum direito.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "dinheiro",
+        "delta": 900
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "dinheiro",
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "hobby",
+    "rotulo": "Cuidar de um hobby",
+    "descricao": "Perder tempo de um jeito que faz bem.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "artes",
+        "delta": 4
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "musica",
+        "delta": 2
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "rotina",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "tempo-em-familia",
+    "rotulo": "Tempo com a família",
+    "descricao": "Mesa cheia, conversa cruzada e boa comida.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "cozinha",
+        "delta": 3
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "familia",
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "viajar",
+    "rotulo": "Viajar",
+    "descricao": "Gastar o que não tem para descansar o que não aguenta.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "dinheiro",
+        "delta": -900
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 3
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "idiomas",
+        "delta": 3
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "festa",
+        "chance": 0.3
+      },
+      {
+        "tag": "azar",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "terapia",
+    "rotulo": "Fazer terapia",
+    "descricao": "Pagar para ouvir a pergunta que você evita.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "dinheiro",
+        "delta": -250
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "rotina",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "procurar-emprego",
+    "rotulo": "Procurar emprego",
+    "descricao": "Currículo, rede social e ansiedade em partes iguais.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "emprego",
+        "chance": 0.8
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "carreira",
+        "existe": false
+      }
+    ]
+  },
+  {
+    "id": "estudar-concurso",
+    "rotulo": "Estudar para concurso",
+    "descricao": "Apostila grossa, esperança fina.",
+    "estagios": [
+      "adulto"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "habilidade",
+        "habilidade": "estudos",
+        "delta": 6
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": -1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "estudo",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "caminhada",
+    "rotulo": "Caminhada na pracinha",
+    "descricao": "Cumprimentar todos os cachorros e algumas pessoas.",
+    "estagios": [
+      "idoso"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "idoso",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "grupo-de-amigos",
+    "rotulo": "Grupo de amigos",
+    "descricao": "Dominó, fofoca e opinião sobre o governo.",
+    "estagios": [
+      "idoso"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "delta": 1
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "idoso",
+        "chance": 0.35
+      }
+    ]
+  },
+  {
+    "id": "tempo-com-os-netos",
+    "rotulo": "Tempo com os netos",
+    "descricao": "Contar a mesma história de novo e ainda ganhar aplausos.",
+    "estagios": [
+      "idoso"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 3
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "idoso",
+        "chance": 0.4
+      },
+      {
+        "tag": "familia",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "hobby-idoso",
+    "rotulo": "Cuidar de um hobby",
+    "descricao": "Jardim, crochê ou o rádio que só pega uma estação.",
+    "estagios": [
+      "idoso"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 2
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "artes",
+        "delta": 3
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "rotina",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "viajar-idoso",
+    "rotulo": "Viajar",
+    "descricao": "Excursão com guia animado e almoço incluso.",
+    "estagios": [
+      "idoso"
+    ],
+    "custo": 2,
+    "ganhos": [
+      {
+        "tipo": "dinheiro",
+        "delta": -700
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 3
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "festa",
+        "chance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "escrever-memorias",
+    "rotulo": "Escrever memórias",
+    "descricao": "Registrar a vida antes que ela vire boato.",
+    "estagios": [
+      "idoso"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "delta": 1
+      },
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "delta": 1
+      },
+      {
+        "tipo": "habilidade",
+        "habilidade": "estudos",
+        "delta": 2
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "idoso",
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "cuidar-da-saude",
+    "rotulo": "Cuidar da saúde",
+    "descricao": "Consulta, exame e o remédio certo na hora errada.",
+    "estagios": [
+      "idoso"
+    ],
+    "custo": 1,
+    "ganhos": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "delta": 3
+      },
+      {
+        "tipo": "dinheiro",
+        "delta": -200
+      }
+    ],
+    "dispara": [
+      {
+        "tag": "saude",
+        "chance": 0.4
+      }
+    ]
+  }
+]

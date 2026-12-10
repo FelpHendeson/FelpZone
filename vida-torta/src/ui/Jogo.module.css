@@ -108,3 +108,10 @@
   font-size: 0.8rem;
   color: var(--suave, #b9a98f);
 }
+
+.habilidades { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.habilidade { display: grid; grid-template-columns: 96px 1fr 28px; gap: 8px; align-items: center; font-size: 0.85rem; }
+.pontos { margin: 0 0 8px; color: var(--destaque); font-weight: 600; }
+.acaoTopo { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.custo { opacity: 0.8; font-size: 0.8rem; white-space: nowrap; }
+.feita { opacity: 0.6; }

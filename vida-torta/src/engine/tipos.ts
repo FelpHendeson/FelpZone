@@ -3,6 +3,10 @@ import { z } from "zod";
 export const ATRIBUTOS = ["saude", "felicidade", "inteligencia", "aparencia", "carisma"] as const;
 export const ESTAGIOS = ["bebe", "crianca", "adolescente", "adulto", "idoso"] as const;
 
+export const HABILIDADES = ["estudos", "teatro", "musica", "esportes", "informatica", "cozinha", "rua", "artes", "lideranca", "idiomas"] as const;
+export const HabilidadeSchema = z.enum(HABILIDADES);
+export type Habilidade = z.infer<typeof HabilidadeSchema>;
+
 export const FORMACOES = ["nenhuma", "fundamental", "medio", "superior"] as const;
 export const ETAPAS_ESCOLA = ["nenhuma", "fundamental", "medio", "superior"] as const;
 export const PAPEIS = ["mae", "pai", "irmao", "amigo", "parceiro", "filho", "colega"] as const;
@@ -26,6 +30,7 @@ const limites = { min: z.number().optional(), max: z.number().optional() };
 export const CondicaoSchema = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("atributo"), atributo: AtributoSchema, ...limites }),
   z.strictObject({ tipo: z.literal("dinheiro"), ...limites }),
+  z.strictObject({ tipo: z.literal("habilidade"), habilidade: HabilidadeSchema, ...limites }),
   z.strictObject({ tipo: z.literal("flag"), flag: z.string().min(1), valor: z.boolean() }),
   z.strictObject({
     tipo: z.literal("carreira"),
@@ -43,6 +48,7 @@ export type Condicao = z.infer<typeof CondicaoSchema>;
 export const EfeitoSchema = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("atributo"), atributo: AtributoSchema, delta: z.number() }),
   z.strictObject({ tipo: z.literal("dinheiro"), delta: z.number() }),
+  z.strictObject({ tipo: z.literal("habilidade"), habilidade: HabilidadeSchema, delta: z.number() }),
   z.strictObject({ tipo: z.literal("flag"), flag: z.string().min(1), valor: z.boolean() }),
   z.strictObject({ tipo: z.literal("relacao"), quem: z.string().min(1), delta: z.number() }),
   z.strictObject({
@@ -70,11 +76,25 @@ export const ResultadoSchema = z.strictObject({
 });
 export type Resultado = z.infer<typeof ResultadoSchema>;
 
-export const EscolhaSchema = z.strictObject({
-  rotulo: z.string().min(1).max(60),
-  requisitos: z.array(CondicaoSchema).optional(),
-  resultados: z.array(ResultadoSchema).min(1),
+/** Teste de escolha: a chance de sucesso sobe com atributos, habilidades e relação que pesam nela. */
+export const TesteSchema = z.strictObject({
+  base: z.number().min(0).max(1),
+  atributos: z.array(z.strictObject({ atributo: AtributoSchema, peso: z.number() })).optional(),
+  habilidades: z.array(z.strictObject({ habilidade: HabilidadeSchema, peso: z.number() })).optional(),
+  relacao: z.strictObject({ quem: z.string().min(1), peso: z.number() }).optional(),
 });
+export type Teste = z.infer<typeof TesteSchema>;
+
+export const EscolhaSchema = z
+  .strictObject({
+    rotulo: z.string().min(1).max(60),
+    requisitos: z.array(CondicaoSchema).optional(),
+    /** Com teste: sucesso sorteia entre `resultados`; falha usa `falha`. */
+    teste: TesteSchema.optional(),
+    falha: ResultadoSchema.optional(),
+    resultados: z.array(ResultadoSchema).min(1),
+  })
+  .refine((e) => !e.teste === !e.falha, { message: "teste e falha andam juntos" });
 export type Escolha = z.infer<typeof EscolhaSchema>;
 
 export const EventoSchema = z.strictObject({
@@ -89,11 +109,27 @@ export const EventoSchema = z.strictObject({
   tags: z.array(z.string().min(1)).min(1),
   /** Evento só disparado pelo motor (formatura, promoção, demissão, luto), nunca sorteado. */
   gatilho: z.string().min(1).optional(),
+  /** Evento que não entra no sorteio do ano: só uma ação (tag) pode disparar. */
+  soPorAcao: z.boolean().optional(),
   imagem: z.string().optional(),
   escolhas: z.array(EscolhaSchema).min(1),
 });
 export type Evento = z.infer<typeof EventoSchema>;
 export const EventosSchema = z.array(EventoSchema);
+
+export const AcaoSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  rotulo: z.string().min(1).max(40),
+  descricao: z.string().min(1).max(120),
+  estagios: z.array(EstagioSchema).min(1),
+  custo: z.number().int().min(1).max(3),
+  requisitos: z.array(CondicaoSchema).optional(),
+  /** Ganhos pequenos e garantidos (atributos, habilidades, dinheiro, relação). */
+  ganhos: z.array(EfeitoSchema),
+  /** Eventos com essa tag entram na fila do ano com essa chance. */
+  dispara: z.array(z.strictObject({ tag: z.string().min(1), chance: z.number().min(0).max(1) })).optional(),
+});
+export type Acao = z.infer<typeof AcaoSchema>;
 
 export const TracoSchema = z.strictObject({
   id: z.string().min(1),
@@ -147,6 +183,7 @@ export type Temperamento = z.infer<typeof TemperamentoSchema>;
 
 export type Conteudo = {
   eventos: Evento[];
+  acoes: Acao[];
   tracos: Traco[];
   finais: Final[];
   conquistas: Conquista[];
@@ -186,7 +223,7 @@ export const HistoricoSchema = z.strictObject({
 export type EntradaHistorico = z.infer<typeof HistoricoSchema>;
 
 export const VidaSchema = z.strictObject({
-  versao: z.literal(3),
+  versao: z.literal(4),
   seed: z.number().int(),
   rng: z.number().int(),
   nome: z.string().min(1),
@@ -196,6 +233,11 @@ export const VidaSchema = z.strictObject({
   anos: z.number().int().min(0),
   atributos: AtributosSchema,
   dinheiro: z.number(),
+  habilidades: z.record(HabilidadeSchema, z.number()),
+  /** Fase Agir do ano: pontos de tempo que sobram e o que já foi feito. */
+  agir: z.strictObject({ ativo: z.boolean(), pontos: z.number().int(), feitas: z.array(z.string()) }),
+  /** Habilidades treinadas no ano que passou (as outras sofrem desuso na vida adulta). */
+  treinadas: z.array(HabilidadeSchema),
   flags: z.record(z.string(), z.boolean()),
   pessoas: z.array(PessoaSchema),
   formacao: FormacaoSchema,

@@ -55,6 +55,10 @@ export function condicaoOk(v: Vida, c: Condicao): boolean {
     }
     case "dinheiro":
       return (c.min === undefined || v.dinheiro >= c.min) && (c.max === undefined || v.dinheiro <= c.max);
+    case "habilidade": {
+      const x = v.habilidades[c.habilidade] ?? 0;
+      return (c.min === undefined || x >= c.min) && (c.max === undefined || x <= c.max);
+    }
     case "flag":
       return (v.flags[c.flag] ?? false) === c.valor;
     case "carreira": {
@@ -90,6 +94,7 @@ type OpcoesElegibilidade = { ignorarVistos?: boolean; permitirGatilho?: boolean 
 export function eventoElegivel(v: Vida, e: Evento, op: OpcoesElegibilidade = {}): boolean {
   if (e.idadeMin !== undefined && v.idade < e.idadeMin) return false;
   if (e.idadeMax !== undefined && v.idade > e.idadeMax) return false;
+  if (e.soPorAcao && !op.permitirGatilho) return false;
   if (e.gatilho && !op.permitirGatilho) return false; // só o motor dispara (e a fila do motor pode exibir)
   if (e.unico && !op.ignorarVistos && v.vistos.includes(e.id)) return false;
   return requisitosOk(v, e.requisitos);
@@ -109,6 +114,9 @@ export function aplicarEfeito(v: Vida, ef: Efeito, gerar?: GeradorDePessoa, carr
       return;
     case "dinheiro":
       v.dinheiro += ef.delta;
+      return;
+    case "habilidade":
+      v.habilidades[ef.habilidade] = limitar((v.habilidades[ef.habilidade] ?? 0) + ef.delta);
       return;
     case "flag":
       v.flags[ef.flag] = ef.valor;
@@ -185,6 +193,7 @@ export function impactoDosEfeitos(efeitos: Efeito[]): number {
     if (ef.tipo === "atributo") total += Math.abs(ef.delta);
     else if (ef.tipo === "dinheiro") total += Math.abs(ef.delta) / 100;
     else if (ef.tipo === "relacao") total += Math.abs(ef.delta) / 2;
+    else if (ef.tipo === "habilidade") total += Math.abs(ef.delta) / 2;
     else if (ef.tipo === "carreira" && ef.acao !== "sair") total += 10;
     else if (ef.tipo === "pessoa" && ef.acao === "adicionar") total += 10;
     else if (ef.tipo === "morte") total += 100;

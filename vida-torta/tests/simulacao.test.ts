@@ -4,6 +4,10 @@ import {
   ATRIBUTOS,
   continuar,
   criarVida,
+  encerrarAcoes,
+  fazerAcao,
+  situacaoDasAcoes,
+  HABILIDADES,
   escolher,
   escolhasDisponiveis,
   fase,
@@ -38,6 +42,11 @@ function conferirEstado(v: Vida, erros: string[], contexto: string): void {
   if (!Number.isFinite(v.dinheiro)) erros.push(`${contexto}: dinheiro inválido (${v.dinheiro})`);
   if (v.dinheiro < PATRIMONIO_MINIMO || v.dinheiro > PATRIMONIO_MAXIMO)
     erros.push(`${contexto}: patrimônio absurdo (${v.dinheiro}) aos ${v.idade} anos`);
+  for (const h of HABILIDADES) {
+    const x = v.habilidades[h];
+    if (!Number.isFinite(x) || x < 0 || x > 100) erros.push(`${contexto}: habilidade ${h} fora de 0 a 100 (${x})`);
+  }
+  if (v.agir.pontos < 0) erros.push(`${contexto}: pontos de tempo negativos`);
   for (const p of v.pessoas) {
     if (p.genero !== "m" && p.genero !== "f") erros.push(`${contexto}: ${p.nome} sem gênero`);
     else if (!nomesDe[p.genero].has(p.nome)) erros.push(`${contexto}: nome "${p.nome}" não é da lista do gênero ${p.genero}`);
@@ -66,6 +75,14 @@ function jogar(seed: number, estrategia: Estrategia): { v: Vida; erros: string[]
     }
     const f = fase(v);
     if (f === "novoAno") v = proximoAno(v, conteudo);
+    else if (f === "agir") {
+      const livres = situacaoDasAcoes(v, conteudo.acoes).filter((x) => x.estado === "livre");
+      const escolhida =
+        estrategia === "primeira" ? livres[0] : estrategia === "ultima" ? livres[livres.length - 1] : livres[Math.floor(sortear() * livres.length)];
+      // a estratégia aleatória também passa o ano sem gastar tudo, às vezes
+      if (!escolhida || (estrategia === "aleatoria" && sortear() < 0.15)) v = encerrarAcoes(v, conteudo);
+      else v = fazerAcao(v, escolhida.acao.id, conteudo);
+    }
     else if (f === "evento") {
       const e = eventoPorId.get(v.atual!)!;
       if (e.unico) {

@@ -1238,7 +1238,8 @@
     "peso": 12,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -2642,6 +2643,70 @@
                 "delta": -1
               }
             ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer o discurso da turma",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "teatro",
+              "peso": 1.3
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.5
+            }
+          ],
+          "base": 0.3
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O discurso arrancou aplausos de pé. Seu nome virou piada interna da cidade, no bom sentido.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "teatro",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Travou no meio e leu o resto do papel em voz baixa. Alguém filmou.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "carisma",
+              "delta": -1
+            }
+          ]
+        },
+        "requisitos": [
+          {
+            "tipo": "habilidade",
+            "habilidade": "teatro",
+            "min": 30
           }
         ]
       }
@@ -5308,7 +5373,8 @@
     ],
     "peso": 14,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -5577,8 +5643,8 @@
         "rotulo": "Pedir um aumento",
         "resultados": [
           {
-            "chance": 0.4,
-            "texto": "Aprovado! O salário subiu e o chefe fingiu que ia a falência.",
+            "chance": 1,
+            "texto": "Aprovado! O salário subiu e o chefe fingiu que ia à falência.",
             "efeitos": [
               {
                 "tipo": "carreira",
@@ -5595,17 +5661,6 @@
                 "delta": 1
               }
             ]
-          },
-          {
-            "chance": 0.6,
-            "texto": "'Vamos avaliar no próximo ciclo'. O próximo ciclo nunca chega.",
-            "efeitos": [
-              {
-                "tipo": "atributo",
-                "atributo": "felicidade",
-                "delta": -3
-              }
-            ]
           }
         ],
         "requisitos": [
@@ -5613,7 +5668,37 @@
             "tipo": "carreira",
             "nivelMin": 0
           }
-        ]
+        ],
+        "teste": {
+          "base": 0.25,
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.8
+            }
+          ],
+          "habilidades": [
+            {
+              "habilidade": "teatro",
+              "peso": 1.0
+            },
+            {
+              "habilidade": "lideranca",
+              "peso": 1.0
+            }
+          ]
+        },
+        "falha": {
+          "chance": 1,
+          "texto": "'Vamos avaliar no próximo ciclo'. O próximo ciclo nunca chega.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            }
+          ]
+        }
       },
       {
         "rotulo": "Pedir e ameaçar sair",
@@ -6300,7 +6385,8 @@
     "peso": 12,
     "tags": [
       "trabalho",
-      "dinheiro"
+      "dinheiro",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -8909,7 +8995,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -8986,7 +9073,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -9063,7 +9151,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -9140,7 +9229,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -9217,7 +9307,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -9294,7 +9385,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -9371,7 +9463,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -9448,7 +9541,8 @@
     "peso": 5,
     "unico": true,
     "tags": [
-      "trabalho"
+      "trabalho",
+      "emprego"
     ],
     "escolhas": [
       {
@@ -14762,5 +14856,1704 @@
         ]
       }
     ]
+  },
+  {
+    "id": "primeiros-passos-do-bebe",
+    "titulo": "Primeiros passos",
+    "texto": "Você solta a mão do sofá, balança, calcula a distância e decide que o mundo merece a sua presença.",
+    "peso": 4,
+    "tags": [
+      "bebe"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Ir em frente",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Três passos e uma queda triunfal. Aplauso geral.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "esportes",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Esperar mais um pouco",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ficou sentado, olhando. Planejamento também é uma forma de coragem.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 0,
+    "idadeMax": 2,
+    "unico": true
+  },
+  {
+    "id": "primeira-palavra",
+    "titulo": "Primeira palavra",
+    "texto": "Todo mundo apostou em 'mamãe'. Você abre a boca, encara a plateia e anuncia algo bem diferente.",
+    "peso": 4,
+    "tags": [
+      "bebe"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Dizer 'não'",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A palavra mais usada da sua vida estreou com sucesso.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dizer o nome do cachorro",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O cachorro nem ligou. A família foi à loucura.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ficar calado, só observando",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Cultivou o mistério. Falou só depois, e já com frase completa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 0,
+    "idadeMax": 2,
+    "unico": true
+  },
+  {
+    "id": "birra-no-mercado",
+    "titulo": "Birra no mercado",
+    "texto": "O corredor dos doces virou palco. Você tem plateia, motivo e fôlego.",
+    "peso": 4,
+    "tags": [
+      "bebe"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Chorar até ganhar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Venceu pela exaustão alheia. Moral duvidosa, resultado concreto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Parar de repente e sorrir",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Desarmou todo mundo. Ninguém entendeu, todo mundo aceitou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 0,
+    "idadeMax": 2
+  },
+  {
+    "id": "apresentacao-de-fim-de-ano",
+    "titulo": "Apresentação de fim de ano",
+    "texto": "A escola montou uma peça sobre as estações. Você é a árvore do segundo ato, com uma fala.",
+    "peso": 4,
+    "tags": [
+      "teatro"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Falar a fala com emoção",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "teatro",
+              "peso": 1.2
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.5
+            }
+          ],
+          "base": 0.4
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A árvore comoveu a plateia. Uma tia chorou e três gravaram.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "teatro",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Esqueceu a fala e inventou uma. A professora respirou fundo.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "carisma",
+              "delta": 1
+            },
+            {
+              "tipo": "habilidade",
+              "habilidade": "teatro",
+              "delta": 1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Ficar parado como árvore de verdade",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Fez uma árvore convincente. Nenhum elogio, nenhum erro.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fingir uma dor de barriga",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A dor passou na hora do bolo. Coincidência suspeita.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 5,
+    "idadeMax": 17
+  },
+  {
+    "id": "teste-para-a-peca",
+    "titulo": "Teste para a peça",
+    "texto": "O grupo de teatro vai montar um musical e o diretor pediu que todos subissem ao palco, um por vez.",
+    "peso": 4,
+    "tags": [
+      "teatro"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Fazer o teste para o papel principal",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "teatro",
+              "peso": 1.4
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.8
+            }
+          ],
+          "base": 0.25
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Você levou o papel e o texto inteiro. Dias de decoreba, noites de glória.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "teatro",
+                "delta": 5
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Foi chamado para o coro. A dignidade ficou em casa, mas ensaiar é bom.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -1
+            },
+            {
+              "tipo": "habilidade",
+              "habilidade": "teatro",
+              "delta": 2
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Pedir para ajudar nos bastidores",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Montou cenário, achou um parafuso e aprendeu a mandar sem aparecer.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "lideranca",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 11,
+    "idadeMax": 24
+  },
+  {
+    "id": "recital-da-escola",
+    "titulo": "Recital da escola",
+    "texto": "A professora de música avisa que você vai tocar sozinho. Alguém trouxe o violão errado.",
+    "peso": 4,
+    "tags": [
+      "musica"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Tocar mesmo assim",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "musica",
+              "peso": 1.3
+            }
+          ],
+          "base": 0.35
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Tocou, errou e continuou. O público achou que era estilo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "musica",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "A corda arrebentou na primeira nota. Aplaudiram por pena.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            },
+            {
+              "tipo": "habilidade",
+              "habilidade": "musica",
+              "delta": 1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Cantar sem acompanhamento",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Voz trêmula, coração aberto. Metade chorou de emoção, metade de susto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "musica",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 6,
+    "idadeMax": 17
+  },
+  {
+    "id": "banda-no-sabado",
+    "titulo": "Banda no sábado",
+    "texto": "A banda foi convidada para tocar na festa de um primo do baterista. O cachê é pizza e vergonha.",
+    "peso": 4,
+    "tags": [
+      "musica"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Topar e subir ao palco",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "musica",
+              "peso": 1.2
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.5
+            }
+          ],
+          "base": 0.3
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Tocou três músicas, ganhou uma pizza e um número de telefone.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "musica",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Microfone falhou e a bateria ficou de enfeite. A pizza veio fria.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Recusar e estudar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ficou em casa com a apostila. A banda tocou sem você e o primo adorou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 13,
+    "idadeMax": 30
+  },
+  {
+    "id": "campeonato-de-bairro",
+    "titulo": "Campeonato de bairro",
+    "texto": "A rua inaugurou um torneio com taça de plástico e arbitragem duvidosa. Seu time precisa de alguém corajoso.",
+    "peso": 4,
+    "tags": [
+      "esporte"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Entrar em campo",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "esportes",
+              "peso": 1.3
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "saude",
+              "peso": 0.5
+            }
+          ],
+          "base": 0.4
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Marcou o gol da vitória, com a canela e muita fé. Virou lenda do quarteirão.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "esportes",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Escorregou na grama, caiu na área e deu penalti contra. A taça foi do vizinho.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "saude",
+              "delta": -1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Torcer da arquibancada",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Gritou tanto que perdeu a voz. Foi o jogador mais ativo fora de campo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 7,
+    "idadeMax": 40
+  },
+  {
+    "id": "convocacao-para-o-time",
+    "titulo": "Convocação para o time",
+    "texto": "Um olheiro de time pequeno passou pelo treino. Por azar, você estava errando tudo naquele dia.",
+    "peso": 4,
+    "tags": [
+      "esporte"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Pedir uma chance extra",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "esportes",
+              "peso": 1.5
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "saude",
+              "peso": 0.6
+            }
+          ],
+          "base": 0.2
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O olheiro deu mais dez minutos. Você correu como nunca. Foi chamado para a peneira.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "esportes",
+                "delta": 4
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "O olheiro anotou seu nome errado e nunca mais apareceu.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -4
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Voltar a treinar em silêncio",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Treinou mais um mês. Ninguém viu, mas o fôlego melhorou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "esportes",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 11,
+    "idadeMax": 28
+  },
+  {
+    "id": "prova-relampago",
+    "titulo": "Prova relâmpago",
+    "texto": "A professora entra, sorri e distribui folhas com cara de armadilha. Ninguém avisou nada.",
+    "peso": 4,
+    "tags": [
+      "estudo"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Encarar com calma",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "estudos",
+              "peso": 1.4
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "inteligencia",
+              "peso": 0.8
+            }
+          ],
+          "base": 0.35
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Acertou quase tudo e ainda sobrou tempo para desenhar um dragão.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "estudos",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Deixou três questões em branco e preencheu o resto com esperança.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "inteligencia",
+              "delta": -1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Tentar colar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O vizinho também não sabia. Dois zeros, uma bronca coletiva.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 7,
+    "idadeMax": 18
+  },
+  {
+    "id": "feira-de-ciencias",
+    "titulo": "Feira de invenções",
+    "texto": "Cada aluno precisa apresentar um experimento. O seu tem fumaça e um cheiro difícil de explicar.",
+    "peso": 4,
+    "tags": [
+      "estudo",
+      "escola"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Apresentar com confiança",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "estudos",
+              "peso": 1.3
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "inteligencia",
+              "peso": 0.6
+            },
+            {
+              "atributo": "carisma",
+              "peso": 0.3
+            }
+          ],
+          "base": 0.4
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Explicou tudo, derramou pouco e ganhou menção honrosa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "estudos",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "O experimento falhou no meio da explicação. A banca fingiu que era parte do show.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "inteligencia",
+              "delta": 1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Deixar o experimento sozinho",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A fumaça fez o trabalho. Você só ficou ao lado, de braços cruzados e ar sábio.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "estudos",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 8,
+    "idadeMax": 17
+  },
+  {
+    "id": "turma-da-rua-apronta",
+    "titulo": "A turma da rua apronta",
+    "texto": "Alguém sugere uma ideia que começa com 'e se a gente...' e termina com um vizinho gritando.",
+    "peso": 4,
+    "tags": [
+      "rua"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Ir junto, com cara de quem sabe fugir",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "rua",
+              "peso": 1.3
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.4
+            }
+          ],
+          "base": 0.35
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Correram, riram e ninguém foi pego. Virou lenda do quarteirão.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "A dona da casa te reconheceu. Sua mãe soube antes de você chegar.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "carisma",
+              "delta": -1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Ficar de vigia",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Avisou na hora certa. Ganhou respeito e uma bala de menta.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Voltar para casa",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Preferiu jantar. A turma te chamou de bonzinho, mas sem maldade.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 7,
+    "idadeMax": 20
+  },
+  {
+    "id": "pipa-e-briga",
+    "titulo": "Briga de pipa",
+    "texto": "A linha cortante virou arma, a rua virou arena. Seu rival é o garoto do quarto andar.",
+    "peso": 4,
+    "tags": [
+      "rua"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Aceitar o duelo",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "rua",
+              "peso": 1.1
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "saude",
+              "peso": 0.3
+            }
+          ],
+          "base": 0.4
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A pipa dele caiu em cima de um telhado. A sua voou até o pôr do sol.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "A sua pipa foi parar em fios de alta tensão. Ficou o luto e a linha.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Soltar a pipa em paz, longe dele",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Passou a tarde sossegado, vendo a pipa dançar.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 7,
+    "idadeMax": 16
+  },
+  {
+    "id": "concurso-de-programacao",
+    "titulo": "Concurso de programação",
+    "texto": "A escola promove uma maratona de códigos. O prêmio é um mouse novo e glória eterna na parede do laboratório.",
+    "peso": 4,
+    "tags": [
+      "tecnologia"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Entrar na competição",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "informatica",
+              "peso": 1.4
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "inteligencia",
+              "peso": 0.7
+            }
+          ],
+          "base": 0.3
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Seu programa rodou de primeira, para espanto geral e do próprio autor.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "informatica",
+                "delta": 4
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Esqueceu um ponto e vírgula. A tela ficou vermelha e o prêmio, com outro.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            },
+            {
+              "tipo": "habilidade",
+              "habilidade": "informatica",
+              "delta": 1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Ajudar um colega com o código",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Perdeu o troféu, ganhou um amigo e uma lição de paciência.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "lideranca",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 11,
+    "idadeMax": 28
+  },
+  {
+    "id": "site-do-bairro",
+    "titulo": "Site do bairro",
+    "texto": "A associação de moradores quer um site. Orçamento: pastel e agradecimento.",
+    "peso": 4,
+    "tags": [
+      "tecnologia"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Fazer o site",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "informatica",
+              "peso": 1.5
+            }
+          ],
+          "base": 0.35
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O site ficou no ar, com fotos tortas e um contador de visitas que só você usa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "informatica",
+                "delta": 3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": 150
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "O site caiu no primeiro acesso. A associação preferiu o mural.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            },
+            {
+              "tipo": "habilidade",
+              "habilidade": "informatica",
+              "delta": 1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Indicar um conhecido",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Passou o contato e ganhou uma cesta de agradecimento.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 13,
+    "idadeMax": 60
+  },
+  {
+    "id": "jantar-de-domingo",
+    "titulo": "Jantar de domingo",
+    "texto": "Você prometeu fazer o jantar do almoço de domingo. O almoço virou jantar por falta de coragem.",
+    "peso": 4,
+    "tags": [
+      "cozinha"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Cozinhar de verdade",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "cozinha",
+              "peso": 1.5
+            }
+          ],
+          "base": 0.4
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O arroz soltinho e o feijão encorpado calaram as críticas. Repeteco.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "cozinha",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "O arroz grudou e o feijão virou sopa. Pediram pizza com educação.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            },
+            {
+              "tipo": "dinheiro",
+              "delta": -60
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Pedir comida e fingir",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Colocou no prato bonito. Ninguém viu a embalagem, só o saquinho.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -80
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 9,
+    "idadeMax": 70
+  },
+  {
+    "id": "eleicao-de-representante",
+    "titulo": "Eleição de representante",
+    "texto": "A sala vai eleger um representante. Você foi lembrado, em tom de brincadeira, e a brincadeira ganhou força.",
+    "peso": 4,
+    "tags": [
+      "escola"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Aceitar a candidatura",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "lideranca",
+              "peso": 1.4
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.8
+            }
+          ],
+          "base": 0.3
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ganhou por dois votos e três promessas. Agora precisa cumpri-las.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "lideranca",
+                "delta": 4
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Perdeu para o cara que prometeu festa. A democracia cobra caro.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            },
+            {
+              "tipo": "habilidade",
+              "habilidade": "lideranca",
+              "delta": 1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Recusar e apoiar um amigo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O amigo ganhou. Você virou conselheiro informal e ganhou fama.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "lideranca",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 9,
+    "idadeMax": 17
+  },
+  {
+    "id": "netos-em-casa",
+    "titulo": "Netos em casa",
+    "texto": "A casa enche de risada e de brinquedo. O som das crianças substituiu o do rádio.",
+    "peso": 4,
+    "tags": [
+      "idoso"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Contar uma história de antigamente",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Os netos ouviram até o fim. O mais novo dormiu e o mais velho pediu mais.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ensinar um jogo antigo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ganhou cinco vezes seguidas. Os netos dizem que foi sorte.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 65,
+    "idadeMax": 110
+  },
+  {
+    "id": "caderno-de-memorias",
+    "titulo": "Caderno de memórias",
+    "texto": "Você abre um caderno e escreve a primeira linha. O resto vem em fluxo, junto com algumas lágrimas.",
+    "peso": 4,
+    "tags": [
+      "idoso"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Escrever sobre o primeiro amor",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Corou sozinho. Riscou duas frases e deixou o resto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Escrever sobre os erros",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Foi difícil, mas leve. O caderno ficou mais pesado do que a mala.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 65,
+    "idadeMax": 110
+  },
+  {
+    "id": "convite-para-a-pracinha",
+    "titulo": "Convite para a pracinha",
+    "texto": "Os amigos da pracinha propõem um torneio de dominó com apostas em bala e prestígio.",
+    "peso": 4,
+    "tags": [
+      "idoso"
+    ],
+    "soPorAcao": true,
+    "escolhas": [
+      {
+        "rotulo": "Aceitar o desafio",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "lideranca",
+              "peso": 0.4
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "inteligencia",
+              "peso": 0.6
+            }
+          ],
+          "base": 0.4
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Venceu três partidas seguidas e foi coroado rei da mesa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Perdeu todas e ouviu a risada mais longa da década.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -1
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Só assistir e comentar",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Virou comentarista oficial. Todo mundo reclama, todo mundo escuta.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "idadeMin": 65,
+    "idadeMax": 110
   }
 ]

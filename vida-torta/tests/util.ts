@@ -1,6 +1,9 @@
 import { conteudo } from "@/content";
 import {
   continuar,
+  encerrarAcoes,
+  fazerAcao,
+  situacaoDasAcoes,
   criarVida,
   escolher,
   escolhasDisponiveis,
@@ -24,6 +27,12 @@ export function jogarAteMorrer(
     if (++passo > 5000) throw new Error(`Vida da seed ${seed} não terminou`);
     const f = fase(v);
     if (f === "novoAno") v = proximoAno(v, c);
+    else if (f === "agir") {
+      // "alternada" não age (só encerra); as outras gastam os pontos pelo início ou pelo fim da lista.
+      const livres = situacaoDasAcoes(v, c.acoes).filter((x) => x.estado === "livre");
+      if (politica === "alternada" || livres.length === 0) v = encerrarAcoes(v, c);
+      else v = fazerAcao(v, (politica === "primeira" ? livres[0] : livres[livres.length - 1]).acao.id, c);
+    }
     else if (f === "evento") {
       const evento = c.eventos.find((e) => e.id === v.atual)!;
       const n = escolhasDisponiveis(v, evento).length;

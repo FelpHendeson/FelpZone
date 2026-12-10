@@ -8,7 +8,18 @@ import {
   limitar,
   probabilidadeMorte,
 } from "./regras";
-import { ATRIBUTOS, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Final, type Genero, type Papel, type Vida } from "./tipos";
+import {
+  ATRIBUTO_DA_HABILIDADE,
+  MINIMO_DA_HABILIDADE_PARA_BONUS,
+  PONTOS_POR_ESTAGIO,
+  TETO_POR_ESTAGIO,
+  chanceDoTeste,
+  ganhoDeHabilidade,
+  habilidadesZeradas,
+  situacaoDasAcoes,
+} from "./acoes";
+import { estagioDaIdade } from "./regras";
+import { ATRIBUTOS, HABILIDADES, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Final, type Genero, type Papel, type Vida } from "./tipos";
 
 /** Gatilhos que o motor dispara; cada um precisa de ao menos um evento no conteúdo. */
 /** Anos que um evento sorteável espera antes de poder voltar. */
@@ -37,7 +48,7 @@ export const PENSAO_MINIMA = 600;
 export const LIMITE_DE_APERTO = -5000;
 export const TETO_DE_DIVIDA = -15000;
 
-export type Fase = "novoAno" | "evento" | "resultado" | "fim";
+export type Fase = "novoAno" | "agir" | "evento" | "resultado" | "fim";
 
 export type OpcoesNovaVida = { nome: string; pais: string; seed: number };
 
@@ -139,6 +150,7 @@ function causaNatural(v: Vida): string {
 export function fase(v: Vida): Fase {
   if (v.resultado) return "resultado";
   if (v.morte) return "fim";
+  if (v.agir.ativo) return "agir";
   if (v.atual) return "evento";
   return "novoAno";
 }
@@ -146,7 +158,7 @@ export function fase(v: Vida): Fase {
 export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
   const semente = opcoes.seed >>> 0;
   const v: Vida = {
-    versao: 3,
+    versao: 4,
     seed: semente,
     rng: semente,
     nome: opcoes.nome.trim().slice(0, 30) || "Sem Nome",
@@ -156,6 +168,9 @@ export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
     anos: 0,
     atributos: { saude: 0, felicidade: 0, inteligencia: 0, aparencia: 0, carisma: 0 },
     dinheiro: 0,
+    habilidades: habilidadesZeradas(),
+    agir: { ativo: false, pontos: 0, feitas: [] },
+    treinadas: [],
     flags: {},
     pessoas: [],
     formacao: "nenhuma",
@@ -327,7 +342,20 @@ function avancarFila(v: Vida, c: Conteudo): Vida {
   return v;
 }
 
-/** Passos 1 a 3 do algoritmo do ano: envelhece, aplica desgaste e sorteia os eventos. */
+/** Habilidades empurram devagar o atributo ligado a elas; sem treino, na vida adulta, enferrujam. */
+function habilidadesAnuais(v: Vida): void {
+  for (const h of HABILIDADES) {
+    const nivel = v.habilidades[h] ?? 0;
+    if (nivel >= MINIMO_DA_HABILIDADE_PARA_BONUS) {
+      const atributo = ATRIBUTO_DA_HABILIDADE[h];
+      if (v.atributos[atributo] < 50 + nivel / 2) aplicarEfeito(v, { tipo: "atributo", atributo, delta: 1 });
+    }
+    if (v.idade >= 18 && nivel > 0 && !v.treinadas.includes(h)) v.habilidades[h] = limitar(nivel - 1);
+  }
+  v.treinadas = [];
+}
+
+/** Passos 1 e 2 do ano: envelhece, aplica desgaste e abre a fase Agir com os pontos de tempo. */
 export function proximoAno(vida: Vida, c: Conteudo): Vida {
   if (fase(vida) !== "novoAno") throw new Error("proximoAno só vale na fase novoAno");
   const v = structuredClone(vida);
@@ -335,6 +363,7 @@ export function proximoAno(vida: Vida, c: Conteudo): Vida {
   if (v.anos > 0) {
     v.idade += 1;
     desgastePassivo(v);
+    habilidadesAnuais(v);
     escolaAnual(v, c, forcados);
     economiaAnual(v, c, forcados);
     pessoasAnuais(v, c, forcados);
@@ -344,16 +373,66 @@ export function proximoAno(vida: Vida, c: Conteudo): Vida {
     morrer(v, "Saúde esgotada.");
     return v;
   }
+  v.fila = forcados;
+  v.agir = { ativo: true, pontos: PONTOS_POR_ESTAGIO[estagioDaIdade(v.idade)], feitas: [] };
+  return v;
+}
+
+/** Fase Agir: gasta pontos de tempo numa ação do estágio. Cada ação vale uma vez por ano. */
+export function fazerAcao(vida: Vida, acaoId: string, c: Conteudo): Vida {
+  if (fase(vida) !== "agir") throw new Error("fazerAcao só vale na fase agir");
+  const situacao = situacaoDasAcoes(vida, c.acoes).find((x) => x.acao.id === acaoId);
+  if (!situacao || situacao.estado !== "livre") throw new Error(`Ação indisponível: ${acaoId}`);
+  const v = structuredClone(vida);
+  const acao = situacao.acao;
+  v.agir.pontos -= acao.custo;
+  v.agir.feitas.push(acao.id);
+  const teto = TETO_POR_ESTAGIO[estagioDaIdade(v.idade)];
+  for (const ef of acao.ganhos) {
+    if (ef.tipo === "habilidade") {
+      const ganho = ganhoDeHabilidade(v.habilidades[ef.habilidade] ?? 0, ef.delta, teto);
+      if (ganho !== 0) aplicarEfeito(v, { ...ef, delta: ganho });
+      if (ef.delta > 0 && !v.treinadas.includes(ef.habilidade)) v.treinadas.push(ef.habilidade);
+    } else aplicar(v, c, ef);
+  }
+  if (v.atributos.saude <= 0) morrer(v, "Saúde esgotada.");
+  return v;
+}
+
+/** Passo 3: fecha as ações e sorteia os eventos do ano (por idade e disparados pelas ações). */
+export function encerrarAcoes(vida: Vida, c: Conteudo): Vida {
+  if (fase(vida) !== "agir") throw new Error("encerrarAcoes só vale na fase agir");
+  const v = structuredClone(vida);
+  const feitas = v.agir.feitas.map((id) => c.acoes.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a);
+  v.agir = { ativo: false, pontos: 0, feitas: [] };
+  if (v.morte) return v;
+  const recentes = (e: Evento) => v.historico.some((h) => h.eventoId === e.id && v.idade - h.idade < DESCANSO_DO_EVENTO);
   const todos = c.eventos.filter((e) => eventoElegivel(v, e));
   // Descanso: evento que já apareceu nos últimos anos espera, para a vida não repetir a mesma cena.
-  const descansados = todos.filter((e) => !v.historico.some((h) => h.eventoId === e.id && v.idade - h.idade < DESCANSO_DO_EVENTO));
+  const descansados = todos.filter((e) => !recentes(e));
   const elegiveis = descansados.length >= 3 ? descansados : todos;
   const r = sortear(v);
   const desejados = r < 0.3 ? 1 : r < 0.8 ? 2 : 3;
   const quantos = v.idade <= 2 ? 1 : desejados;
   const sorteados = sortearPorPeso(v, elegiveis, quantos);
-  for (const e of sorteados) if (e.unico) v.vistos.push(e.id);
-  v.fila = [...forcados, ...sorteados.map((e) => e.id)];
+  const escolhidos = new Set(sorteados.map((e) => e.id));
+  const disparados: Evento[] = [];
+  for (const acao of feitas) {
+    for (const d of acao.dispara ?? []) {
+      if (sortear(v) >= d.chance || disparados.length >= 2) continue;
+      const pool = c.eventos.filter(
+        (e) => !e.gatilho && e.tags.includes(d.tag) && !escolhidos.has(e.id) && eventoElegivel(v, e, { permitirGatilho: true }),
+      );
+      const frescos = pool.filter((e) => !recentes(e));
+      const alvo = sortearPorPeso(v, frescos.length > 0 ? frescos : pool, 1)[0];
+      if (alvo) {
+        escolhidos.add(alvo.id);
+        disparados.push(alvo);
+      }
+    }
+  }
+  for (const e of [...disparados, ...sorteados]) if (e.unico) v.vistos.push(e.id);
+  v.fila = [...v.fila, ...disparados.map((e) => e.id), ...sorteados.map((e) => e.id)];
   return avancarFila(v, c);
 }
 
@@ -365,6 +444,7 @@ export function escolher(vida: Vida, indice: number, c: Conteudo): Vida {
   if (!evento) throw new Error(`Evento atual não encontrado: ${v.atual}`);
   const escolha = escolhasDisponiveis(v, evento)[indice];
   if (!escolha) throw new Error(`Escolha inexistente: ${indice}`);
+  const passou = !escolha.teste || sortear(v) < chanceDoTeste(v, escolha.teste);
   const r = sortear(v);
   let acumulado = 0;
   let resultado = escolha.resultados[escolha.resultados.length - 1];
@@ -375,6 +455,7 @@ export function escolher(vida: Vida, indice: number, c: Conteudo): Vida {
       break;
     }
   }
+  if (!passou && escolha.falha) resultado = escolha.falha;
   // remoções ficam para depois do texto, para o nome ainda aparecer na frase
   const remocao = (ef: Efeito) => ef.tipo === "pessoa" && ef.acao === "remover";
   for (const ef of resultado.efeitos) if (!remocao(ef)) aplicar(v, c, ef);
