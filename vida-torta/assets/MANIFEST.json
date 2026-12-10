@@ -1,1 +1,218 @@
-[]
+[
+  {
+    "nome": "retrato-bebe-a",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-bebe-a.png",
+    "processado": "assets/processed/retrato-bebe-a.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de um bebê rechonchudo com expressão desconfiada, olhando de lado.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-bebe-b",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-bebe-b.png",
+    "processado": "assets/processed/retrato-bebe-b.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de um bebê rechonchudo com expressão desconfiada, com chupeta, uma mecha de cabelo e macacão azul-petróleo, olhando de frente.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-crianca-a",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-crianca-a.png",
+    "processado": "assets/processed/retrato-crianca-a.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de uma criança de uns oito anos com uma mochila grande demais para o corpo, expressão cansada, jaqueta amarela.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-crianca-b",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-crianca-b.png",
+    "processado": "assets/processed/retrato-crianca-b.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de uma criança de uns dez anos com uma mochila vermelha enorme, cabelo bagunçado, olhar de quem não fez a lição de casa, sorriso torto.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-adolescente-a",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-adolescente-a.png",
+    "processado": "assets/processed/retrato-adolescente-a.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de um adolescente de capuz cinza, olhar entediado, fones de ouvido no pescoço, ombros caídos.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-adolescente-b",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-adolescente-b.png",
+    "processado": "assets/processed/retrato-adolescente-b.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de uma adolescente de capuz roxo, olhar entediado e revirando os olhos, cabelo com mecha tingida, espinha na testa.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-adulto-a",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-adulto-a.png",
+    "processado": "assets/processed/retrato-adulto-a.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de um adulto de camisa social amassada e gravata frouxa, olheiras profundas, segurando uma xícara de café vazia.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-adulto-b",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-adulto-b.png",
+    "processado": "assets/processed/retrato-adulto-b.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de uma adulta de blazer amassado e cabelo preso de qualquer jeito, olheiras profundas, crachá pendurado no pescoço, sorriso forçado.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-idoso-a",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-idoso-a.png",
+    "processado": "assets/processed/retrato-idoso-a.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de um idoso de bengala com sorriso sarcástico, bigode branco, suéter marrom e uma sobrancelha levantada.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "retrato-idoso-b",
+    "tipo": "retrato",
+    "bruto": "assets/raw/retrato-idoso-b.png",
+    "processado": "assets/processed/retrato-idoso-b.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Retrato de uma idosa de bengala com sorriso sarcástico, coque grisalho, óculos redondos e xale verde-musgo, olhar de quem já viu de tudo.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "icone-saude",
+    "tipo": "icone",
+    "bruto": "assets/raw/icone-saude.png",
+    "processado": "assets/processed/icone-saude.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Ícone de um único objeto: um coração remendado com pontos de costura e band-aids, rachado e ainda batendo.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "icone-felicidade",
+    "tipo": "icone",
+    "bruto": "assets/raw/icone-felicidade.png",
+    "processado": "assets/processed/icone-felicidade.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Ícone de um único objeto: um rosto sorridente amarelo com sorriso torto, uma sobrancelha mais alta que a outra e uma gota de suor.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "icone-inteligencia",
+    "tipo": "icone",
+    "bruto": "assets/raw/icone-inteligencia.png",
+    "processado": "assets/processed/icone-inteligencia.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Ícone de um único objeto: um cérebro cor-de-rosa usando óculos redondos, com uma pequena rachadura e uma lâmpada apagada ao lado.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "icone-aparencia",
+    "tipo": "icone",
+    "bruto": "assets/raw/icone-aparencia.png",
+    "processado": "assets/processed/icone-aparencia.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Ícone de um único objeto: um espelho de mão com moldura dourada e uma rachadura grande no vidro, refletindo um brilho fraco.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "icone-carisma",
+    "tipo": "icone",
+    "bruto": "assets/raw/icone-carisma.png",
+    "processado": "assets/processed/icone-carisma.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Ícone de um único objeto: um microfone antigo de palco, amassado e com fita adesiva, com o cabo enrolado.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "icone-dinheiro",
+    "tipo": "icone",
+    "bruto": "assets/raw/icone-dinheiro.png",
+    "processado": "assets/processed/icone-dinheiro.png",
+    "prompt": "Gere uma imagem quadrada (1:1). Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas, fundo liso verde #00FF00, objeto centralizado com margem. Ícone de um único objeto: uma carteira de couro marrom magra e vazia, aberta, com uma traça saindo de dentro e uma moeda solitária.",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-escola",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-escola.png",
+    "processado": "assets/processed/cabecalho-escola.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: uma sala de aula vazia ao fim da tarde, quadro-negro riscado sem letras legíveis, relógio parado. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-trabalho",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-trabalho.png",
+    "processado": "assets/processed/cabecalho-trabalho.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: um open space à noite, pilhas de papel, planta murcha, caneca gigante. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-hospital",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-hospital.png",
+    "processado": "assets/processed/cabecalho-hospital.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: um corredor de hospital às 3h da manhã, luz fluorescente, maca, monitor cardíaco. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-festa",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-festa.png",
+    "processado": "assets/processed/cabecalho-festa.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: uma sala depois de uma festa, balões murchos, copos, bola de espelhos torta, bolo desmontado. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-rua-noite",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-rua-noite.png",
+    "processado": "assets/processed/cabecalho-rua-noite.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: uma rua deserta à noite, poste de luz piscando, poça de chuva refletindo neon, lixeira tombada, um gato desconfiado em cima de um muro e uma janela acesa ao fundo. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-tribunal",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-tribunal.png",
+    "processado": "assets/processed/cabecalho-tribunal.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: um tribunal vazio, bancada alta de madeira, martelo de juiz torto, balança desequilibrada, pilhas de processos até o teto e um ventilador de teto girando devagar. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-casa",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-casa.png",
+    "processado": "assets/processed/cabecalho-casa.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: uma sala de estar bagunçada de apartamento pequeno, sofá afundado, TV ligada com chuvisco, pizza fria na caixa, contas empilhadas na mesinha e um gato dormindo em cima do controle remoto. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  },
+  {
+    "nome": "cabecalho-viagem",
+    "tipo": "cabecalho",
+    "bruto": "assets/raw/cabecalho-viagem.png",
+    "processado": "assets/processed/cabecalho-viagem.png",
+    "prompt": "Gere uma imagem em formato paisagem 16:9. Ilustração 2D original, contornos grossos escuros, cores chapadas com sombra simples, paleta limitada, humor sombrio e ácido, sem texto, sem marcas. Cena de cabeçalho: uma estação rodoviária vazia, malas empilhadas tortas, painel de horários apagado, ônibus velho com um pneu murcho ao fundo, bancos de plástico quebrados e um relógio parado. Sem pessoas. (Cena sem fundo verde: cabeçalho opaco.)",
+    "data": "2026-12-10",
+    "status": "rascunho"
+  }
+]
