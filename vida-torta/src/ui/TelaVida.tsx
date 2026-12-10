@@ -8,7 +8,7 @@ import estilos from "./Jogo.module.css";
 import { cabecalhoDoEvento, iconeDe, iconeDinheiro, retratoDe } from "./imagens";
 import LinhaDoTempo from "./LinhaDoTempo";
 import Pessoas from "./Pessoas";
-import { ROTULO_ATRIBUTO, ROTULO_HABILIDADE, descreverCondicao, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
+import { ROTULO_ATRIBUTO, ROTULO_HABILIDADE, descreverCondicao, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, pistasDaCriacao, situacaoProfissional } from "./rotulos";
 
 const ABAS = [
   { id: "vida", rotulo: "Vida" },
@@ -82,6 +82,9 @@ export default function TelaVida({ vida }: { vida: Vida }) {
         <p className={estilos.tracos}>
           Traços: {traco(vida.tracos.positivo)} e {traco(vida.tracos.negativo)}
         </p>
+        {pistasDaCriacao(vida).map((t) => (
+          <p key={t} className={estilos.tracos}>{t}</p>
+        ))}
         {habilidadesEmDestaque(vida).length > 0 && (
           <ul className={estilos.habilidades} aria-label="Habilidades">
             {habilidadesEmDestaque(vida).map(({ habilidade, nivel }) => (
@@ -121,6 +124,12 @@ export default function TelaVida({ vida }: { vida: Vida }) {
         <Pessoas pessoas={vida.pessoas} />
       ) : (
         <section className={estilos.painel} aria-live="polite">
+          {etapa === "novoAno" && vida.anos === 0 && (
+            <p>
+              {vida.genero === "f" ? "Você nasceu, filha" : "Você nasceu, filho"} de{" "}
+              {vida.pessoas.filter((p) => p.papel === "mae" || p.papel === "pai").map((p) => p.nome).join(" e ")}.
+            </p>
+          )}
           {etapa === "novoAno" && (
             <button className={`${estilos.botao} ${estilos.primario}`} onClick={envelhecer}>
               {vida.anos === 0 ? "Começar a vida" : "Envelhecer um ano"}
@@ -133,6 +142,9 @@ export default function TelaVida({ vida }: { vida: Vida }) {
               <p className={estilos.pontos} aria-live="polite">
                 Tempo disponível: {vida.agir.pontos} {vida.agir.pontos === 1 ? "ponto" : "pontos"}
               </p>
+              {vida.agir.notas.map((n) => (
+                <p key={n} className={estilos.nota}>{n}</p>
+              ))}
               <div className={estilos.escolhas}>
                 {situacaoDasAcoes(vida, conteudo.acoes).map(({ acao, estado }) => {
                   const faltam = (acao.requisitos ?? []).filter((r) => !condicaoOk(vida, r));

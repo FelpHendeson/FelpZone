@@ -94,6 +94,14 @@ export function descreverCondicao(c: Condicao): string {
   switch (c.tipo) {
     case "atributo": return faixa(ROTULO_ATRIBUTO[c.atributo], c.min, c.max);
     case "habilidade": return faixa(ROTULO_HABILIDADE[c.habilidade], c.min, c.max);
+    case "oculto": {
+      const alto = c.min !== undefined;
+      if (c.variavel === "indole") return alto ? "ter um jeito malandro" : "ter um jeito correto";
+      if (c.variavel === "afeto") return alto ? "ter crescido com carinho" : "ter crescido com pouco carinho";
+      return alto ? "ter crescido com disciplina" : "ter crescido sem disciplina";
+    }
+    case "criacao":
+      return c.estilo ? `ter sido criado de um jeito ${ROTULO_ESTILO[c.estilo].toLowerCase()}` : `família ${ROTULO_FAMILIA[c.condicao ?? "remediada"]}`;
     case "dinheiro": return faixa("Dinheiro", c.min, c.max, (n) => formatarDinheiro(n));
     case "flag": return c.valor ? "ter vivido algo antes" : "não ter vivido algo antes";
     case "carreira":
@@ -109,4 +117,22 @@ export function descreverCondicao(c: Condicao): string {
       return c.min !== undefined && c.min > 1 ? `boa relação com ${quem}` : `ter ${quem}`;
     }
   }
+}
+
+export const ROTULO_ESTILO = { carinhoso: "Carinhoso", rigido: "Rígido", negligente: "Negligente", superprotetor: "Superprotetor", instavel: "Instável" } as const;
+export const ROTULO_FAMILIA = { apertada: "apertada", remediada: "remediada", folgada: "folgada" } as const;
+
+/** Pistas qualitativas da criação; os números só aparecem na tela final. */
+export function pistasDaCriacao(v: Vida): string[] {
+  const { afeto, disciplina, indole } = v.ocultos;
+  const pistas: string[] = [];
+  if (v.idade < 18) {
+    if (afeto >= 70) pistas.push("Seus pais parecem sempre ter um colo disponível.");
+    else if (afeto <= 35) pistas.push("Seus pais parecem cansados demais para te ouvir.");
+    if (disciplina >= 70) pistas.push("Em casa, a regra é clara e o horário também.");
+    else if (disciplina <= 35) pistas.push("Em casa, regra é sugestão e horário é folclore.");
+  }
+  if (indole >= 70) pistas.push("Você tem jeito para os atalhos e para as sombras.");
+  else if (indole <= 25) pistas.push("Você parece incapaz de enganar até um semáforo.");
+  return pistas;
 }

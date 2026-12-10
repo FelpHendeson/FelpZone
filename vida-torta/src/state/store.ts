@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { conteudo } from "@/content";
-import { conquistasDaVida, continuar, criarVida, encerrarAcoes, escolher, fazerAcao, proximoAno, type Vida } from "@/engine";
+import { conquistasDaVida, continuar, criarVida, encerrarAcoes, escolher, fazerAcao, proximoAno, type Genero, type Vida } from "@/engine";
 import { carregarConquistas, carregarVida, limparSave, salvarConquistas, salvarVida } from "./save";
 
 type Estado = {
@@ -12,7 +12,7 @@ type Estado = {
   /** Registra as conquistas da vida terminada; devolve só as novas. */
   registrarConquistas: (vida: Vida) => string[];
   carregar: () => void;
-  nascer: (nome: string, pais: string) => void;
+  nascer: (nome: string, pais: string, genero: Genero) => void;
   envelhecer: () => void;
   escolher: (indice: number) => void;
   agir: (acaoId: string) => void;
@@ -51,9 +51,9 @@ export const useJogo = create<Estado>((set, get) => {
       const salva = carregarVida();
       set({ vida: salva && saveCompativel(salva) ? salva : null, carregado: true, conquistas: carregarConquistas() });
     },
-    nascer: (nome, pais) => {
+    nascer: (nome, pais, genero) => {
       const seed = Math.floor(Math.random() * 2 ** 32);
-      atualizar(criarVida({ nome, pais, seed }, conteudo));
+      atualizar(criarVida({ nome, pais, seed, genero }, conteudo));
     },
     envelhecer: () => {
       const { vida } = get();

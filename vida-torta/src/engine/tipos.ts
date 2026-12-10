@@ -7,6 +7,16 @@ export const HABILIDADES = ["estudos", "teatro", "musica", "esportes", "informat
 export const HabilidadeSchema = z.enum(HABILIDADES);
 export type Habilidade = z.infer<typeof HabilidadeSchema>;
 
+export const ESTILOS = ["carinhoso", "rigido", "negligente", "superprotetor", "instavel"] as const;
+export const CONDICOES_FAMILIA = ["apertada", "remediada", "folgada"] as const;
+export const OCULTOS = ["afeto", "disciplina", "indole"] as const;
+export const EstiloSchema = z.enum(ESTILOS);
+export const CondicaoFamiliaSchema = z.enum(CONDICOES_FAMILIA);
+export const OcultoSchema = z.enum(OCULTOS);
+export type Estilo = z.infer<typeof EstiloSchema>;
+export type CondicaoFamilia = z.infer<typeof CondicaoFamiliaSchema>;
+export type Oculto = z.infer<typeof OcultoSchema>;
+
 export const FORMACOES = ["nenhuma", "fundamental", "medio", "superior"] as const;
 export const ETAPAS_ESCOLA = ["nenhuma", "fundamental", "medio", "superior"] as const;
 export const PAPEIS = ["mae", "pai", "irmao", "amigo", "parceiro", "filho", "colega"] as const;
@@ -31,6 +41,8 @@ export const CondicaoSchema = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("atributo"), atributo: AtributoSchema, ...limites }),
   z.strictObject({ tipo: z.literal("dinheiro"), ...limites }),
   z.strictObject({ tipo: z.literal("habilidade"), habilidade: HabilidadeSchema, ...limites }),
+  z.strictObject({ tipo: z.literal("oculto"), variavel: OcultoSchema, ...limites }),
+  z.strictObject({ tipo: z.literal("criacao"), estilo: EstiloSchema.optional(), condicao: CondicaoFamiliaSchema.optional() }),
   z.strictObject({ tipo: z.literal("flag"), flag: z.string().min(1), valor: z.boolean() }),
   z.strictObject({
     tipo: z.literal("carreira"),
@@ -49,6 +61,7 @@ export const EfeitoSchema = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("atributo"), atributo: AtributoSchema, delta: z.number() }),
   z.strictObject({ tipo: z.literal("dinheiro"), delta: z.number() }),
   z.strictObject({ tipo: z.literal("habilidade"), habilidade: HabilidadeSchema, delta: z.number() }),
+  z.strictObject({ tipo: z.literal("oculto"), variavel: OcultoSchema, delta: z.number() }),
   z.strictObject({ tipo: z.literal("flag"), flag: z.string().min(1), valor: z.boolean() }),
   z.strictObject({ tipo: z.literal("relacao"), quem: z.string().min(1), delta: z.number() }),
   z.strictObject({
@@ -82,6 +95,7 @@ export const TesteSchema = z.strictObject({
   atributos: z.array(z.strictObject({ atributo: AtributoSchema, peso: z.number() })).optional(),
   habilidades: z.array(z.strictObject({ habilidade: HabilidadeSchema, peso: z.number() })).optional(),
   relacao: z.strictObject({ quem: z.string().min(1), peso: z.number() }).optional(),
+  ocultos: z.array(z.strictObject({ variavel: OcultoSchema, peso: z.number() })).optional(),
 });
 export type Teste = z.infer<typeof TesteSchema>;
 
@@ -127,6 +141,8 @@ export const AcaoSchema = z.strictObject({
   /** Ganhos pequenos e garantidos (atributos, habilidades, dinheiro, relação). */
   ganhos: z.array(EfeitoSchema),
   /** Eventos com essa tag entram na fila do ano com essa chance. */
+  /** Como os pais reagem, conforme o estilo de criação (só bebê e criança). */
+  reacoes: z.array(z.strictObject({ estilo: EstiloSchema, texto: z.string().min(1).max(120), ganhos: z.array(EfeitoSchema) })).optional(),
   dispara: z.array(z.strictObject({ tag: z.string().min(1), chance: z.number().min(0).max(1) })).optional(),
 });
 export type Acao = z.infer<typeof AcaoSchema>;
@@ -223,7 +239,11 @@ export const HistoricoSchema = z.strictObject({
 export type EntradaHistorico = z.infer<typeof HistoricoSchema>;
 
 export const VidaSchema = z.strictObject({
-  versao: z.literal(4),
+  versao: z.literal(5),
+  genero: GeneroSchema,
+  criacao: z.strictObject({ estilo: EstiloSchema, condicao: CondicaoFamiliaSchema }),
+  /** Afeto e disciplina vêm da criação; índole vai de 0 (correto) a 100 (malandro). */
+  ocultos: z.strictObject({ afeto: z.number(), disciplina: z.number(), indole: z.number() }),
   seed: z.number().int(),
   rng: z.number().int(),
   nome: z.string().min(1),
@@ -235,7 +255,7 @@ export const VidaSchema = z.strictObject({
   dinheiro: z.number(),
   habilidades: z.record(HabilidadeSchema, z.number()),
   /** Fase Agir do ano: pontos de tempo que sobram e o que já foi feito. */
-  agir: z.strictObject({ ativo: z.boolean(), pontos: z.number().int(), feitas: z.array(z.string()) }),
+  agir: z.strictObject({ ativo: z.boolean(), pontos: z.number().int(), feitas: z.array(z.string()), notas: z.array(z.string()) }),
   /** Habilidades treinadas no ano que passou (as outras sofrem desuso na vida adulta). */
   treinadas: z.array(HabilidadeSchema),
   flags: z.record(z.string(), z.boolean()),

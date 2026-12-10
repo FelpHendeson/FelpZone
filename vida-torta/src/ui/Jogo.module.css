@@ -115,3 +115,5 @@
 .acaoTopo { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .custo { opacity: 0.8; font-size: 0.8rem; white-space: nowrap; }
 .feita { opacity: 0.6; }
+
+.nota { margin: 0 0 8px; font-style: italic; opacity: 0.9; }

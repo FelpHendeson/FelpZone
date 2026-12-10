@@ -16555,5 +16555,1167 @@
     ],
     "idadeMin": 65,
     "idadeMax": 110
+  },
+  {
+    "id": "carteira-do-vizinho",
+    "titulo": "A carteira do vizinho",
+    "texto": "O vizinho deixou a carteira sobre o muro. A rua está vazia, o sol está forte e a tentação também.",
+    "peso": 6,
+    "tags": [
+      "rua"
+    ],
+    "idadeMin": 9,
+    "idadeMax": 17,
+    "escolhas": [
+      {
+        "rotulo": "Pegar a carteira",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "rua",
+              "peso": 1.2
+            }
+          ],
+          "ocultos": [
+            {
+              "variavel": "indole",
+              "peso": 0.8
+            }
+          ],
+          "base": 0.45
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Sumiu com a carteira e com a consciência. Voltou rico em bala e arrependimento.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 150
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": 5
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "O vizinho viu tudo, chamou seus pais e a rua inteira soube. Foi um vexame longo.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -5
+            },
+            {
+              "tipo": "oculto",
+              "variavel": "indole",
+              "delta": 2
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "carisma",
+              "delta": -2
+            }
+          ]
+        },
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "min": 55
+          }
+        ]
+      },
+      {
+        "rotulo": "Devolver para o vizinho",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O vizinho agradeceu com uma nota amassada e um sermão elogioso.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 20
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Contar para a mãe",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ela te abraçou, devolveu a carteira e te chamou de orgulho. Você ficou sem graça.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "afeto",
+                "delta": 2
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "relacao",
+                "quem": "mae",
+                "delta": 3
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "min": 50
+          },
+          {
+            "tipo": "relacao",
+            "quem": "mae",
+            "min": 1
+          }
+        ]
+      }
+    ],
+    "soPorAcao": true
+  },
+  {
+    "id": "castigo-em-casa",
+    "titulo": "Castigo em casa",
+    "texto": "Seu boletim chegou com mais vermelho do que o aceitável. A casa ficou em silêncio de tribunal.",
+    "peso": 5,
+    "tags": [
+      "familia",
+      "escola"
+    ],
+    "idadeMin": 7,
+    "idadeMax": 16,
+    "escolhas": [
+      {
+        "rotulo": "Aceitar o castigo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Passou o fim de semana com livros, sem TV, olhando para o teto com muito respeito.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "disciplina",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Argumentar com calma",
+        "teste": {
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 1.0
+            }
+          ],
+          "habilidades": [
+            {
+              "habilidade": "teatro",
+              "peso": 0.8
+            }
+          ],
+          "base": 0.3
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O argumento foi tão bom que o castigo caiu pela metade. Você ganhou respeito.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "disciplina",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Quanto mais você falava, maior ficava o castigo.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -3
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Fugir pela janela",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Passou a noite na rua, voltou de madrugada e deu um jeito de ninguém ver.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "disciplina",
+                "delta": -2
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "min": 50
+          }
+        ]
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "oculto",
+        "variavel": "disciplina",
+        "min": 60
+      }
+    ]
+  },
+  {
+    "id": "abraco-inesperado",
+    "titulo": "Abraço inesperado",
+    "texto": "Do nada, na cozinha, um dos seus pais para o que está fazendo e te dá um abraço apertado. Sem motivo nenhum.",
+    "peso": 6,
+    "tags": [
+      "familia"
+    ],
+    "idadeMin": 5,
+    "idadeMax": 25,
+    "escolhas": [
+      {
+        "rotulo": "Retribuir o abraço",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ficaram assim por um tempo. Dessas lembranças que não precisam de foto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "afeto",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Estranhar e perguntar o que aconteceu",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "'Nada, só gosto de você.' Você ficou desconfiado e emocionado ao mesmo tempo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "oculto",
+        "variavel": "afeto",
+        "min": 65
+      }
+    ]
+  },
+  {
+    "id": "jantar-sem-ninguem",
+    "titulo": "Jantar sem ninguém",
+    "texto": "A mesa está posta para você, e só para você. Seus pais saíram de novo, com o prato pronto no fogão.",
+    "peso": 6,
+    "tags": [
+      "familia",
+      "rotina"
+    ],
+    "idadeMin": 7,
+    "idadeMax": 16,
+    "escolhas": [
+      {
+        "rotulo": "Jantar sozinho e ver TV",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O arroz esfriou, o programa era bom e a casa ficou grande demais.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "afeto",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Chamar um amigo da rua",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Fizeram macarrão com ketchup e queimaram o fundo da panela. Valeu a pena.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "cozinha",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Sair e voltar tarde",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ninguém percebeu a diferença. A rua ficou menos assustadora.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "min": 45
+          }
+        ]
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "oculto",
+        "variavel": "afeto",
+        "max": 35
+      }
+    ]
+  },
+  {
+    "id": "boletim-em-casa",
+    "titulo": "Boletim em casa",
+    "texto": "O boletim chegou. Alguém precisa assinar, e você precisa decidir como entregar.",
+    "peso": 5,
+    "tags": [
+      "escola",
+      "familia"
+    ],
+    "idadeMin": 7,
+    "idadeMax": 17,
+    "escolhas": [
+      {
+        "rotulo": "Mostrar com orgulho",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Os olhos brilharam. Você ganhou sobremesa e um pouco de confiança.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "afeto",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "min": 50
+          }
+        ]
+      },
+      {
+        "rotulo": "Entregar de uma vez, sem rodeio",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Uma olhada rápida, uma assinatura firme. Você aprendeu o valor do processo.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "disciplina",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Esconder e falsificar a assinatura",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "rua",
+              "peso": 0.8
+            },
+            {
+              "habilidade": "artes",
+              "peso": 0.8
+            }
+          ],
+          "ocultos": [
+            {
+              "variavel": "indole",
+              "peso": 0.6
+            }
+          ],
+          "base": 0.35
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A assinatura passou. Ninguém viu, e você aprendeu um talento questionável.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "A professora ligou na semana seguinte. Foi um dia memorável.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -4
+            },
+            {
+              "tipo": "oculto",
+              "variavel": "indole",
+              "delta": 2
+            },
+            {
+              "tipo": "oculto",
+              "variavel": "disciplina",
+              "delta": 1
+            }
+          ]
+        },
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "min": 50
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "excursao-que-nao-da",
+    "titulo": "Excursão que não dá",
+    "texto": "A turma vai ao zoológico e a taxa de inscrição é maior do que o que cabe no orçamento da sua casa.",
+    "peso": 8,
+    "tags": [
+      "escola",
+      "dinheiro"
+    ],
+    "idadeMin": 7,
+    "idadeMax": 14,
+    "escolhas": [
+      {
+        "rotulo": "Ficar em casa e dizer que não queria",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Disfarçou bem, mas chorou baixinho na hora do ônibus passar.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Vender doces na porta da escola",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "lideranca",
+              "peso": 1.0
+            },
+            {
+              "habilidade": "cozinha",
+              "peso": 0.8
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.6
+            }
+          ],
+          "base": 0.4
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Vendeu tudo e ainda sobrou para o lanche. A professora chorou de emoção.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 60
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "lideranca",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "Os doces derreteram na mochila. A excursão foi sem você.",
+          "efeitos": [
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -2
+            }
+          ]
+        }
+      },
+      {
+        "rotulo": "Pedir ajuda ao professor",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O professor deu um jeito discretamente. Você nunca esqueceu o gesto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "criacao",
+        "condicao": "apertada"
+      }
+    ]
+  },
+  {
+    "id": "viagem-de-ferias-em-familia",
+    "titulo": "Viagem de férias em família",
+    "texto": "A família faz as malas para uma viagem de verdade, com praia, hotel e foto na recepção.",
+    "peso": 6,
+    "tags": [
+      "familia",
+      "festa"
+    ],
+    "idadeMin": 6,
+    "idadeMax": 17,
+    "escolhas": [
+      {
+        "rotulo": "Aproveitar cada minuto",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Voltou bronzeado, cansado e com areia no bolso por semanas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "idiomas",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer amigos de outras cidades",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Trocou endereço de carta com três crianças. Duas escreveram.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "lideranca",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "criacao",
+        "condicao": "folgada"
+      }
+    ]
+  },
+  {
+    "id": "bicicleta-nova-ou-usada",
+    "titulo": "A bicicleta",
+    "texto": "A bicicleta da sua infância chega e vai definir o seu bairro inteiro.",
+    "peso": 6,
+    "tags": [
+      "familia",
+      "rua"
+    ],
+    "idadeMin": 6,
+    "idadeMax": 12,
+    "escolhas": [
+      {
+        "rotulo": "Ganhar uma bicicleta nova de caixa",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Cheirava a pneu novo. Você deu volta no quarteirão por três horas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "esportes",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "criacao",
+            "condicao": "folgada"
+          }
+        ]
+      },
+      {
+        "rotulo": "Ganhar uma bicicleta usada, reformada",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Sem marcha, sem freio bom e com orgulho. Você aprendeu a consertar o que quebra.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 3
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "esportes",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "criacao",
+            "condicao": "apertada"
+          }
+        ]
+      },
+      {
+        "rotulo": "Emprestar a bicicleta do primo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Era grande demais e a corrente caía a cada esquina. Mas serviu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "criacao",
+            "condicao": "remediada"
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir a bicicleta do vizinho emprestada",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O vizinho emprestou com mil recomendações. Você devolveu inteira e um pouco mais velha.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "unico": true
+  },
+  {
+    "id": "conselho-do-pai-ou-da-mae",
+    "titulo": "Conversa de sala",
+    "texto": "Depois de um dia ruim, um dos seus pais senta ao seu lado no sofá e pergunta: 'quer conversar?'",
+    "peso": 5,
+    "tags": [
+      "familia"
+    ],
+    "idadeMin": 10,
+    "idadeMax": 22,
+    "escolhas": [
+      {
+        "rotulo": "Contar tudo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Falou até a garganta secar. Saiu mais leve e com um copo de água.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "afeto",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "min": 50
+          }
+        ]
+      },
+      {
+        "rotulo": "Dizer que está tudo bem",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ele sorriu, sem insistir. Às vezes isso também é cuidado.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir um conselho sobre dinheiro",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Recebeu três regras sábias e uma história de 1982.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "requisitos": [
+      {
+        "tipo": "oculto",
+        "variavel": "afeto",
+        "min": 60
+      }
+    ]
+  },
+  {
+    "id": "convite-da-turma",
+    "titulo": "Convite da turma",
+    "texto": "Um colega da rua apresenta uma 'ideia genial': revender coisas que 'caíram de um caminhão'. Tudo muito vago e com muita piscadinha.",
+    "peso": 6,
+    "tags": [
+      "rua",
+      "dinheiro"
+    ],
+    "idadeMin": 13,
+    "idadeMax": 22,
+    "escolhas": [
+      {
+        "rotulo": "Entrar na jogada",
+        "teste": {
+          "habilidades": [
+            {
+              "habilidade": "rua",
+              "peso": 1.3
+            }
+          ],
+          "ocultos": [
+            {
+              "variavel": "indole",
+              "peso": 0.8
+            }
+          ],
+          "atributos": [
+            {
+              "atributo": "carisma",
+              "peso": 0.4
+            }
+          ],
+          "base": 0.45
+        },
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A mercadoria sumiu em dois dias. Você ganhou uns trocados e uma fama que cresce mais rápido que a conta.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": 5
+              },
+              {
+                "tipo": "habilidade",
+                "habilidade": "rua",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          }
+        ],
+        "falha": {
+          "chance": 1,
+          "texto": "O caminhão tinha dono, e o dono tinha parentes. Você correu mais do que na educação física.",
+          "efeitos": [
+            {
+              "tipo": "dinheiro",
+              "delta": -100
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "felicidade",
+              "delta": -4
+            },
+            {
+              "tipo": "oculto",
+              "variavel": "indole",
+              "delta": 2
+            },
+            {
+              "tipo": "atributo",
+              "atributo": "saude",
+              "delta": -1
+            }
+          ]
+        },
+        "requisitos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "min": 55
+          }
+        ]
+      },
+      {
+        "rotulo": "Recusar e ir embora",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O colega te chamou de bonzinho. Você ficou com a consciência limpa e os bolsos vazios.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Contar para um adulto",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O adulto agradeceu, e o colega nunca mais falou com você.",
+            "efeitos": [
+              {
+                "tipo": "oculto",
+                "variavel": "indole",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "soPorAcao": true
   }
 ]

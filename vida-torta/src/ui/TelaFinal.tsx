@@ -6,7 +6,7 @@ import { conquistasDaVida, resumoFinal, type Vida } from "@/engine";
 import { useJogo } from "@/state/store";
 import estilos from "./Jogo.module.css";
 import LinhaDoTempo from "./LinhaDoTempo";
-import { formatarDinheiro } from "./rotulos";
+import { ROTULO_ESTILO, ROTULO_FAMILIA, formatarDinheiro } from "./rotulos";
 
 export default function TelaFinal({ vida }: { vida: Vida }) {
   const novaVida = useJogo((s) => s.novaVida);
@@ -37,6 +37,16 @@ export default function TelaFinal({ vida }: { vida: Vida }) {
           <dd>{resumo.causa}</dd>
           <dt>Patrimônio</dt>
           <dd>{formatarDinheiro(resumo.patrimonio)}</dd>
+          <dt>Criação</dt>
+          <dd>
+            {ROTULO_ESTILO[vida.criacao.estilo]}, em família {ROTULO_FAMILIA[vida.criacao.condicao]}
+          </dd>
+          <dt>Afeto</dt>
+          <dd>{Math.round(vida.ocultos.afeto)}</dd>
+          <dt>Disciplina</dt>
+          <dd>{Math.round(vida.ocultos.disciplina)}</dd>
+          <dt>Índole</dt>
+          <dd>{Math.round(vida.ocultos.indole)} (0 correto, 100 malandro)</dd>
         </dl>
       </section>
 

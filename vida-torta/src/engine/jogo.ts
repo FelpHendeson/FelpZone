@@ -19,7 +19,7 @@ import {
   situacaoDasAcoes,
 } from "./acoes";
 import { estagioDaIdade } from "./regras";
-import { ATRIBUTOS, HABILIDADES, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Final, type Genero, type Papel, type Vida } from "./tipos";
+import { ATRIBUTOS, CONDICOES_FAMILIA, ESTILOS, HABILIDADES, type CondicaoFamilia, type Conteudo, type Estilo, type Efeito, type EntradaHistorico, type Evento, type Final, type Genero, type Papel, type Vida } from "./tipos";
 
 /** Gatilhos que o motor dispara; cada um precisa de ao menos um evento no conteúdo. */
 /** Anos que um evento sorteável espera antes de poder voltar. */
@@ -48,9 +48,21 @@ export const PENSAO_MINIMA = 600;
 export const LIMITE_DE_APERTO = -5000;
 export const TETO_DE_DIVIDA = -15000;
 
+/** Afeto, disciplina e índole de partida para cada estilo de criação. */
+export const BASE_DA_CRIACAO: Record<Estilo, { afeto: number; disciplina: number; indole: number }> = {
+  carinhoso: { afeto: 75, disciplina: 50, indole: 30 },
+  rigido: { afeto: 45, disciplina: 80, indole: 35 },
+  negligente: { afeto: 20, disciplina: 25, indole: 65 },
+  superprotetor: { afeto: 70, disciplina: 70, indole: 35 },
+  instavel: { afeto: 45, disciplina: 35, indole: 55 },
+};
+
+/** Ajuda da família ao virar adulto, conforme a condição financeira em que se nasceu. */
+export const AJUDA_DA_FAMILIA: Record<CondicaoFamilia, number> = { apertada: 0, remediada: 1500, folgada: 5000 };
+
 export type Fase = "novoAno" | "agir" | "evento" | "resultado" | "fim";
 
-export type OpcoesNovaVida = { nome: string; pais: string; seed: number };
+export type OpcoesNovaVida = { nome: string; pais: string; seed: number; genero?: Genero };
 
 function sortear(v: Vida): number {
   const [x, estado] = proximo(v.rng);
@@ -158,7 +170,7 @@ export function fase(v: Vida): Fase {
 export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
   const semente = opcoes.seed >>> 0;
   const v: Vida = {
-    versao: 4,
+    versao: 5,
     seed: semente,
     rng: semente,
     nome: opcoes.nome.trim().slice(0, 30) || "Sem Nome",
@@ -167,9 +179,12 @@ export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
     idade: 0,
     anos: 0,
     atributos: { saude: 0, felicidade: 0, inteligencia: 0, aparencia: 0, carisma: 0 },
+    genero: opcoes.genero ?? "m",
+    criacao: { estilo: "carinhoso", condicao: "remediada" },
+    ocultos: { afeto: 50, disciplina: 50, indole: 50 },
     dinheiro: 0,
     habilidades: habilidadesZeradas(),
-    agir: { ativo: false, pontos: 0, feitas: [] },
+    agir: { ativo: false, pontos: 0, feitas: [], notas: [] },
     treinadas: [],
     flags: {},
     pessoas: [],
@@ -193,6 +208,13 @@ export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
   }
   v.tracos = { positivo: positivo.id, negativo: negativo.id };
   v.anoNascimento = 1960 + Math.floor(sortear(v) * 60);
+  if (opcoes.genero === undefined) v.genero = sortear(v) < 0.5 ? "m" : "f";
+  const estilo = sortearDe(v, [...ESTILOS]);
+  const condicao = sortearDe(v, [...CONDICOES_FAMILIA]);
+  v.criacao = { estilo, condicao };
+  const base = BASE_DA_CRIACAO[estilo];
+  const jitter = () => Math.floor(sortear(v) * 17) - 8;
+  v.ocultos = { afeto: limitar(base.afeto + jitter()), disciplina: limitar(base.disciplina + jitter()), indole: limitar(base.indole + jitter()) };
   sortearFamilia(v, c);
   return v;
 }
@@ -364,6 +386,7 @@ export function proximoAno(vida: Vida, c: Conteudo): Vida {
     v.idade += 1;
     desgastePassivo(v);
     habilidadesAnuais(v);
+    if (v.idade === 18) v.dinheiro += AJUDA_DA_FAMILIA[v.criacao.condicao];
     escolaAnual(v, c, forcados);
     economiaAnual(v, c, forcados);
     pessoasAnuais(v, c, forcados);
@@ -374,7 +397,7 @@ export function proximoAno(vida: Vida, c: Conteudo): Vida {
     return v;
   }
   v.fila = forcados;
-  v.agir = { ativo: true, pontos: PONTOS_POR_ESTAGIO[estagioDaIdade(v.idade)], feitas: [] };
+  v.agir = { ativo: true, pontos: PONTOS_POR_ESTAGIO[estagioDaIdade(v.idade)], feitas: [], notas: [] };
   return v;
 }
 
@@ -395,6 +418,11 @@ export function fazerAcao(vida: Vida, acaoId: string, c: Conteudo): Vida {
       if (ef.delta > 0 && !v.treinadas.includes(ef.habilidade)) v.treinadas.push(ef.habilidade);
     } else aplicar(v, c, ef);
   }
+  const reacao = acao.reacoes?.find((r) => r.estilo === v.criacao.estilo);
+  if (reacao) {
+    for (const ef of reacao.ganhos) aplicar(v, c, ef);
+    v.agir.notas.push(reacao.texto);
+  }
   if (v.atributos.saude <= 0) morrer(v, "Saúde esgotada.");
   return v;
 }
@@ -404,7 +432,7 @@ export function encerrarAcoes(vida: Vida, c: Conteudo): Vida {
   if (fase(vida) !== "agir") throw new Error("encerrarAcoes só vale na fase agir");
   const v = structuredClone(vida);
   const feitas = v.agir.feitas.map((id) => c.acoes.find((a) => a.id === id)).filter((a): a is NonNullable<typeof a> => !!a);
-  v.agir = { ativo: false, pontos: 0, feitas: [] };
+  v.agir = { ativo: false, pontos: 0, feitas: [], notas: [] };
   if (v.morte) return v;
   const recentes = (e: Evento) => v.historico.some((h) => h.eventoId === e.id && v.idade - h.idade < DESCANSO_DO_EVENTO);
   const todos = c.eventos.filter((e) => eventoElegivel(v, e));

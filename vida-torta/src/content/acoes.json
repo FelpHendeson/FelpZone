@@ -19,6 +19,73 @@
         "tag": "bebe",
         "chance": 0.3
       }
+    ],
+    "reacoes": [
+      {
+        "estilo": "carinhoso",
+        "texto": "Mamadeira na hora, com beijo na testa.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "rigido",
+        "texto": "Comida só no horário. Você aprende a esperar.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "negligente",
+        "texto": "Demoraram bastante. Você chorou até ficar sem voz.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": -2
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "superprotetor",
+        "texto": "Vieram três mamadeiras, por garantia.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 1
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "estilo": "instavel",
+        "texto": "Hoje veio rápido. Ontem não veio. Quem entende?",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
+      }
     ]
   },
   {
@@ -121,6 +188,68 @@
         "tag": "bebe",
         "chance": 0.25
       }
+    ],
+    "reacoes": [
+      {
+        "estilo": "carinhoso",
+        "texto": "Os dois derreteram e te cobriram de beijos.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "rigido",
+        "texto": "Um aceno de cabeça. Aprovação sóbria.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "estilo": "negligente",
+        "texto": "Ninguém olhou. O sorriso ficou no vazio.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "estilo": "superprotetor",
+        "texto": "Tiraram trinta fotos e pediram para você nunca crescer.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 1
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "estilo": "instavel",
+        "texto": "Um riu, outro reclamou do barulho.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
+      }
     ]
   },
   {
@@ -147,6 +276,78 @@
       {
         "tag": "bebe",
         "chance": 0.4
+      }
+    ],
+    "reacoes": [
+      {
+        "estilo": "carinhoso",
+        "texto": "Colo, música e paciência até a birra acabar.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "rigido",
+        "texto": "Foi para o cantinho. A birra morreu por falta de plateia.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "estilo": "negligente",
+        "texto": "Deixaram chorando sozinho. Você aprendeu a se virar.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": -2
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "superprotetor",
+        "texto": "Cederam em dois segundos, cheios de culpa.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": -2
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "estilo": "instavel",
+        "texto": "Gritaram de volta. A birra ganhou uma segunda voz.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": -1
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
       }
     ]
   },
@@ -206,6 +407,73 @@
       {
         "tag": "rua",
         "chance": 0.4
+      }
+    ],
+    "reacoes": [
+      {
+        "estilo": "carinhoso",
+        "texto": "Voltou rindo e foi recebido com um lanche.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "estilo": "rigido",
+        "texto": "Voltou na hora marcada, sem nenhum minuto de sobra.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "negligente",
+        "texto": "Ninguém sabia onde você estava. Você aprendeu a se orientar sozinho.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 2
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "estilo": "superprotetor",
+        "texto": "Uma vizinha ligou para casa duas vezes durante a brincadeira.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 1
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "estilo": "instavel",
+        "texto": "Depende do humor: hoje deixaram, amanhã proibiram.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
       }
     ]
   },
@@ -464,6 +732,78 @@
         "tag": "azar",
         "chance": 0.2
       }
+    ],
+    "reacoes": [
+      {
+        "estilo": "carinhoso",
+        "texto": "Levou bronca com abraço no fim. Dá para aprontar de novo, mas com cuidado.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 1
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "estilo": "rigido",
+        "texto": "Castigo imediato e sermão de meia hora.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 3
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "estilo": "negligente",
+        "texto": "Ninguém percebeu. Você anotou o aprendizado.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "estilo": "superprotetor",
+        "texto": "Defenderam você com unhas e dentes diante do vizinho.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 2
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": -2
+          }
+        ]
+      },
+      {
+        "estilo": "instavel",
+        "texto": "A reação foi uma loteria: grito, riso ou silêncio.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
+      }
     ]
   },
   {
@@ -490,6 +830,73 @@
       {
         "tag": "familia",
         "chance": 0.3
+      }
+    ],
+    "reacoes": [
+      {
+        "estilo": "carinhoso",
+        "texto": "Ganhou um elogio e uma conversa sobre o dia.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": 2
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "estilo": "rigido",
+        "texto": "Cumpriu, e o nível de exigência subiu um pouco.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 2
+          }
+        ]
+      },
+      {
+        "estilo": "negligente",
+        "texto": "Ninguém notou que você obedeceu. A coisa perdeu a graça.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "afeto",
+            "delta": -1
+          },
+          {
+            "tipo": "oculto",
+            "variavel": "indole",
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "estilo": "superprotetor",
+        "texto": "Os pais fizeram metade do trabalho por você.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": -1
+          }
+        ]
+      },
+      {
+        "estilo": "instavel",
+        "texto": "Dessa vez deu certo. Da próxima ninguém sabe.",
+        "ganhos": [
+          {
+            "tipo": "oculto",
+            "variavel": "disciplina",
+            "delta": 1
+          }
+        ]
       }
     ]
   },

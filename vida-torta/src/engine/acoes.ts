@@ -83,12 +83,15 @@ const ROTULO_HABILIDADE_DICA: Record<Habilidade, string> = {
   idiomas: "Idiomas",
 };
 
+const ROTULO_OCULTO_DICA = { afeto: "Sua criação", disciplina: "Sua disciplina", indole: "Seu jeito malandro" } as const;
+
 function fatoresDoTeste(v: Vida, t: Teste): Fator[] {
   const f: Fator[] = [];
   for (const a of t.atributos ?? [])
     f.push({ rotulo: ROTULO_ATRIBUTO_DICA[a.atributo], efeito: a.peso * (v.atributos[a.atributo] - 50) * 0.004 });
   for (const h of t.habilidades ?? [])
     f.push({ rotulo: ROTULO_HABILIDADE_DICA[h.habilidade], efeito: h.peso * (v.habilidades[h.habilidade] ?? 0) * 0.003 });
+  for (const o of t.ocultos ?? []) f.push({ rotulo: ROTULO_OCULTO_DICA[o.variavel], efeito: o.peso * (v.ocultos[o.variavel] - 50) * 0.003 });
   if (t.relacao) {
     const p = pessoaDe(v, t.relacao.quem);
     if (p) f.push({ rotulo: p.nome, efeito: t.relacao.peso * (p.relacao - 50) * 0.003 });

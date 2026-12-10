@@ -46,6 +46,11 @@ function conferirEstado(v: Vida, erros: string[], contexto: string): void {
     const x = v.habilidades[h];
     if (!Number.isFinite(x) || x < 0 || x > 100) erros.push(`${contexto}: habilidade ${h} fora de 0 a 100 (${x})`);
   }
+  for (const o of ["afeto", "disciplina", "indole"] as const) {
+    const x = v.ocultos[o];
+    if (!Number.isFinite(x) || x < 0 || x > 100) erros.push(`${contexto}: ${o} fora de 0 a 100 (${x})`);
+  }
+  if (v.genero !== "m" && v.genero !== "f") erros.push(`${contexto}: jogador sem gênero`);
   if (v.agir.pontos < 0) erros.push(`${contexto}: pontos de tempo negativos`);
   for (const p of v.pessoas) {
     if (p.genero !== "m" && p.genero !== "f") erros.push(`${contexto}: ${p.nome} sem gênero`);

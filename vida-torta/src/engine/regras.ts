@@ -34,7 +34,7 @@ export const MARCADORES: Record<string, [string, string]> = {
  */
 export function interpolar(v: Vida, texto: string, estrito = false): string {
   return texto.replace(/\{(?:([A-Za-z]+):)?([a-z0-9-]+)\}/g, (todo, chave: string | undefined, id: string) => {
-    const pessoa = v.pessoas.find((p) => p.id === id);
+    const pessoa = id === "eu" ? { nome: v.nome, genero: v.genero } : v.pessoas.find((p) => p.id === id);
     if (!pessoa && estrito) throw new Error(`Pessoa ausente em "${todo}"`);
     if (!chave) return pessoa?.nome ?? "alguém";
     const par = MARCADORES[chave.toLowerCase()];
@@ -59,6 +59,12 @@ export function condicaoOk(v: Vida, c: Condicao): boolean {
       const x = v.habilidades[c.habilidade] ?? 0;
       return (c.min === undefined || x >= c.min) && (c.max === undefined || x <= c.max);
     }
+    case "oculto": {
+      const x = v.ocultos[c.variavel];
+      return (c.min === undefined || x >= c.min) && (c.max === undefined || x <= c.max);
+    }
+    case "criacao":
+      return (c.estilo === undefined || v.criacao.estilo === c.estilo) && (c.condicao === undefined || v.criacao.condicao === c.condicao);
     case "flag":
       return (v.flags[c.flag] ?? false) === c.valor;
     case "carreira": {
@@ -117,6 +123,9 @@ export function aplicarEfeito(v: Vida, ef: Efeito, gerar?: GeradorDePessoa, carr
       return;
     case "habilidade":
       v.habilidades[ef.habilidade] = limitar((v.habilidades[ef.habilidade] ?? 0) + ef.delta);
+      return;
+    case "oculto":
+      v.ocultos[ef.variavel] = limitar(v.ocultos[ef.variavel] + ef.delta);
       return;
     case "flag":
       v.flags[ef.flag] = ef.valor;

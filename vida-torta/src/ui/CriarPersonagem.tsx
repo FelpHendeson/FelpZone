@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { nomes, paises } from "@/content";
+import { conteudo, paises } from "@/content";
+import type { Genero } from "@/engine";
 import { useJogo } from "@/state/store";
 import estilos from "./Jogo.module.css";
 
@@ -9,8 +10,12 @@ export default function CriarPersonagem() {
   const nascer = useJogo((s) => s.nascer);
   const [nome, setNome] = useState("");
   const [pais, setPais] = useState(paises[0].nome);
+  const [genero, setGenero] = useState<Genero>("m");
 
-  const sortearNome = () => setNome(nomes[Math.floor(Math.random() * nomes.length)]);
+  const sortearNome = () => {
+    const lista = conteudo.nomes[genero];
+    setNome(lista[Math.floor(Math.random() * lista.length)]);
+  };
   const sortearPais = () => setPais(paises[Math.floor(Math.random() * paises.length)].nome);
 
   return (
@@ -18,7 +23,7 @@ export default function CriarPersonagem() {
       className={estilos.tela}
       onSubmit={(e) => {
         e.preventDefault();
-        nascer(nome, pais);
+        nascer(nome, pais, genero);
       }}
     >
       <h1 className={estilos.titulo}>Vida Torta</h1>
@@ -41,6 +46,24 @@ export default function CriarPersonagem() {
           <button type="button" className={estilos.botao} onClick={sortearNome}>
             Sortear
           </button>
+        </div>
+      </div>
+
+      <div className={estilos.campo} role="radiogroup" aria-label="Gênero">
+        <span>Gênero</span>
+        <div className={estilos.linha}>
+          {(["m", "f"] as const).map((g) => (
+            <button
+              key={g}
+              type="button"
+              role="radio"
+              aria-checked={genero === g}
+              className={`${estilos.botao} ${genero === g ? estilos.abaAtiva : ""}`}
+              onClick={() => setGenero(g)}
+            >
+              {g === "m" ? "Masculino" : "Feminino"}
+            </button>
+          ))}
         </div>
       </div>
 
