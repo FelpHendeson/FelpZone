@@ -1,0 +1,82 @@
+[
+  {
+    "id": "cara-de-pau",
+    "nome": "Cara de pau",
+    "descricao": "Pede o que quer sem corar.",
+    "tipo": "positivo",
+    "atributo": "carisma",
+    "delta": 10
+  },
+  {
+    "id": "memoria-de-elefante",
+    "nome": "Memória de elefante",
+    "descricao": "Lembra de tudo, inclusive do que devia esquecer.",
+    "tipo": "positivo",
+    "atributo": "inteligencia",
+    "delta": 10
+  },
+  {
+    "id": "estomago-de-aco",
+    "nome": "Estômago de aço",
+    "descricao": "Digere até promessa de político.",
+    "tipo": "positivo",
+    "atributo": "saude",
+    "delta": 10
+  },
+  {
+    "id": "sorte-de-principiante",
+    "nome": "Sorte de principiante",
+    "descricao": "As coisas dão certo, para irritação geral.",
+    "tipo": "positivo",
+    "atributo": "felicidade",
+    "delta": 8
+  },
+  {
+    "id": "genes-simpaticos",
+    "nome": "Genes simpáticos",
+    "descricao": "A família lhe deu um rosto de confiança.",
+    "tipo": "positivo",
+    "atributo": "aparencia",
+    "delta": 10
+  },
+  {
+    "id": "azedume-hereditario",
+    "nome": "Azedume hereditário",
+    "descricao": "Herdou o mau humor da família inteira.",
+    "tipo": "negativo",
+    "atributo": "felicidade",
+    "delta": -8
+  },
+  {
+    "id": "cabeca-de-vento",
+    "nome": "Cabeça de vento",
+    "descricao": "Esquece o próprio nome em horas de pressão.",
+    "tipo": "negativo",
+    "atributo": "inteligencia",
+    "delta": -8
+  },
+  {
+    "id": "joelho-de-papel",
+    "nome": "Joelho de papel",
+    "descricao": "Estala só de pensar em escada.",
+    "tipo": "negativo",
+    "atributo": "saude",
+    "delta": -8
+  },
+  {
+    "id": "timidez-cronica",
+    "nome": "Timidez crônica",
+    "descricao": "Cumprimenta o chão com intimidade.",
+    "tipo": "negativo",
+    "atributo": "carisma",
+    "delta": -10
+  },
+  {
+    "id": "rosto-de-segunda",
+    "nome": "Rosto de segunda-feira",
+    "descricao": "Parece cansado antes mesmo de acordar.",
+    "tipo": "negativo",
+    "atributo": "aparencia",
+    "delta": -10
+  }
+]

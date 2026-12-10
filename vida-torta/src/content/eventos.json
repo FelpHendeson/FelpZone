@@ -1,0 +1,2520 @@
+[
+  {
+    "id": "primeiro-choro-publico",
+    "titulo": "Choro em local público",
+    "texto": "Você escolheu o restaurante mais silencioso da cidade para chorar por quatro horas seguidas. A plateia não pediu bis, mas também não pediu silêncio.",
+    "idadeMin": 0,
+    "idadeMax": 2,
+    "peso": 8,
+    "unico": true,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Chorar ainda mais alto",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Virou lenda local: o bebê que fez o garçom desistir da profissão.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "Engasgou com o próprio drama e saiu de lá no colo de um desconhecido.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dormir de repente, só por maldade",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Os adultos choraram de gratidão. Você ganhou fama de anjo, sem merecer.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "papinha-duvidosa",
+    "titulo": "Papinha de origem duvidosa",
+    "texto": "Uma papinha de cor inexplicável chega até a sua boca. Ninguém sabe a validade, mas todos juram que 'faz muito bem'.",
+    "idadeMin": 0,
+    "idadeMax": 2,
+    "peso": 6,
+    "tags": [
+      "familia",
+      "saude"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Engolir com fé",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Sobreviveu. Estômago de aço, cardápio de ferro.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "Plantão de seis horas no pronto-socorro e uma tia culpando o liquidificador.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Cuspir no avô",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Dignidade preservada. Avô ofendido até o próximo almoço.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "primeiros-passos",
+    "titulo": "Primeiros passos (ou quase)",
+    "texto": "Você tenta andar pela primeira vez. A gravidade, por convicção, discorda.",
+    "idadeMin": 1,
+    "idadeMax": 2,
+    "peso": 6,
+    "unico": true,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Insistir até dar certo",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Andou, caiu, andou de novo. Uma carreira de teimosia começa aqui.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Ganhou um galo digno de chifre e a atenção de toda a família.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "aparencia",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Engatinhar com estilo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Atalho também é uma forma de inteligência.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rotina-bebe",
+    "titulo": "Mais um ano de fralda",
+    "texto": "Mais um ano de cochilos, fraldas e poder absoluto sobre o sono dos adultos.",
+    "idadeMin": 0,
+    "idadeMax": 2,
+    "peso": 3,
+    "tags": [
+      "rotina"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Reinar do berço",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O reino foi próspero. Os súditos, exaustos.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "amigo-imaginario",
+    "titulo": "Amigo imaginário com opiniões",
+    "texto": "Você inventa um amigo imaginário. Ele logo passa a opinar sobre as suas notas e sobre o seu cardápio.",
+    "idadeMin": 3,
+    "idadeMax": 8,
+    "peso": 5,
+    "unico": true,
+    "tags": [
+      "imaginacao"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Dar ouvidos a ele",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Ele dá conselhos ruins, mas com muita convicção.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "flag",
+                "flag": "amigo-imaginario",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Vocês brincaram até o fim da tarde. Foi o melhor ano do bairro.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "flag",
+                "flag": "amigo-imaginario",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Demitir o amigo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A maturidade chegou antes da hora, e sem avisar.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "primeiro-dia-de-escola",
+    "titulo": "Primeiro dia de escola",
+    "texto": "A mochila é maior que você. A professora já parece cansada às oito da manhã.",
+    "idadeMin": 5,
+    "idadeMax": 7,
+    "peso": 12,
+    "unico": true,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Tentar fazer amizades",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Em uma semana você já tinha uma gangue de dois e um inimigo declarado.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "O grupo já estava fechado. Restou a carteira do fundo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ficar quieto no canto",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Observar é uma forma discreta de vigilância. Você ficou craque.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "colar-na-prova",
+    "titulo": "A prova de matemática",
+    "texto": "O garoto da frente tem letra bonita e zero senso de privacidade. A prova está logo ali.",
+    "idadeMin": 7,
+    "idadeMax": 11,
+    "peso": 6,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Colar sem dó",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Nota boa, com 15 gramas de culpa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Pego em flagra. Bilhete para casa, assinatura e vergonha.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -1
+              },
+              {
+                "tipo": "flag",
+                "flag": "marcado-como-colador",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Estudar de verdade",
+        "resultados": [
+          {
+            "chance": 0.8,
+            "texto": "Nota boa, honesta e sem graça nenhuma.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.2,
+            "texto": "Estudou e foi mal. A vida não fecha as contas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "queda-de-bicicleta",
+    "titulo": "Bicicleta sem freio",
+    "texto": "A bicicleta não tinha freio. Você descobriu isso na descida, quando o aviso já era inútil.",
+    "idadeMin": 4,
+    "idadeMax": 11,
+    "peso": 6,
+    "tags": [
+      "azar"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Jogar-se no gramado",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Joelho ralado, orgulho intacto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "aparencia",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "Braço engessado. A turma assinou o gesso, ninguém leu.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -7
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Gritar e torcer pelo melhor",
+        "resultados": [
+          {
+            "chance": 0.4,
+            "texto": "Escapou por um triz e virou lenda do quarteirão.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.6,
+            "texto": "Desviou do poste. O muro não teve a mesma bondade.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aniversario-desastroso",
+    "titulo": "Festa de aniversário",
+    "texto": "Bolo de supermercado, palhaço atrasado e um tio explicando 'investimentos' para as crianças.",
+    "idadeMin": 3,
+    "idadeMax": 11,
+    "peso": 5,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Mandar cantar parabéns de novo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Aplausos de bolo. Você nunca mais foi tão amado.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Esconder-se debaixo da mesa",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Descobriu o valor do ponto de vista baixo e do bolo roubado.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rotina-crianca",
+    "titulo": "Um ano de lição de casa",
+    "texto": "Um ano de lição de casa, lanche trocado e pequenos golpes de estado no recreio.",
+    "idadeMin": 3,
+    "idadeMax": 11,
+    "peso": 3,
+    "tags": [
+      "rotina"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Seguir a vida",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O ano passou entre cadernos e figurinhas disputadas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Procrastinar com talento",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Fez tudo na véspera e nunca mais se perdoou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "primeira-paixao",
+    "titulo": "Primeira paixão",
+    "texto": "Você se apaixona por alguém que sequer sabe que você existe. O caderno agora tem corações e um plano nada saudável.",
+    "idadeMin": 12,
+    "idadeMax": 17,
+    "peso": 8,
+    "unico": true,
+    "tags": [
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Declarar-se em público",
+        "resultados": [
+          {
+            "chance": 0.35,
+            "texto": "Deu certo. Os astros devem ter errado o endereço.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 8
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "flag",
+                "flag": "primeiro-namoro",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "chance": 0.65,
+            "texto": "Virou meme da escola por três semanas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -8
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Mandar um bilhete anônimo",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "O bilhete foi lido, e houve sorriso. Já valeu o papel.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "O bilhete foi parar no mural da escola. Anônimo, só no nome.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fingir que não é com você",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Perdeu o amor e ganhou uma bela coleção de desculpas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bullying-no-corredor",
+    "titulo": "O entretenimento do intervalo",
+    "texto": "Um colega decide que você é a atração do recreio. A plateia ri, o inspetor 'não viu nada'.",
+    "idadeMin": 12,
+    "idadeMax": 16,
+    "peso": 6,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Revidar",
+        "resultados": [
+          {
+            "chance": 0.4,
+            "texto": "Ganhou respeito no corredor. E uma suspensão simbólica.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              },
+              {
+                "tipo": "flag",
+                "flag": "respeitado-no-corredor",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "chance": 0.6,
+            "texto": "Perdeu a briga e a paciência do diretor, nessa ordem.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Aguentar calado",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Aguentou. Ninguém lhe deu medalha pela paciência.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              },
+              {
+                "tipo": "flag",
+                "flag": "bullying-sofrido",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Contar à coordenação",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Houve reunião, ata e, surpreendentemente, mudança.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Virou dedo-duro oficial do colégio.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "festa-clandestina",
+    "titulo": "Festa sem adultos",
+    "texto": "Convite para uma festa em casa sem adultos. A casa é de um primo de alguém que ninguém conhece.",
+    "idadeMin": 14,
+    "idadeMax": 17,
+    "peso": 7,
+    "tags": [
+      "festa"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Ir de peito aberto",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Noite memorável, com ressaca moral de várias semanas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "A polícia veio, os pais também. O estrago veio no pix.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -50
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ficar em casa estudando",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Você sabe de cor a lista de reis. A turma, a lista de fofocas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vestibular-ou-trabalho",
+    "titulo": "Fim do ensino médio",
+    "texto": "A família quer um futuro, a sua conta quer um salário, e o seu coração só quer um sofá.",
+    "idadeMin": 16,
+    "idadeMax": 17,
+    "peso": 14,
+    "unico": true,
+    "tags": [
+      "escola"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Estudar para o vestibular",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Aprovado. A boa notícia vem com cursinho, café e olheiras.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "flag",
+                "flag": "prestou-vestibular",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "Estudou muito, bateu na trave e ganhou uma crise existencial.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "flag",
+                "flag": "prestou-vestibular",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Procurar emprego",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O primeiro salário vem pequeno, mas é seu e só seu.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 1
+              },
+              {
+                "tipo": "flag",
+                "flag": "trabalha-cedo",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fazer nada por um ano",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Foi um ano sabático sem sabá, sem viagem e sem culpa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "celular-na-mao",
+    "titulo": "Nove horas de tela",
+    "texto": "Você descobre que passar nove horas olhando um retângulo brilhante é tecnicamente um estilo de vida.",
+    "idadeMin": 12,
+    "idadeMax": 17,
+    "peso": 5,
+    "tags": [
+      "tecnologia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Entregar-se ao feed",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Rolou, rolou e rolou. O tempo, curiosamente, também.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "Dormiu com o celular na cara e acordou com a marca do aparelho.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "aparencia",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Largar o celular por um mês",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Redescobriu o céu, o sono e um livro sem alertas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "Perdeu todos os assuntos e a identidade, em ordem aleatória.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rotina-adolescente",
+    "titulo": "Espinhas, provas e toque de recolher",
+    "texto": "Um ano de espinhas, provas e discussões épicas sobre o horário de chegar em casa.",
+    "idadeMin": 12,
+    "idadeMax": 17,
+    "peso": 3,
+    "tags": [
+      "rotina"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Aceitar o toque de recolher",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Chegou cedo, dormiu bem e se sentiu injustiçado.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Negociar com argumentos mirabolantes",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Seu argumento foi tão bom que virou lei da casa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Seu argumento foi tão ruim que virou castigo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "primeiro-emprego",
+    "titulo": "A vaga dos sonhos (de alguém)",
+    "texto": "A vaga promete 'ambiente jovem e dinâmico'. Na prática: três funções, um salário e um café requentado por semana.",
+    "idadeMin": 18,
+    "idadeMax": 26,
+    "peso": 12,
+    "unico": true,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Aceitar a vaga",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Agora você tem crachá, banco de horas e dor nas costas.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 1200
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "flag",
+                "flag": "emprego-sem-futuro",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Recusar e esperar algo melhor",
+        "resultados": [
+          {
+            "chance": 0.4,
+            "texto": "Apareceu coisa boa. Raro, mas acontece.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 2000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.6,
+            "texto": "A conta de luz não aceita 'quase'.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Abrir um negócio com um amigo",
+        "resultados": [
+          {
+            "chance": 0.3,
+            "texto": "O brigadeiro gourmet vingou. Ninguém entende como.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 4000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "flag",
+                "flag": "tentou-empreender",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "chance": 0.7,
+            "texto": "Sociedade desfeita, amizade em recuperação judicial.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -1500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              },
+              {
+                "tipo": "flag",
+                "flag": "tentou-empreender",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chefe-insuportavel",
+    "titulo": "Vestir a camisa",
+    "texto": "Seu chefe adora dizer 'vista a camisa'. A camisa, claro, é a sua. O suor também.",
+    "idadeMin": 22,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "flag",
+        "flag": "emprego-sem-futuro",
+        "valor": true
+      }
+    ],
+    "peso": 7,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Engolir o sapo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Aumento simbólico, pizza de sexta e um sapo no estômago.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 200
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir demissão",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Liberdade, com a ressalva de 60 dias de aluguel.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -800
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 6
+              },
+              {
+                "tipo": "flag",
+                "flag": "emprego-sem-futuro",
+                "valor": false
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Achou algo melhor em duas semanas. Ninguém acredita.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 1500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "flag",
+                "flag": "emprego-sem-futuro",
+                "valor": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fingir que está produtivo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Você domina a arte do teclado barulhento e da testa franzida.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "juntar-os-trapos",
+    "titulo": "Morar junto para economizar",
+    "texto": "Alguém propõe 'morar junto para economizar'. Romântico como um boleto dividido em doze vezes.",
+    "idadeMin": 22,
+    "idadeMax": 45,
+    "requisitos": [
+      {
+        "tipo": "flag",
+        "flag": "em-relacionamento",
+        "valor": false
+      }
+    ],
+    "peso": 6,
+    "unico": true,
+    "tags": [
+      "familia",
+      "relacionamento"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Aceitar",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Deu certo, pelo menos até a primeira discussão sobre a louça.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 6
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -300
+              },
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": 15
+              },
+              {
+                "tipo": "flag",
+                "flag": "em-relacionamento",
+                "valor": true
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "Juntaram os trapos, as dívidas e os rancores. Tudo no mesmo cesto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -500
+              },
+              {
+                "tipo": "relacao",
+                "quem": "parceiro",
+                "delta": -10
+              },
+              {
+                "tipo": "flag",
+                "flag": "em-relacionamento",
+                "valor": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Recusar com tato",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Salvou o namoro, mas só até a próxima proposta.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Sumir do país fictício",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ficaram a saudade e um passaporte vencido.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -800
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vizinho-barulhento",
+    "titulo": "A furadeira de domingo",
+    "texto": "O vizinho decide que domingo às oito é o horário nobre da furadeira. Você conhece o poder de uma mensagem passivo-agressiva.",
+    "idadeMin": 20,
+    "idadeMax": 64,
+    "peso": 5,
+    "tags": [
+      "casa"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Deixar um bilhete educado",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "O bilhete funcionou, e vocês trocaram até um bolo.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "O bilhete foi usado para calçar a furadeira.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ligar para o síndico",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O síndico prometeu uma reunião para 2031.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Revidar com caixa de som",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "A guerra do volume foi vencida. A paz, perdida.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Multa condominial por 'excesso de criatividade'.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "conta-surpresa",
+    "titulo": "Cobrança misteriosa",
+    "texto": "Chega uma cobrança que você nunca viu, em valor que ninguém merece, assinada pelo 'Departamento de Recuperação Cordial'.",
+    "idadeMin": 20,
+    "idadeMax": 64,
+    "peso": 8,
+    "tags": [
+      "dinheiro"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Pagar logo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Pagou, chorou e prometeu nunca mais abrir o correio.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -400
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Contestar",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Foram 40 minutos de música de espera e uma vitória inesperada.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Contestou, perdeu e ainda pagou juros pela ousadia.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -600
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ignorar",
+        "resultados": [
+          {
+            "chance": 0.3,
+            "texto": "A cobrança nunca mais apareceu. Foi um milagre burocrático.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.7,
+            "texto": "A cobrança virou três cobranças, uma delas com multa.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -900
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dor-nas-costas",
+    "titulo": "A dor sem nome",
+    "texto": "Você acorda com uma dor que ninguém sabe nomear. A internet diz que é uma de doze doenças, todas fatais.",
+    "idadeMin": 30,
+    "idadeMax": 64,
+    "peso": 7,
+    "tags": [
+      "saude"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Ir ao médico",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "Diagnóstico: cadeira ruim. Receita: cadeira boa.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -300
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "Pediram doze exames. Um deles era bom.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -800
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Tomar um remédio vencido do armário",
+        "resultados": [
+          {
+            "chance": 0.6,
+            "texto": "Funcionou. Ninguém prestou atenção na data.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "chance": 0.4,
+            "texto": "O vencimento era literal.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Matricular-se na academia",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Foi três vezes e ganhou postura de pilates.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "aparencia",
+                "delta": 2
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -150
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Matriculou-se, pagou e não foi. Um clássico.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -150
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reencontro-do-amigo-imaginario",
+    "titulo": "A voz de volta",
+    "texto": "Numa noite ruim, uma voz familiar sussurra: 'Lembra de mim?' O amigo da infância voltou, e continua com opiniões.",
+    "idadeMin": 25,
+    "idadeMax": 60,
+    "requisitos": [
+      {
+        "tipo": "flag",
+        "flag": "amigo-imaginario",
+        "valor": true
+      }
+    ],
+    "peso": 8,
+    "unico": true,
+    "tags": [
+      "imaginacao"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Ouvir o conselho",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "O conselho, por acaso, prestou.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Era um conselho de criança: 'larga tudo e vai ser astronauta'.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Ignorar a voz",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Sanidade mantida, por ora.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rifa-do-bairro",
+    "titulo": "Rifa beneficente",
+    "texto": "Seu número bate na rifa beneficente do bairro. O prêmio: uma geladeira, um vale-pizza e um discurso do presidente da associação.",
+    "idadeMin": 21,
+    "idadeMax": 64,
+    "peso": 3,
+    "tags": [
+      "dinheiro",
+      "azar"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Levar a geladeira",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Vendeu em dois dias. Venda de geladeira é esporte radical.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Levar o discurso e a pizza",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Aplausos, pizza fria e uma ilustre menção em ata.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crise-dos-trinta",
+    "titulo": "Segunda-feira vitalícia",
+    "texto": "Você olha no espelho e pergunta quando o 'futuro' prometido virou só 'segunda-feira'.",
+    "idadeMin": 28,
+    "idadeMax": 45,
+    "peso": 6,
+    "unico": true,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Mudar de carreira",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Recomeçou do zero e, pela primeira vez, gostou do zero.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -1000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 7
+              },
+              {
+                "tipo": "flag",
+                "flag": "emprego-sem-futuro",
+                "valor": false
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Aprendeu muito, principalmente a falhar com classe.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -2000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "inteligencia",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Comprar algo caro para sentir alguma coisa",
+        "resultados": [
+          {
+            "chance": 0.7,
+            "texto": "A felicidade durou até a primeira fatura.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -1500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "chance": 0.3,
+            "texto": "A culpa veio em dobro e parcelada.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -1500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Aceitar a vida como está",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Uma resignação serena, quase budista, com boleto.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "acidente-de-transito",
+    "titulo": "O carro sem seta",
+    "texto": "Um carro decide trocar de faixa sem avisar. Você, com a sorte de sempre, estava na faixa.",
+    "idadeMin": 18,
+    "idadeMax": 64,
+    "peso": 3,
+    "tags": [
+      "azar"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Frear com fé",
+        "resultados": [
+          {
+            "chance": 0.65,
+            "texto": "Susto, amassado e um papo animado com o outro motorista.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -3
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -400
+              }
+            ]
+          },
+          {
+            "chance": 0.335,
+            "texto": "Sirene, maca e um boleto de franquia.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -9
+              },
+              {
+                "tipo": "dinheiro",
+                "delta": -1500
+              }
+            ]
+          },
+          {
+            "chance": 0.015,
+            "texto": "Acabou ali, sem seta e sem aviso.",
+            "efeitos": [
+              {
+                "tipo": "morte",
+                "causa": "Acidente de trânsito, sem seta e sem aviso."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Desviar para a calçada",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "Atropelou o ponto de ônibus e a reputação.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -5
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -3
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Salvou o corpo e perdeu o para-choque.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -800
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rotina-adulto",
+    "titulo": "E-mails 'só para alinhar'",
+    "texto": "Mais um ano de e-mails 'só para alinhar', filas e contas a pagar.",
+    "idadeMin": 18,
+    "idadeMax": 64,
+    "peso": 3,
+    "tags": [
+      "rotina"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Resignar-se",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O ano passou. Você, por reflexo, também.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 300
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Tirar férias",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Foram sete dias de praia, farofa e saldo negativo.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -400
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aposentadoria-do-nada",
+    "titulo": "Aposentadoria",
+    "texto": "Você se aposenta. O benefício cabe em um sanduíche e meio por mês, mas o tempo livre é infinito.",
+    "idadeMin": 65,
+    "idadeMax": 75,
+    "peso": 10,
+    "unico": true,
+    "tags": [
+      "trabalho"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Viajar com a pensão",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Foi um passeio curto, barato e tão alegre que valeu cada parcela.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -1500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 6
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Abrir uma banquinha de bolo",
+        "resultados": [
+          {
+            "chance": 0.5,
+            "texto": "O bolo caiu no gosto do bairro. O lucro, nem tanto.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 800
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              }
+            ]
+          },
+          {
+            "chance": 0.5,
+            "texto": "Ninguém compra bolo de quem sempre diz 'prove antes'.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -400
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fiscalizar as obras da rua",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Um cargo informal, vitalício e sem salário.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "netos-demais",
+    "titulo": "Almoço de domingo",
+    "texto": "Os netos chegam em bando. No fim, a casa está um caos e o seu coração, inexplicavelmente em ordem.",
+    "idadeMin": 65,
+    "peso": 6,
+    "tags": [
+      "familia"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Contar histórias de antigamente",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ninguém acreditou, mas todos pediram bis.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 4
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Dar dinheiro escondido",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O segredo durou dez minutos. A gratidão, bem mais.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": -200
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Fingir surdez estratégica",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Poupou-se de três discussões e duas dancinhas.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rotina-idoso",
+    "titulo": "Consultas e joelho meteorologista",
+    "texto": "Mais um ano de consultas, receitas e a certeza de que o joelho prevê chuva melhor que o jornal.",
+    "idadeMin": 65,
+    "peso": 3,
+    "tags": [
+      "rotina"
+    ],
+    "escolhas": [
+      {
+        "rotulo": "Caminhar na praça",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Deu três voltas, cumprimentou doze pombos.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": 2
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Jogar dominó com a turma",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Perdeu, ganhou, brigou e fez as pazes. Tudo no mesmo dia.",
+            "efeitos": [
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 3
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "carisma",
+                "delta": 1
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "saude",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

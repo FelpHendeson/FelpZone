@@ -1,0 +1,48 @@
+[
+  {
+    "id": "cedo-1",
+    "texto": "Saiu cedo e deixou a fila do mundo do mesmo tamanho.",
+    "maxIdade": 29
+  },
+  {
+    "id": "cedo-2",
+    "texto": "Foi rápido: nem deu tempo de reclamar do preço do pão.",
+    "maxIdade": 29
+  },
+  {
+    "id": "meio-1",
+    "texto": "A vida pediu um intervalo e esqueceu de avisar que não havia volta.",
+    "minIdade": 30,
+    "maxIdade": 64
+  },
+  {
+    "id": "meio-2",
+    "texto": "O cargo ficou vago. O boleto, também.",
+    "minIdade": 30,
+    "maxIdade": 64
+  },
+  {
+    "id": "longe-1",
+    "texto": "Viveu o bastante para dizer 'no meu tempo' sem ser levado a sério por ninguém.",
+    "minIdade": 65
+  },
+  {
+    "id": "longe-2",
+    "texto": "Chegou à velhice com louvor, joelhos e opiniões firmes.",
+    "minIdade": 65
+  },
+  {
+    "id": "rico",
+    "texto": "Deixou herança, e os parentes descobriram uma ternura inédita.",
+    "minDinheiro": 5000
+  },
+  {
+    "id": "devedor",
+    "texto": "Deixou dívidas tão criativas que viraram assunto de cartório.",
+    "maxDinheiro": -1000
+  },
+  {
+    "id": "geral",
+    "texto": "Fim. Sem bis, sem reembolso."
+  }
+]
