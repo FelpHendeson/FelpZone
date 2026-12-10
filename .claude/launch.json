@@ -18,6 +18,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "idle-guilda", "run", "dev", "--", "--port", "5176"],
       "port": 5176
+    },
+    {
+      "name": "voce-me-deve",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "voce-me-deve", "run", "dev", "--", "--port", "5177"],
+      "port": 5177
     }
   ]
 }
