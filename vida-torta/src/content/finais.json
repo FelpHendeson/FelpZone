@@ -34,7 +34,7 @@
   {
     "id": "rico",
     "texto": "Deixou herança, e os parentes descobriram uma ternura inédita.",
-    "minDinheiro": 5000
+    "minDinheiro": 60000
   },
   {
     "id": "devedor",
@@ -44,5 +44,128 @@
   {
     "id": "geral",
     "texto": "Fim. Sem bis, sem reembolso."
+  },
+  {
+    "id": "feliz-1",
+    "texto": "Terminou sorrindo, o que, dado o histórico, é quase uma conquista técnica.",
+    "minFelicidade": 75
+  },
+  {
+    "id": "feliz-2",
+    "texto": "Saiu em paz. A paz, aliás, saiu junto com o último boleto.",
+    "minFelicidade": 75
+  },
+  {
+    "id": "triste-1",
+    "texto": "Foi embora sem alarde. Alguns amigos mandaram flores; outros, um 'sinto muito' no grupo.",
+    "maxFelicidade": 25
+  },
+  {
+    "id": "triste-2",
+    "texto": "Teve uma vida que merecia um segundo tempo com outro técnico.",
+    "maxFelicidade": 25
+  },
+  {
+    "id": "programador",
+    "texto": "Descanse em paz. Seu último commit foi 'ajustes'.",
+    "carreira": "programador"
+  },
+  {
+    "id": "professor",
+    "texto": "Deixou alunos que fingiam ouvir e a certeza de que ouviram.",
+    "carreira": "professor"
+  },
+  {
+    "id": "vendedor",
+    "texto": "Fechou o último negócio com o único cliente que nunca reclama.",
+    "carreira": "vendedor"
+  },
+  {
+    "id": "escritorio",
+    "texto": "A planilha continua aberta. Ninguém sabe quem vai salvar.",
+    "carreira": "escritorio"
+  },
+  {
+    "id": "atendente",
+    "texto": "Seu atendimento acabou. A pesquisa de satisfação ficou sem resposta.",
+    "carreira": "atendente"
+  },
+  {
+    "id": "operario",
+    "texto": "Deixou o capacete pendurado e a máquina, finalmente, em silêncio.",
+    "carreira": "operario"
+  },
+  {
+    "id": "motorista",
+    "texto": "Estacionou de vez. Sem bandeira dois, sem corrida, sem trânsito.",
+    "carreira": "motorista"
+  },
+  {
+    "id": "cozinheiro",
+    "texto": "Apagou o fogo pela última vez. O tempero ficou um mistério de família.",
+    "carreira": "cozinheiro"
+  },
+  {
+    "id": "mecanico",
+    "texto": "Pendurou a chave de fenda. O carro dele, claro, nunca estava consertado.",
+    "carreira": "mecanico"
+  },
+  {
+    "id": "seguranca",
+    "texto": "Fez a última ronda. Dessa vez, a porta não precisava ser fechada.",
+    "carreira": "seguranca"
+  },
+  {
+    "id": "enfermeiro",
+    "texto": "Cuidou de todo mundo, menos de si. O plantão seguiu sem ele.",
+    "carreira": "enfermeiro"
+  },
+  {
+    "id": "contador",
+    "texto": "Fechou o balanço final. Zero a zero, que é o resultado da vida.",
+    "carreira": "contador"
+  },
+  {
+    "id": "advogado",
+    "texto": "Entrou em recesso definitivo. Os honorários da sucessão já estão sendo discutidos.",
+    "carreira": "advogado"
+  },
+  {
+    "id": "designer",
+    "texto": "Sua última entrega foi aprovada sem alterações. Ninguém acredita.",
+    "carreira": "designer"
+  },
+  {
+    "id": "rico-feliz",
+    "texto": "Morreu rico e contente, uma combinação que a imprensa chama de lenda.",
+    "minDinheiro": 60000,
+    "minFelicidade": 70
+  },
+  {
+    "id": "pobre-feliz",
+    "texto": "Morreu sem um centavo e com a melhor risada do bairro.",
+    "maxDinheiro": 8000,
+    "minFelicidade": 70
+  },
+  {
+    "id": "rico-triste",
+    "texto": "Deixou uma fortuna e uma casa grande, muito grande, muito vazia.",
+    "minDinheiro": 60000,
+    "maxFelicidade": 35
+  },
+  {
+    "id": "pai-mae",
+    "texto": "Deixou filhos que brigam pelo mesmo móvel. Funcionou como legado.",
+    "flag": "teve-filho"
+  },
+  {
+    "id": "casado",
+    "texto": "Fica o espaço no sofá e a discussão sobre qual canal ver.",
+    "flag": "casado"
+  },
+  {
+    "id": "faculdade-largada",
+    "texto": "Deixou a faculdade pelo caminho e a vida, pela mesma estrada.",
+    "flag": "largou-faculdade"
   }
 ]

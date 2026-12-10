@@ -59,12 +59,12 @@ export function requisitosOk(v: Vida, reqs?: Condicao[]): boolean {
   return (reqs ?? []).every((c) => condicaoOk(v, c));
 }
 
-type OpcoesElegibilidade = { ignorarVistos?: boolean };
+type OpcoesElegibilidade = { ignorarVistos?: boolean; permitirGatilho?: boolean };
 
 export function eventoElegivel(v: Vida, e: Evento, op: OpcoesElegibilidade = {}): boolean {
   if (e.idadeMin !== undefined && v.idade < e.idadeMin) return false;
   if (e.idadeMax !== undefined && v.idade > e.idadeMax) return false;
-  if (e.gatilho) return false; // só o motor dispara
+  if (e.gatilho && !op.permitirGatilho) return false; // só o motor dispara (e a fila do motor pode exibir)
   if (e.unico && !op.ignorarVistos && v.vistos.includes(e.id)) return false;
   return requisitosOk(v, e.requisitos);
 }
@@ -122,6 +122,7 @@ export function aplicarEfeito(v: Vida, ef: Efeito, gerar?: GeradorDePessoa, carr
         if (def && nivelFormacao(v.formacao) >= nivelFormacao(def.formacaoMin)) {
           v.carreira = { id: def.id, nivel: 0, anos: 0 };
           v.flags["ja-trabalhou"] = true;
+          v.ultimaCarreira = def.id;
         }
       }
       return;

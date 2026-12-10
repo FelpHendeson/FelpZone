@@ -5,3 +5,4 @@ export * from "./tipos";
 export * from "./rng";
 export * from "./regras";
 export * from "./jogo";
+export * from "./conquistas";

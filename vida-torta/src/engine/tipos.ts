@@ -109,8 +109,26 @@ export const FinalSchema = z.strictObject({
   maxIdade: z.number().optional(),
   minDinheiro: z.number().optional(),
   maxDinheiro: z.number().optional(),
+  /** Flag que precisa estar ativa na vida. */
+  flag: z.string().min(1).optional(),
+  /** Carreira que o personagem tinha ao morrer (ou aposentado dela). */
+  carreira: z.string().min(1).optional(),
+  minFelicidade: z.number().optional(),
+  maxFelicidade: z.number().optional(),
 });
 export type Final = z.infer<typeof FinalSchema>;
+
+export const ConquistaSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  nome: z.string().min(1).max(40),
+  descricao: z.string().min(1).max(120),
+  /** Idade mínima/máxima ao morrer. */
+  minIdade: z.number().optional(),
+  maxIdade: z.number().optional(),
+  /** Todas as condições valem sobre a vida no momento da morte. */
+  condicoes: z.array(CondicaoSchema),
+});
+export type Conquista = z.infer<typeof ConquistaSchema>;
 
 export const NivelSchema = z.strictObject({ titulo: z.string().min(1), salario: z.number().positive() });
 export const CarreiraSchema = z.strictObject({
@@ -128,6 +146,7 @@ export type Conteudo = {
   eventos: Evento[];
   tracos: Traco[];
   finais: Final[];
+  conquistas: Conquista[];
   carreiras: Carreira[];
   nomes: string[];
   temperamentos: Temperamento[];
@@ -179,6 +198,8 @@ export const VidaSchema = z.strictObject({
   escola: z.strictObject({ etapa: EtapaEscolaSchema, nota: z.number(), anos: z.number().int().min(0) }),
   carreira: z.strictObject({ id: z.string(), nivel: z.number().int().min(0), anos: z.number().int().min(0) }).nullable(),
   pensao: z.number(),
+  /** Última carreira exercida (para a frase final). */
+  ultimaCarreira: z.string().optional(),
   tracos: z.strictObject({ positivo: z.string(), negativo: z.string() }),
   vistos: z.array(z.string()),
   fila: z.array(z.string()),

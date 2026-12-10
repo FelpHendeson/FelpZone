@@ -8,9 +8,12 @@ import {
   limitar,
   probabilidadeMorte,
 } from "./regras";
-import { ATRIBUTOS, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Vida } from "./tipos";
+import { ATRIBUTOS, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Final, type Vida } from "./tipos";
 
 /** Gatilhos que o motor dispara; cada um precisa de ao menos um evento no conteúdo. */
+/** Anos que um evento sorteável espera antes de poder voltar. */
+export const DESCANSO_DO_EVENTO = 10;
+
 export const GATILHOS = [
   "formatura-fundamental",
   "formatura-medio",
@@ -267,7 +270,7 @@ function avancarFila(v: Vida, c: Conteudo): Vida {
   while (v.fila.length > 0) {
     const id = v.fila.shift() as string;
     const e = c.eventos.find((x) => x.id === id);
-    if (e && eventoElegivel(v, e, { ignorarVistos: true })) {
+    if (e && eventoElegivel(v, e, { ignorarVistos: true, permitirGatilho: true })) {
       v.atual = id;
       return v;
     }
@@ -294,7 +297,10 @@ export function proximoAno(vida: Vida, c: Conteudo): Vida {
     morrer(v, "Saúde esgotada.");
     return v;
   }
-  const elegiveis = c.eventos.filter((e) => eventoElegivel(v, e));
+  const todos = c.eventos.filter((e) => eventoElegivel(v, e));
+  // Descanso: evento que já apareceu nos últimos anos espera, para a vida não repetir a mesma cena.
+  const descansados = todos.filter((e) => !v.historico.some((h) => h.eventoId === e.id && v.idade - h.idade < DESCANSO_DO_EVENTO));
+  const elegiveis = descansados.length >= 3 ? descansados : todos;
   const r = sortear(v);
   const desejados = r < 0.3 ? 1 : r < 0.8 ? 2 : 3;
   const quantos = v.idade <= 2 ? 1 : desejados;
@@ -381,12 +387,18 @@ export function resumoFinal(v: Vida, c: Conteudo): ResumoFinal {
       (f.minIdade === undefined || morte.idade >= f.minIdade) &&
       (f.maxIdade === undefined || morte.idade <= f.maxIdade) &&
       (f.minDinheiro === undefined || v.dinheiro >= f.minDinheiro) &&
-      (f.maxDinheiro === undefined || v.dinheiro <= f.maxDinheiro),
+      (f.maxDinheiro === undefined || v.dinheiro <= f.maxDinheiro) &&
+      (f.flag === undefined || v.flags[f.flag] === true) &&
+      (f.carreira === undefined || v.ultimaCarreira === f.carreira) &&
+      (f.minFelicidade === undefined || v.atributos.felicidade >= f.minFelicidade) &&
+      (f.maxFelicidade === undefined || v.atributos.felicidade <= f.maxFelicidade),
   );
+  // Frases mais específicas (mais condições) vencem as genéricas.
+  const especificidade = (f: Final) => Object.keys(f).filter((k) => k !== "id" && k !== "texto").length;
+  const melhor = Math.max(0, ...candidatas.map(especificidade));
+  const topo2 = candidatas.filter((f) => especificidade(f) === melhor);
   const frase =
-    candidatas.length > 0
-      ? candidatas[(v.seed + morte.idade) % candidatas.length].texto
-      : "Fim. Sem bis, sem reembolso.";
+    topo2.length > 0 ? topo2[(v.seed + morte.idade) % topo2.length].texto : "Fim. Sem bis, sem reembolso.";
   return {
     nome: v.nome,
     pais: v.pais,

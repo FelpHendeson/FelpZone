@@ -112,5 +112,157 @@
         "salario": 5200
       }
     ]
+  },
+  {
+    "id": "motorista",
+    "nome": "Motorista",
+    "formacaoMin": "fundamental",
+    "niveis": [
+      {
+        "titulo": "Motorista de aplicativo",
+        "salario": 1700
+      },
+      {
+        "titulo": "Motorista de frota",
+        "salario": 2300
+      },
+      {
+        "titulo": "Dono do próprio carro quitado",
+        "salario": 3100
+      }
+    ]
+  },
+  {
+    "id": "cozinheiro",
+    "nome": "Cozinheiro",
+    "formacaoMin": "fundamental",
+    "niveis": [
+      {
+        "titulo": "Ajudante de cozinha",
+        "salario": 1500
+      },
+      {
+        "titulo": "Cozinheiro de linha",
+        "salario": 2200
+      },
+      {
+        "titulo": "Chef de restaurante",
+        "salario": 3600
+      }
+    ]
+  },
+  {
+    "id": "mecanico",
+    "nome": "Mecânico",
+    "formacaoMin": "fundamental",
+    "niveis": [
+      {
+        "titulo": "Ajudante de oficina",
+        "salario": 1700
+      },
+      {
+        "titulo": "Mecânico",
+        "salario": 2500
+      },
+      {
+        "titulo": "Dono de oficina",
+        "salario": 3900
+      }
+    ]
+  },
+  {
+    "id": "seguranca",
+    "nome": "Segurança",
+    "formacaoMin": "medio",
+    "niveis": [
+      {
+        "titulo": "Vigia noturno",
+        "salario": 1900
+      },
+      {
+        "titulo": "Supervisor de segurança",
+        "salario": 2600
+      },
+      {
+        "titulo": "Coordenador de segurança",
+        "salario": 3500
+      }
+    ]
+  },
+  {
+    "id": "enfermeiro",
+    "nome": "Enfermeiro",
+    "formacaoMin": "superior",
+    "niveis": [
+      {
+        "titulo": "Enfermeiro plantonista",
+        "salario": 3000
+      },
+      {
+        "titulo": "Enfermeiro chefe de ala",
+        "salario": 4200
+      },
+      {
+        "titulo": "Coordenador de enfermagem",
+        "salario": 5600
+      }
+    ]
+  },
+  {
+    "id": "contador",
+    "nome": "Contador",
+    "formacaoMin": "superior",
+    "niveis": [
+      {
+        "titulo": "Auxiliar contábil",
+        "salario": 2800
+      },
+      {
+        "titulo": "Contador",
+        "salario": 4300
+      },
+      {
+        "titulo": "Sócio de escritório contábil",
+        "salario": 6500
+      }
+    ]
+  },
+  {
+    "id": "advogado",
+    "nome": "Advogado",
+    "formacaoMin": "superior",
+    "niveis": [
+      {
+        "titulo": "Advogado júnior",
+        "salario": 3000
+      },
+      {
+        "titulo": "Advogado pleno",
+        "salario": 5000
+      },
+      {
+        "titulo": "Sócio de banca",
+        "salario": 8000
+      }
+    ]
+  },
+  {
+    "id": "designer",
+    "nome": "Designer",
+    "formacaoMin": "superior",
+    "niveis": [
+      {
+        "titulo": "Designer júnior",
+        "salario": 2600
+      },
+      {
+        "titulo": "Designer pleno",
+        "salario": 4000
+      },
+      {
+        "titulo": "Diretor de arte",
+        "salario": 6200
+      }
+    ]
   }
 ]

@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { CarreiraSchema, EventosSchema, FinalSchema, TemperamentoSchema, TracoSchema, type Conteudo } from "@/engine";
+import { CarreiraSchema, ConquistaSchema, EventosSchema, FinalSchema, TemperamentoSchema, TracoSchema, type Conteudo } from "@/engine";
 import carreirasJson from "./carreiras.json";
+import conquistasJson from "./conquistas.json";
 import eventosJson from "./eventos.json";
 import finaisJson from "./finais.json";
 import nomesJson from "./nomes.json";
@@ -15,6 +16,7 @@ export const conteudo: Conteudo = {
   eventos: EventosSchema.parse(eventosJson),
   tracos: z.array(TracoSchema).parse(tracosJson),
   finais: z.array(FinalSchema).parse(finaisJson),
+  conquistas: z.array(ConquistaSchema).parse(conquistasJson),
   carreiras: z.array(CarreiraSchema).parse(carreirasJson),
   nomes: z.array(z.string().min(1)).parse(nomesJson),
   temperamentos: z.array(TemperamentoSchema).parse(temperamentosJson),

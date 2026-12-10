@@ -3,7 +3,7 @@
 Simulador de vida em texto, original, no estilo "escolhas por ano". Humor ácido e sombrio-cômico, mundo próprio.
 
 ## Estado atual
-M0 (setup), M1 (loop de envelhecer um ano) e M2 (escola, carreira, dinheiro, família e relações) concluídos; M2 aguarda aprovação. Próximo: M3 (assets). Roadmap em [`docs/07-roadmap-e-marcos.md`](docs/07-roadmap-e-marcos.md).
+M0 a M3 aprovados (setup, loop, escola/carreira/família, imagens). M4 (conteúdo: 157 eventos, 14 carreiras, 24 finais, 24 conquistas) concluído e aguardando aprovação. Próximo: M5 (polimento e deploy). Roadmap em [`docs/07-roadmap-e-marcos.md`](docs/07-roadmap-e-marcos.md).
 
 ## Tecnologia
 Next.js (App Router) + TypeScript, Zustand, Zod, Vitest, CSS Modules.

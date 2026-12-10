@@ -1,11 +1,16 @@
 import { create } from "zustand";
 import { conteudo } from "@/content";
-import { continuar, criarVida, escolher, proximoAno, type Vida } from "@/engine";
-import { carregarVida, limparSave, salvarVida } from "./save";
+import { conquistasDaVida, continuar, criarVida, escolher, proximoAno, type Vida } from "@/engine";
+import { carregarConquistas, carregarVida, limparSave, salvarConquistas, salvarVida } from "./save";
 
 type Estado = {
   vida: Vida | null;
   carregado: boolean;
+  conquistas: string[];
+  /** Conquistas desbloqueadas ao fim da vida atual (para destacar na tela final). */
+  novasConquistas: string[];
+  /** Registra as conquistas da vida terminada; devolve só as novas. */
+  registrarConquistas: (vida: Vida) => string[];
   carregar: () => void;
   nascer: (nome: string, pais: string) => void;
   envelhecer: () => void;
@@ -28,9 +33,21 @@ export const useJogo = create<Estado>((set, get) => {
   return {
     vida: null,
     carregado: false,
+    conquistas: [],
+    novasConquistas: [],
+    registrarConquistas: (vida) => {
+      const ja = new Set(get().conquistas);
+      const novas = conquistasDaVida(vida, conteudo).map((q) => q.id).filter((id) => !ja.has(id));
+      if (novas.length > 0) {
+        const todas = [...get().conquistas, ...novas];
+        salvarConquistas(todas);
+        set({ conquistas: todas, novasConquistas: novas });
+      }
+      return novas;
+    },
     carregar: () => {
       const salva = carregarVida();
-      set({ vida: salva && saveCompativel(salva) ? salva : null, carregado: true });
+      set({ vida: salva && saveCompativel(salva) ? salva : null, carregado: true, conquistas: carregarConquistas() });
     },
     nascer: (nome, pais) => {
       const seed = Math.floor(Math.random() * 2 ** 32);
@@ -50,7 +67,7 @@ export const useJogo = create<Estado>((set, get) => {
     },
     novaVida: () => {
       limparSave();
-      set({ vida: null });
+      set({ vida: null, novasConquistas: [] });
     },
   };
 });

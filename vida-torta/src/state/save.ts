@@ -39,3 +39,23 @@ export function limparSave(armazenamento: Armazenamento | null = armazenamentoPa
     // sem storage: nada a limpar
   }
 }
+
+export const CHAVE_CONQUISTAS = "vida-torta:conquistas:v1";
+
+/** Conquistas guardadas fora da vida atual (sobrevivem a "nascer de novo"). */
+export function carregarConquistas(armazenamento: Armazenamento | null = armazenamentoPadrao()): string[] {
+  try {
+    const lido: unknown = JSON.parse(armazenamento?.getItem(CHAVE_CONQUISTAS) ?? "[]");
+    return Array.isArray(lido) ? lido.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function salvarConquistas(ids: string[], armazenamento: Armazenamento | null = armazenamentoPadrao()): void {
+  try {
+    armazenamento?.setItem(CHAVE_CONQUISTAS, JSON.stringify(ids));
+  } catch {
+    // sem storage: as conquistas valem só nesta sessão
+  }
+}

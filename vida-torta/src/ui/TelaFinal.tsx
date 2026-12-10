@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { conteudo } from "@/content";
-import { resumoFinal, type Vida } from "@/engine";
+import { conquistasDaVida, resumoFinal, type Vida } from "@/engine";
 import { useJogo } from "@/state/store";
 import estilos from "./Jogo.module.css";
 import LinhaDoTempo from "./LinhaDoTempo";
@@ -10,6 +11,14 @@ import { formatarDinheiro } from "./rotulos";
 export default function TelaFinal({ vida }: { vida: Vida }) {
   const novaVida = useJogo((s) => s.novaVida);
   const resumo = resumoFinal(vida, conteudo);
+  const registrar = useJogo((s) => s.registrarConquistas);
+  const total = useJogo((s) => s.conquistas.length);
+  const novas = useJogo((s) => s.novasConquistas);
+  const dela = conquistasDaVida(vida, conteudo);
+
+  useEffect(() => {
+    registrar(vida);
+  }, [registrar, vida]);
 
   return (
     <div className={estilos.tela}>
@@ -37,6 +46,25 @@ export default function TelaFinal({ vida }: { vida: Vida }) {
           <LinhaDoTempo historico={resumo.momentos} />
         </section>
       )}
+
+      <section aria-label="Conquistas">
+        <h2 className={estilos.subtitulo}>
+          Conquistas ({total} de {conteudo.conquistas.length})
+        </h2>
+        {dela.length === 0 ? (
+          <p className={estilos.tracos}>Nenhuma conquista desta vez. A vida foi discreta.</p>
+        ) : (
+          <ul className={estilos.conquistas}>
+            {dela.map((q) => (
+              <li key={q.id} className={estilos.conquista}>
+                <strong>{q.nome}</strong>
+                {novas.includes(q.id) && <span className={estilos.novo}>novo</span>}
+                <span>{q.descricao}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <button className={`${estilos.botao} ${estilos.primario}`} onClick={novaVida}>
         Nascer de novo

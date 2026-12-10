@@ -1,0 +1,273 @@
+[
+  {
+    "id": "fugaz",
+    "nome": "Passagem rápida",
+    "descricao": "Morrer antes dos 6 anos.",
+    "maxIdade": 5,
+    "condicoes": []
+  },
+  {
+    "id": "morreu-jovem",
+    "nome": "Foi cedo demais",
+    "descricao": "Morrer antes dos 30.",
+    "maxIdade": 29,
+    "condicoes": []
+  },
+  {
+    "id": "longevo",
+    "nome": "Teimoso",
+    "descricao": "Viver 85 anos ou mais.",
+    "minIdade": 85,
+    "condicoes": []
+  },
+  {
+    "id": "centenario",
+    "nome": "Centenário",
+    "descricao": "Chegar aos 100 anos.",
+    "minIdade": 100,
+    "condicoes": []
+  },
+  {
+    "id": "saude-de-ferro",
+    "nome": "Saúde de ferro",
+    "descricao": "Morrer com mais de 70 anos e saúde acima de 70.",
+    "minIdade": 70,
+    "condicoes": [
+      {
+        "tipo": "atributo",
+        "atributo": "saude",
+        "min": 70
+      }
+    ]
+  },
+  {
+    "id": "milionario",
+    "nome": "Quase milionário",
+    "descricao": "Morrer com R$ 150.000 ou mais.",
+    "condicoes": [
+      {
+        "tipo": "dinheiro",
+        "min": 150000
+      }
+    ]
+  },
+  {
+    "id": "falido",
+    "nome": "Falência artística",
+    "descricao": "Morrer devendo R$ 2.000 ou mais.",
+    "condicoes": [
+      {
+        "tipo": "dinheiro",
+        "max": -2000
+      }
+    ]
+  },
+  {
+    "id": "diplomado",
+    "nome": "Doutor de bolso",
+    "descricao": "Terminar a faculdade.",
+    "condicoes": [
+      {
+        "tipo": "formacao",
+        "min": "superior"
+      }
+    ]
+  },
+  {
+    "id": "sem-diploma",
+    "nome": "Universidade da vida",
+    "descricao": "Chegar aos 40 sem terminar o ensino médio.",
+    "minIdade": 40,
+    "condicoes": [
+      {
+        "tipo": "formacao",
+        "max": "fundamental"
+      }
+    ]
+  },
+  {
+    "id": "evasao-elegante",
+    "nome": "Evasão elegante",
+    "descricao": "Largar a faculdade.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "largou-faculdade",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "pe-no-batente",
+    "nome": "Pé no batente",
+    "descricao": "Ter trabalhado alguma vez na vida.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "ja-trabalhou",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "empreendedor",
+    "nome": "Empreendedor de WhatsApp",
+    "descricao": "Tentar empreender com os amigos.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "tentou-empreender",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "feliz-da-vida",
+    "nome": "Feliz da vida",
+    "descricao": "Morrer com felicidade acima de 95.",
+    "condicoes": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "min": 95
+      }
+    ]
+  },
+  {
+    "id": "infeliz-oficial",
+    "nome": "Infeliz oficial",
+    "descricao": "Morrer com felicidade abaixo de 10.",
+    "condicoes": [
+      {
+        "tipo": "atributo",
+        "atributo": "felicidade",
+        "max": 10
+      }
+    ]
+  },
+  {
+    "id": "genio",
+    "nome": "Gênio incompreendido",
+    "descricao": "Inteligência acima de 95 ao morrer.",
+    "condicoes": [
+      {
+        "tipo": "atributo",
+        "atributo": "inteligencia",
+        "min": 95
+      }
+    ]
+  },
+  {
+    "id": "carismatico",
+    "nome": "Carisma de político",
+    "descricao": "Carisma acima de 95 ao morrer.",
+    "condicoes": [
+      {
+        "tipo": "atributo",
+        "atributo": "carisma",
+        "min": 95
+      }
+    ]
+  },
+  {
+    "id": "beleza",
+    "nome": "Beleza suspeita",
+    "descricao": "Aparência acima de 95 ao morrer.",
+    "condicoes": [
+      {
+        "tipo": "atributo",
+        "atributo": "aparencia",
+        "min": 95
+      }
+    ]
+  },
+  {
+    "id": "casado",
+    "nome": "Alguém disse sim",
+    "descricao": "Casar.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "casado",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "pai-ou-mae",
+    "nome": "Família crescendo",
+    "descricao": "Ter pelo menos um filho.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "teve-filho",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "casado-com-filhos",
+    "nome": "Combo completo",
+    "descricao": "Casar e ter filhos.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "casado",
+        "valor": true
+      },
+      {
+        "tipo": "flag",
+        "flag": "teve-filho",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "primeiro-amor",
+    "nome": "Primeiro amor",
+    "descricao": "Ter um primeiro namoro.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "primeiro-namoro",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "amigo-imaginario",
+    "nome": "Nunca sozinho",
+    "descricao": "Ter um amigo imaginário.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "amigo-imaginario",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "colador",
+    "nome": "Cola estratégica",
+    "descricao": "Ser flagrado colando na prova.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "marcado-como-colador",
+        "valor": true
+      }
+    ]
+  },
+  {
+    "id": "sobrevivente-do-corredor",
+    "nome": "Sobrevivente do corredor",
+    "descricao": "Sofrer bullying na escola.",
+    "condicoes": [
+      {
+        "tipo": "flag",
+        "flag": "bullying-sofrido",
+        "valor": true
+      }
+    ]
+  }
+]
