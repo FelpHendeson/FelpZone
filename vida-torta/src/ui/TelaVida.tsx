@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { conteudo } from "@/content";
-import { ATRIBUTOS, escolhasDisponiveis, estagioDaIdade, fase, interpolar, type Vida } from "@/engine";
+import { ATRIBUTOS, condicaoOk, estagioDaIdade, fase, interpolar, type Vida } from "@/engine";
 import { useJogo } from "@/state/store";
 import estilos from "./Jogo.module.css";
 import { cabecalhoDoEvento, iconeDe, iconeDinheiro, retratoDe } from "./imagens";
 import LinhaDoTempo from "./LinhaDoTempo";
 import Pessoas from "./Pessoas";
-import { ROTULO_ATRIBUTO, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
+import { ROTULO_ATRIBUTO, descreverCondicao, ROTULO_ESTAGIO, formatarDinheiro, mudancasVisiveis, situacaoProfissional } from "./rotulos";
 
 const ABAS = [
   { id: "vida", rotulo: "Vida" },
@@ -121,11 +121,26 @@ export default function TelaVida({ vida }: { vida: Vida }) {
               <h2>{interpolar(vida, evento.titulo)}</h2>
               <p>{interpolar(vida, evento.texto)}</p>
               <div className={estilos.escolhas}>
-                {escolhasDisponiveis(vida, evento).map((c, i) => (
-                  <button key={c.rotulo} className={estilos.botao} onClick={() => escolher(i)}>
-                    {interpolar(vida, c.rotulo)}
-                  </button>
-                ))}
+                {(() => {
+                  let proximaLivre = 0;
+                  return evento.escolhas.map((c) => {
+                    const faltam = (c.requisitos ?? []).filter((r) => !condicaoOk(vida, r));
+                    if (faltam.length === 0) {
+                      const indice = proximaLivre++;
+                      return (
+                        <button key={c.rotulo} className={estilos.botao} onClick={() => escolher(indice)}>
+                          {interpolar(vida, c.rotulo)}
+                        </button>
+                      );
+                    }
+                    return (
+                      <button key={c.rotulo} className={estilos.botao} disabled aria-disabled="true">
+                        {interpolar(vida, c.rotulo)}
+                        <small className={estilos.requisito}>Requer: {faltam.map(descreverCondicao).join(" e ")}</small>
+                      </button>
+                    );
+                  });
+                })()}
               </div>
             </div>
           )}

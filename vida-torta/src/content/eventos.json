@@ -4026,7 +4026,7 @@
   {
     "id": "amigo-pede-emprestado",
     "titulo": "{amigo} pede emprestado",
-    "texto": "{amigo} aparece com um sorriso genuíno e um plano financeiro péssimo. 'É só até sexta', ele jura, sem dizer de qual mês.",
+    "texto": "{amigo} aparece com um sorriso genuíno e um plano financeiro péssimo. 'É só até sexta', {ele:amigo} jura, sem dizer de qual mês.",
     "idadeMin": 18,
     "idadeMax": 60,
     "requisitos": [
@@ -4165,7 +4165,7 @@
           },
           {
             "chance": 0.3,
-            "texto": "{amigo} ficou ainda mais bravo por você ter ganhado a corrida das desculpas.",
+            "texto": "{amigo} ficou ainda mais brav{o:amigo} por você ter ganhado a corrida das desculpas.",
             "efeitos": [
               {
                 "tipo": "relacao",
@@ -4347,7 +4347,7 @@
           },
           {
             "chance": 0.5,
-            "texto": "Discurso longo, piada falha, silêncio. Mas o noivo riu por educação.",
+            "texto": "Discurso longo, piada falha, silêncio. Mas {o:amigo} noiv{o:amigo} riu por educação.",
             "efeitos": [
               {
                 "tipo": "atributo",
@@ -4710,7 +4710,7 @@
           },
           {
             "chance": 0.4,
-            "texto": "Exagerou no charme e virou o genro que conta piada demais.",
+            "texto": "Exagerou no charme e virou a visita que conta piada demais.",
             "efeitos": [
               {
                 "tipo": "atributo",
@@ -4752,7 +4752,7 @@
         "resultados": [
           {
             "chance": 1,
-            "texto": "Comeu duas vezes e falou menos que o cachorro. Foi considerado educado.",
+            "texto": "Comeu duas vezes e falou menos que o cachorro. Passou por educado.",
             "efeitos": [
               {
                 "tipo": "relacao",
@@ -4877,7 +4877,7 @@
   {
     "id": "pedido-de-casamento",
     "titulo": "Anel e joelho no chão",
-    "texto": "Você está com uma caixinha no bolso, um restaurante caro e a clara sensação de que a vida é um filme com roteiro ruim. {parceiro} olha desconfiada.",
+    "texto": "Você está com uma caixinha no bolso, um restaurante caro e a clara sensação de que a vida é um filme com roteiro ruim. {parceiro} olha com desconfiança.",
     "idadeMin": 24,
     "idadeMax": 50,
     "requisitos": [
@@ -4903,7 +4903,7 @@
         "resultados": [
           {
             "chance": 0.75,
-            "texto": "Ela disse sim, chorou e estragou o penteado. Foi perfeito.",
+            "texto": "{Ele:parceiro} disse sim, chorou e estragou o penteado. Foi perfeito.",
             "efeitos": [
               {
                 "tipo": "flag",
@@ -5115,7 +5115,7 @@
         "resultados": [
           {
             "chance": 1,
-            "texto": "Embalou, cantou e inventou uma música sobre a geladeira. Dormiu antes dele.",
+            "texto": "Embalou, cantou e inventou uma música sobre a geladeira. Dormiu antes {dele:filho}.",
             "efeitos": [
               {
                 "tipo": "atributo",
@@ -5165,6 +5165,13 @@
                 "delta": -2
               }
             ]
+          }
+        ],
+        "requisitos": [
+          {
+            "tipo": "relacao",
+            "quem": "parceiro",
+            "min": 1
           }
         ]
       },
@@ -10655,7 +10662,7 @@
   },
   {
     "id": "filho-doente",
-    "titulo": "Filho com febre",
+    "titulo": "{filho} com febre",
     "texto": "A noite foi de termômetro, chá e pedidos de 'só mais um desenho'. {filho} está com febre alta e o pronto-socorro tem lotação de show.",
     "idadeMin": 22,
     "idadeMax": 55,
@@ -10780,7 +10787,7 @@
   },
   {
     "id": "filho-na-escola-reclama",
-    "titulo": "Filho reclama da escola",
+    "titulo": "{filho} reclama da escola",
     "texto": "{filho} chega em casa dizendo que o professor 'é muito chato'. Você, que também achava isso do seu, resolve mediar a guerra.",
     "idadeMin": 24,
     "idadeMax": 55,
@@ -10840,7 +10847,7 @@
         ]
       },
       {
-        "rotulo": "Dar razão ao filho",
+        "rotulo": "Dar razão a {filho}",
         "resultados": [
           {
             "chance": 1,
@@ -10868,8 +10875,8 @@
   },
   {
     "id": "irmao-precisa-de-ajuda",
-    "titulo": "Irmão pede ajuda",
-    "texto": "Seu irmão liga às 23h com uma voz que você conhece bem: a de quem precisa de dinheiro, carona ou uma mentira bem contada.",
+    "titulo": "{irmao} pede ajuda",
+    "texto": "{irmao} liga às 23h com uma voz que você conhece bem: a de quem precisa de dinheiro, carona ou uma mentira bem contada.",
     "idadeMin": 20,
     "idadeMax": 55,
     "requisitos": [
@@ -10890,7 +10897,7 @@
         "resultados": [
           {
             "chance": 1,
-            "texto": "Ajudou. Ele agradeceu e disse que paga 'quando der'. A frase tem aroma de eternidade.",
+            "texto": "Ajudou. {Ele:irmao} agradeceu e disse que paga 'quando der'. A frase tem aroma de eternidade.",
             "efeitos": [
               {
                 "tipo": "atributo",
@@ -10940,7 +10947,7 @@
         "resultados": [
           {
             "chance": 1,
-            "texto": "Disse não. Ele entendeu, mas a ligação seguinte demorou semanas.",
+            "texto": "Disse não. {Ele:irmao} entendeu, mas a ligação seguinte demorou semanas.",
             "efeitos": [
               {
                 "tipo": "atributo",
@@ -11057,7 +11064,7 @@
   {
     "id": "sogra-em-casa",
     "titulo": "A sogra veio ficar",
-    "texto": "A mãe de {parceiro} resolve passar 'uns dias' na sua casa. A mala dela tem rodinhas, e uma lista de críticas silenciosas.",
+    "texto": "A mãe de {parceiro} resolve passar 'uns dias' na sua casa. A mala tem rodinhas, e uma lista de críticas silenciosas.",
     "idadeMin": 28,
     "idadeMax": 60,
     "requisitos": [
@@ -14456,7 +14463,7 @@
   {
     "id": "sobrinho-nasce",
     "titulo": "Sobrinho novo",
-    "texto": "Seu irmão te liga, a voz embargada: 'nasceu'. Em cinco minutos você está pensando em presente, nome e quanto vai gastar com bichinhos de pelúcia.",
+    "texto": "{irmao} te liga, a voz embargada: 'nasceu'. Em cinco minutos você está pensando em presente, nome e quanto vai gastar com bichinhos de pelúcia.",
     "idadeMin": 22,
     "idadeMax": 60,
     "requisitos": [
@@ -14522,7 +14529,7 @@
         "resultados": [
           {
             "chance": 1,
-            "texto": "Mandou. O irmão respondeu com um emoji. Pronto, laços restaurados.",
+            "texto": "Mandou. {irmao} respondeu com um emoji. Pronto, laços restaurados.",
             "efeitos": [
               {
                 "tipo": "atributo",
@@ -14533,6 +14540,222 @@
                 "tipo": "relacao",
                 "quem": "irmao",
                 "delta": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aperto-feirao-de-dividas",
+    "titulo": "Feirão de dívidas",
+    "texto": "O banco liga com voz de comercial: tem desconto para quem deve muito. Você nunca se sentiu tão especial.",
+    "peso": 1,
+    "tags": [
+      "dinheiro"
+    ],
+    "gatilho": "socorro",
+    "escolhas": [
+      {
+        "rotulo": "Renegociar tudo em 48 parcelas",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Parcelou o susto. Vai pagar até se aposentar, mas dorme melhor.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 7000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Vender o que dá para vender",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O sofá, a bicicleta e a dignidade foram a leilão.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 6000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Pedir um adiantamento a quem confia",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "O prazo foi curto e o sermão, longo. Mas o dinheiro veio.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 5000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aperto-carne-de-sol-e-boleto",
+    "titulo": "Mês de equilibrista",
+    "texto": "A conta de luz chegou junto com a de água, o cartão e uma multa antiga. Eles combinaram.",
+    "peso": 1,
+    "tags": [
+      "dinheiro"
+    ],
+    "gatilho": "socorro",
+    "escolhas": [
+      {
+        "rotulo": "Fazer bicos nos fins de semana",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Cansou, mas fechou o mês no azul-claro.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 5500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Cortar tudo que não for essencial",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Cancelou até a assinatura que você nem lembrava ter.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 4500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Bater na porta da família",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "A ajuda veio com um café e uma opinião sobre sua vida.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 6500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aperto-ajuda-de-quem-ama",
+    "titulo": "Mão amiga",
+    "texto": "Alguém que gosta de você percebeu que o cheque especial virou moradia fixa.",
+    "peso": 1,
+    "tags": [
+      "dinheiro"
+    ],
+    "gatilho": "socorro",
+    "escolhas": [
+      {
+        "rotulo": "Aceitar a ajuda com gratidão",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Prometeu devolver. Anotou a promessa num lugar visível.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 6000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Aceitar fingindo que é empréstimo",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Ambos sabem que não é. Ninguém comenta.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 5000
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "rotulo": "Recusar e se virar sozinho",
+        "resultados": [
+          {
+            "chance": 1,
+            "texto": "Orgulho não paga boleto, mas rendeu um bico decente.",
+            "efeitos": [
+              {
+                "tipo": "dinheiro",
+                "delta": 3500
+              },
+              {
+                "tipo": "atributo",
+                "atributo": "felicidade",
+                "delta": 2
               }
             ]
           }

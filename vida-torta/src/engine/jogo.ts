@@ -8,7 +8,7 @@ import {
   limitar,
   probabilidadeMorte,
 } from "./regras";
-import { ATRIBUTOS, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Final, type Vida } from "./tipos";
+import { ATRIBUTOS, type Conteudo, type Efeito, type EntradaHistorico, type Evento, type Final, type Genero, type Papel, type Vida } from "./tipos";
 
 /** Gatilhos que o motor dispara; cada um precisa de ao menos um evento no conteúdo. */
 /** Anos que um evento sorteável espera antes de poder voltar. */
@@ -25,6 +25,7 @@ export const GATILHOS = [
   "aposentadoria",
   "perda-mae",
   "perda-pai",
+  "socorro",
 ] as const;
 export type Gatilho = (typeof GATILHOS)[number];
 
@@ -33,6 +34,8 @@ export const MENSALIDADE = 500;
 export const CUSTO_POR_FILHO = 300;
 export const RENDA_DE_BICO = 600;
 export const PENSAO_MINIMA = 600;
+export const LIMITE_DE_APERTO = -5000;
+export const TETO_DE_DIVIDA = -15000;
 
 export type Fase = "novoAno" | "evento" | "resultado" | "fim";
 
@@ -68,12 +71,15 @@ function sortearPorPeso(v: Vida, lista: Evento[], quantos: number): Evento[] {
   return escolhidos;
 }
 
+/** Mãe é mulher e pai é homem; os demais papéis sorteiam o gênero. O nome vem da lista do gênero. */
 function gerador(v: Vida, c: Conteudo) {
-  return () => {
+  return (papel: Papel) => {
+    const genero: Genero = papel === "mae" ? "f" : papel === "pai" ? "m" : sortear(v) < 0.5 ? "m" : "f";
+    const lista = c.nomes[genero];
     const usados = new Set(v.pessoas.map((p) => p.nome));
-    let nome = sortearDe(v, c.nomes);
-    for (let i = 0; i < 12 && usados.has(nome); i++) nome = sortearDe(v, c.nomes);
-    return { nome, traco: sortearDe(v, c.temperamentos).id };
+    let nome = sortearDe(v, lista);
+    for (let i = 0; i < 12 && usados.has(nome); i++) nome = sortearDe(v, lista);
+    return { nome, genero, traco: sortearDe(v, c.temperamentos).id };
   };
 }
 
@@ -85,11 +91,49 @@ function morrer(v: Vida, causa: string): void {
   if (!v.morte) v.morte = { idade: v.idade, causa };
 }
 
+const CAUSAS = {
+  infancia: [
+    "Uma febre que não cedeu, num ano de azar.",
+    "Um tombo bobo que virou tragédia.",
+    "Uma infecção rara, com nome comprido e desfecho curto.",
+    "Um engasgo no pior momento possível.",
+  ],
+  jovem: [
+    "Um acidente de moto, a velocidade maior que a pressa.",
+    "Uma infecção mal curada, tratada na base do 'passa sozinho'.",
+    "Um acidente de trânsito numa terça-feira qualquer.",
+    "Um mal súbito, sem aviso prévio nem protocolo.",
+    "Uma queda no lugar errado, na hora errada.",
+  ],
+  adulto: [
+    "Infarto, com direito a mensagem de trabalho não lida.",
+    "Um acidente doméstico que parecia piada.",
+    "Um câncer descoberto tarde, depois de muito 'depois eu vejo'.",
+    "Um acidente de carro na estrada de sempre.",
+    "AVC, no meio de uma reunião que podia ser e-mail.",
+    "Complicações de uma pneumonia que ninguém levou a sério.",
+  ],
+  idoso: [
+    "Velhice, com laudo, bengala e opinião formada.",
+    "Parada cardíaca, de madrugada, com a TV ligada.",
+    "Uma queda no banheiro, o vilão clássico.",
+    "Pneumonia, depois de um inverno rigoroso.",
+    "Insuficiência de tudo um pouco, em ordem alfabética.",
+    "Um sono tranquilo do qual não acordou.",
+  ],
+  fragil: [
+    "Saúde frágil demais para a pressão do mundo.",
+    "Um corpo cobrando juros de anos de descuido.",
+    "Uma doença crônica que cansou de esperar.",
+  ],
+};
+
 function causaNatural(v: Vida): string {
-  if (v.atributos.saude < 25) return "Saúde frágil demais para a pressão do mundo.";
-  if (v.idade < 18) return "Azar de calendário: o destino estava com pressa.";
-  if (v.idade < 65) return "Um mal súbito, sem aviso prévio nem protocolo.";
-  return "Velhice, com laudo, bengala e opinião formada.";
+  if (v.atributos.saude < 25 && v.idade >= 18) return sortearDe(v, CAUSAS.fragil);
+  if (v.idade < 18) return sortearDe(v, CAUSAS.infancia);
+  if (v.idade < 35) return sortearDe(v, CAUSAS.jovem);
+  if (v.idade < 65) return sortearDe(v, CAUSAS.adulto);
+  return sortearDe(v, CAUSAS.idoso);
 }
 
 export function fase(v: Vida): Fase {
@@ -102,7 +146,7 @@ export function fase(v: Vida): Fase {
 export function criarVida(opcoes: OpcoesNovaVida, c: Conteudo): Vida {
   const semente = opcoes.seed >>> 0;
   const v: Vida = {
-    versao: 2,
+    versao: 3,
     seed: semente,
     rng: semente,
     nome: opcoes.nome.trim().slice(0, 30) || "Sem Nome",
@@ -145,8 +189,8 @@ function sortearFamilia(v: Vida, c: Conteudo): void {
   if (sortear(v) < 0.9) novos.push(["pai", "pai", faixa(22, 38)]);
   if (sortear(v) < 0.5) novos.push(["irmao", "irmao", faixa(0, 8)]);
   for (const [id, papel, idade] of novos) {
-    const g = gerar();
-    v.pessoas.push({ id, nome: g.nome, papel, relacao: faixa(55, 90), traco: g.traco, idade });
+    const g = gerar(papel);
+    v.pessoas.push({ id, nome: g.nome, genero: g.genero, papel, relacao: faixa(55, 90), traco: g.traco, idade });
   }
 }
 
@@ -228,6 +272,9 @@ function economiaAnual(v: Vida, c: Conteudo, fila: string[]): void {
     saldo += RENDA_DE_BICO;
   }
   v.dinheiro += saldo;
+  // Aperto: dívida alta dispara um evento de socorro; abaixo do teto ela é renegociada.
+  if (v.dinheiro < LIMITE_DE_APERTO) forcar(v, c, "socorro", fila);
+  if (v.dinheiro < TETO_DE_DIVIDA) v.dinheiro = TETO_DE_DIVIDA;
 }
 
 /** Pessoas envelhecem, esfriam e (os pais) podem morrer. */

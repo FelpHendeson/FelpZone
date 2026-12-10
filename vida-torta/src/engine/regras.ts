@@ -1,4 +1,4 @@
-import { FORMACOES, type Condicao, type Efeito, type Escolha, type Estagio, type Evento, type Carreira, type Formacao, type Vida } from "./tipos";
+import { FORMACOES, type Condicao, type Efeito, type Escolha, type Estagio, type Evento, type Carreira, type Formacao, type Genero, type Papel, type Vida } from "./tipos";
 
 export const limitar = (n: number): number => Math.max(0, Math.min(100, n));
 
@@ -16,9 +16,35 @@ export function pessoaDe(v: Vida, id: string) {
   return v.pessoas.find((p) => p.id === id && !p.falecida);
 }
 
-/** Troca {id} pelo nome da pessoa (ou "alguém" se ela não está mais na vida). */
-export function interpolar(v: Vida, texto: string): string {
-  return texto.replace(/\{([a-z0-9-]+)\}/g, (_, id: string) => v.pessoas.find((p) => p.id === id)?.nome ?? "alguém");
+/** Marcadores de gênero: {o:amigo} vira "o" ou "a" conforme a pessoa. Maiúscula na chave capitaliza. */
+export const MARCADORES: Record<string, [string, string]> = {
+  o: ["o", "a"],
+  do: ["do", "da"],
+  no: ["no", "na"],
+  ao: ["ao", "à"],
+  pelo: ["pelo", "pela"],
+  ele: ["ele", "ela"],
+  dele: ["dele", "dela"],
+  um: ["um", "uma"],
+};
+
+/**
+ * Troca {id} pelo nome da pessoa e {o:id}, {do:id}, {ele:id}... pelo artigo ou pronome do gênero dela.
+ * Pessoa ausente vira "alguém" (ou lança erro no modo estrito, usado nos testes de simulação).
+ */
+export function interpolar(v: Vida, texto: string, estrito = false): string {
+  return texto.replace(/\{(?:([A-Za-z]+):)?([a-z0-9-]+)\}/g, (todo, chave: string | undefined, id: string) => {
+    const pessoa = v.pessoas.find((p) => p.id === id);
+    if (!pessoa && estrito) throw new Error(`Pessoa ausente em "${todo}"`);
+    if (!chave) return pessoa?.nome ?? "alguém";
+    const par = MARCADORES[chave.toLowerCase()];
+    if (!par) {
+      if (estrito) throw new Error(`Marcador desconhecido "${todo}"`);
+      return todo;
+    }
+    const palavra = par[pessoa?.genero === "f" ? 1 : 0];
+    return chave[0] === chave[0].toUpperCase() ? palavra[0].toUpperCase() + palavra.slice(1) : palavra;
+  });
 }
 
 export function condicaoOk(v: Vida, c: Condicao): boolean {
@@ -74,7 +100,7 @@ export function escolhasDisponiveis(v: Vida, e: Evento): Escolha[] {
   return e.escolhas.filter((c) => requisitosOk(v, c.requisitos));
 }
 
-export type GeradorDePessoa = () => { nome: string; traco: string };
+export type GeradorDePessoa = (papel: Papel) => { nome: string; traco: string; genero: Genero };
 
 export function aplicarEfeito(v: Vida, ef: Efeito, gerar?: GeradorDePessoa, carreiras?: Carreira[]): void {
   switch (ef.tipo) {
@@ -104,8 +130,8 @@ export function aplicarEfeito(v: Vida, ef: Efeito, gerar?: GeradorDePessoa, carr
         while (pessoaDe(v, id)) id = `filho-${++n}`;
       }
       if (pessoaDe(v, id)) return;
-      const g = gerar();
-      v.pessoas.push({ id, nome: g.nome, papel: ef.papel, relacao: ef.relacao ?? 60, traco: g.traco, idade: ef.papel === "filho" ? 0 : Math.max(0, v.idade + (ef.papel === "colega" ? 0 : 1)) });
+      const g = gerar(ef.papel);
+      v.pessoas.push({ id, nome: g.nome, genero: g.genero, papel: ef.papel, relacao: ef.relacao ?? 60, traco: g.traco, idade: ef.papel === "filho" ? 0 : Math.max(0, v.idade + (ef.papel === "colega" ? 0 : 1)) });
       return;
     }
     case "carreira": {

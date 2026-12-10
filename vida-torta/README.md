@@ -3,7 +3,7 @@
 Simulador de vida em texto, original, no estilo "escolhas por ano". Humor ácido e sombrio-cômico, mundo próprio.
 
 ## Estado atual
-M0 a M4 aprovados. M5 (polimento: acessibilidade, imagens mais leves, ícone) concluído e aguardando aprovação. Roadmap em [`docs/07-roadmap-e-marcos.md`](docs/07-roadmap-e-marcos.md).
+M0 a M5 aprovados. M6 (bugs, gênero nos textos, economia, causas de morte e teste de simulação em massa) concluído e aguardando aprovação. Roadmap em [`docs/07-roadmap-e-marcos.md`](docs/07-roadmap-e-marcos.md).
 
 ## Tecnologia
 Next.js (App Router) + TypeScript, Zustand, Zod, Vitest, CSS Modules.

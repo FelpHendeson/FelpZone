@@ -229,3 +229,36 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  vida-torta:
+    name: Vida Torta — test (inclui simulação em massa), lint, types and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vida-torta
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: vida-torta/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check types
+        run: npx tsc --noEmit
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run tests (500 vidas x 3 estratégias)
+        run: npm test
+
+      - name: Build
+        run: npm run build

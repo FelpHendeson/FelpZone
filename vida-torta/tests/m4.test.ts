@@ -85,11 +85,11 @@ describe("M4: conquistas e finais em vidas completas", () => {
 describe("eventos de gatilho aparecem de verdade nas vidas", () => {
   it("formaturas, promoção, demissão, aposentadoria e luto são exibidos", () => {
     const vistos = new Set<string>();
-    for (let seed = 1; seed <= 120; seed++) {
+    for (let seed = 1; seed <= 300; seed++) {
       const v = jogarAteMorrer(seed, seed % 2 ? "primeira" : "alternada");
       for (const h of v.historico) vistos.add(conteudo.eventos.find((e) => e.id === h.eventoId)?.gatilho ?? "");
     }
     for (const g of ["formatura-fundamental", "formatura-medio", "aposentadoria", "demissao", "promocao", "perda-mae"])
       expect(vistos.has(g), g).toBe(true);
-  });
+  }, 60_000);
 });

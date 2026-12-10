@@ -1,7 +1,7 @@
 import { conteudo } from "@/content";
 import type { Pessoa } from "@/engine";
 import estilos from "./Jogo.module.css";
-import { ROTULO_PAPEL } from "./rotulos";
+import { rotuloDoPapel } from "./rotulos";
 
 export default function Pessoas({ pessoas }: { pessoas: Pessoa[] }) {
   if (pessoas.length === 0) return <p className={estilos.subtitulo}>Você está sozinho no mundo. Por enquanto.</p>;
@@ -13,7 +13,7 @@ export default function Pessoas({ pessoas }: { pessoas: Pessoa[] }) {
             <strong>{p.nome}</strong>
             <span className={estilos.subtitulo}>
               {" "}
-              · {ROTULO_PAPEL[p.papel]} · {p.idade} anos{p.falecida ? " · em memória" : ""}
+              · {rotuloDoPapel(p.papel, p.genero)} · {p.idade} anos{p.falecida ? " · em memória" : ""}
             </span>
             <p className={estilos.tracos}>{conteudo.temperamentos.find((t) => t.id === p.traco)?.nome ?? p.traco}</p>
           </div>

@@ -17,7 +17,7 @@ import {
 import { jogarAteMorrer } from "./util";
 
 const novaVida = (seed = 7): Vida => criarVida({ nome: "Teste", pais: "Banânia", seed }, conteudo);
-const gerar = () => ({ nome: "Fulano", traco: "teimoso" });
+const gerar = () => ({ nome: "Fulano", traco: "teimoso", genero: "m" as const });
 const efeitosDe = () =>
   conteudo.eventos.flatMap((e) => e.escolhas.flatMap((c) => c.resultados.flatMap((r) => r.efeitos)));
 const condicoesDe = (): Condicao[] =>

@@ -18,9 +18,9 @@ export const conteudo: Conteudo = {
   finais: z.array(FinalSchema).parse(finaisJson),
   conquistas: z.array(ConquistaSchema).parse(conquistasJson),
   carreiras: z.array(CarreiraSchema).parse(carreirasJson),
-  nomes: z.array(z.string().min(1)).parse(nomesJson),
+  nomes: z.strictObject({ m: z.array(z.string().min(1)).min(10), f: z.array(z.string().min(1)).min(10) }).parse(nomesJson),
   temperamentos: z.array(TemperamentoSchema).parse(temperamentosJson),
 };
 
 export const paises = z.array(PaisSchema).parse(paisesJson);
-export const nomes = conteudo.nomes;
+export const nomes = [...conteudo.nomes.m, ...conteudo.nomes.f];

@@ -101,3 +101,10 @@
 .conquista { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; border: 1px solid #3a322b; border-radius: 8px; padding: 0.55rem 0.7rem; background: #1b1713; font-size: 0.9rem; }
 .conquista span:last-child { flex-basis: 100%; opacity: 0.75; }
 .novo { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #1b1713; background: var(--destaque); border-radius: 4px; padding: 0.05rem 0.35rem; }
+
+.requisito {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--suave, #b9a98f);
+}

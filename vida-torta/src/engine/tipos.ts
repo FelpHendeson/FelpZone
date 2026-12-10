@@ -6,6 +6,9 @@ export const ESTAGIOS = ["bebe", "crianca", "adolescente", "adulto", "idoso"] as
 export const FORMACOES = ["nenhuma", "fundamental", "medio", "superior"] as const;
 export const ETAPAS_ESCOLA = ["nenhuma", "fundamental", "medio", "superior"] as const;
 export const PAPEIS = ["mae", "pai", "irmao", "amigo", "parceiro", "filho", "colega"] as const;
+export const GENEROS = ["m", "f"] as const;
+export const GeneroSchema = z.enum(GENEROS);
+export type Genero = z.infer<typeof GeneroSchema>;
 export const FormacaoSchema = z.enum(FORMACOES);
 export const EtapaEscolaSchema = z.enum(ETAPAS_ESCOLA);
 export const PapelSchema = z.enum(PAPEIS);
@@ -148,13 +151,14 @@ export type Conteudo = {
   finais: Final[];
   conquistas: Conquista[];
   carreiras: Carreira[];
-  nomes: string[];
+  nomes: Record<Genero, string[]>;
   temperamentos: Temperamento[];
 };
 
 export const PessoaSchema = z.strictObject({
   id: z.string().min(1),
   nome: z.string().min(1),
+  genero: GeneroSchema,
   papel: PapelSchema,
   relacao: z.number().min(0).max(100),
   traco: z.string().min(1),
@@ -182,7 +186,7 @@ export const HistoricoSchema = z.strictObject({
 export type EntradaHistorico = z.infer<typeof HistoricoSchema>;
 
 export const VidaSchema = z.strictObject({
-  versao: z.literal(2),
+  versao: z.literal(3),
   seed: z.number().int(),
   rng: z.number().int(),
   nome: z.string().min(1),
