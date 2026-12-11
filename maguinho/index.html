@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Maguinho</title>
-<meta name="claude:search" content="RPG de ação em pixel art: um pequeno mago parte da Vila de Firstia e explora zonas com slimes, morcegos, esqueletos, cogumelos, um ogro e o chefão Morvath, o Arquimago. Tem tela de título com três saves, níveis fixos até 30, atributos, árvore de habilidades em quatro ramos (fogo, gelo, raio e arcano) e roupas temáticas desbloqueáveis. No celular os controles lembram jogos MOBA.">
+<title>Crônicas do Herói das Alagoas</title>
+<meta name="claude:search" content="Crônicas do Herói das Alagoas, capítulo 1: RPG de ação em pixel art. Um pequeno mago chega à cidade de Massayo e explora zonas com slimes, morcegos, esqueletos, cogumelos, um ogro e o chefão Morvath, o Arquimago. Tem três saves, níveis até 30, atributos, uma constelação de habilidades com quatro elementos (arcano, fogo, gelo e raio) e 12 níveis por habilidade, minimapa, mapa e roupas temáticas. No celular os controles lembram jogos MOBA.">
 <meta name="theme-color" content="#0c1a1d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 <style>
 /* VOICE: brincalhão, noturno, aconchegante como uma noite de fliperama
    IDEA: um gabinete de fliperama de madeira escura com a tela de jogo acesa
-   PICTURE: o mapa de Firstia à noite, iluminado por lampiões e magias
+   PICTURE: o mapa de Massayo à noite, iluminado por lampiões e magias
    COLOUR and TYPE: noite verde-azulada #0c1a1d, fogo #ff8a2b, gelo #74c0fc, raio #ffe066, arcano #d0bfff; Pixelify Sans
    LAYOUT: título curto, tela do jogo grande no centro, menus dentro da tela */
 :root{color-scheme:dark;--bg:#0c1a1d;--panel:#14292d;--edge:#24434a;--ink:#f3ead3;--dim:#a9b8b0;--fire:#ff8a2b;--mana:#4dabf7;--hp:#ff5c5c;--xp:#8ce99a}
@@ -60,7 +60,8 @@ body.intitle .hud,body.intitle .mbtn,body.intitle .touch,body.intitle .banner{di
 .ov{position:absolute;inset:0;display:none;overflow:auto;z-index:3}
 .ov.on{display:grid}
 #title{background:linear-gradient(90deg,#050d0ef0 0%,#050d0ec4 40%,#050d0e00 70%);place-items:center start;padding:clamp(12px,4%,44px)}
-.logo{font-size:clamp(36px,7.4vw,70px);line-height:.95;margin:0;color:var(--fire);text-shadow:0 4px 0 #6b2a07,0 0 34px #ff8a2b66}
+.logo small{display:block;font-size:.42em;color:var(--ink);text-shadow:0 2px 0 #000;margin-bottom:2px}
+.logo{font-size:clamp(32px,6.4vw,62px);line-height:.95;margin:0;color:var(--fire);text-shadow:0 4px 0 #6b2a07,0 0 34px #ff8a2b66}
 .sub{color:var(--dim);margin:6px 0 14px;font-size:clamp(13px,1.8vw,17px)}
 .slots3{display:grid;gap:8px;width:min(400px,80vw)}
 .sl{display:flex;align-items:stretch;gap:8px}
@@ -82,8 +83,23 @@ body.intitle .hud,body.intitle .mbtn,body.intitle .touch,body.intitle .banner{di
 .tabs .x{margin:0 0 6px auto;color:var(--ink);border:1px solid var(--edge);border-radius:8px;min-height:34px}
 .pane{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:none}
 .pane.on{display:block}
-#pTree.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,30%);gap:12px;overflow:hidden}
-#pTree svg{width:100%;height:100%;min-height:220px;display:block}
+#pTree.on{display:flex;flex-direction:column;gap:6px;overflow:hidden;background:radial-gradient(70% 70% at 50% 50%,#1a2b4a 0%,#071012 75%)}
+#pTree>svg{flex:1;min-height:0;width:100%;display:block}
+.cst-h{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.cst-h p{margin:0}.hint{color:var(--dim);font-size:13px;flex:1;min-width:180px}
+.cst-h .sure{background:#a61e1e;color:#fff}
+.nd .pip{stroke:#000;stroke-width:1}.upb{fill:var(--fire);stroke:#000;stroke-width:1.5}.upp{fill:none;stroke:#2a1205;stroke-width:2;stroke-linecap:round}
+.skd{display:grid;grid-template-columns:minmax(140px,30%) minmax(0,1fr);gap:12px;height:100%;min-height:0}
+.skl,.skr{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px}
+.skl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:auto;text-align:center;background:radial-gradient(#1a2b4a,var(--panel))}.skl svg{width:100%;max-width:170px;height:auto}.skl p{margin:0}
+.skr{display:flex;flex-direction:column;gap:6px;overflow:auto}.skr h3{margin:0;font-size:22px;line-height:1.1;color:var(--c)}.skr p{margin:0;color:var(--dim);font-size:14px;line-height:1.35}.skr .st{color:var(--ink)}
+.mil{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px;color:var(--dim)}.mil li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--t);opacity:.3;margin-right:7px}.mil li.ok{color:var(--ink)}.mil li.ok::before{opacity:1}.mil b{color:inherit}
+.eqr{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}.eqr span{color:var(--dim);font-size:13px;width:100%}.eqr .ghost{min-width:40px;padding:4px 8px}.eqr .on{border-color:var(--c);color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 40%,transparent)}
+.mm{position:absolute;top:8px;right:8px;pointer-events:auto;width:clamp(84px,15%,150px);aspect-ratio:3/2;min-height:0;padding:0;border-radius:8px;border:2px solid #ffffff40;background:#000;box-shadow:0 3px 0 #0008;overflow:hidden;z-index:1}
+.mm canvas{image-rendering:pixelated;cursor:pointer}.mm:active{transform:none}
+body.intitle .mm{display:none}
+#map{background:#071012f2;grid-template-rows:auto minmax(0,1fr);padding:8px 10px 10px;gap:6px}
+.maph{display:flex;align-items:center;justify-content:space-between;gap:10px}.maph b{color:var(--fire);font-size:clamp(15px,2vw,20px)}
+#mapc{position:static;width:100%;height:100%;object-fit:contain;cursor:default}
 .nd{cursor:pointer}
 .nd .b{fill:#0b1416;stroke:#33413f;stroke-width:3}
 .nd path{fill:#4d5b5a}.nd path.s{fill:none;stroke:#4d5b5a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -127,7 +143,7 @@ body.intitle .hud,body.intitle .mbtn,body.intitle .touch,body.intitle .banner{di
 .keys{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;color:var(--dim);font-size:15px}
 .keys kbd{font:inherit;background:var(--panel);border:1px solid var(--edge);border-bottom-width:3px;border-radius:6px;padding:1px 7px;color:var(--ink);margin-right:5px}
 @media(max-width:760px){.stat{grid-template-columns:1fr 1fr}.stat .card2:last-child{grid-column:1/-1}.ward{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.slot small{display:none}.keys{font-size:13px}#pTree.on{grid-template-columns:1fr;overflow:auto}#pTree svg{height:300px}}
+@media(max-width:600px){.slot small{display:none}.keys{font-size:13px}.skd{grid-template-columns:1fr;height:auto}.hint{display:none}}
 /* celular */
 .touch,.rot{display:none}
 body.tm{overflow:hidden;background:#000;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -139,6 +155,7 @@ body.tm .hud{padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-in
 body.tm .bars{width:clamp(120px,30vw,230px)}
 body.tm .xpb{position:absolute;left:30%;right:30%;top:max(4px,env(safe-area-inset-top));margin:0;height:5px}
 body.tm .mbtn{top:max(14px,calc(env(safe-area-inset-top) + 8px))}
+body.tm .mm{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:clamp(84px,19vw,150px)}
 body.tm #title{padding-left:max(16px,env(safe-area-inset-left))}
 body.tm .gmw{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
@@ -159,22 +176,22 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
 .rot{position:fixed;inset:0;z-index:9;background:var(--bg);place-items:center;text-align:center;padding:24px;font-size:20px}
 .rot b{display:block;font-size:34px;color:var(--fire);margin-bottom:8px}
 @media(orientation:portrait){body.tm .rot{display:grid}}
-@media(max-height:450px){.pane{padding:8px 10px}.tabs button{min-height:34px;font-size:14px}.card2{padding:8px}.port img{width:54px;height:72px}.oc img{width:45px;height:60px}.aside h3{font-size:18px}.dl{font-size:13px}}
+@media(max-height:450px){.hint{display:none}.skl{gap:5px;padding:8px}.skl svg{max-width:80px}.skl .pts{font-size:13px}.skr h3{font-size:18px}.mil{font-size:13px}.pane{padding:8px 10px}.tabs button{min-height:34px;font-size:14px}.card2{padding:8px}.port img{width:54px;height:72px}.oc img{width:45px;height:60px}.aside h3{font-size:18px}.dl{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.banner{transition:none}.nd.av .b{animation:none}}
 </style>
 </head>
 <body class="intitle">
-<div class="rot"><div><b>Gire o celular</b>O Maguinho se joga na horizontal.</div></div>
+<div class="rot"><div><b>Gire o celular</b>O jogo se joga na horizontal.</div></div>
 <div class="wrap">
-  <div class="top"><h1>Maguinho</h1><p>As aventuras de um mago pequeno na Vila de Firstia.</p></div>
+  <div class="top"><h1>Crônicas do Herói das Alagoas</h1><p>Capítulo 1: um mago pequeno chega a Massayo.</p></div>
   <div class="cab">
     <div class="frame" id="frame">
-      <canvas id="cv" width="480" height="270"></canvas>
+      <canvas id="cv" width="384" height="216"></canvas>
       <div class="hud">
         <div class="bars">
           <div class="bar hpb"><i id="hpI"></i></div>
           <div class="bar mpb"><i id="mpI"></i></div>
-          <div class="info"><b id="zone">Vila de Firstia</b><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates</div>
+          <div class="info"><b id="zone">Massayo</b><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates</div>
         </div>
         <div>
           <div class="slots" id="slots"></div>
@@ -182,18 +199,19 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         </div>
       </div>
       <button class="mbtn" id="mbtn">Menu<i></i></button>
+      <button class="mm" id="mmb" aria-label="Abrir o mapa"><canvas id="mm" width="96" height="64"></canvas></button>
       <div class="banner" id="banner"></div>
       <div class="touch" id="touch">
         <div class="jzone" id="jzone"><div class="joy" id="joy"><i id="knob"></i></div></div>
         <div class="tb atk" data-k="fb" style="--c:#ff8a2b"><span>Ataque</span></div>
-        <div class="tb s1" data-k="q" style="--c:#74c0fc"><span>Gelo</span><em></em></div>
-        <div class="tb s2" data-k="e" style="--c:#ffe066"><span>Raio</span><em></em></div>
-        <div class="tb s3" data-k="r" style="--c:#ff6b6b"><span>Meteoro</span><em></em></div>
-        <div class="tb s4" data-k="b" style="--c:#d0bfff"><span>Pulo</span><em></em></div>
+        <div class="tb s1" data-k="0"><span></span><em></em></div>
+        <div class="tb s2" data-k="1"><span></span><em></em></div>
+        <div class="tb s3" data-k="2"><span></span><em></em></div>
+        <div class="tb s4" data-k="3"><span></span><em></em></div>
       </div>
       <div class="ov on" id="title"><div>
-        <h2 class="logo">Maguinho</h2>
-        <p class="sub">As aventuras de um mago pequeno na Vila de Firstia</p>
+        <h2 class="logo"><small>Crônicas do</small>Herói das Alagoas</h2>
+        <p class="sub">Capítulo 1 · A chegada a Massayo</p>
         <div class="slots3" id="slots3"></div>
         <div class="trow"><button class="ghost" id="tSound">Som: ligado</button></div>
       </div></div>
@@ -210,13 +228,14 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         <section class="pane" id="pWard"></section>
         <section class="pane" id="pGame"></section>
       </div></div>
+      <div class="ov" id="map"><div class="maph"><b>Mapa das terras de Massayo</b><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="720" height="480"></canvas></div>
     </div>
   </div>
   <div class="keys">
     <span><kbd>WASD</kbd>andar</span>
     <span><kbd>Clique</kbd>ataque básico</span>
-    <span><kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd>magias</span>
-    <span><kbd>Espaço</kbd>pulo</span>
+    <span><kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd>habilidades</span>
+    <span><kbd>M</kbd>mapa</span>
     <span><kbd>Tab</kbd>menu</span>
     <span><kbd>K</kbd>habilidades</span>
   </div>

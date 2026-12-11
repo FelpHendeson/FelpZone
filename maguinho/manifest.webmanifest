@@ -1,7 +1,7 @@
 {
-  "name": "Maguinho",
-  "short_name": "Maguinho",
-  "description": "Um pequeno mago, a Vila de Firstia e quatro zonas cheias de monstros.",
+  "name": "Crônicas do Herói das Alagoas",
+  "short_name": "Herói AL",
+  "description": "Capítulo 1: um pequeno mago chega à cidade de Massayo e enfrenta os monstros ao redor.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

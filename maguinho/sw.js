@@ -1,5 +1,5 @@
-// Maguinho: funciona offline depois da primeira visita.
-const CACHE = 'maguinho-v5';
+// Crônicas do Herói das Alagoas: funciona offline depois da primeira visita.
+const CACHE = 'maguinho-v6';
 const CORE = ['./', './index.html','./game.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
