@@ -171,6 +171,9 @@ body.intitle .mm{display:none}
 @keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
 body.intitle .actb{display:none}
 body.tm .actb{bottom:auto;top:58%;font-size:16px;min-height:46px}
+/* loja */
+#sh{background:#0f0b16;place-items:stretch}#sh .tabs{border-color:#3b2d55}#sh .tabs button[aria-selected=true]{background:#1d1630;border-color:#3b2d55}#sh .pane{background:#1d1630}#sh .rk{background:#140f22;border-color:#3b2d55}
+.gearw{margin-top:12px}.gear img{width:auto;height:72px}.gear .price{color:#ffd43b;flex:none}.wh{margin:14px 0 8px;color:var(--fire);font-size:16px}.wh:first-child{margin-top:0}
 /* celular */
 .touch,.rot{display:none}
 body.tm{overflow:hidden;background:#000;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -248,7 +251,7 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         <div class="tabs" role="tablist">
           <button data-tab="status" role="tab">Status</button>
           <button data-tab="tree" role="tab">Habilidades</button>
-          <button data-tab="ward" role="tab">Roupas</button>
+          <button data-tab="ward" role="tab">Equipamento</button>
           <button data-tab="game" role="tab">Jogo</button>
           <button class="x" data-act="close">Voltar ao jogo</button>
         </div>
@@ -265,6 +268,14 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
           <button class="x" data-g="close">Sair da guilda</button>
         </div>
         <section class="pane on" id="gPane"></section>
+      </div></div>
+      <div class="ov" id="sh"><div class="gmw">
+        <div class="tabs" role="tablist">
+          <button data-stab="staff" role="tab">Cajados</button>
+          <button data-stab="art" role="tab">Artefatos</button>
+          <button class="x" data-shx>Sair da loja</button>
+        </div>
+        <section class="pane on" id="sPane"></section>
       </div></div>
       <div class="ov" id="map"><div class="maph"><b>Mapa das terras de Massayo</b><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="720" height="480"></canvas></div>
     </div>
