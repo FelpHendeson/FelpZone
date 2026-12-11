@@ -199,6 +199,15 @@ body.tm .quick button{min-height:30px;font-size:12px;padding:1px 7px}body.tm .qu
 .mgbar s{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 8px #fff}
 .mgd{display:flex;gap:8px;justify-content:center}.mgd i{width:14px;height:14px;border-radius:50%;background:#33413f}.mgd i.ok{background:#69db7c}.mgd i.no{background:#ff6b6b}
 .mgr{min-height:1.4em;color:var(--ink)!important;font-size:16px!important}
+/* história */
+.qt li.obj{color:#ffd43b}
+body.incut .touch,body.incut #act,body.incut .quick,body.incut #mmb,body.incut .mbtn,body.incut .hud{display:none!important}
+body.incut .frame::before,body.incut .frame::after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:4;pointer-events:none}
+body.incut .frame::before{top:0}body.incut .frame::after{bottom:0}
+.dlg{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:min(640px,90%);z-index:5;background:#0b1416ee;border:2px solid var(--edge);border-radius:12px;padding:10px 14px 8px;display:none;cursor:pointer}
+.dlg.on{display:block}.dlg b{font-size:15px}.dlg p{margin:4px 0 2px;font-size:clamp(14px,2.4vw,18px);line-height:1.35;min-height:2.7em;color:var(--ink)}
+.dlg small{display:block;text-align:right;color:var(--dim);font-size:11px}
+.end{background:radial-gradient(circle at 50% 40%,#2b1d4acc,#000e);place-items:center;text-align:center;padding:16px;z-index:6}.end .logo{font-size:clamp(28px,5.6vw,54px)}.end #endS{color:var(--fire);font-weight:600}.end .endt{color:var(--dim);max-width:460px;margin:8px auto 14px}
 /* celular */
 .touch,.rot{display:none}
 body.tm{overflow:hidden;background:#000;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -310,6 +319,8 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         <section class="pane on" id="plPane"></section>
       </div></div>
       <div class="mg" id="mg"><div class="mgb"><b id="mgT"></b><p>Toque, clique ou aperte Espaço quando o ponteiro estiver no verde</p><div class="mgbar"><i id="mgZ"></i><s id="mgC"></s></div><div class="mgd" id="mgD"></div><p class="mgr" id="mgR"></p></div></div>
+      <div class="dlg" id="dlg"><b id="dlgN"></b><p id="dlgT"></p><small>Toque ou aperte Espaço para continuar</small></div>
+      <div class="ov end" id="end"><div><p class="sub">Fim do Capítulo 1</p><h2 class="logo"><small>Crônicas do</small>Herói de Massayo</h2><p id="endS"></p><p class="endt">Morvath foi derrotado e Massayo celebra o seu novo herói. Mas o círculo da torre ainda pulsa…</p><button id="endC">Continuar jogando</button></div></div>
       <div class="fade" id="fade"><p>Zzz…</p></div>
       <div class="ov" id="map"><div class="maph"><b>Mapa das terras de Massayo</b><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="720" height="480"></canvas></div>
     </div>
