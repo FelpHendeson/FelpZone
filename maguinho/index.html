@@ -174,6 +174,20 @@ body.tm .actb{bottom:auto;top:58%;font-size:16px;min-height:46px}
 /* loja */
 #sh{background:#0f0b16;place-items:stretch}#sh .tabs{border-color:#3b2d55}#sh .tabs button[aria-selected=true]{background:#1d1630;border-color:#3b2d55}#sh .pane{background:#1d1630}#sh .rk{background:#140f22;border-color:#3b2d55}
 .gearw{margin-top:12px}.gear img{width:auto;height:72px}.gear .price{color:#ffd43b;flex:none}.wh{margin:14px 0 8px;color:var(--fire);font-size:16px}.wh:first-child{margin-top:0}
+/* sobrevivência e lugares */
+.surv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.sb{position:relative;height:6px;background:#0009;border:1px solid #000;border-radius:3px;overflow:hidden}.sb i{display:block;height:100%;width:100%}
+#sv_hun i{background:#ffa94d}#sv_sed i{background:#4dabf7}#sv_son i{background:#b197fc}
+.sb.low{animation:blink 1s steps(2) infinite}.sb.zero{border-color:#ff5c5c;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.quick{display:flex;gap:4px;pointer-events:auto}.quick button{min-height:26px;padding:1px 8px;font-size:12px;font-weight:600;background:#0b1416cc;color:var(--ink);border:1px solid var(--edge);box-shadow:none;border-radius:6px}
+.quick button:disabled{opacity:.45}
+.clock{color:var(--ink);font-weight:400;font-size:.9em}.clock.nt{color:#b197fc}
+#pl{background:#140f0a;place-items:stretch}#pl .tabs{border-color:#4a3524}#pl .tabs button[aria-selected=true]{background:#2a1d13;border-color:#4a3524;color:var(--ink)}#pl .pane{background:#2a1d13}
+.pmsg{color:#8ce99a;margin:8px 0 0}
+.fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s;z-index:5;display:grid;place-items:center;color:#b197fc;font-size:28px}
+.fade.on{opacity:1;pointer-events:auto}.fade p{margin:0}
+body.tm .quick button{min-height:34px;font-size:13px;padding:2px 10px}
 /* celular */
 .touch,.rot{display:none}
 body.tm{overflow:hidden;background:#000;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -221,7 +235,9 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         <div class="bars">
           <div class="bar hpb"><i id="hpI"></i></div>
           <div class="bar mpb"><i id="mpI"></i></div>
-          <div class="info"><b id="zone">Massayo</b><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates · <span class="coin" id="gold">0</span></div>
+          <div class="surv"><span class="sb" id="sv_hun" title="Fome"><i></i></span><span class="sb" id="sv_sed" title="Sede"><i></i></span><span class="sb" id="sv_son" title="Sono"><i></i></span></div>
+          <div class="quick"><button id="qAgua">Água 3/3</button><button id="qFood">Comer 0</button></div>
+          <div class="info"><b id="zone">Massayo</b> <span class="clock" id="clock"></span><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates · <span class="coin" id="gold">0</span></div>
           <ul class="qt" id="qtrack"></ul>
         </div>
         <div>
@@ -277,6 +293,11 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         </div>
         <section class="pane on" id="sPane"></section>
       </div></div>
+      <div class="ov" id="pl"><div class="gmw">
+        <div class="tabs" role="tablist"><button aria-selected="true">Dentro</button><button class="x" data-plx>Sair</button></div>
+        <section class="pane on" id="plPane"></section>
+      </div></div>
+      <div class="fade" id="fade"><p>Zzz…</p></div>
       <div class="ov" id="map"><div class="maph"><b>Mapa das terras de Massayo</b><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="720" height="480"></canvas></div>
     </div>
   </div>
