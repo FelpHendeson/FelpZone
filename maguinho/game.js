@@ -517,8 +517,8 @@ if(!id||!SKM[id]||!lv(id))return;const R0=reach(id),A=aimFor(id,v),col=EL[SKM[id
 cx.save();cx.lineWidth=1;const ring=(x,y,r,a,f)=>{cx.beginPath();cx.ellipse(x,y,r,r*.75,0,0,7);if(f){cx.globalAlpha=f;cx.fillStyle=col;cx.fill()}cx.globalAlpha=a;cx.strokeStyle=col;cx.stroke();cx.globalAlpha=1};
 const tick=(x,y)=>{cx.fillStyle='#000a';cx.fillRect(x-2|0,y-1|0,5,3);cx.fillStyle=col;cx.fillRect(x-1|0,y|0,3,1);cx.fillRect(x|0,y-1|0,1,3)};
 if(R0.k==='self'){cx.setLineDash([3,3]);ring(p.x,p.y-6,R0.r,.8,.12)}
-else if(R0.k==='pt'){cx.setLineDash([2,4]);ring(p.x,p.y,R0.r,.45);cx.setLineDash([]);ring(A.x,A.y,R0.a,.9,.22);tick(A.x,A.y)}
-else if(R0.k==='tgt'){cx.setLineDash([2,4]);ring(p.x,p.y,R0.r,.45);cx.setLineDash([]);const t=pickTgt(R0.r,A);if(t){const y=ecy(t),r=Math.max(6,t.r+3)+Math.sin(time*8);cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(ox,oy);cx.lineTo(t.x,y);cx.globalAlpha=.35;cx.stroke();cx.globalAlpha=1;cx.strokeRect(t.x-r|0,y-r|0,r*2|0,r*2|0)}}
+else if(R0.k==='pt'){cx.setLineDash([2,4]);ring(p.x,p.y,R0.r,.7);cx.setLineDash([]);ring(A.x,A.y,R0.a,.9,.22);tick(A.x,A.y)}
+else if(R0.k==='tgt'){cx.setLineDash([2,4]);ring(p.x,p.y,R0.r,.7);cx.setLineDash([]);const t=pickTgt(R0.r,A);if(t){const y=ecy(t),r=Math.max(6,t.r+3)+Math.sin(time*8);cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(ox,oy);cx.lineTo(t.x,y);cx.globalAlpha=.35;cx.stroke();cx.globalAlpha=1;cx.strokeRect(t.x-r|0,y-r|0,r*2|0,r*2|0)}}
 else{let dx,dy;if(R0.k==='jump')[dx,dy]=pulDir(v);else{dx=A.x-ox;dy=A.y-oy;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l}
  const ex=ox+dx*R0.r,ey=oy+dy*R0.r;
  if(R0.k==='cone'){const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(ox,oy);cx.arc(ox,oy,R0.r,a-R0.w,a+R0.w);cx.closePath();cx.globalAlpha=.16;cx.fillStyle=col;cx.fill();cx.globalAlpha=.8;cx.strokeStyle=col;cx.stroke();cx.globalAlpha=1}
