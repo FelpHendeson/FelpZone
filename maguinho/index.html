@@ -144,6 +144,33 @@ body.intitle .mm{display:none}
 .keys kbd{font:inherit;background:var(--panel);border:1px solid var(--edge);border-bottom-width:3px;border-radius:6px;padding:1px 7px;color:var(--ink);margin-right:5px}
 @media(max-width:760px){.stat{grid-template-columns:1fr 1fr}.stat .card2:last-child{grid-column:1/-1}.ward{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.slot small{display:none}.keys{font-size:13px}.skd{grid-template-columns:1fr;height:auto}.hint{display:none}}
+/* guilda */
+#gd{background:#120d09;place-items:stretch}
+#gd .tabs{border-color:#4a3524}#gd .tabs button[aria-selected=true]{background:#2a1d13;border-color:#4a3524}#gd .pane{background:#2a1d13}
+.coin{white-space:nowrap}.coin::before{content:"";display:inline-block;width:.7em;height:.7em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3bf,#fab005 55%,#b7791f);box-shadow:0 1px 0 #0008;margin-right:4px;vertical-align:-.05em}
+.rk{display:flex;align-items:center;gap:12px;background:#1b130c;border:1px solid #4a3524;border-radius:12px;padding:8px 12px}
+.rk>b,.ranks b{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;border:3px solid var(--c);color:var(--c);font-size:28px;line-height:1;flex:none;background:#0006}
+.rk>div{flex:1}.rk p{margin:0;font-size:14px;color:var(--dim)}.rk .gold{font-size:20px;color:#ffd43b;flex:none}
+.ghint{color:var(--dim);font-size:14px;margin:8px 0}.ghint b{color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.sheet{position:relative;background:linear-gradient(#f6ead0,#e8d6b0);color:#3a2a1a;border-radius:4px;padding:12px 12px 10px;box-shadow:0 4px 0 #0006;display:flex;flex-direction:column;gap:4px;transform:rotate(-.6deg)}
+.sheet:nth-child(2n){transform:rotate(.7deg)}
+.sheet::before{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#c92a2a;box-shadow:0 2px 0 #0005}
+.sheet i{position:absolute;top:8px;right:8px;width:28px;height:28px;border:2px solid #7a1f1f;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#7a1f1f;transform:rotate(12deg);font-size:15px}
+.sheet h4{margin:0 30px 0 0;font-size:17px;line-height:1.15;color:#2a1a0a}.sheet p{margin:0;font-size:13px;line-height:1.3;color:#5c4630}
+.sheet .obj{color:#2a1a0a;font-weight:600}.sheet .rw{color:#7a5a20}
+.sheet button{margin-top:auto;align-self:flex-start}.sheet.act{outline:3px solid #ff8a2b}.sheet.ok{outline:3px solid #2b8a3e}.sheet.hi{filter:grayscale(.6) brightness(.75)}
+.sheet .ghost{background:#d8c49c;color:#3a2a1a;border-color:#a08460}
+.inv{display:grid;gap:6px}.it{display:flex;align-items:center;gap:10px;background:#1b130c;border:1px solid #4a3524;border-radius:10px;padding:6px 10px}
+.it>i{width:14px;height:14px;background:var(--c);border-radius:3px;flex:none;box-shadow:0 0 8px var(--c)}.it>i.nuc{transform:rotate(45deg);border-radius:2px}
+.it div{flex:1}.it b{display:block;font-size:15px;line-height:1.2}.it small{color:var(--dim);font-size:13px}.it em{color:#ffa94d;font-style:normal}
+.ranks{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.ranks div{text-align:center;opacity:.4}.ranks div.on{opacity:1}.ranks small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+.qt{list-style:none;margin:4px 0 0;padding:0;font-size:.85em;line-height:1.3;text-shadow:0 2px 0 #000;color:var(--dim)}.qt b{color:var(--ink)}.qt li.ok,.qt li.ok b{color:#8ce99a}
+.actb{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);pointer-events:auto;z-index:2;min-height:40px;font-size:15px;padding:6px 16px;animation:bob 1.2s ease-in-out infinite}
+.actb[hidden]{display:none}.actb kbd{font:inherit;font-size:12px;background:#0003;border-radius:4px;padding:0 5px;margin-right:4px}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
+body.intitle .actb{display:none}
+body.tm .actb{bottom:auto;top:58%;font-size:16px;min-height:46px}
 /* celular */
 .touch,.rot{display:none}
 body.tm{overflow:hidden;background:#000;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -177,7 +204,7 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
 .rot b{display:block;font-size:34px;color:var(--fire);margin-bottom:8px}
 @media(orientation:portrait){body.tm .rot{display:grid}}
 @media(max-height:450px){.hint{display:none}.skl{gap:5px;padding:8px}.skl svg{max-width:80px}.skl .pts{font-size:13px}.skr h3{font-size:18px}.mil{font-size:13px}.pane{padding:8px 10px}.tabs button{min-height:34px;font-size:14px}.card2{padding:8px}.port img{width:54px;height:72px}.oc img{width:45px;height:60px}.aside h3{font-size:18px}.dl{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.banner{transition:none}.nd.av .b{animation:none}}
+@media(prefers-reduced-motion:reduce){.actb{animation:none}.banner{transition:none}.nd.av .b{animation:none}}
 </style>
 </head>
 <body class="intitle">
@@ -191,7 +218,8 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         <div class="bars">
           <div class="bar hpb"><i id="hpI"></i></div>
           <div class="bar mpb"><i id="mpI"></i></div>
-          <div class="info"><b id="zone">Massayo</b><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates</div>
+          <div class="info"><b id="zone">Massayo</b><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates · <span class="coin" id="gold">0</span></div>
+          <ul class="qt" id="qtrack"></ul>
         </div>
         <div>
           <div class="slots" id="slots"></div>
@@ -199,6 +227,7 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         </div>
       </div>
       <button class="mbtn" id="mbtn">Menu<i></i></button>
+      <button class="actb" id="act" hidden></button>
       <button class="mm" id="mmb" aria-label="Abrir o mapa"><canvas id="mm" width="96" height="64"></canvas></button>
       <div class="banner" id="banner"></div>
       <div class="touch" id="touch">
@@ -227,6 +256,15 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
         <section class="pane" id="pTree"></section>
         <section class="pane" id="pWard"></section>
         <section class="pane" id="pGame"></section>
+      </div></div>
+      <div class="ov" id="gd"><div class="gmw">
+        <div class="tabs gtabs" role="tablist">
+          <button data-gtab="board" role="tab">Quadro de missões</button>
+          <button data-gtab="counter" role="tab">Balcão</button>
+          <button data-gtab="rank" role="tab">Ranque</button>
+          <button class="x" data-g="close">Sair da guilda</button>
+        </div>
+        <section class="pane on" id="gPane"></section>
       </div></div>
       <div class="ov" id="map"><div class="maph"><b>Mapa das terras de Massayo</b><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="720" height="480"></canvas></div>
     </div>
