@@ -772,7 +772,7 @@ function renderWard(){const sf=Object.keys(STAFFS).filter(k=>S.own.includes(k)),
 $('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.map(k=>gearCard('staff',k,STAFFS[k])).join('')}</div><h4 class="wh">Artefatos</h4>${ar.length?`<div class="ward gearw">${ar.map(k=>gearCard('art',k,ARTS[k])).join('')}</div>`:'<p class="ghint">Nenhum artefato ainda. O Empório, no noroeste de Massayo, vende artefatos que dão poder elemental ao Orbe arcano.</p>'}<h4 class="wh">Roupas</h4><div class="ward">${OKEYS.map(k=>{const o=OUTFITS[k],own=S.outfits.includes(k),on=S.outfit===k;
 return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src="${o.img}" alt="${esc(o.n)}"><b>${esc(o.n)}</b><p>${esc(o.bonus)}</p>${own?`<button class="${on?'ghost ':''}sm" data-act="wear" data-k="${k}" ${on?'disabled':''}>${on?'Vestindo':'Vestir'}</button>`:`<p><b style="color:var(--dim)">Bloqueada</b><br>${esc(o.lock)}</p>`}</div>`}).join('')}</div>`}
 function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}.</p>
-<button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button><button class="ghost" data-act="title">Voltar ao título</button>
+<button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
 <dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto</dd><dt>Habilidades</dt><dd>Toque para mirar sozinho, arraste para escolher</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure)</dd><dt>Q E R F</dt><dd>Habilidades equipadas (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
 $('gm').addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-s],.nd');if(!t)return;if(t.dataset.s){gearAct(t);renderWard();return}
 if(t.dataset.tab){tab=t.dataset.tab;renderMenu();return}
@@ -790,11 +790,22 @@ else if(a==='treeReset'){if(!t.classList.contains('sure')){t.classList.add('sure
 else if(a==='wear'){S.outfit=t.dataset.k;recompute();renderWard();tone(700,1100,.15,'triangle',.04)}
 else if(a==='save'){save();savedMsg=performance.now()+1500;renderGame()}
 else if(a==='sound'){setMute(!muted);audio()}
+else if(a==='full'){goFull(t=>{closeMenu();banner('Tela cheia indisponível',t)})}
 else if(a==='title')toTitle();
 refreshDot()});
 $('gm').addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.nd');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=n.dataset.id;tv='det';renderTree();const b=document.querySelector('[data-act=up]');if(b)b.focus()}});
 $('mbtn').onclick=()=>openMenu();
 $('tSound').onclick=()=>{setMute(!muted);audio()};
+// tela cheia: só funciona onde o navegador deixa (iPhone não deixa; lá o jeito é instalar pela tela inicial)
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(),standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
+function fullMsg(){return /iPhone|iPod/.test(navigator.userAgent)?'O iPhone não deixa páginas ficarem em tela cheia. Abra o jogo no Safari e use Compartilhar → Adicionar à Tela de Início: assim ele abre sem a barra do navegador.':inFrame?'Esta página não permite tela cheia. Abra o site do jogo direto no navegador e use Adicionar à tela inicial.':'O navegador recusou a tela cheia. Use o menu do navegador → Adicionar à tela inicial para jogar sem a barra.'}
+function goFull(show){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(isFull()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ const fail=()=>{if(show)show(fullMsg())};if(!f){fail();return}
+ try{const r=f.call(d,{navigationUI:'hide'});(r&&r.then?r:Promise.resolve()).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}setTimeout(fit,300)}).catch(fail)}catch(e){fail()}}
+const tHint=t=>{$('tHint').textContent=t;$('tHint').hidden=false};
+$('tFull').onclick=()=>goFull(tHint);if(standalone)$('tFull').hidden=true;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{const t=isFull()?'Sair da tela cheia':'Tela cheia';$('tFull').textContent=t;const g=$('gFull');if(g)g.textContent=t;setTimeout(fit,200)});
 // ================= tela da guilda =================
 function openGuild(t){if(state!=='play')return;state='guild';atkHeld=false;mouse.down=false;for(const k in keys)keys[k]=0;joy.x=joy.y=0;$('banner').classList.remove('on');bT=0;gtab=t||gtab;renderGuild();$('gd').classList.add('on');tone(500,700,.12,'triangle',.03)}
 function closeGuild(){if(state!=='guild')return;state='play';$('gd').classList.remove('on');last=performance.now();save()}
