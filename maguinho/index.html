@@ -67,7 +67,7 @@ body.intitle .hud,body.intitle .mbtn,body.intitle .touch,body.intitle .banner{di
 .sl{display:flex;align-items:stretch;gap:8px}
 .sl>button:first-child{flex:1;display:flex;align-items:center;gap:12px;text-align:left;background:#14292de8;color:var(--ink);box-shadow:0 3px 0 #000;border:1px solid var(--edge);padding:6px 12px;font-weight:400}
 .sl>button:first-child:hover{border-color:var(--fire)}
-.sl img{width:30px;height:40px;image-rendering:pixelated;flex:none}
+.sl img{width:28px;height:40px;image-rendering:pixelated;flex:none}
 .sl b{display:block;color:var(--fire);font-size:clamp(14px,1.8vw,17px);line-height:1.2}.sl small{color:var(--dim);font-size:13px;line-height:1.2;display:block}
 .sl .del{min-height:40px;padding:4px 10px;font-size:13px;background:#0b1416cc;color:var(--dim);box-shadow:none;border:1px solid var(--edge)}
 .sl .del.sure{color:#fff;background:#a61e1e;border-color:#a61e1e}
@@ -101,6 +101,16 @@ body.intitle .mm{display:none}
 #map{background:#071012f2;grid-template-rows:auto minmax(0,1fr);padding:8px 10px 10px;gap:6px}
 .maph{display:flex;align-items:center;justify-content:space-between;gap:10px}.maph b{color:var(--fire);font-size:clamp(15px,2vw,20px)}
 #mapc{position:static;width:100%;height:100%;object-fit:contain;cursor:default}
+.mtabs{display:flex;gap:6px;flex-wrap:wrap}.mtabs button{min-height:34px;padding:4px 12px;font-size:15px;background:transparent;color:var(--dim);border:1px solid var(--edge);box-shadow:none}.mtabs button[aria-selected=true]{color:var(--fire);border-color:var(--fire)}
+#map.bv #mapc{display:none}#map:not(.bv) #best{display:none}
+.best{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-content:start;padding-bottom:6px}
+.bst{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;background:#0d1a1c;border:1px solid #2b3d3b;border-radius:10px;padding:9px 10px;align-items:start}
+.bst img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;grid-row:span 2}
+.bst h4{margin:0;font-size:17px;line-height:1.15;color:var(--c)}.bst h4 small{color:var(--dim);font-weight:400;font-size:13px;margin-left:6px}
+.bst dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:13px;line-height:1.3}.bst dt{color:var(--dim)}.bst dd{margin:0}
+.bst .tip{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:#a9b8b0;line-height:1.3}
+.bst .bb{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.bst.on{border-color:var(--fire);box-shadow:0 0 12px #ff8a2b55}
+.sheet .wh2{font-size:12px;color:#6b5030}
 .nd{cursor:pointer}
 .nd .b{fill:#0b1416;stroke:#33413f;stroke-width:3}
 .nd path{fill:#4d5b5a}.nd path.s{fill:none;stroke:#4d5b5a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -123,7 +133,7 @@ body.intitle .mm{display:none}
 .stat{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1fr);gap:12px}
 .card2{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px}
 .card2 h4{margin:0 0 6px;font-size:16px;color:var(--fire)}
-.port{text-align:center}.port img{width:72px;height:96px;image-rendering:pixelated}
+.port{text-align:center}.port img{width:70px;height:100px;image-rendering:pixelated}
 .port b{display:block;font-size:22px}.port p{margin:2px 0;color:var(--dim);font-size:14px}
 .xbar{height:8px;background:#0009;border-radius:4px;overflow:hidden;margin:6px 0}.xbar i{display:block;height:100%;background:var(--xp)}
 .attr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff10}
@@ -135,7 +145,7 @@ body.intitle .mm{display:none}
 .ward{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .oc{background:var(--panel);border:2px solid var(--edge);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .oc.on{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
-.oc img{width:60px;height:80px;image-rendering:pixelated}
+.oc img{width:56px;height:80px;image-rendering:pixelated}
 .oc.lk img{filter:brightness(0) opacity(.55)}
 .oc b{color:var(--c);line-height:1.15}.oc p{margin:0;font-size:13px;color:var(--dim);line-height:1.3;flex:1}
 .gopt{display:grid;gap:10px;max-width:420px}
@@ -241,7 +251,7 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
 .rot{position:fixed;inset:0;z-index:9;background:var(--bg);place-items:center;text-align:center;padding:24px;font-size:20px}
 .rot b{display:block;font-size:34px;color:var(--fire);margin-bottom:8px}
 @media(orientation:portrait){body.tm .rot{display:grid}}
-@media(max-height:450px){.hint{display:none}.skl{gap:5px;padding:8px}.skl svg{max-width:80px}.skl .pts{font-size:13px}.skr h3{font-size:18px}.mil{font-size:13px}.pane{padding:8px 10px}.tabs button{min-height:34px;font-size:14px}.card2{padding:8px}.port img{width:54px;height:72px}.oc img{width:45px;height:60px}.aside h3{font-size:18px}.dl{font-size:13px}}
+@media(max-height:450px){.hint{display:none}.skl{gap:5px;padding:8px}.skl svg{max-width:80px}.skl .pts{font-size:13px}.skr h3{font-size:18px}.mil{font-size:13px}.pane{padding:8px 10px}.tabs button{min-height:34px;font-size:14px}.card2{padding:8px}.port img{width:49px;height:70px}.oc img{width:42px;height:60px}.aside h3{font-size:18px}.dl{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.actb{animation:none}.banner{transition:none}.nd.av .b{animation:none}}
 </style>
 </head>
@@ -323,7 +333,7 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
       <div class="dlg" id="dlg"><b id="dlgN"></b><p id="dlgT"></p><small>Toque ou aperte Espaço para continuar</small></div>
       <div class="ov end" id="end"><div><p class="sub">Fim do Capítulo 1</p><h2 class="logo"><small>Crônicas do</small>Herói de Massayo</h2><p id="endS"></p><p class="endt">Morvath foi derrotado e Massayo celebra o seu novo herói. Mas o círculo da torre ainda pulsa…</p><button id="endC">Continuar jogando</button></div></div>
       <div class="fade" id="fade"><p>Zzz…</p></div>
-      <div class="ov" id="map"><div class="maph"><b>Mapa das terras de Massayo</b><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="720" height="480"></canvas></div>
+      <div class="ov" id="map"><div class="maph"><div class="mtabs" role="tablist"><button data-mt="map" aria-selected="true">Mapa</button><button data-mt="best" aria-selected="false">Onde achar monstros</button></div><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="720" height="480"></canvas><div class="best" id="best"></div></div>
     </div>
   </div>
   <div class="keys">
