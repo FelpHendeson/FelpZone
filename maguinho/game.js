@@ -281,7 +281,7 @@ closePlace();state='sleep';const f=$('fade');f.classList.add('on');tone(400,200,
 setTimeout(()=>{let t=Math.floor(S.clk/1440)*1440+360;if(t<=S.clk)t+=1440;S.son=100;S.hun=Math.max(5,S.hun-15);S.sed=Math.max(5,S.sed-20);S.clk=t;p.hp=st.maxHp;p.mp=st.maxMp;
 for(const e of en)if(TYPES[e.type].noct&&e.mode!=='chase')e.dead=1;en=en.filter(e=>!e.dead);survHud();hudInfo();save();
 setTimeout(()=>{f.classList.remove('on');state='play';last=performance.now();banner('Bom dia!',clockTxt()+(where==='casa'?' · em casa':' · Hospedaria Maré Mansa'))},700)},1500)}
-function survHud(){for(const k of ['hun','sed','son']){const b=$('sv_'+k);b.firstChild.style.width=S[k]+'%';b.className='sb '+sv(k)}$('qAgua').textContent='Água '+S.agua+'/3';const n=Object.keys(FOODS).reduce((a,k)=>a+(S.inv[k]||0),0);$('qFood').textContent='Comer '+n;$('qFood').disabled=!n;$('qAgua').disabled=!S.agua}
+function survHud(){for(const k of ['hun','sed','son']){const b=$('sv_'+k);b.firstChild.style.width=S[k]+'%';b.className='sb '+sv(k)}$('qAgua').textContent='Água '+S.agua+'/3';const n=Object.keys(FOODS).reduce((a,k)=>a+(S.inv[k]||0),0);$('qFood').textContent='Comer '+n;$('qFood').disabled=!n;const pv=(S.inv.pv1||0)+(S.inv.pv2||0),pm=(S.inv.pm1||0)+(S.inv.pm2||0);$('qVida').textContent='Vida '+pv;$('qMana').textContent='Mana '+pm;$('qVida').disabled=!pv;$('qMana').disabled=!pm;$('qAgua').disabled=!S.agua}
 // ================= hospedaria e casa =================
 let place='inn',placeMsg='';
 function openPlace(k){if(state!=='play')return;place=k;placeMsg='';state='place';atkHeld=false;mouse.down=false;for(const q in keys)keys[q]=0;joy.x=joy.y=0;$('banner').classList.remove('on');bT=0;renderPlace();$('pl').classList.add('on');tone(500,700,.12,'triangle',.03)}
@@ -289,9 +289,9 @@ function closePlace(){if(state!=='place')return;state='play';$('pl').classList.r
 function renderPlace(){const m=placeMsg?`<p class="pmsg">${esc(placeMsg)}</p>`:'',bars=`<p class="ghint">Fome ${Math.round(S.hun)} · Sede ${Math.round(S.sed)} · Sono ${Math.round(S.son)} · ${clockTxt()}</p>`;let h;
 if(place==='inn'){h=`<div class="rk"><div><p>Hospedaria Maré Mansa</p><p>"Entra, aventureiro! Tem sururu quentinho e cama limpa."</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}
 <h4 class="wh">Restaurante</h4><div class="inv"><div class="it"><i style="--c:#f08c00"></i><div><b>${MEAL.n} (comer aqui)</b><small>+${MEAL.h} de fome e +${MEAL.s} de sede · ${MEAL.p} moedas</small></div><button class="sm" data-p="meal" ${S.gold<MEAL.p?'disabled':''}>Comer</button></div>
-${Object.entries(FOODS).map(([k,f])=>`<div class="it"><i style="--c:${f.c}"></i><div><b>${f.n} (para viagem)</b><small>${f.h>5?'+'+f.h+' de fome':''}${f.s?(f.h>5?' e ':'')+'+'+f.s+' de sede':''} · ${f.p} moedas · você tem ${S.inv[k]||0}</small></div><button class="ghost sm" data-p="buy" data-id="${k}" ${S.gold<f.p?'disabled':''}>Comprar</button></div>`).join('')}</div>
+${Object.entries(FOODS).filter(([k,f])=>!f.nobuy).map(([k,f])=>`<div class="it"><i style="--c:${f.c}"></i><div><b>${f.n} (para viagem)</b><small>${f.h>5?'+'+f.h+' de fome':''}${f.s?(f.h>5?' e ':'')+'+'+f.s+' de sede':''} · ${f.p} moedas · você tem ${S.inv[k]||0}</small></div><button class="ghost sm" data-p="buy" data-id="${k}" ${S.gold<f.p?'disabled':''}>Comprar</button></div>`).join('')}</div>
 <h4 class="wh">Quarto</h4><div class="inv"><div class="it"><i style="--c:#9775fa"></i><div><b>Dormir até as 6 da manhã</b><small>Recupera o sono, a vida e a mana · ${INN_PRICE} moedas</small></div><button class="sm" data-p="sleep" ${S.gold<INN_PRICE?'disabled':''}>Dormir</button></div></div>`}
-else{h=S.house?`<div class="rk"><div><p>Sua casa em Massayo</p><p>Um cantinho só seu, perto da praça.</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}<div class="inv"><div class="it"><i style="--c:#9775fa"></i><div><b>Dormir na sua cama</b><small>De graça, até as 6 da manhã</small></div><button class="sm" data-p="sleephome">Dormir</button></div></div><p class="ghint">Em breve: baú para guardar itens e a bancada de confecção.</p>`
+else{h=S.house?`<div class="rk"><div><p>Sua casa em Massayo</p><p>Um cantinho só seu, perto da praça.</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}<div class="inv"><div class="it"><i style="--c:#9775fa"></i><div><b>Dormir na sua cama</b><small>De graça, até as 6 da manhã</small></div><button class="sm" data-p="sleephome">Dormir</button></div></div><h4 class="wh">Bancada de alquimia e fogão</h4><p class="ghint">Pare o ponteiro na faixa verde 3 vezes. Acertando todas, sai em dobro.</p>${craftHtml(['alq','coz'])}`
 :`<div class="rk"><div><p>Casa à venda</p><p>Uma casa de tijolo com quintal, perto da praça de Massayo. Dormir em casa é de graça.</p></div><p class="gold">${coin(S.gold)}</p></div>${m}<p><button data-p="buyhouse" ${S.gold<HOUSE_PRICE?'disabled':''}>Comprar por ${HOUSE_PRICE} moedas</button></p>`}
 $('plPane').innerHTML=h}
 $('pl').addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-plx]');if(!t)return;if(t.dataset.plx!==undefined){closePlace();return}const a=t.dataset.p;placeMsg='';
@@ -301,7 +301,47 @@ else if(a==='sleep'){sleep('inn');return}else if(a==='sleephome'){sleep('casa');
 else if(a==='buyhouse'&&S.gold>=HOUSE_PRICE&&!S.house){S.gold-=HOUSE_PRICE;S.house=1;placeMsg='A casa é sua! Bem-vindo ao lar.';banner('Casa comprada!','Agora você pode dormir de graça');tone(500,1500,.5,'triangle',.06)}
 survHud();hudInfo();renderPlace();save()});
 $('qAgua').onclick=()=>drink();$('qFood').onclick=()=>eat();
-const newSave=()=>({v:4,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0});
+// ================= plantas, poções e confecção =================
+FOODS.espetinho={n:'Espetinho de cogumelo',c:'#e8590c',v:9,p:0,h:50,s:0,nobuy:1};
+Object.assign(ITEMS,{aroeira:{n:'Folha de aroeira',c:'#e03131',v:2},flor:{n:'Flor-da-lua',c:'#74c0fc',v:2},
+pv1:{n:'Poção de vida',c:'#ff6b6b',v:10,pot:'v',amt:60},pm1:{n:'Poção de mana',c:'#4dabf7',v:10,pot:'m',amt:60},pv2:{n:'Poção de vida forte',c:'#c92a2a',v:25,pot:'v',amt:160},pm2:{n:'Poção de mana forte',c:'#1971c2',v:25,pot:'m',amt:160},
+espetinho:{n:'Espetinho de cogumelo',c:'#e8590c',v:9,food:1}});
+const RECIPES=[
+{id:'pv1',st:'alq',in:{aroeira:2,gosma:1},d:'Recupera 60 de vida.'},
+{id:'pm1',st:'alq',in:{flor:2,asa:1},d:'Recupera 60 de mana.'},
+{id:'pv2',st:'alq',in:{aroeira:3,osso:1},d:'Recupera 160 de vida.'},
+{id:'pm2',st:'alq',in:{flor:3,ecto:1},d:'Recupera 160 de mana.'},
+{id:'espetinho',st:'coz',in:{chapeu:1,aroeira:1},d:'Comida: +50 de fome.'}];
+const PLANTS=(()=>{let s=99;const r=()=>(s=(s*16807)%2147483647)/2147483647,o=[];for(let i=0;i<400&&o.length<34;i++){const x=20+r()*(WW-40),y=30+r()*(WH-50);
+ if(x>TOWN.x-20&&x<TOWN.x+TOWN.w+20&&y>TOWN.y-20&&y<TOWN.y+TOWN.h+20)continue;if(isWater(x,y)||Math.abs(x-riverX(y))<20||lakeD(x,y)<1.3||onPath(x,y)||solids.some(q=>x>q.x-6&&x<q.x+q.w+6&&y>q.y-4&&y<q.y+q.h+4))continue;
+ const z=zoneAt(x,y);if(z&&(z.type==='ogre'||z.type==='lich'))continue;if(o.some(q=>dist(q.x,q.y,x,y)<40))continue;o.push({x:x|0,y:y|0,k:o.length%2?'flor':'aroeira'})}return o})();
+const plantReady=i=>!(S.pl[i]>S.clk);
+function plantSpot(){for(let i=0;i<PLANTS.length;i++){const q=PLANTS[i];if(dist(p.x,p.y,q.x,q.y)<14&&plantReady(i))return{n:ITEMS[q.k].n,a:'Colher '+ITEMS[q.k].n.toLowerCase(),f:()=>{const n=1+(R()<.4?1:0);addItem(q.k,n);S.pl[i]=S.clk+240;say(p.x,p.y-24,'+'+n+' '+ITEMS[q.k].n,ITEMS[q.k].c);burst(q.x,q.y-3,'#8ce99a',10,30,.4);tone(700,1100,.1,'triangle',.04);hudInfo()}}}return null}
+function drawPlants(){for(let i=0;i<PLANTS.length;i++){const q=PLANTS[i];if(!vis(q.x,q.y,10))continue;const ok=plantReady(i),x=q.x|0,y=q.y|0;cx.fillStyle='#2b8a3e';cx.fillRect(x,y-4,1,4);cx.fillRect(x-2,y-2,2,1);cx.fillRect(x+1,y-3,2,1);
+ if(ok){if(q.k==='aroeira'){cx.fillStyle='#e03131';cx.fillRect(x-1,y-6,1,1);cx.fillRect(x+1,y-5,1,1);cx.fillRect(x+2,y-7,1,1);cx.fillStyle='#ff8787';cx.fillRect(x,y-7,1,1)}else{const b=.6+.4*Math.sin(time*3+i);cx.fillStyle=`rgba(116,192,252,${b})`;cx.fillRect(x-1,y-7,3,3);cx.fillStyle='#e7f5ff';cx.fillRect(x,y-6,1,1)}}}}
+// usar poções
+function usePot(t){if(state!=='play'||p.dead||(p.potCd||0)>0)return;const k=['pv1','pv2','pm1','pm2'].find(k=>ITEMS[k].pot===t&&S.inv[k]>0);if(!k){say(p.x,p.y-24,'sem poção','#ff8787');return}
+ const it=ITEMS[k];S.inv[k]--;if(!S.inv[k])delete S.inv[k];if(t==='v'){p.hp=Math.min(st.maxHp,p.hp+it.amt);burst(p.x,p.y-8,'#ff6b6b',16,40,.5)}else{p.mp=Math.min(st.maxMp,p.mp+it.amt);burst(p.x,p.y-8,'#4dabf7',16,40,.5)}
+ say(p.x,p.y-24,'+'+it.amt+(t==='v'?' vida':' mana'),it.c);p.potCd=1.5;tone(600,1000,.2,'sine',.04);survHud()}
+// lista de receitas
+const canCraft=r=>Object.entries(r.in).every(([k,n])=>(S.inv[k]||0)>=n);
+function craftHtml(sts){return `<div class="inv">${RECIPES.filter(r=>sts.includes(r.st)).map(r=>{const it=ITEMS[r.id];return `<div class="it"><i style="--c:${it.c}"></i><div><b>${esc(it.n)}</b><small>${esc(r.d)} · ${Object.entries(r.in).map(([k,n])=>`<span class="${(S.inv[k]||0)>=n?'':'miss'}">${n} ${esc(ITEMS[k].n)} (${S.inv[k]||0})</span>`).join(' + ')}</small></div><button class="sm" data-c="${r.id}" ${canCraft(r)?'':'disabled'}>${r.st==='coz'?'Cozinhar':'Preparar'}</button></div>`}).join('')}</div>`}
+// minigame: pare o ponteiro na faixa verde, 3 vezes
+let mg=null;
+function startCraft(id,back){const r=RECIPES.find(r=>r.id===id);if(!r||!canCraft(r))return;for(const [k,n] of Object.entries(r.in)){S.inv[k]-=n;if(!S.inv[k])delete S.inv[k]}
+ mg={r,back,round:0,hits:0,x:0,dir:1,spd:.9,zone:0,w:.24,done:0,prev:state};state='craft';newZone();$('mgT').textContent=(r.st==='coz'?'Cozinhando: ':'Preparando: ')+ITEMS[r.id].n;$('mgR').textContent='';$('mg').classList.add('on');mgDraw();mgLast=performance.now();requestAnimationFrame(mgTick)}
+function newZone(){mg.w=.26-mg.round*.05;mg.zone=.1+R()*(.8-mg.w);mg.spd=.9+mg.round*.35}
+let mgLast=0;
+function mgTick(now){if(!mg||mg.done)return;const dt=Math.min(.05,(now-mgLast)/1000);mgLast=now;mg.x+=mg.dir*mg.spd*dt;if(mg.x>1){mg.x=1;mg.dir=-1}if(mg.x<0){mg.x=0;mg.dir=1}mgDraw();requestAnimationFrame(mgTick)}
+function mgDraw(){$('mgZ').style.left=mg.zone*100+'%';$('mgZ').style.width=mg.w*100+'%';$('mgC').style.left=mg.x*100+'%';$('mgD').innerHTML=[0,1,2].map(i=>`<i class="${i<mg.round?(mg.res[i]?'ok':'no'):''}"></i>`).join('')}
+function mgHit(){if(!mg||mg.done)return;mg.res=mg.res||[];const ok=mg.x>=mg.zone&&mg.x<=mg.zone+mg.w;mg.res.push(ok);if(ok){mg.hits++;tone(900,1400,.1,'triangle',.05)}else tone(200,120,.15,'square',.04);mg.round++;
+ if(mg.round<3){newZone();mgDraw();return}mg.done=1;mgDraw();const it=ITEMS[mg.r.id],n=mg.hits===3?2:mg.hits>=1?1:0;if(n)addItem(mg.r.id,n);
+ $('mgR').textContent=n===2?`Perfeito! +2 ${it.n}`:n?`Pronto: +1 ${it.n}`:mg.r.st==='coz'?'Queimou… os ingredientes se perderam.':'A mistura desandou… os ingredientes se perderam.';tone(n?500:200,n?1300:90,.4,'triangle',.05);
+ setTimeout(()=>{$('mg').classList.remove('on');state=mg.prev;const b=mg.back;mg=null;survHud();hudInfo();save();b()},1300)}
+$('mg').addEventListener('pointerdown',e=>{e.preventDefault();mgHit()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t||t.disabled)return;const back=state==='guild'?()=>renderGuild():()=>renderPlace();startCraft(t.dataset.c,back)});
+$('qVida').onclick=()=>usePot('v');$('qMana').onclick=()=>usePot('m');
+const newSave=()=>({v:4,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{}});
 const SKEY=i=>'maguinho-slot-'+i;
 function clean(d){if(!d||typeof d!=='object')return null;const s=newSave();const n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
 s.lvl=n(d.lvl,1,MAXL);s.xp=n(d.xp,0,1e7);s.kills=n(d.kills,0,1e9);s.time=Math.max(0,+d.time||0);s.attrPts=n(d.attrPts,0,999);s.skillPts=n(d.skillPts,0,999);
@@ -313,7 +353,8 @@ s.outfits=Array.isArray(d.outfits)?d.outfits.filter(k=>OUTFITS[k]):['basica'];if
 s.bosses={ogre:n(d.bosses&&d.bosses.ogre,0,1e6),lich:n(d.bosses&&d.bosses.lich,0,1e6)};
 s.gold=n(d.gold,0,1e9);s.gp=n(d.gp,0,1e6);s.qd=n(d.qd,0,1e6);if(d.inv&&typeof d.inv==='object')for(const k of Object.keys(d.inv))if(ITEMS[k]&&n(d.inv[k],0,1e6))s.inv[k]=n(d.inv[k],0,1e6);
 s.own=Array.isArray(d.own)?d.own.filter(k=>STAFFS[k]||ARTS[k]):[];if(!s.own.includes('aprendiz'))s.own.unshift('aprendiz');s.staff=s.own.includes(d.staff)&&STAFFS[d.staff]?d.staff:'aprendiz';s.art=s.own.includes(d.art)&&ARTS[d.art]?d.art:null;
-if(d.clk!==undefined){s.clk=Math.max(0,+d.clk||0);for(const k of ['hun','sed','son'])s[k]=Math.max(0,Math.min(100,+d[k]||0));s.agua=n(d.agua,0,3);s.house=d.house?1:0}
+if(d.clk!==undefined){s.clk=Math.max(0,+d.clk||0);for(const k of ['hun','sed','son'])s[k]=d[k]===undefined?100:Math.max(0,Math.min(100,+d[k]||0));s.agua=d.agua===undefined?3:n(d.agua,0,3);s.house=d.house?1:0}
+if(d.pl&&typeof d.pl==='object')for(const k of Object.keys(d.pl))if(PLANTS[k])s.pl[k]=+d.pl[k]||0;
 if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return s}
 function loadSlot(i){try{return clean(JSON.parse(localStorage.getItem(SKEY(i))))}catch(e){return null}}
 // save da versão anterior vira o espaço 1
@@ -502,7 +543,7 @@ gems=gems.filter(q=>!q.got);
 for(const q of loot){const d=dist(q.x,q.y,p.x,p.y-6);if(!p.dead&&(d<st.magnet||q.pull)){q.pull=1;q.s=(q.s||50)+dt*260;const s=Math.min(240,q.s);q.x+=(p.x-q.x)/d*s*dt;q.y+=(p.y-6-q.y)/d*s*dt}
 if(d<7&&!p.dead){q.got=1;addItem(q.id,1);say(p.x,p.y-24,'+ '+ITEMS[q.id].n,ITEMS[q.id].c);tone(900,1400,.08,'triangle',.03);hudInfo()}}
 loot=loot.filter(q=>!q.got);
-spot=p.dead?null:SPOTS.find(s=>dist(p.x,p.y,s.x,s.y)<22)||(nearWater()?WATERSPOT:null);
+spot=p.dead?null:SPOTS.find(s=>dist(p.x,p.y,s.x,s.y)<22)||plantSpot()||(nearWater()?WATERSPOT:null);if(p.potCd>0)p.potCd-=dt;
 // efeitos
 for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92;q.life-=dt}parts=parts.filter(q=>q.life>0);
 for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);
@@ -544,6 +585,7 @@ for(const z of zs){cx.fillStyle=z.kind==='fire'?'rgba(255,110,40,.16)':'rgba(165
 for(const m of mets)if(!m.done&&m.t<=.65){const k=1-m.t/.65;cx.fillStyle=`rgba(255,80,40,${.15+k*.3})`;cx.beginPath();cx.ellipse(m.x,m.y,m.r*k,m.r*.6*k,0,0,7);cx.fill();cx.strokeStyle='#ff6b6b88';cx.beginPath();cx.ellipse(m.x,m.y,m.r,m.r*.6,0,0,7);cx.stroke()}
 for(const q of gems){if(!vis(q.x,q.y,8))continue;const b=Math.sin(time*6+q.x)*1|0,s=q.v>=25?3:q.v>=5?2:1;cx.fillStyle=q.v>=25?'#d0bfff':q.v>=5?'#ffd43b':'#66d9e8';cx.fillRect(q.x-s|0,q.y-2*s+b|0,2*s,4*s);cx.fillRect(q.x-2*s|0,q.y-s+b|0,4*s,2*s);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-s+b|0,1,1)}
 for(const q of loot){if(!vis(q.x,q.y,8))continue;const it=ITEMS[q.id],b=Math.sin(time*5+q.b)*1.5|0;cx.fillStyle='#0006';cx.fillRect(q.x-2|0,q.y+1|0,5,1);cx.fillStyle=it.c;if(it.nuc){cx.fillRect(q.x-1|0,q.y-5+b|0,3,6);cx.fillRect(q.x-2|0,q.y-3+b|0,5,2);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-4+b|0,1,1)}else{cx.fillRect(q.x-2|0,q.y-4+b|0,5,4);cx.fillStyle='#000a';cx.fillRect(q.x-2|0,q.y+b|0,5,1)}}
+drawPlants();
 const list=p?[p]:[];for(const o of props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);for(const v of vils)if(vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv});
 list.sort((a,b)=>a.y-b.y);for(const o of list)drawActor(o);
 for(const q of amb)if(q.t==='fog'){cx.globalAlpha=Math.min(1,q.life/q.max*2,(q.max-q.life)*2)*.09;cx.fillStyle=q.col;cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.fill()}cx.globalAlpha=1;
@@ -555,7 +597,7 @@ cx.restore();
 // escuridão
 dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle=`rgba(4,10,26,${.08+.5*nightK()})`;dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';
 if(p&&state!=='title')light(p.x,p.y-8,80,.95);if(p&&p.ox&&!p.dead&&state!=='title')light(p.ox,p.oy,22,.6);
-for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);light(FX,FY,40,.5);
+for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);
 for(const b of pr)light(b.x,b.y,28,.7);for(const b of ep)light(b.x,b.y,12,.4);for(const q of gems)light(q.x,q.y,10,.4);for(const q of amb)if(q.t!=='fog')light(q.x,q.y,8,.35);
 for(const m of mets){if(m.boom)light(m.x,m.y,m.r*2.4,.95);else if(m.t<=.65)light(m.x,m.y,m.r*.8,.4)}for(const o of orbs)light(o.x,o.y,34,.8);for(const z of zs)light(z.x,z.y,z.r*1.2,.35);if(p&&p.aura>0)light(p.x,p.y-6,p.auR*1.6,.7);for(const r of rings)light(r.x,r.y,r.r*1.5,.8);for(const b of bolts)for(const q of b.pts)light(q[0],q[1],30,.8);
 for(const e of en)if(e.type==='lich'&&vis(e.x,e.y,40))light(e.x,ecy(e),36,.5);
@@ -663,7 +705,7 @@ $('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.ma
 return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src="${o.img}" alt="${esc(o.n)}"><b>${esc(o.n)}</b><p>${esc(o.bonus)}</p>${own?`<button class="${on?'ghost ':''}sm" data-act="wear" data-k="${k}" ${on?'disabled':''}>${on?'Vestindo':'Vestir'}</button>`:`<p><b style="color:var(--dim)">Bloqueada</b><br>${esc(o.lock)}</p>`}</div>`}).join('')}</div>`}
 function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}.</p>
 <button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button><button class="ghost" data-act="title">Voltar ao título</button>
-<dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto</dd><dt>Habilidades</dt><dd>Toque para mirar sozinho, arraste para escolher</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure)</dd><dt>Q E R F</dt><dd>Habilidades equipadas (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
+<dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto</dd><dt>Habilidades</dt><dd>Toque para mirar sozinho, arraste para escolher</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure)</dd><dt>Q E R F</dt><dd>Habilidades equipadas (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
 $('gm').addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-s],.nd');if(!t)return;if(t.dataset.s){gearAct(t);renderWard();return}
 if(t.dataset.tab){tab=t.dataset.tab;renderMenu();return}
 if(t.classList.contains('nd')){sel=t.dataset.id;tv='det';renderTree();return}
@@ -696,6 +738,7 @@ if(gtab==='board'){const act=id=>S.q.find(a=>a.id===id);
  el.innerHTML=rankCard()+`<p class="ghint">Missões ativas: <b>${S.q.length} de ${MAXQ}</b>. Você pode pegar missões do seu ranque ou de um acima. Para entregar, volte aqui com a missão pronta.</p><div class="board">${QUESTS.map(q=>{const a=act(q.id),hi=q.r>r+1,h=a?qHave(a):0,ok=a&&qReady(a);
  let btn;if(ok)btn=`<button class="sm" data-g="turn" data-id="${q.id}">Entregar</button>`;else if(a)btn=`<button class="ghost sm" data-g="drop" data-id="${q.id}">Desistir</button>`;else if(hi)btn=`<button class="ghost sm" disabled>Ranque ${RANKS[q.r]} necessário</button>`;else btn=`<button class="sm" data-g="take" data-id="${q.id}" ${S.q.length>=MAXQ?'disabled':''}>Aceitar</button>`;
  return `<article class="sheet${a?' act':''}${hi?' hi':''}${ok?' ok':''}"><i style="--c:${RANKC[q.r]}">${RANKS[q.r]}</i><h4>${esc(q.ti)}</h4><p>${esc(q.d)}</p><p class="obj">${qGoal(q)}${a?` · <b>${h}/${q.n}</b>`:''}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência · ${q.gp} pontos de guilda</p>${btn}</article>`}).join('')}</div>`}
+else if(gtab==='alch'){el.innerHTML=rankCard()+`<p class="ghint">A bancada de alquimia da guilda fica à disposição dos aventureiros. Pare o ponteiro na faixa verde 3 vezes: acertando todas, sai em dobro. Para cozinhar, compre uma casa.</p>`+craftHtml(['alq'])}
 else if(gtab==='counter'){const ids=Object.keys(ITEMS).filter(k=>S.inv[k]>0),nuc=ids.filter(k=>ITEMS[k].nuc).reduce((a,k)=>a+S.inv[k]*ITEMS[k].v,0),need=new Set(S.q.map(a=>QM[a.id]).filter(q=>q.t==='item').map(q=>q.m));
  el.innerHTML=rankCard()+`<p class="ghint">A atendente compra núcleos de cristal e partes de monstro. Dica: entregar partes numa missão rende bem mais do que vender avulso.</p>
  <p><button class="sm" data-g="sellnuc" ${nuc?'':'disabled'}>Vender todos os núcleos por ${nuc} moedas</button></p>
@@ -756,13 +799,14 @@ $('mmb').onclick=()=>openMap();$('act').onclick=()=>interact();$('mapx').onclick
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
 if(state==='menu'){if(k==='escape'||k==='tab'){e.preventDefault();if(tab==='tree'&&tv==='det'&&k==='escape'){tv='map';renderTree()}else closeMenu()}return}
 if(state==='sleep')return;
+if(state==='craft'){if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat)mgHit()}return}
 if(state==='place'){if(k==='escape'||k==='tab'||k===' '){e.preventDefault();closePlace()}return}
 if(state==='shop'){if(k==='escape'||k==='tab'||k===' '){e.preventDefault();closeShop()}return}
 if(state==='guild'){if(k==='escape'||k==='tab'||k===' '){e.preventDefault();closeGuild()}return}
 if(state==='map'){if(k==='escape'||k==='m'||k==='tab'){e.preventDefault();closeMap()}return}
 if(state!=='play')return;
 if(k==='tab'||k==='escape'||k==='p'){e.preventDefault();openMenu(k==='tab'?'status':tab);return}
-if(k==='k'){tv='map';openMenu('tree');return}if(k==='b'){drink();return}if(k==='v'){eat();return}if(k==='m'){openMap();return}if(k==='c'){openMenu('status');return}
+if(k==='k'){tv='map';openMenu('tree');return}if(k==='b'){drink();return}if(k==='z'){usePot('v');return}if(k==='x'){usePot('m');return}if(k==='v'){eat();return}if(k==='m'){openMap();return}if(k==='c'){openMenu('status');return}
 if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
 if((k===' '||k==='enter')&&spot){e.preventDefault();if(!e.repeat)interact();return}
 if(e.repeat)return;keys[k]=1;const si={q:0,e:1,r:2,f:3,' ':3,'1':0,'2':1,'3':2,'4':3}[k];if(si!==undefined)tryCast(S.eq[si])});
@@ -789,7 +833,7 @@ const up=(e,cast)=>{b.classList.remove('on');if(k==='fb'){atkHeld=false;return}c
 b.addEventListener('pointerup',e=>up(e,true));b.addEventListener('pointercancel',e=>up(e,false));b.addEventListener('lostpointercapture',()=>{if(k==='fb'){atkHeld=false;b.classList.remove('on')}})}
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(touchMode&&state==='play')e.preventDefault()},{passive:false});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-if(/[?&]debug\b/.test(location.search))window.__g={get p(){return p},get S(){return S}};// só para testes
+if(/[?&]debug\b/.test(location.search))window.__g={get p(){return p},get S(){return S},PL:PLANTS};// só para testes
 // ================= início =================
 setMute(muted);recompute();newRun();renderTitle();requestAnimationFrame(loop);
 }
