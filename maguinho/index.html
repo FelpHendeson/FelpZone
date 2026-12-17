@@ -200,7 +200,7 @@ body.tm .actb{bottom:auto;top:58%;font-size:16px;min-height:46px}
 .fade.on{opacity:1;pointer-events:auto}.fade p{margin:0}
 body.tm .quick button{min-height:30px;font-size:12px;padding:1px 7px}body.tm .quick{width:clamp(200px,40vw,320px)}
 /* confecção */
-.quick .qv{color:#ff8787}.quick .qm{color:#74c0fc}
+.quick .qv{color:#ff8787}.quick .qm{color:#74c0fc}.quick .qt{color:#ffa94d}.quick .qt.on{background:#3b230ecc;border-color:#ff922b}
 .miss{color:#ff8787}
 .mg{position:absolute;inset:0;z-index:6;background:#000c;display:none;place-items:center;touch-action:none}.mg.on{display:grid}
 .mgb{width:min(520px,86%);background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:16px;text-align:center}
@@ -267,7 +267,7 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
           <div class="bar hpb"><i id="hpI"></i></div>
           <div class="bar mpb"><i id="mpI"></i></div>
           <div class="surv"><span class="sb" id="sv_hun" title="Fome"><i></i></span><span class="sb" id="sv_sed" title="Sede"><i></i></span><span class="sb" id="sv_son" title="Sono"><i></i></span></div>
-          <div class="quick"><button id="qAgua">Água 3/3</button><button id="qFood">Comer 0</button><button id="qVida" class="qv">Vida 0</button><button id="qMana" class="qm">Mana 0</button></div>
+          <div class="quick"><button id="qAgua">Água 3/3</button><button id="qFood">Comer 0</button><button id="qVida" class="qv">Vida 0</button><button id="qMana" class="qm">Mana 0</button><button id="qTocha" class="qt">Tocha 0</button></div>
           <div class="info"><b id="zone">Massayo</b> <span class="clock" id="clock"></span><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates · <span class="coin" id="gold">0</span></div>
           <ul class="qt" id="qtrack"></ul>
         </div>
@@ -340,6 +340,7 @@ body.tm .touch{display:block;position:absolute;inset:0;pointer-events:none}
     <span><kbd>WASD</kbd>andar</span>
     <span><kbd>Clique</kbd>ataque básico</span>
     <span><kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd><kbd>F</kbd>habilidades</span>
+    <span><kbd>T</kbd>tocha</span>
     <span><kbd>M</kbd>mapa</span>
     <span><kbd>Tab</kbd>menu</span>
     <span><kbd>K</kbd>habilidades</span>
