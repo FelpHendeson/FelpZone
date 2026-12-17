@@ -3,6 +3,7 @@
   "short_name": "Herói AL",
   "description": "Capítulo 1: um pequeno mago chega à cidade de Massayo e enfrenta os monstros ao redor.",
   "lang": "pt-BR",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
