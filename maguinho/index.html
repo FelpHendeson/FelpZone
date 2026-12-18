@@ -357,6 +357,20 @@ button:disabled{opacity:.62;filter:saturate(.4)}
 .actb kbd{background:#6b442333}
 @media(prefers-reduced-motion:reduce){#title::before{background-image:var(--mc-gold)}}
 @media(max-height:450px){:is(#gm,#gd,#sh,#pl) .pane::before{height:8px;margin-bottom:4px;background-size:auto 8px}}
+/* aba Missões: missões em andamento */
+#qtrack:not(:empty){pointer-events:auto;cursor:pointer}
+#pQuest .board{padding:4px 2px 8px}
+#pQuest .sheet{gap:5px}
+#pQuest .sheet.story{max-width:560px;transform:rotate(-.3deg)}
+#pQuest .sheet .who{font-size:12px;color:#7a5a20;font-weight:600}
+#pQuest .qb{display:block;height:7px;margin:2px 0;background:#5a3a1c33;border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 0 #0003}
+#pQuest .qb span{display:block;height:100%;background:#c47a1c}
+#pQuest .sheet.ok .qb span{background:#2b8a3e}
+#pQuest .sheet i[style]{border-color:color-mix(in srgb,var(--c) 45%,#3a1a0a);color:color-mix(in srgb,var(--c) 45%,#3a1a0a)}
+#pQuest .qsteps{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#8a7050}
+#pQuest .qsteps .ok{color:#2b8a3e}#pQuest .qsteps .on{color:#2a1a0a;font-weight:700}
+#pQuest .sheet button{margin-top:4px}
+@media(max-height:450px){#pQuest .board{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}#pQuest .sheet p{font-size:12px}#pQuest .sheet h4{font-size:15px}}
 </style>
 </head>
 <body class="intitle">
@@ -401,12 +415,14 @@ button:disabled{opacity:.62;filter:saturate(.4)}
       <div class="ov" id="gm"><div class="gmw">
         <div class="tabs" role="tablist">
           <button data-tab="status" role="tab">Status</button>
+          <button data-tab="quest" role="tab">Missões</button>
           <button data-tab="tree" role="tab">Habilidades</button>
           <button data-tab="ward" role="tab">Equipamento</button>
           <button data-tab="game" role="tab">Jogo</button>
           <button class="x" data-act="close">Voltar ao jogo</button>
         </div>
         <section class="pane" id="pStatus"></section>
+        <section class="pane" id="pQuest"></section>
         <section class="pane" id="pTree"></section>
         <section class="pane" id="pWard"></section>
         <section class="pane" id="pGame"></section>

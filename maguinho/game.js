@@ -1249,8 +1249,8 @@ for(const t of document.querySelectorAll('.tabs [data-tab]'))t.classList.toggle(
 function openMenu(t){if(state!=='play')return;state='menu';atkHeld=false;$('banner').classList.remove('on');bT=0;mouse.down=false;for(const k in keys)keys[k]=0;save();tab=t||tab;renderMenu();$('gm').classList.add('on')}
 function closeMenu(){if(state!=='menu')return;state='play';$('gm').classList.remove('on');last=performance.now();save()}
 function renderMenu(){for(const b of document.querySelectorAll('.tabs [data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
-for(const [k,id] of [['status','pStatus'],['tree','pTree'],['ward','pWard'],['game','pGame']])$(id).classList.toggle('on',k===tab);
-({status:renderStatus,tree:renderTree,ward:renderWard,game:renderGame})[tab]();refreshDot()}
+for(const [k,id] of [['status','pStatus'],['quest','pQuest'],['tree','pTree'],['ward','pWard'],['game','pGame']])$(id).classList.toggle('on',k===tab);
+({status:renderStatus,quest:renderQuest,tree:renderTree,ward:renderWard,game:renderGame})[tab]();refreshDot()}
 function renderStatus(){const o=OUTFITS[S.outfit],nx=S.lvl>=MAXL?0:need(S.lvl);const f=(v,d)=>(+v).toFixed(d||0).replace('.',',');
 const rows=[['Vida máxima',f(st.maxHp)],['Mana máxima',f(st.maxMp)],['Mana por segundo',f(st.regen,1)],['Dano do ataque',f(st.atk)],['Ataques por segundo',f(1/st.atkCd,1)],['Projéteis',st.atkN],['Velocidade',f(st.spd)],['Recargas',st.cdr?'-'+f(st.cdr*100)+'%':'normais'],['Dano recebido',f(st.dmgTaken*100)+'%'],['Experiência',f(st.xpMul*100)+'%'],['Lume arcano (passiva)',f(lumeR())+' de luz'],['Tochas',(S.inv.tocha||0)+(torchOn()?' · uma acesa':'')]];
 for(const id of S.eq)if(id)rows.push([SKM[id].n+' '+lv(id),skInfo(SKM[id],lv(id)).split(' · ')[0]]);
@@ -1295,13 +1295,14 @@ return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src
 function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}.</p>
 <button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
 <div class="difs"><b>Dificuldade</b><div>${Object.entries(DIFS).map(([k,o])=>`<button class="${S.dif===k?'':'ghost'}" data-act="dif" data-d="${k}">${o.n}</button>`).join('')}</div><p>${esc(DF().d)}</p></div>
-<dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
+<dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
 $('gm').addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-s],.nd');if(!t)return;if(t.dataset.s){gearAct(t);renderWard();return}
 if(t.dataset.tab){tab=t.dataset.tab;renderMenu();return}
 if(t.classList.contains('nd')){sel=t.dataset.id;tv='det';renderTree();return}
 const a=t.dataset.act;
 if(a==='close')closeMenu();
 else if(a==='dif'){if(DIFS[t.dataset.d]&&S.dif!==t.dataset.d){S.dif=t.dataset.d;recompute();save();banner('Dificuldade: '+DF().n,'Vale para os monstros que aparecerem daqui em diante')}renderGame()}
+else if(a==='qguide'){setGuide(t.dataset.m);hudInfo();renderQuest()}
 else if(a==='mira'){quick=!quick;try{localStorage.setItem('maguinho-mira',quick?'1':'0')}catch(e){}renderGame()}
 else if(a==='attr'&&S.attrPts>0){S.attr[t.dataset.k]++;S.attrPts--;recompute();renderStatus();tone(600,900,.08,'triangle',.03)}
 else if(a==='attrReset'){for(const k in S.attr){S.attrPts+=S.attr[k];S.attr[k]=0}recompute();renderStatus()}
@@ -1318,7 +1319,7 @@ else if(a==='full'){goFull(t=>{closeMenu();banner('Tela cheia indisponível',t)}
 else if(a==='title')toTitle();
 refreshDot()});
 $('gm').addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.nd');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=n.dataset.id;tv='det';renderTree();const b=document.querySelector('[data-act=up]');if(b)b.focus()}});
-$('mbtn').onclick=()=>openMenu();
+$('mbtn').onclick=()=>openMenu();$('qtrack').onclick=()=>openMenu('quest');
 $('tSound').onclick=()=>{setMute(!muted);audio()};
 // tela cheia: só funciona onde o navegador deixa (iPhone não deixa; lá o jeito é instalar pela tela inicial)
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -1417,6 +1418,25 @@ else if(a==='sellnuc'){for(const k in ITEMS)if(ITEMS[k].nuc&&S.inv[k]){S.gold+=S
 else if(a==='sell1'||a==='sellall'){const n=a==='sell1'?1:S.inv[id]||0;if(n>0&&S.inv[id]>=n){S.inv[id]-=n;S.gold+=n*ITEMS[id].v;tone(1200,1800,.1,'triangle',.04)}}
 for(const k in S.inv)if(!S.inv[k])delete S.inv[k];renderGuild();hudInfo();save()});
 function hudInfo(){$('gold').textContent=S.gold;$('clock').textContent=clockTxt();$('clock').classList.toggle('nt',isNight());const q=$('qtrack'),ob=objective();const gz=guideZone();q.innerHTML=(ob?`<li class="obj">★ ${esc(ob)}</li>`:'')+nqHud()+(gz?`<li class="obj">➜ ${esc(gz.n)} (${dirOf(gz.x,gz.y,p.x,p.y)})</li>`:'')+S.q.map(a=>{const Q=QM[a.id],h=qHave(a);return `<li class="${h>=Q.n?'ok':''}">${esc(Q.ti)} <b>${h}/${Q.n}</b></li>`}).join('')}
+// ================= tela de missões em andamento (aba Missões do menu, tecla L) =================
+const CAP1=[[1,'A chegada','Entre na Guilda de Aventureiros, no nordeste de Massayo, e conheça o quadro de missões.'],[2,'O chamado do prefeito','O prefeito Belarmino quer falar com você na praça, no centro da vila.'],[3,'O Ogro do covil','Um fragmento do selo da torre está com o Ogro, no covil ao sul da cidade. Derrote-o e leve o fragmento ao prefeito.'],[4,'A torre de Morvath','A barreira da torre caiu. Suba à torre a nordeste e derrote Morvath, o Arquimago.']];
+const AREAN={casa:'em casa',praca:'na praça',taverna:'na hospedaria',roca:'no roçado',galinhas:'no galinheiro',currais:'nos currais',forja:'na forja',bancaJ:'na banca da feira',bancaM:'na banca de frutas',rio:'na beira do rio',jardim:'no jardim do solar',canteiro:'no canteiro',ronda:'fazendo a ronda',guarda:'de guarda'};
+const qBar=(h,n)=>`<span class="qb"><span style="width:${Math.min(100,h/n*100)}%"></span></span>`;
+function qGuideBtn(m){return m&&zonesOf(m).length?`<button class="sm${guide===m?'':' ghost'}" data-act="qguide" data-m="${m}">${guide===m?'Guiando':'Guiar até lá'}</button>`:''}
+function nqGoal(q){return q.t==='kill'?`Derrotar ${q.n} ${MON[q.m][1]}`:q.t==='item'?`Entregar ${q.n} × ${ITEMS[q.m].n}`:q.t==='find'?'Achar a bola e devolver':'Falar com o guarda de cada portão'}
+function renderQuest(){const s=S.story,cur=s===0?1:s===5?4:s,hero=s>=6,act=NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===1),open=NQ.filter(nqOpen).length,nqd=NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===2).length;
+let h=`<p class="ghint">Missões ativas: <b>${(hero?0:1)+S.q.length+act.length}</b> · Concluídas: <b>${S.qd}</b> da guilda e <b>${nqd}</b> pedidos de moradores. Toque em <b>Guiar</b> para seguir a seta amarela.</p>`;
+h+=`<h4 class="wh">História · Capítulo 1</h4><article class="sheet story act${hero?' ok':''}"><i>★</i><h4>${hero?'Herói de Massayo':esc(CAP1[cur-1][1])}</h4><p>${hero?'Morvath foi derrotado e Massayo voltou a dormir em paz. O capítulo 1 está completo.':esc(CAP1[cur-1][2])}</p>${hero?'':`<p class="obj">${esc(objective())}</p>`}
+<ol class="qsteps">${CAP1.map(([k,t])=>`<li class="${hero||cur>k?'ok':cur===k?'on':''}">${hero||cur>k?'✓':cur===k?'➜':'·'} ${cur>=k||hero?esc(t):'???'}</li>`).join('')}</ol>${!hero&&s===3&&!S.frag?qGuideBtn('ogre'):''}${!hero&&s===4?qGuideBtn('lich'):''}</article>`;
+h+=`<h4 class="wh">Guilda de Aventureiros</h4>`+(S.q.length?`<div class="board">${S.q.map(a=>{const q=QM[a.id],n=qHave(a),ok=qReady(a);
+ return `<article class="sheet act${ok?' ok':''}"><i style="--c:${RANKC[q.r]}">${RANKS[q.r]}</i><h4>${esc(q.ti)}</h4><p>${esc(q.d)}</p><p class="obj">${qGoal(q)} · <b>${n}/${q.n}</b></p>${qBar(n,q.n)}
+ <p class="wh2">${ok?'Pronta! Entregue no quadro de missões da guilda, no nordeste de Massayo.':'Onde: '+esc(whereOf(questMon(q)))}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência · ${q.gp} pontos de guilda</p>${ok?'':qGuideBtn(questMon(q))}</article>`}).join('')}</div>`
+ :`<p class="ghint">Nenhuma missão da guilda agora. Pegue até ${MAXQ} no quadro de missões, no nordeste de Massayo.</p>`);
+h+=`<h4 class="wh">Pedidos dos moradores</h4>`+(act.length?`<div class="board">${act.map(q=>{const v=NPCS.find(x=>x.id===q.who),n=nqHave(q),ok=nqReady(q),m=q.t==='kill'?q.m:q.t==='item'?monOfItem(q.m):null;
+ return `<article class="sheet act${ok?' ok':''}"><i style="--c:${v.col}">✦</i><h4>${esc(q.ti)}</h4><p class="who">Pedido de ${esc(v.nm)}</p><p>“${esc(q.ask[q.ask.length-1])}”</p><p class="obj">${nqGoal(q)} · <b>${n}/${q.n}</b></p>${qBar(n,q.n)}
+ <p class="wh2">${ok?`Pronto! Volte a falar com ${esc(v.sh)}, que agora está ${AREAN[vSched(v)]||'pela vila'}.`:esc(q.wait)}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência${q.it?' · '+q.it[1]+' × '+esc(ITEMS[q.it[0]].n):''}</p>${ok?'':qGuideBtn(m)}</article>`}).join('')}</div>`
+ :`<p class="ghint">Nenhum pedido aceito.${open?` ${open===1?'Um morador tem':open+' moradores têm'} pedidos para você: procure o <b>!</b> amarelo sobre a cabeça deles na vila.`:''}</p>`);
+$('pQuest').innerHTML=h}
 // ================= tela da loja =================
 let stab='staff';
 function openShop(){if(state!=='play')return;state='shop';atkHeld=false;mouse.down=false;for(const k in keys)keys[k]=0;joy.x=joy.y=0;$('banner').classList.remove('on');bT=0;renderShop();$('sh').classList.add('on');tone(500,700,.12,'triangle',.03)}
@@ -1528,7 +1548,7 @@ if(state==='map'){if(k==='escape'||k==='m'||k==='j'||k==='tab'){e.preventDefault
 if(state!=='play')return;
 if(k==='escape'&&pend){pend=null;return}
 if(k==='tab'||k==='escape'||k==='p'){e.preventDefault();openMenu(k==='tab'?'status':tab);return}
-if(k==='k'){tv='map';openMenu('tree');return}if(k==='b'){drink();return}if(k==='z'){usePot('v');return}if(k==='x'){usePot('m');return}if(k==='v'){eat();return}if(k==='t'){toggleTorch();return}if(k==='m'){openMap();return}if(k==='j'){openMap('best');return}if(k==='c'){openMenu('status');return}
+if(k==='k'){tv='map';openMenu('tree');return}if(k==='b'){drink();return}if(k==='z'){usePot('v');return}if(k==='x'){usePot('m');return}if(k==='v'){eat();return}if(k==='t'){toggleTorch();return}if(k==='m'){openMap();return}if(k==='j'){openMap('best');return}if(k==='c'){openMenu('status');return}if(k==='l'){openMenu('quest');return}
 if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
 if((k===' '||k==='enter')&&spot){e.preventDefault();if(!e.repeat)interact();return}
 if(e.repeat)return;keys[k]=1;const si={q:0,e:1,r:2,f:3,' ':3,'1':0,'2':1,'3':2,'4':3}[k];if(si!==undefined){const id=S.eq[si];if(quick||!id||!lv(id))tryCast(id);else pend={k,id}}});
@@ -1544,7 +1564,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 // ================= toque =================
 const jz=$('jzone'),jb=$('joy'),kn=$('knob');let jid=null,jc=null;
 function jmove(e){const R0=jb.offsetWidth/2;let dx=(e.clientX-jc.x)/R0,dy=(e.clientY-jc.y)/R0;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=Math.abs(dx)<.12?0:dx;joy.y=Math.abs(dy)<.12?0:dy;kn.style.transform=`translate(calc(-50% + ${dx*R0*.62}px),calc(-50% + ${dy*R0*.62}px))`}
-jz.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();audio();jid=e.pointerId;jz.setPointerCapture(jid);const r=jz.getBoundingClientRect();jb.style.left=(e.clientX-r.left)+'px';jb.style.top=(e.clientY-r.top)+'px';jb.classList.add('act');jc={x:e.clientX,y:e.clientY};jmove(e)});
+jz.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();{const r=$('qtrack').getBoundingClientRect();if(r.height&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){openMenu('quest');return}}audio();jid=e.pointerId;jz.setPointerCapture(jid);const r=jz.getBoundingClientRect();jb.style.left=(e.clientX-r.left)+'px';jb.style.top=(e.clientY-r.top)+'px';jb.classList.add('act');jc={x:e.clientX,y:e.clientY};jmove(e)});
 jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;kn.style.transform='';jb.style.left=jb.style.top='';jb.classList.remove('act')};jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
 const drags={};
