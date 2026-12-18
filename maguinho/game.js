@@ -786,7 +786,7 @@ function unlockOutfit(k){if(S.outfits.includes(k))return;S.outfits.push(k);banne
 function gainXp(v){if(S.lvl>=MAXL)return;S.xp+=v;let up=0;while(S.lvl<MAXL&&S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.skillPts++;S.attrPts+=2;up=1}
 if(S.lvl>=MAXL)S.xp=0;if(!up)return;recompute();p.hp=st.maxHp;p.mp=st.maxMp;$('lvl').textContent=S.lvl;banner('Nível '+S.lvl+'!','+1 ponto de habilidade e +2 de atributo');burst(p.x,p.y-8,'#ffd43b',40,90,.8);tone(400,1200,.4,'triangle',.06);if(S.lvl>=12)unlockOutfit('gelo');save()}
 // espaço pessoal: raio do desenho atual do monstro + metade do mago, para não ficarem por cima dele
-const egap=e=>Math.max(e.r,((SA[e.type]&&SA[e.type].sw)||SP[e.type].width)*e.sc/2-1)+6;
+const egap=e=>{if(e._gs===e.sc&&e._gr===e.r)return e._gv;const A=SA[e.type],v=Math.max(e.r,((A&&A.sw)||SP[e.type].width)*e.sc/2-1)+6;if(A){e._gs=e.sc;e._gr=e.r;e._gv=v}return v};
 function knock(e,f){const dx=e.x-p.x,dy=ecy(e)-(p.y-7),l=Math.hypot(dx,dy)||1;e.kx=dx/l*f;e.ky=dy/l*f}
 function hurt(e,d,col,nk){if(e.dead)return;d*=(S.hun<25?.85:1)*((S.bk[e.type]||0)>=BK[2]?1.1:1);if(e.mode==='ret'){say(e.x,ecy(e)-6,'imune','#adb5bd');return}aggro(e);if(e.type==='lich'&&en.some(o=>o.type==='pylon'&&!o.dead)){if(R()<.3)say(e.x,ecy(e)-10,'escudo','#d0bfff');return}e.hp-=d;e.hit=.09;hitFx(e,col);if(!nk&&!e.boss&&e.type!=='pylon')knock(e,TYPES[e.type].kb||120);say(e.x+(R()*6-3),ecy(e)-6,Math.round(d),col);
 if(e.hp<=0)kill(e)}
@@ -1133,7 +1133,11 @@ if(fx.flash>0){cx.globalAlpha=Math.min(.35,fx.flash*1.6);cx.fillStyle='#fff8e1';
 
 // ================= desenho =================
 const dark=mk(W,H),dg=dark.getContext('2d');
-function light(x,y,r,a){x-=cam.x;y-=cam.y;if(x<-r||y<-r||x>W+r||y>H+r)return;const q=dg.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(0,0,0,${a})`);q.addColorStop(1,'rgba(0,0,0,0)');dg.fillStyle=q;dg.fillRect(x-r,y-r,r*2,r*2)}
+// luzes: carimbos de gradiente guardados por raio e força (antes criava um gradiente novo por luz a cada quadro)
+const LST=new Map();
+function lstamp(r,a){const k=r*128+(a*100|0);let c=LST.get(k);if(c)return c;if(LST.size>600)LST.clear();c=mk(r*2,r*2);const g=c.getContext('2d'),q=g.createRadialGradient(r,r,0,r,r,r);q.addColorStop(0,`rgba(0,0,0,${a})`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,r*2,r*2);LST.set(k,c);return c}
+function light(x,y,r,a){if(!litOn)return;x-=cam.x;y-=cam.y;r=Math.max(1,Math.round(r));if(x<-r||y<-r||x>W+r||y>H+r)return;dg.drawImage(lstamp(r,a),Math.round(x-r),Math.round(y-r))}
+let litOn=1;
 const vis=(x,y,m)=>x>cam.x-m&&x<cam.x+W+m&&y>cam.y-m&&y<cam.y+H+m+30;
 function drawProp(o){const im=o.img,w=im.width,h=im.height,x=Math.round(o.x-w/2),y=Math.round(o.y-h);
 const hid=h>30&&p&&state!=='title'&&p.y<o.y&&p.y>y+10&&Math.abs(p.x-o.x)<w/2-2;o.al=(o.al??1)+((hid?.45:1)-(o.al??1))*.15;cx.globalAlpha=o.al;
@@ -1183,13 +1187,15 @@ for(const q of amb)if(q.t==='fog'){cx.globalAlpha=Math.min(1,q.life/q.max*2,(q.m
 if(state==='play'&&p){drawGuide();drawAim()}
 cx.restore();
 // escuridão
-dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle=`rgba(4,10,26,${p&&p.room?.06:.08+.6*nightK()})`;dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';
+// de dia o véu é quase transparente: pinta direto e pula a camada de luzes (economiza muito no celular)
+const dkA=p&&p.room?.06:.08+.6*nightK();litOn=dkA>.12;
+if(litOn){dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle=`rgba(4,10,26,${dkA})`;dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';}
 fxLights();
 for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);villageLights();
 for(const b of pr)light(b.x,b.y,28,.7);for(const b of ep)light(b.x,b.y,12,.4);for(const q of gems)light(q.x,q.y,10,.4);for(const q of amb)if(q.t!=='fog')light(q.x,q.y,8,.35);
 for(const m of mets){if(m.boom)light(m.x,m.y,m.r*2.4,.95);else if(m.t<=.65)light(m.x,m.y,m.r*.8,.4)}for(const o of orbs)light(o.x,o.y,34,.8);for(const z of zs)light(z.x,z.y,z.r*1.2,.35);if(p&&p.aura>0)light(p.x,p.y-6,p.auR*1.6,.7);for(const r of rings)light(r.x,r.y,r.r*1.5,.8);for(const b of bolts)for(const q of b.pts)light(q[0],q[1],30,.8);
 for(const e of en)if(e.type==='lich'&&vis(e.x,e.y,40))light(e.x,ecy(e),36,.5);
-cx.drawImage(dark,0,0);if(roomFade>0){cx.fillStyle=`rgba(0,0,0,${Math.min(1,roomFade/.3)})`;cx.fillRect(0,0,W,H)}
+if(litOn)cx.drawImage(dark,0,0);else{cx.fillStyle=`rgba(4,10,26,${dkA})`;cx.fillRect(0,0,W,H)}if(roomFade>0){cx.fillStyle=`rgba(0,0,0,${Math.min(1,roomFade/.3)})`;cx.fillRect(0,0,W,H)}
 cx.save();cx.translate(sx-cam.x,sy-cam.y);
 cx.globalCompositeOperation='lighter';
 for(const z of ZONES)if(z.lock&&S.story<4&&vis(z.x,z.y,z.r+20)){for(let i=0;i<3;i++){cx.strokeStyle=`rgba(151,117,250,${.18+.12*Math.sin(time*3+i*2)})`;cx.lineWidth=2;cx.setLineDash([6,5]);cx.lineDashOffset=-time*14*(i%2?1:-1);cx.beginPath();cx.ellipse(z.x,z.y,z.r+10+i*3,(z.r+10+i*3)*.8,0,0,7);cx.stroke()}cx.setLineDash([])}
@@ -1225,7 +1231,9 @@ for(const e of en){e.t+=dt;const [vx,vy,s]=wander(e,dt);const k=e.type==='slime'
 villageTick(dt);
 ambient(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}parts=parts.filter(q=>q.life>0);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}
 let last=performance.now();
-function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(state==='play'){update(dt);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}else if(state==='title')titleTick(dt);else if(state==='cut'||state==='end'){time+=dt;cutTick(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.life-=dt}parts=parts.filter(q=>q.life>0);for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);for(const e of en)e.t+=dt;shake=Math.max(0,shake-dt*20)}tickBanner(dt);if(!COVER[state]){draw();hud()}requestAnimationFrame(loop)}
+// limita a 60 quadros por segundo: telas de 90/120 Hz gastavam o dobro de bateria e processador
+let nextF=0;
+function loop(now){if(now<nextF-2){requestAnimationFrame(loop);return}nextF=Math.max(nextF+1000/60,now-4);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(state==='play'){update(dt);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}else if(state==='title')titleTick(dt);else if(state==='cut'||state==='end'){time+=dt;cutTick(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.life-=dt}parts=parts.filter(q=>q.life>0);for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);for(const e of en)e.t+=dt;shake=Math.max(0,shake-dt*20)}tickBanner(dt);if(!COVER[state]){draw();hud()}requestAnimationFrame(loop)}
 // telas que cobrem o jogo: o mundo fica parado e não precisa ser redesenhado (alivia o celular)
 const COVER={menu:1,guild:1,shop:1,place:1,map:1};
 
