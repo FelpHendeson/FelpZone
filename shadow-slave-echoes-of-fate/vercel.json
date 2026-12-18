@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "apps/web/dist",
   "framework": null,
+  "git": { "deploymentEnabled": false },
   "headers": [
     {
       "source": "/sw.js",
