@@ -1662,7 +1662,7 @@ for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if
 const PLX={A:'A',B:'B',X:'X',Y:'Y',LB:'LB',RB:'RB',LT:'LT',RT:'RT',START:'Start',SEL:'Select',L3:'L3',R3:'R3'},PLS={A:'✕',B:'○',X:'□',Y:'△',LB:'L1',RB:'R1',LT:'L2',RT:'R2',START:'Options',SEL:'Share',L3:'L3',R3:'R3'};
 let padKind='x',padName='';
 const PL=()=>padKind==='ps'?PLS:PLX;
-function padInfo(g){const id=g&&g.id||'';padKind=/playstation|dualshock|dualsense|054c|ps[345]/i.test(id)?'ps':'x';padName=id.replace(/\s*\(.*$/,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'').trim()||'Controle'}
+function padInfo(g){const id=g&&g.id||'';padKind=/playstation|dualshock|dualsense|054c|ps[345]|^wireless controller$/i.test(id.trim())?'ps':'x';padName=id.replace(/\s*\(.*$/,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'').trim()||'Controle'}
 const PHELP=()=>{const L=PL();return `<dt>Analógico esquerdo · direcional</dt><dd>Andar</dd><dt>Analógico direito</dt><dd>Mirar; empurrado até o fim, ataca na direção</dd><dt>${L.A}</dt><dd>Interagir perto de portas, quadros e água; longe deles, ataque básico (segure) no monstro mais perto</dd><dt>${L.X} · ${L.Y} · ${L.B} · ${L.RB}</dt><dd>Habilidades 1 a 4: segure para ver o alcance, mire com o analógico direito e solte para lançar</dd><dt>${L.LT} · ${L.RT}</dt><dd>Poção de vida · Poção de mana</dd><dt>${L.LB}</dt><dd>Acender ou apagar a tocha</dd><dt>${L.L3} · ${L.R3}</dt><dd>Beber água · Comer</dd><dt>${L.START} · ${L.SEL}</dt><dd>Menu · Mapa</dd><dt>Nos menus</dt><dd>Direcional escolhe, ${L.A} confirma, ${L.B} volta, ${L.LB} e ${L.RB} trocam de aba, analógico direito rola a tela</dd>`}
 let padOn=false,padPrev=[],padMv=0,padRs=0,padNav={d:null,t:0},padFoc=null,padFC=null,padSk={},padASp=0,padAOn=0,padT=0;
 const PB={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,SEL:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15},PSK={2:0,3:1,1:2,5:3};
@@ -1671,7 +1671,12 @@ const PSEL='button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])
 function padSet(on){if(padOn===on)return;padOn=on;document.body.classList.toggle('gp',on);if(!on){padFocus(null);padSk={};aimInd=null;atkV=null}if(state==='menu'&&tab==='game')renderGame()}
 function padKey(k){dispatchEvent(new KeyboardEvent('keydown',{key:k}));dispatchEvent(new KeyboardEvent('keyup',{key:k}))}
 function padStick(x,y,dz){const l=Math.hypot(x,y);if(l<dz)return null;const m=Math.min(1,(l-dz)/(1-dz));return{x:x/l*m,y:y/l*m}}
-function padGet(){const gs=navigator.getGamepads?navigator.getGamepads():[];for(const g of gs)if(g&&g.connected)return g;return null}
+// no APK o Android lê o controle e manda aqui (o WebView não tem Gamepad API para Bluetooth); "lt" guarda apertos rápidos entre dois quadros
+let NPAD=null;
+window.__np=d=>{if(!d){const had=!!NPAD;NPAD=null;if(had)dispatchEvent(new Event('gamepaddisconnected'));return}
+ if(!NPAD)NPAD={id:d.id||'Controle',connected:true,mapping:'standard',native:1,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),lt:[]};
+ NPAD.id=d.id||NPAD.id;d.b.forEach((v,i)=>{const B=NPAD.buttons[i];if(!B)return;if(v>.5&&!B.pressed)NPAD.lt[i]=1;B.value=v;B.pressed=v>.5});NPAD.axes=d.a.slice(0,4)};
+function padGet(){if(NPAD)return NPAD;const gs=navigator.getGamepads?navigator.getGamepads():[];for(const g of gs)if(g&&g.connected)return g;return null}
 // foco dos menus: anda pelos botões visíveis da tela aberta, pelo lado mais perto
 function padCands(root){const out=[];for(const el of root.querySelectorAll(PSEL)){if(el.disabled||el.closest('[hidden]'))continue;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;out.push(el)}return out}
 function padFocus(el){if(padFoc)padFoc.classList.remove('gpf');padFoc=el;if(!el)return;el.classList.add('gpf');const r=el.getBoundingClientRect();padFC={x:r.left+r.width/2,y:r.top+r.height/2};
@@ -1679,6 +1684,7 @@ function padFocus(el){if(padFoc)padFoc.classList.remove('gpf');padFoc=el;if(!el)
 function padRoot(){const id=PCOV[state];return id?$(id):null}
 function padEnsure(root){if(padFoc&&padFoc.isConnected&&root.contains(padFoc)&&padFoc.getBoundingClientRect().width>1)return;const c=padCands(root);if(!c.length){padFocus(null);return}
  let b=null;if(padFC){let bd=1e9;for(const el of c){const r=el.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-padFC.x,r.top+r.height/2-padFC.y);if(d<bd){bd=d;b=el}}}
+ if(!b){const nds=c.filter(el=>el.matches('.nd')),pn=root.querySelector('.pane.on');if(nds.length&&pn){const R=pn.getBoundingClientRect();let bd=1e9;for(const el of nds){const r=el.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-R.left-R.width/2,r.top+r.height/2-R.top-R.height/2);if(d<bd){bd=d;b=el}}}}
  if(!b)b=c.find(el=>el.closest('.pane.on,#slots3,#login')&&!el.matches('input'))||c.find(el=>el.getAttribute('aria-selected')==='true')||c.find(el=>!el.closest('.tabs,.mtabs')&&!el.matches('input'))||c[0];padFocus(b)}
 function padMove(root,dx,dy){padEnsure(root);if(!padFoc)return;const r0=padFoc.getBoundingClientRect(),cx0=r0.left+r0.width/2,cy0=r0.top+r0.height/2;let b=null,bs=1e9;
  for(const el of padCands(root)){if(el===padFoc||el.contains(padFoc)||padFoc.contains(el))continue;const r=el.getBoundingClientRect(),ex=r.left+r.width/2,ey=r.top+r.height/2;
@@ -1692,7 +1698,7 @@ function padTab(root,d){const tabs=[...root.querySelectorAll('[role=tab]')].filt
  let i=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true');i=(i+d+tabs.length)%tabs.length;tabs[i].click();tone(500,700,.06,'triangle',.02);padFocus(null);padFC=null;requestAnimationFrame(()=>{if(padOn&&padRoot()===root)padEnsure(root)})}
 function padPress(el){if(!el)return;if(el.matches('input,textarea,select')){el.focus();return}const r=el.getBoundingClientRect();padFC={x:r.left+r.width/2,y:r.top+r.height/2};el.click()}
 function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];return}
- const bt=g.buttons.map(b=>b.pressed||b.value>.5),ax=g.axes,dn=i=>bt[i]&&!padPrev[i],upB=i=>!bt[i]&&padPrev[i];
+ const bt=g.buttons.map((b,i)=>b.pressed||b.value>.5||!!(g.lt&&g.lt[i]));if(g.lt)g.lt=[];const ax=g.axes,dn=i=>bt[i]&&!padPrev[i],upB=i=>!bt[i]&&padPrev[i];
  const L=padStick(ax[0]||0,ax[1]||0,.22),Rs=padStick(ax[2]||0,ax[3]||0,.25);
  const dp={x:(bt[PB.RIGHT]?1:0)-(bt[PB.LEFT]?1:0),y:(bt[PB.DOWN]?1:0)-(bt[PB.UP]?1:0)};
  const act=bt.some(Boolean)||L||Rs;if(act)padT=performance.now();if(!padOn&&act){padSet(true);popPad(g)}else if(bt.some((v,i)=>v&&!padPrev[i]))inPopTouch();
