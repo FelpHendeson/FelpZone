@@ -757,7 +757,43 @@ atkN:1+(bT>=1?1:0)+(bT>=3?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||
 magnet:40,xpMul:1+k('misseis')*.02,costMul:1,dmgTaken:1-Math.min(.35,(k('escudo')+k('lanca')+k('granizo'))*.01)};
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}
 renderSlots();refreshDot()}
-function save(){if(state==='title')return;try{const o={...S};delete o.migr;localStorage.setItem(SKEY(slotI),JSON.stringify(o))}catch(e){}}
+function save(){if(state==='title')return;try{const o={...S};delete o.migr;o.t=Date.now();localStorage.setItem(SKEY(slotI),JSON.stringify(o));cloudPush(slotI,o)}catch(e){}}
+// ================= saves na nuvem =================
+// Cada aparelho ganha um código de jogador (12 letras e números). O jogo manda o save para a API
+// na Vercel no máximo a cada 2 minutos e ao sair do app; em outro aparelho, o código traz os saves.
+// No APK (Capacitor) o jogo abre em https://localhost, sem a API ao lado: aí chama a Vercel direto.
+const CAPP=!!window.Capacitor||(location.protocol==='https:'&&location.hostname==='localhost'),API=CAPP?'https://maguinho.vercel.app/api/save':'/api/save';
+const CABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',CKEY='maguinho-code';
+const okCode=c=>/^[A-HJ-NP-Z2-9]{12}$/.test(c||'');
+function pCode(){let c='';try{c=localStorage.getItem(CKEY)||''}catch(e){}if(!okCode(c)){const r=new Uint8Array(12);crypto.getRandomValues(r);c=[...r].map(b=>CABC[b&31]).join('');try{localStorage.setItem(CKEY,c)}catch(e){}}return c}
+const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+let cloudAt=0,cloudOk=0,cloudPend=null;
+function cloudPush(i,o,now){if(!navigator.onLine&&!now)return;if(o)cloudPend={i,o};if(!cloudPend)return;if(!now&&Date.now()-cloudAt<120000)return;
+ const {i:sl,o:d}=cloudPend;cloudPend=null;cloudAt=Date.now();
+ return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:pCode(),slot:sl,t:d.t||Date.now(),data:d}),keepalive:true})
+  .then(r=>{if(!r.ok)throw 0;cloudOk=Date.now()}).catch(()=>{cloudPend=cloudPend||{i:sl,o:d};cloudAt=Date.now()-90000})}
+// ao sair do app (trocar de app, fechar a aba) manda o que faltou
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='title'){save();cloudPush(0,null,1)}});
+// traz da nuvem: cada espaço fica com o save mais novo entre o do aparelho e o da nuvem
+async function cloudPull(code){const r=await fetch(API+'?code='+encodeURIComponent(code),{cache:'no-store'});if(!r.ok)throw new Error(r.status===400?'Código inválido':'A nuvem não respondeu');
+ const {slots}=await r.json();let n=0;for(const c of slots||[]){if(![0,1,2].includes(c.slot)||!clean(c.data))continue;let lt=0;try{lt=(JSON.parse(localStorage.getItem(SKEY(c.slot)))||{}).t||0}catch(e){}
+  if(c.t>lt){localStorage.setItem(SKEY(c.slot),JSON.stringify({...c.data,t:c.t}));n++}}return {n,total:(slots||[]).length}}
+async function cloudSendAll(){let n=0;for(const i of [0,1,2]){let d=null;try{d=JSON.parse(localStorage.getItem(SKEY(i)))}catch(e){}if(!d)continue;if(!d.t)d.t=Date.now();
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:pCode(),slot:i,t:d.t,data:d})});if(!r.ok)throw new Error('A nuvem não respondeu');n++}cloudOk=Date.now();return n}
+function renderCloud(msg){const c=pCode();$('cloud').innerHTML=`<b>Saves na nuvem</b><p>Seu código de jogador: <code>${fmtCode(c)}</code></p><p class="cm">${msg||'Use este código em outro aparelho para trazer seus saves. Guarde-o: quem tiver o código consegue ver os saves.'}</p>
+<div class="trow"><button data-c="send">Enviar meus saves</button><button data-c="pull">Trazer da nuvem</button><button class="ghost" data-c="other">Usar outro código</button><button class="ghost" data-c="close">Fechar</button></div>
+<div class="crow" hidden><input id="cIn" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><button data-c="use">Trazer saves deste código</button></div>`}
+$('tCloud').onclick=()=>{const el=$('cloud');el.hidden=!el.hidden;if(!el.hidden)renderCloud()};
+$('cloud').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const a=b.dataset.c;
+ if(a==='close'){$('cloud').hidden=true;return}
+ if(a==='other'){$('cloud').querySelector('.crow').hidden=false;$('cIn').focus();return}
+ b.disabled=true;try{
+  if(a==='send'){const n=await cloudSend();renderCloud(n?`Pronto: ${n} ${n>1?'saves enviados':'save enviado'}.`:'Nenhum save neste aparelho ainda.')}
+  else if(a==='pull'||a==='use'){const c=a==='use'?$('cIn').value.toUpperCase().replace(/[^A-Z0-9]/g,''):pCode();if(!okCode(c)){renderCloud('Esse código não parece certo: são 12 letras e números.');return}
+   const {n,total}=await cloudPull(c);if(a==='use'&&total)try{localStorage.setItem(CKEY,c)}catch(err){}renderTitle();
+   renderCloud(!total?'Não há saves na nuvem com esse código.':n?`Pronto: ${n} ${n>1?'espaços atualizados':'espaço atualizado'} com o save da nuvem.`:'Os saves deste aparelho já são os mais novos.')}
+ }catch(err){renderCloud((err&&err.message)||'Sem internet agora. Tente de novo mais tarde.')}finally{b.disabled=false}});
+const cloudSend=()=>cloudSendAll();
 
 // ================= estado da partida =================
 let state='title',p=null,cd,en=[],pr=[],ep=[],gems=[],parts=[],txt=[],bolts=[],rings=[],mets=[],amb=[],zs=[],orbs=[],storms=[],waves=[],ebombs=[],vicT=0,vils=[],time=0,shake=0,area='',saveT=0;
@@ -1306,7 +1342,7 @@ ${s.root?'':`<div class="eqr"><span>Equipar:</span>${SLOTK.map((k,i)=>`<button c
 function renderWard(){const sf=Object.keys(STAFFS).filter(k=>S.own.includes(k)),ar=Object.keys(ARTS).filter(k=>S.own.includes(k));
 $('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.map(k=>gearCard('staff',k,STAFFS[k])).join('')}</div><h4 class="wh">Artefatos</h4>${ar.length?`<div class="ward gearw">${ar.map(k=>gearCard('art',k,ARTS[k])).join('')}</div>`:'<p class="ghint">Nenhum artefato ainda. O Empório, no noroeste de Massayo, vende artefatos que dão poder elemental ao Orbe arcano.</p>'}<h4 class="wh">Roupas</h4><div class="ward">${OKEYS.map(k=>{const o=OUTFITS[k],own=S.outfits.includes(k),on=S.outfit===k;
 return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src="${o.img}" alt="${esc(o.n)}"><b>${esc(o.n)}</b><p>${esc(o.bonus)}</p>${own?`<button class="${on?'ghost ':''}sm" data-act="wear" data-k="${k}" ${on?'disabled':''}>${on?'Vestindo':'Vestir'}</button>`:`<p><b style="color:var(--dim)">Bloqueada</b><br>${esc(o.lock)}</p>`}</div>`}).join('')}</div>`}
-function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}.</p>
+function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}. A cópia na nuvem vai a cada 2 minutos${cloudOk?' (último envio às '+new Date(cloudOk).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':''}; o código de jogador fica no botão Nuvem da tela de título.</p>
 <button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
 <div class="difs"><b>Dificuldade</b><div>${Object.entries(DIFS).map(([k,o])=>`<button class="${S.dif===k?'':'ghost'}" data-act="dif" data-d="${k}">${o.n}</button>`).join('')}</div><p>${esc(DF().d)}</p></div>
 <dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
@@ -1337,7 +1373,7 @@ $('mbtn').onclick=()=>openMenu();$('qtrack').onclick=()=>openMenu('quest');
 $('tSound').onclick=()=>{setMute(!muted);audio()};
 // tela cheia: só funciona onde o navegador deixa (iPhone não deixa; lá o jeito é instalar pela tela inicial)
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
-const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(),standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(),standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone||!!window.Capacitor;
 function fullMsg(){return /iPhone|iPod/.test(navigator.userAgent)?'O iPhone não deixa páginas ficarem em tela cheia. Abra o jogo no Safari e use Compartilhar → Adicionar à Tela de Início: assim ele abre sem a barra do navegador.':inFrame?'Esta página não permite tela cheia. Abra o site do jogo direto no navegador e use Adicionar à tela inicial.':'O navegador recusou a tela cheia. Use o menu do navegador → Adicionar à tela inicial para jogar sem a barra.'}
 function goFull(show){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(isFull()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
  const fail=()=>{if(show)show(fullMsg())};if(!f){fail();return}
@@ -1598,7 +1634,7 @@ b.addEventListener('pointerup',e=>up(e,true));b.addEventListener('pointercancel'
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(touchMode&&state==='play')e.preventDefault()},{passive:false});
 // versão nova do jogo: o service worker novo assume e a página recarrega no título (no meio da partida, espera voltar ao título)
 let updReady=false;
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;
 navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||updReady)return;updReady=true;if(state==='title')location.reload()})}}catch(e){}
 $('frame').addEventListener('pointerdown',e=>{if(state!=='cut')return;e.preventDefault();e.stopPropagation();advCut()},true);

@@ -1,0 +1,8 @@
+{
+  "appId": "com.felphendeson.maguinho",
+  "appName": "Herói das Alagoas",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b1020"
+  }
+}

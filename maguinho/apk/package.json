@@ -1,0 +1,17 @@
+{
+  "name": "maguinho-apk",
+  "private": true,
+  "description": "APK do Crônicas do Herói das Alagoas com Capacitor. O projeto Android é gerado no GitHub Actions (npm run android).",
+  "scripts": {
+    "www": "node copiar-jogo.mjs",
+    "android": "node copiar-jogo.mjs && (test -d android || npx cap add android) && node ajustar-android.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

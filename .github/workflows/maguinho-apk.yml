@@ -1,0 +1,61 @@
+name: APK do Maguinho
+
+# Gera o APK do Herói das Alagoas (Capacitor) a cada mudança no jogo e publica na release "maguinho-apk".
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['maguinho/**', '.github/workflows/maguinho-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maguinho-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: maguinho/apk
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: maguinho/apk/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Projeto Android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: npm run android
+      - name: Ícone do jogo
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0b1020' --splashBackgroundColor '#0b1020' || echo "ícone padrão mantido"
+      - name: Compilar APK
+        working-directory: maguinho/apk/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Renomear
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk heroi-das-alagoas.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heroi-das-alagoas-apk
+          path: maguinho/apk/heroi-das-alagoas.apk
+      - name: Publicar na release maguinho-apk
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: maguinho-apk
+          name: Herói das Alagoas (APK)
+          prerelease: true
+          make_latest: false
+          body: |
+            APK de teste gerado do commit ${{ github.sha }} (versão 1.${{ github.run_number }}).
+            No celular: baixe heroi-das-alagoas.apk, abra e permita instalar de fonte desconhecida.
+          files: maguinho/apk/heroi-das-alagoas.apk

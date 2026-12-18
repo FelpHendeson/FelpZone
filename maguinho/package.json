@@ -1,0 +1,9 @@
+{
+  "name": "maguinho",
+  "private": true,
+  "type": "module",
+  "description": "Crônicas do Herói das Alagoas: jogo em JS puro (sem build) e API de saves na nuvem em api/",
+  "dependencies": {
+    "postgres": "^3.4.5"
+  }
+}
