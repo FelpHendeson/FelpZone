@@ -717,7 +717,9 @@ function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++
  {fn:()=>{const z=ZONES.find(z=>z.type==='lich'),e=spawn(z,'lich',TWR.x,TWR.y-5);burst(e.x,ecy(e),'#b197fc',60,120,1);shake=8}},['mv','Você de novo? Desta vez a torre será o seu túmulo!']],()=>{const e=en.find(e=>e.type==='lich');if(e)aggro(e)})}
 
 const newSave=()=>({v:4,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal'});
-const SKEY=i=>'maguinho-slot-'+i;
+// Saves ficam separados por conta: cada conta tem seus 3 espaços no aparelho (e na nuvem). Sem conta = jogo offline.
+let acct=null;try{const a=JSON.parse(localStorage.getItem('maguinho-sessao'));if(a&&a.token&&a.nome)acct=a}catch(e){}
+const GKEY=i=>'maguinho-slot-'+i,SKEY=i=>acct?'maguinho-c-'+acct.nome.toLowerCase()+'-slot-'+i:GKEY(i);
 function clean(d){if(!d||typeof d!=='object')return null;const s=newSave();const n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
 s.lvl=n(d.lvl,1,MAXL);s.xp=n(d.xp,0,1e7);s.kills=n(d.kills,0,1e9);s.time=Math.max(0,+d.time||0);s.attrPts=n(d.attrPts,0,999);s.skillPts=n(d.skillPts,0,999);
 for(const a of ATTR)s.attr[a.k]=n(d.attr&&d.attr[a.k],0,999);
@@ -740,7 +742,7 @@ s.dif=DIFS[d.dif]?d.dif:'normal';
 if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return s}
 function loadSlot(i){try{return clean(JSON.parse(localStorage.getItem(SKEY(i))))}catch(e){return null}}
 // save da versão anterior vira o espaço 1
-try{const old=JSON.parse(localStorage.getItem('maguinho-save-v2'));if(old&&![0,1,2].some(i=>localStorage.getItem(SKEY(i)))){const s=newSave();s.lvl=Math.max(1,Math.min(MAXL,Math.floor(old.lvl)||1));s.kills=Math.floor(old.kills)||0;s.skillPts=s.lvl;s.attrPts=(s.lvl-1)*2;localStorage.setItem(SKEY(0),JSON.stringify(s))}}catch(e){}
+try{const old=JSON.parse(localStorage.getItem('maguinho-save-v2'));if(old&&![0,1,2].some(i=>localStorage.getItem(GKEY(i)))){const s=newSave();s.lvl=Math.max(1,Math.min(MAXL,Math.floor(old.lvl)||1));s.kills=Math.floor(old.kills)||0;s.skillPts=s.lvl;s.attrPts=(s.lvl-1)*2;localStorage.setItem(SKEY(0),JSON.stringify(s))}}catch(e){}
 
 let S=newSave(),slotI=0,st={};
 const lv=id=>S.sk[id]||0,tr=id=>tierOf(lv(id));
@@ -758,42 +760,64 @@ magnet:40,xpMul:1+k('misseis')*.02,costMul:1,dmgTaken:1-Math.min(.35,(k('escudo'
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}
 renderSlots();refreshDot()}
 function save(){if(state==='title')return;try{const o={...S};delete o.migr;o.t=Date.now();localStorage.setItem(SKEY(slotI),JSON.stringify(o));cloudPush(slotI,o)}catch(e){}}
-// ================= saves na nuvem =================
-// Cada aparelho ganha um código de jogador (12 letras e números). O jogo manda o save para a API
-// na Vercel no máximo a cada 2 minutos e ao sair do app; em outro aparelho, o código traz os saves.
-// No APK (Capacitor) o jogo abre em https://localhost, sem a API ao lado: aí chama a Vercel direto.
-const CAPP=!!window.Capacitor||(location.protocol==='https:'&&location.hostname==='localhost'),API=CAPP?'https://maguinho.vercel.app/api/save':'/api/save';
-const CABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',CKEY='maguinho-code';
-const okCode=c=>/^[A-HJ-NP-Z2-9]{12}$/.test(c||'');
-function pCode(){let c='';try{c=localStorage.getItem(CKEY)||''}catch(e){}if(!okCode(c)){const r=new Uint8Array(12);crypto.getRandomValues(r);c=[...r].map(b=>CABC[b&31]).join('');try{localStorage.setItem(CKEY,c)}catch(e){}}return c}
-const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
-let cloudAt=0,cloudOk=0,cloudPend=null;
-function cloudPush(i,o,now){if(!navigator.onLine&&!now)return;if(o)cloudPend={i,o};if(!cloudPend)return;if(!now&&Date.now()-cloudAt<120000)return;
+// ================= contas, login e saves na nuvem =================
+// A API fica na própria Vercel (maguinho/api). No APK (Capacitor) o jogo abre em https://localhost: aí chama a Vercel direto.
+const CAPP=!!window.Capacitor||(location.protocol==='https:'&&location.hostname==='localhost'),API=CAPP?'https://maguinho.vercel.app/api/':'/api/';
+let cloudAt=0,cloudOk=0,cloudPend=null,acctOff=0;
+async function api(path,o={}){const h={'Content-Type':'application/json'};if(acct)h.Authorization='Bearer '+acct.token;
+ let r;try{r=await fetch(API+path,{...o,headers:h})}catch(e){throw new Error('Sem conexão com o servidor. Tente de novo.')}
+ let b={};try{b=await r.json()}catch(e){}if(r.status===401&&acct&&!(path==='conta'&&o.method==='POST'))acctOff=1;
+ if(!r.ok)throw new Error(b.erro||'O servidor não respondeu ('+r.status+')');return b}
+const setAcct=a=>{acct=a;try{a?localStorage.setItem('maguinho-sessao',JSON.stringify(a)):localStorage.removeItem('maguinho-sessao')}catch(e){}};
+// manda o save da conta para a nuvem no máximo a cada 2 minutos (e na hora, ao sair do app)
+function cloudPush(i,o,now){if(!acct||acctOff)return;if(o)cloudPend={i,o};if(!cloudPend||!navigator.onLine)return;if(!now&&Date.now()-cloudAt<120000)return;
  const {i:sl,o:d}=cloudPend;cloudPend=null;cloudAt=Date.now();
- return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:pCode(),slot:sl,t:d.t||Date.now(),data:d}),keepalive:true})
-  .then(r=>{if(!r.ok)throw 0;cloudOk=Date.now()}).catch(()=>{cloudPend=cloudPend||{i:sl,o:d};cloudAt=Date.now()-90000})}
-// ao sair do app (trocar de app, fechar a aba) manda o que faltou
+ const h={'Content-Type':'application/json',Authorization:'Bearer '+acct.token};
+ return fetch(API+'saves',{method:'POST',headers:h,body:JSON.stringify({slot:sl,t:d.t||Date.now(),data:d}),keepalive:true})
+  .then(r=>{if(r.status===401){acctOff=1;return}if(!r.ok)throw 0;cloudOk=Date.now()}).catch(()=>{cloudPend=cloudPend||{i:sl,o:d};cloudAt=Date.now()-90000})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='title'){save();cloudPush(0,null,1)}});
-// traz da nuvem: cada espaço fica com o save mais novo entre o do aparelho e o da nuvem
-async function cloudPull(code){const r=await fetch(API+'?code='+encodeURIComponent(code),{cache:'no-store'});if(!r.ok)throw new Error(r.status===400?'Código inválido':'A nuvem não respondeu');
- const {slots}=await r.json();let n=0;for(const c of slots||[]){if(![0,1,2].includes(c.slot)||!clean(c.data))continue;let lt=0;try{lt=(JSON.parse(localStorage.getItem(SKEY(c.slot)))||{}).t||0}catch(e){}
-  if(c.t>lt){localStorage.setItem(SKEY(c.slot),JSON.stringify({...c.data,t:c.t}));n++}}return {n,total:(slots||[]).length}}
-async function cloudSendAll(){let n=0;for(const i of [0,1,2]){let d=null;try{d=JSON.parse(localStorage.getItem(SKEY(i)))}catch(e){}if(!d)continue;if(!d.t)d.t=Date.now();
- const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:pCode(),slot:i,t:d.t,data:d})});if(!r.ok)throw new Error('A nuvem não respondeu');n++}cloudOk=Date.now();return n}
-function renderCloud(msg){const c=pCode();$('cloud').innerHTML=`<b>Saves na nuvem</b><p>Seu código de jogador: <code>${fmtCode(c)}</code></p><p class="cm">${msg||'Use este código em outro aparelho para trazer seus saves. Guarde-o: quem tiver o código consegue ver os saves.'}</p>
-<div class="trow"><button data-c="send">Enviar meus saves</button><button data-c="pull">Trazer da nuvem</button><button class="ghost" data-c="other">Usar outro código</button><button class="ghost" data-c="close">Fechar</button></div>
-<div class="crow" hidden><input id="cIn" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"><button data-c="use">Trazer saves deste código</button></div>`}
-$('tCloud').onclick=()=>{const el=$('cloud');el.hidden=!el.hidden;if(!el.hidden)renderCloud()};
-$('cloud').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const a=b.dataset.c;
- if(a==='close'){$('cloud').hidden=true;return}
- if(a==='other'){$('cloud').querySelector('.crow').hidden=false;$('cIn').focus();return}
- b.disabled=true;try{
-  if(a==='send'){const n=await cloudSend();renderCloud(n?`Pronto: ${n} ${n>1?'saves enviados':'save enviado'}.`:'Nenhum save neste aparelho ainda.')}
-  else if(a==='pull'||a==='use'){const c=a==='use'?$('cIn').value.toUpperCase().replace(/[^A-Z0-9]/g,''):pCode();if(!okCode(c)){renderCloud('Esse código não parece certo: são 12 letras e números.');return}
-   const {n,total}=await cloudPull(c);if(a==='use'&&total)try{localStorage.setItem(CKEY,c)}catch(err){}renderTitle();
-   renderCloud(!total?'Não há saves na nuvem com esse código.':n?`Pronto: ${n} ${n>1?'espaços atualizados':'espaço atualizado'} com o save da nuvem.`:'Os saves deste aparelho já são os mais novos.')}
- }catch(err){renderCloud((err&&err.message)||'Sem internet agora. Tente de novo mais tarde.')}finally{b.disabled=false}});
-const cloudSend=()=>cloudSendAll();
+const rawSlot=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+// junta aparelho e nuvem: cada espaço fica com o save mais novo; o que só o aparelho tem sobe
+async function syncAcct(){const {slots}=await api('saves');const cs={};for(const c of slots||[])if([0,1,2].includes(c.slot)&&clean(c.data))cs[c.slot]=c;
+ let down=0,up=0;for(const i of [0,1,2]){const l=rawSlot(SKEY(i)),c=cs[i],lt=(l&&l.t)||0;
+  if(c&&c.t>lt){localStorage.setItem(SKEY(i),JSON.stringify({...c.data,t:c.t}));down++}
+  else if(l&&(!c||lt>c.t)){if(!l.t){l.t=Date.now();localStorage.setItem(SKEY(i),JSON.stringify(l))}await api('saves',{method:'POST',body:JSON.stringify({slot:i,t:l.t,data:l})});up++}}
+ cloudOk=Date.now();return {down,up}}
+// ---- tela de login (estilo MMO clássico) ----
+let titleView=acct||localStorage.getItem('maguinho-offline')==='1'?'slots':'login',loginBusy=0;
+function renderLogin(msg,err){$('login').innerHTML=`<form class="lgf" id="lgf" autocomplete="on"><div class="lgh"><span class="srv"><i class="dot" id="srvDot"></i>Servidor Massayo <b id="srvSt">conectando…</b></span></div>
+<label>Conta<input id="lgU" name="username" autocomplete="username" maxlength="16" spellcheck="false" autocapitalize="off" required></label>
+<label>Senha<input id="lgP" name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+<p class="lgm${err?' err':''}" id="lgM">${msg||'Entre na sua conta para guardar seus heróis na nuvem e jogar em qualquer aparelho.'}</p>
+<div class="lgb"><button type="submit" class="mmo" data-l="entrar">Entrar</button><button type="button" class="mmo alt" data-l="criar">Criar conta</button></div>
+<button type="button" class="lgo" data-l="off">Jogar offline neste aparelho</button></form>`;
+ $('login').hidden=false;$('slotsW').hidden=true;srvPing()}
+function srvPing(){const d=$('srvDot'),t=$('srvSt');if(!d)return;fetch(API+'conta',{cache:'no-store'}).then(r=>{const on=r.status===401||r.ok;d.className='dot '+(on?'on':'off');t.textContent=on?'online':'em manutenção'}).catch(()=>{d.className='dot off';t.textContent='sem conexão'})}
+async function doLogin(acao){if(loginBusy)return;const u=$('lgU').value.trim(),pw=$('lgP').value,m=$('lgM');
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(u)){m.className='lgm err';m.textContent='O nome da conta tem de 3 a 16 letras, números ou _ (sem espaço).';return}
+ if(pw.length<6){m.className='lgm err';m.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+ loginBusy=1;$('login').classList.add('busy');m.className='lgm';m.textContent=acao==='criar'?'Criando sua conta…':'Entrando…';
+ try{const r=await api('conta',{method:'POST',body:JSON.stringify({acao,usuario:u,senha:pw})});
+  const guest=[0,1,2].map(i=>localStorage.getItem(GKEY(i)));setAcct({nome:r.nome,token:r.token});acctOff=0;
+  // conta nova: os heróis que já estavam neste aparelho vão junto para ela
+  let moved=0;if(r.nova)guest.forEach((g,i)=>{if(g&&!localStorage.getItem(SKEY(i))){localStorage.setItem(SKEY(i),g);moved++}});
+  let sy={down:0,up:0};try{sy=await syncAcct()}catch(e){}
+  titleView='slots';renderTitle();tone(500,1200,.25,'triangle',.05);
+  showAcctMsg(r.nova?`Conta criada. Bem-vindo, ${r.nome}!`+(moved?` ${moved>1?'Seus heróis deste aparelho vieram':'Seu herói deste aparelho veio'} junto.`:''):`Bem-vindo de volta, ${r.nome}!`+(sy.down?` ${sy.down} ${sy.down>1?'heróis vieram':'herói veio'} da nuvem.`:''))}
+ catch(e){m.className='lgm err';m.textContent=e.message}finally{loginBusy=0;$('login').classList.remove('busy')}}
+$('login').addEventListener('submit',e=>{e.preventDefault();doLogin('entrar')});
+$('login').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.type==='submit')return;const a=b.dataset.l;
+ if(a==='criar')doLogin('criar');else if(a==='off'){try{localStorage.setItem('maguinho-offline','1')}catch(err){}titleView='slots';renderTitle()}});
+let acctMsg='';const showAcctMsg=t=>{acctMsg=t;const el=$('acctBar');if(el)renderAcctBar()};
+function renderAcctBar(){$('acctBar').innerHTML=acct?`<span>Conta <b>${esc(acct.nome)}</b>${acctOff?' · <em>sessão expirada</em>':cloudOk?' · <em>na nuvem</em>':''}</span><button class="lgo" data-a="sync">${acctOff?'Entrar de novo':'Sincronizar'}</button><button class="lgo" data-a="out">Sair</button>${acctMsg?`<p>${esc(acctMsg)}</p>`:''}`
+ :`<span>Jogando offline neste aparelho</span><button class="lgo" data-a="in">Entrar numa conta</button>`}
+$('acctBar').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='in'){try{localStorage.removeItem('maguinho-offline')}catch(err){}titleView='login';renderTitle();return}
+ if(a==='out'||(a==='sync'&&acctOff)){const tk=acct&&acct.token;if(a==='out'&&tk&&!acctOff)fetch(API+'conta',{method:'DELETE',headers:{Authorization:'Bearer '+tk}}).catch(()=>{});
+  const nm=acct&&acct.nome;setAcct(null);acctOff=0;acctMsg='';titleView='login';renderTitle();if(a==='sync'&&nm)$('lgU').value=nm;return}
+ b.disabled=true;b.textContent='Sincronizando…';try{const r=await syncAcct();acctMsg=r.down||r.up?`Pronto: ${r.down} da nuvem, ${r.up} enviados.`:'Tudo em dia com a nuvem.';renderTitle()}catch(err){acctMsg=err.message;renderAcctBar()}});
+// ao abrir com sessão salva, confere a conta e puxa saves mais novos sem travar a tela
+if(acct)setTimeout(()=>syncAcct().then(r=>{if(state==='title'&&titleView==='slots'){if(r.down)acctMsg=`${r.down} ${r.down>1?'heróis atualizados':'herói atualizado'} da nuvem.`;renderTitle()}}).catch(()=>{if(state==='title'&&titleView==='slots')renderAcctBar()}),300);
 
 // ================= estado da partida =================
 let state='title',p=null,cd,en=[],pr=[],ep=[],gems=[],parts=[],txt=[],bolts=[],rings=[],mets=[],amb=[],zs=[],orbs=[],storms=[],waves=[],ebombs=[],vicT=0,vils=[],time=0,shake=0,area='',saveT=0;
@@ -1281,10 +1305,10 @@ const COVER={menu:1,guild:1,shop:1,place:1,map:1};
 
 // ================= menus =================
 function fmtTime(s){const m=Math.floor(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
-function renderTitle(){$('slots3').classList.remove('pick');$('slots3').innerHTML=[0,1,2].map(i=>{const d=loadSlot(i);const o=OUTFITS[d?d.outfit:'basica'];
+function renderTitle(){if(titleView==='login'){renderLogin();return}$('login').hidden=true;$('slotsW').hidden=false;renderAcctBar();$('slots3').classList.remove('pick');$('slots3').innerHTML=[0,1,2].map(i=>{const d=loadSlot(i);const o=OUTFITS[d?d.outfit:'basica'];
 return `<div class="sl"><button data-slot="${i}"><img src="${o.img}" alt=""><span>${d?`<b>Espaço ${i+1} · Nível ${d.lvl}</b><small>${esc(o.n)} · ${(DIFS[d.dif]||DIFS.normal).n} · ${d.kills} abates · ${fmtTime(d.time)}${d.hero?' · Herói de Massayo':''}</small>`:`<b>Espaço ${i+1} · vazio</b><small>Começar uma nova aventura</small>`}</span></button>${d?`<button class="del" data-del="${i}">Apagar</button>`:''}</div>`}).join('')}
 $('slots3').addEventListener('click',e=>{const s=e.target.closest('[data-slot]'),d=e.target.closest('[data-del]');
-if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Confirmar?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Apagar'}},3000);return}try{localStorage.removeItem(SKEY(+d.dataset.del))}catch(err){}renderTitle();return}
+if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Confirmar?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Apagar'}},3000);return}try{localStorage.removeItem(SKEY(+d.dataset.del))}catch(err){}if(acct&&!acctOff)api('saves?slot='+(+d.dataset.del),{method:'DELETE'}).catch(()=>{});renderTitle();return}
 const df=e.target.closest('[data-dif]');if(df){if(df.dataset.dif==='back')renderTitle();else startSlot(+df.dataset.for,df.dataset.dif);return}
 if(s){const i=+s.dataset.slot;if(loadSlot(i))startSlot(i);else difPick(i)}});
 function difPick(i){$('slots3').classList.add('pick');$('slots3').innerHTML=`<p class="difh">Quanto você quer sofrer? Dá para trocar depois no Menu, aba Jogo.</p>`+Object.entries(DIFS).map(([k,o])=>`<div class="sl"><button data-dif="${k}" data-for="${i}"><span class="difm" style="background:${o.c}"></span><span><b>${o.n}</b><small>${esc(o.d)}</small></span></button></div>`).join('')+`<div class="sl"><button class="ghost" data-dif="back"><span><b>Voltar</b></span></button></div>`}
@@ -1342,7 +1366,7 @@ ${s.root?'':`<div class="eqr"><span>Equipar:</span>${SLOTK.map((k,i)=>`<button c
 function renderWard(){const sf=Object.keys(STAFFS).filter(k=>S.own.includes(k)),ar=Object.keys(ARTS).filter(k=>S.own.includes(k));
 $('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.map(k=>gearCard('staff',k,STAFFS[k])).join('')}</div><h4 class="wh">Artefatos</h4>${ar.length?`<div class="ward gearw">${ar.map(k=>gearCard('art',k,ARTS[k])).join('')}</div>`:'<p class="ghint">Nenhum artefato ainda. O Empório, no noroeste de Massayo, vende artefatos que dão poder elemental ao Orbe arcano.</p>'}<h4 class="wh">Roupas</h4><div class="ward">${OKEYS.map(k=>{const o=OUTFITS[k],own=S.outfits.includes(k),on=S.outfit===k;
 return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src="${o.img}" alt="${esc(o.n)}"><b>${esc(o.n)}</b><p>${esc(o.bonus)}</p>${own?`<button class="${on?'ghost ':''}sm" data-act="wear" data-k="${k}" ${on?'disabled':''}>${on?'Vestindo':'Vestir'}</button>`:`<p><b style="color:var(--dim)">Bloqueada</b><br>${esc(o.lock)}</p>`}</div>`}).join('')}</div>`}
-function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}. A cópia na nuvem vai a cada 2 minutos${cloudOk?' (último envio às '+new Date(cloudOk).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':''}; o código de jogador fica no botão Nuvem da tela de título.</p>
+function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}. ${acct?`Conta ${esc(acct.nome)}: a cópia na nuvem vai a cada 2 minutos${cloudOk?' (último envio às '+new Date(cloudOk).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':''}.`:'Jogando offline: o save fica só neste aparelho. Entre numa conta na tela de título para guardar na nuvem.'}</p>
 <button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
 <div class="difs"><b>Dificuldade</b><div>${Object.entries(DIFS).map(([k,o])=>`<button class="${S.dif===k?'':'ghost'}" data-act="dif" data-d="${k}">${o.n}</button>`).join('')}</div><p>${esc(DF().d)}</p></div>
 <dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
