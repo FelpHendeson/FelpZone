@@ -8,6 +8,8 @@ const act = 'android/app/src/main/java/com/felphendeson/maguinho/MainActivity.ja
 fs.writeFileSync(act, `package com.felphendeson.maguinho;
 
 import android.os.Bundle;
+import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -27,6 +29,15 @@ public class MainActivity extends BridgeActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) imersivo();
+    }
+
+    // Controle (joystick): o botão B não pode virar "voltar" do Android e fechar o jogo; o jogo trata o B.
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int src = e.getSource();
+        boolean pad = (src & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+        if (pad && e.getKeyCode() == KeyEvent.KEYCODE_BACK) return true;
+        return super.dispatchKeyEvent(e);
     }
 
     private void imersivo() {

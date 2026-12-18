@@ -910,12 +910,12 @@ case 'esfera':return{k:'dir',r:Math.round(55*(3+(T>=1?1.5:0)))};case 'trovao':re
 // ponto mirado: arrastando o dedo (v), com o mouse, ou o monstro mais perto (toque sem arrastar)
 function aimFor(id,v){const R0=reach(id),pt=R0.k==='pt',oy=p.y-8;
 if(v&&(v.x||v.y)){const l=Math.hypot(v.x,v.y),m=Math.min(1,l);return pt?{x:p.x+v.x/l*m*R0.r,y:p.y+v.y/l*m*R0.r,man:1}:{x:p.x+v.x/l*R0.r,y:oy+v.y/l*R0.r,man:1}}
-if(!touchMode){let x=mouse.x+cam.x,y=mouse.y+cam.y;if(pt){const dx=x-p.x,dy=y-p.y,l=Math.hypot(dx,dy);if(l>R0.r){x=p.x+dx/l*R0.r;y=p.y+dy/l*R0.r}}return{x,y,man:1}}
+if(!touchMode&&!padOn){let x=mouse.x+cam.x,y=mouse.y+cam.y;if(pt){const dx=x-p.x,dy=y-p.y,l=Math.hypot(dx,dy);if(l>R0.r){x=p.x+dx/l*R0.r;y=p.y+dy/l*R0.r}}return{x,y,man:1}}
 const t=nearest(p.x,p.y,pt?R0.r+30:R0.k==='tgt'?R0.r:170);if(t)return{x:t.x,y:pt?t.y:ecy(t),t};
 return pt?{x:p.x+p.dx*60,y:p.y+p.dy*60}:{x:p.x+p.dx*R0.r,y:oy+p.dy*R0.r}}
 function pickTgt(r,A){if(!A||!A.man)return nearest(p.x,p.y,r);let b=null,bd=1e9;for(const e of en){if(e.dead||e.mode==='ret'||dist(p.x,p.y,e.x,ecy(e))>r+e.r)continue;const d=dist(A.x,A.y,e.x,ecy(e));if(d<bd){bd=d;b=e}}return b}
 function drawAim(){if(!p||p.dead||state!=='play')return;let id=null,v=null;
-if(touchMode){if(!aimInd)return;id=aimInd.id;v=aimInd.v}else if(pend)id=pend.id;else if(mouse.down)id='base';
+if(touchMode||padOn){if(!aimInd)return;id=aimInd.id;v=aimInd.v}else if(pend)id=pend.id;else if(mouse.down)id='base';
 if(!id||!SKM[id]||!lv(id))return;const R0=reach(id),A=aimFor(id,v),col=EL[SKM[id].el].c,ox=p.x,oy=p.y-8;
 cx.save();cx.lineWidth=1;const ring=(x,y,r,a,f)=>{cx.beginPath();cx.ellipse(x,y,r,r*.75,0,0,7);if(f){cx.globalAlpha=f;cx.fillStyle=col;cx.fill()}cx.globalAlpha=a;cx.strokeStyle=col;cx.stroke();cx.globalAlpha=1};
 const tick=(x,y)=>{cx.fillStyle='#000a';cx.fillRect(x-2|0,y-1|0,5,3);cx.fillStyle=col;cx.fillRect(x-1|0,y|0,3,1);cx.fillRect(x|0,y-1|0,1,3)};
@@ -927,7 +927,7 @@ else{let dx,dy;if(R0.k==='jump')[dx,dy]=pulDir(v);else{dx=A.x-ox;dy=A.y-oy;const
  if(R0.k==='cone'){const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(ox,oy);cx.arc(ox,oy,R0.r,a-R0.w,a+R0.w);cx.closePath();cx.globalAlpha=.16;cx.fillStyle=col;cx.fill();cx.globalAlpha=.8;cx.strokeStyle=col;cx.stroke();cx.globalAlpha=1}
  else{cx.setLineDash([3,3]);cx.strokeStyle='#000';cx.globalAlpha=.4;cx.lineWidth=3;cx.beginPath();cx.moveTo(ox+dx*8,oy+dy*8);cx.lineTo(ex,ey);cx.stroke();cx.globalAlpha=.9;cx.lineWidth=1;cx.strokeStyle=col;cx.stroke();cx.globalAlpha=1;cx.setLineDash([]);
   if(R0.k==='jump'){ring(ex,ey+8,5,.9,.3)}else{const a=Math.atan2(dy,dx);cx.fillStyle=col;cx.beginPath();cx.moveTo(ex+Math.cos(a)*4,ey+Math.sin(a)*4);cx.lineTo(ex+Math.cos(a+2.4)*4,ey+Math.sin(a+2.4)*4);cx.lineTo(ex+Math.cos(a-2.4)*4,ey+Math.sin(a-2.4)*4);cx.fill()}}
- if(touchMode&&!v&&A.t){const y=ecy(A.t),r=Math.max(6,A.t.r+3);cx.strokeStyle=col;cx.lineWidth=1.5;cx.strokeRect(A.t.x-r|0,y-r|0,r*2|0,r*2|0)}}
+ if((touchMode||padOn)&&!v&&A.t){const y=ecy(A.t),r=Math.max(6,A.t.r+3);cx.strokeStyle=col;cx.lineWidth=1.5;cx.strokeRect(A.t.x-r|0,y-r|0,r*2|0,r*2|0)}}
 cx.restore()}
 function tryCast(id,v){if(state!=='play'||p.dead||p.room||!id||(cd[id]||0)>0)return;const s=SKM[id],L=lv(id);if(!s||!L)return;const cost=s.cost?s.cost(L)*st.costMul:0;
 if(p.mp<cost){say(p.x,p.y-22,'sem mana','#74c0fc');cd[id]=.4;return}
@@ -974,7 +974,7 @@ if(p.dead>0){p.dead-=dt;if(p.dead<=0){p.dead=0;p.x=FX+30;p.y=FY+6;p.hp=st.maxHp;
 else{let [mx,my]=moveDir();const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
 const sm=survMul(),spd=st.spd*sm.spd,nx=Math.max(WX0+8,Math.min(WW-8,p.x+mx*spd*dt)),ny=Math.max(WY0+18,Math.min((p.room?WH+RH:WH)-4,p.y+my*spd*dt));
 if(!solidAt(nx,p.y))p.x=nx;else if(barrierAt(nx,p.y))bump();if(!solidAt(p.x,ny))p.y=ny;else if(barrierAt(p.x,ny))bump();p.moving=ml>.1;if(ml>.1){p.dx=mx/ml;p.dy=my/ml}
-if(touchMode){const A=aimInd?aimFor(aimInd.id,aimInd.v):atkV?aimFor('base',atkV):null;if(A){aim.x=A.x;aim.y=A.y}else{const t=nearest(p.x,p.y,170);if(t){aim.x=t.x;aim.y=ecy(t)}else{aim.x=p.x+p.dx*60;aim.y=p.y-8+p.dy*60}}}else{aim.x=mouse.x+cam.x;aim.y=mouse.y+cam.y}
+if(touchMode||padOn){const A=aimInd?aimFor(aimInd.id,aimInd.v):atkV?aimFor('base',atkV):null;if(A){aim.x=A.x;aim.y=A.y}else{const t=nearest(p.x,p.y,170);if(t){aim.x=t.x;aim.y=ecy(t)}else{aim.x=p.x+p.dx*60;aim.y=p.y-8+p.dy*60}}}else{aim.x=mouse.x+cam.x;aim.y=mouse.y+cam.y}
 p.face=Math.abs(aim.x-p.x)<1?p.face:aim.x<p.x?-1:1;
 survTick(dt);p.mp=Math.min(st.maxMp,p.mp+st.regen*(town?3:1)*(p.sh>0&&p.shM?3:1)*sm.mp*dt);if(town&&S.hun>=25)p.hp=Math.min(st.maxHp,p.hp+10*dt);p.inv-=dt;p.bn-=dt;
 if(p.shT>0&&(p.shT-=dt)<=0)p.sh=0;
@@ -1299,7 +1299,7 @@ ambient(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}parts=par
 let last=performance.now();
 // limita a 60 quadros por segundo: telas de 90/120 Hz gastavam o dobro de bateria e processador
 let nextF=0;
-function loop(now){if(now<nextF-2){requestAnimationFrame(loop);return}nextF=Math.max(nextF+1000/60,now-4);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(state==='play'){update(dt);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}else if(state==='title')titleTick(dt);else if(state==='cut'||state==='end'){time+=dt;cutTick(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.life-=dt}parts=parts.filter(q=>q.life>0);for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);for(const e of en)e.t+=dt;shake=Math.max(0,shake-dt*20)}tickBanner(dt);if(!COVER[state]){draw();hud()}requestAnimationFrame(loop)}
+function loop(now){if(now<nextF-2){requestAnimationFrame(loop);return}nextF=Math.max(nextF+1000/60,now-4);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;padPoll(dt);if(state==='play'){update(dt);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}else if(state==='title')titleTick(dt);else if(state==='cut'||state==='end'){time+=dt;cutTick(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.life-=dt}parts=parts.filter(q=>q.life>0);for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);for(const e of en)e.t+=dt;shake=Math.max(0,shake-dt*20)}tickBanner(dt);if(!COVER[state]){draw();hud()}requestAnimationFrame(loop)}
 // telas que cobrem o jogo: o mundo fica parado e não precisa ser redesenhado (alivia o celular)
 const COVER={menu:1,guild:1,shop:1,place:1,map:1};
 
@@ -1367,9 +1367,9 @@ function renderWard(){const sf=Object.keys(STAFFS).filter(k=>S.own.includes(k)),
 $('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.map(k=>gearCard('staff',k,STAFFS[k])).join('')}</div><h4 class="wh">Artefatos</h4>${ar.length?`<div class="ward gearw">${ar.map(k=>gearCard('art',k,ARTS[k])).join('')}</div>`:'<p class="ghint">Nenhum artefato ainda. O Empório, no noroeste de Massayo, vende artefatos que dão poder elemental ao Orbe arcano.</p>'}<h4 class="wh">Roupas</h4><div class="ward">${OKEYS.map(k=>{const o=OUTFITS[k],own=S.outfits.includes(k),on=S.outfit===k;
 return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src="${o.img}" alt="${esc(o.n)}"><b>${esc(o.n)}</b><p>${esc(o.bonus)}</p>${own?`<button class="${on?'ghost ':''}sm" data-act="wear" data-k="${k}" ${on?'disabled':''}>${on?'Vestindo':'Vestir'}</button>`:`<p><b style="color:var(--dim)">Bloqueada</b><br>${esc(o.lock)}</p>`}</div>`}).join('')}</div>`}
 function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}. ${acct?`Conta ${esc(acct.nome)}: a cópia na nuvem vai a cada 2 minutos${cloudOk?' (último envio às '+new Date(cloudOk).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':''}.`:'Jogando offline: o save fica só neste aparelho. Entre numa conta na tela de título para guardar na nuvem.'}</p>
-<button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
+<button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode&&!padOn?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
 <div class="difs"><b>Dificuldade</b><div>${Object.entries(DIFS).map(([k,o])=>`<button class="${S.dif===k?'':'ghost'}" data-act="dif" data-d="${k}">${o.n}</button>`).join('')}</div><p>${esc(DF().d)}</p></div>
-<dl class="help">${touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
+<dl class="help">${padOn?PHELP:touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
 $('gm').addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-s],.nd');if(!t)return;if(t.dataset.s){gearAct(t);renderWard();return}
 if(t.dataset.tab){tab=t.dataset.tab;renderMenu();return}
 if(t.classList.contains('nd')){sel=t.dataset.id;tv='det';renderTree();return}
@@ -1656,6 +1656,77 @@ b.addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d||!d.s)retu
 const up=(e,cast)=>{b.classList.remove('on');const d=drags[e.pointerId];delete drags[e.pointerId];if(aimInd&&d&&aimInd.id===d.id)aimInd=null;if(k==='fb'){atkHeld=false;atkV=null;return}if(!d||!cast||!d.s)return;tryCast(d.id,d.v||undefined)};
 b.addEventListener('pointerup',e=>up(e,true));b.addEventListener('pointercancel',e=>up(e,false));b.addEventListener('lostpointercapture',()=>{if(k==='fb'){atkHeld=false;atkV=null;if(aimInd&&aimInd.id==='base')aimInd=null;b.classList.remove('on')}})}
 for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if(touchMode&&state==='play')e.preventDefault()},{passive:false});
+// ================= controle (joystick / gamepad) =================
+// Mapeamento padrão (Xbox, PlayStation, genéricos): analógico esquerdo/direcional anda, direito mira e atira,
+// A interage ou ataca, X Y B RB habilidades, gatilhos poções. Nos menus: direcional move o foco, A confirma, B volta, LB/RB trocam de aba.
+const PHELP='<dt>Analógico esquerdo · direcional</dt><dd>Andar</dd><dt>Analógico direito</dt><dd>Mirar; empurrado até o fim, ataca na direção</dd><dt>A</dt><dd>Interagir perto de portas, quadros e água; longe deles, ataque básico (segure) no monstro mais perto</dd><dt>X · Y · B · RB</dt><dd>Habilidades 1 a 4: segure para ver o alcance, mire com o analógico direito e solte para lançar</dd><dt>LT · RT</dt><dd>Poção de vida · Poção de mana</dd><dt>LB</dt><dd>Acender ou apagar a tocha</dd><dt>L3 · R3</dt><dd>Beber água · Comer</dd><dt>Start · Select</dt><dd>Menu · Mapa</dd><dt>Nos menus</dt><dd>Direcional escolhe, A confirma, B volta, LB e RB trocam de aba, analógico direito rola a tela</dd>';
+let padOn=false,padPrev=[],padMv=0,padRs=0,padNav={d:null,t:0},padFoc=null,padFC=null,padSk={},padASp=0,padAOn=0,padT=0;
+const PB={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,SEL:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15},PSK={2:0,3:1,1:2,5:3};
+const PCOV={title:'title',menu:'gm',guild:'gd',shop:'sh',place:'pl',map:'map'};
+const PSEL='button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),.nd,[data-slot],[data-del],[data-a],[data-c],[data-dif],[data-p],[data-s],[data-bg],[data-bm]';
+function padSet(on){if(padOn===on)return;padOn=on;document.body.classList.toggle('gp',on);if(!on){padFocus(null);padSk={};aimInd=null;atkV=null}if(state==='menu'&&tab==='game')renderGame()}
+function padKey(k){dispatchEvent(new KeyboardEvent('keydown',{key:k}));dispatchEvent(new KeyboardEvent('keyup',{key:k}))}
+function padStick(x,y,dz){const l=Math.hypot(x,y);if(l<dz)return null;const m=Math.min(1,(l-dz)/(1-dz));return{x:x/l*m,y:y/l*m}}
+function padGet(){const gs=navigator.getGamepads?navigator.getGamepads():[];for(const g of gs)if(g&&g.connected)return g;return null}
+// foco dos menus: anda pelos botões visíveis da tela aberta, pelo lado mais perto
+function padCands(root){const out=[];for(const el of root.querySelectorAll(PSEL)){if(el.disabled||el.closest('[hidden]'))continue;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;out.push(el)}return out}
+function padFocus(el){if(padFoc)padFoc.classList.remove('gpf');padFoc=el;if(!el)return;el.classList.add('gpf');const r=el.getBoundingClientRect();padFC={x:r.left+r.width/2,y:r.top+r.height/2};
+ if(!el.matches('input,textarea,select'))try{el.focus({preventScroll:true})}catch(e){}el.scrollIntoView({block:'nearest',inline:'nearest'})}
+function padRoot(){const id=PCOV[state];return id?$(id):null}
+function padEnsure(root){if(padFoc&&padFoc.isConnected&&root.contains(padFoc)&&padFoc.getBoundingClientRect().width>1)return;const c=padCands(root);if(!c.length){padFocus(null);return}
+ let b=null;if(padFC){let bd=1e9;for(const el of c){const r=el.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-padFC.x,r.top+r.height/2-padFC.y);if(d<bd){bd=d;b=el}}}
+ if(!b)b=c.find(el=>el.closest('.pane.on,#slots3,#login')&&!el.matches('input'))||c.find(el=>el.getAttribute('aria-selected')==='true')||c.find(el=>!el.closest('.tabs,.mtabs')&&!el.matches('input'))||c[0];padFocus(b)}
+function padMove(root,dx,dy){padEnsure(root);if(!padFoc)return;const r0=padFoc.getBoundingClientRect(),cx0=r0.left+r0.width/2,cy0=r0.top+r0.height/2;let b=null,bs=1e9;
+ for(const el of padCands(root)){if(el===padFoc||el.contains(padFoc)||padFoc.contains(el))continue;const r=el.getBoundingClientRect(),ex=r.left+r.width/2,ey=r.top+r.height/2;
+  const pa=dx?(ex-cx0)*dx:(ey-cy0)*dy;if(pa<=2)continue;
+  const gap=Math.max(0,dx?(dx>0?r.left-r0.right:r0.left-r.right):(dy>0?r.top-r0.bottom:r0.top-r.bottom)),
+   se=dx?Math.max(0,r.top-r0.bottom,r0.top-r.bottom):Math.max(0,r.left-r0.right,r0.left-r.right);
+  const s=gap+se*2.5+pa*.05;if(s<bs){bs=s;b=el}}
+ if(b)padFocus(b);else{const sc=padScrollBox(padFoc);if(sc&&dy)sc.scrollBy({top:dy*80})}}
+function padScrollBox(el){for(let e=el;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+2)return e}return null}
+function padTab(root,d){const tabs=[...root.querySelectorAll('[role=tab]')].filter(t=>!t.classList.contains('x')&&t.getBoundingClientRect().width>1);if(tabs.length<2)return;
+ let i=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true');i=(i+d+tabs.length)%tabs.length;tabs[i].click();tone(500,700,.06,'triangle',.02);padFocus(null);padFC=null;requestAnimationFrame(()=>{if(padOn&&padRoot()===root)padEnsure(root)})}
+function padPress(el){if(!el)return;if(el.matches('input,textarea,select')){el.focus();return}const r=el.getBoundingClientRect();padFC={x:r.left+r.width/2,y:r.top+r.height/2};el.click()}
+function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];return}
+ const bt=g.buttons.map(b=>b.pressed||b.value>.5),ax=g.axes,dn=i=>bt[i]&&!padPrev[i],upB=i=>!bt[i]&&padPrev[i];
+ const L=padStick(ax[0]||0,ax[1]||0,.22),Rs=padStick(ax[2]||0,ax[3]||0,.25);
+ const dp={x:(bt[PB.RIGHT]?1:0)-(bt[PB.LEFT]?1:0),y:(bt[PB.DOWN]?1:0)-(bt[PB.UP]?1:0)};
+ const act=bt.some(Boolean)||L||Rs;if(act)padT=performance.now();if(!padOn&&act)padSet(true);
+ if(!padOn){padPrev=bt;return}
+ if(state==='play'&&p){
+  // andar
+  let mx=dp.x||(L?L.x:0),my=dp.y||(L?L.y:0);if(mx||my){joy.x=mx;joy.y=my;padMv=1}else if(padMv){joy.x=joy.y=0;padMv=0}
+  // mira e ataque básico pelo analógico direito
+  if(Rs){atkV={x:Rs.x,y:Rs.y};padRs=1;if(aimInd)aimInd.v=atkV}else if(padRs){atkV=null;padRs=0;if(aimInd)aimInd.v=null}
+  if(dn(PB.A)&&spot){padASp=1;interact()}if(!bt[PB.A])padASp=0;
+  const fire=(bt[PB.A]&&!padASp)||(Rs&&Math.hypot(Rs.x,Rs.y)>.55&&!aimInd);
+  if(fire&&!padAOn){atkHeld=true;padAOn=1}else if(!fire&&padAOn){atkHeld=false;padAOn=0}
+  // habilidades: segura para ver o alcance e mirar com o analógico direito, solta para lançar
+  for(const b in PSK){const id=S.eq[PSK[b]];if(dn(b)){if(!id)continue;if(quick||!lv(id)||!SKM[id])tryCast(id,atkV||undefined);else{padSk[b]=id;aimInd={id,v:atkV}}}
+   else if(upB(b)&&padSk[b]){const sid=padSk[b];delete padSk[b];const v=aimInd&&aimInd.id===sid?aimInd.v:atkV;if(aimInd&&aimInd.id===sid)aimInd=null;tryCast(sid,v||undefined)}}
+  if(dn(PB.LT))usePot('v');if(dn(PB.RT))usePot('m');if(dn(PB.LB))toggleTorch();if(dn(PB.L3))drink();if(dn(PB.R3))eat();
+  if(dn(PB.START)){padStop();openMenu(tab)}else if(dn(PB.SEL)){padStop();openMap()}
+ }else if(PCOV[state]){const root=padRoot();
+  if(state==='map'&&(dn(PB.SEL)||dn(PB.START))){closeMap()}
+  else if(state==='menu'&&dn(PB.START)){closeMenu()}
+  else{const v=dp.x||dp.y?dp:L?(Math.abs(L.x)>Math.abs(L.y)?{x:Math.sign(L.x),y:0}:{x:0,y:Math.sign(L.y)}):null,key=v&&v.x+','+v.y;
+   if(!v)padNav.d=null;else if(key!==padNav.d){padNav.d=key;padNav.t=.38;padMove(root,v.x,v.y)}else if((padNav.t-=dt)<=0){padNav.t=.11;padMove(root,v.x,v.y)}
+   if(Rs){const sc=padScrollBox(padFoc||root.querySelector('.pane.on')||root);if(sc)sc.scrollBy({top:Rs.y*700*dt})}
+   if(dn(PB.A)){padEnsure(root);padPress(padFoc)}
+   if(dn(PB.B)){if(state!=='title')padKey('Escape');else if(document.activeElement&&document.activeElement.matches('input'))document.activeElement.blur()}
+   if(dn(PB.LB))padTab(root,-1);if(dn(PB.RB))padTab(root,1);
+   if(PCOV[state]&&padRoot()===root)padEnsure(root)}
+ }else if(state==='cut'||state==='end'||state==='craft'){if(dn(PB.A)||(state==='cut'&&dn(PB.B)))padKey(' ')}
+ if(state!=='play'){if(padMv){joy.x=joy.y=0;padMv=0}padSk={};if(padAOn){atkHeld=false;padAOn=0}}
+ if(!PCOV[state]&&padFoc)padFocus(null);
+ padPrev=bt}
+function padStop(){padSk={};aimInd=null;if(padAOn){atkHeld=false;padAOn=0}if(padMv){joy.x=joy.y=0;padMv=0}}
+addEventListener('gamepadconnected',e=>{if(state==='play')banner('Controle conectado','Start abre o menu · a lista de botões fica em Menu > Jogo')});
+addEventListener('gamepaddisconnected',()=>{if(!padGet())padSet(false)});
+const padIdle=()=>performance.now()-padT>600;
+addEventListener('keydown',e=>{if(e.isTrusted&&padOn&&padIdle())padSet(false)},true);
+{let mx0=0,my0=0;addEventListener('pointermove',e=>{if(!padOn)return;if(!padIdle())return;if(e.pointerType==='touch'){padSet(false);return}if(Math.abs(e.screenX-mx0)+Math.abs(e.screenY-my0)>12&&(mx0||my0))padSet(false);mx0=e.screenX;my0=e.screenY},true);
+addEventListener('pointerdown',e=>{if(padOn&&e.isTrusted&&padIdle())padSet(false)},true)}
 // versão nova do jogo: o service worker novo assume e a página recarrega no título (no meio da partida, espera voltar ao título)
 let updReady=false;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;
