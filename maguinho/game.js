@@ -1369,7 +1369,7 @@ return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src
 function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}. ${acct?`Conta ${esc(acct.nome)}: a cópia na nuvem vai a cada 2 minutos${cloudOk?' (último envio às '+new Date(cloudOk).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':''}.`:'Jogando offline: o save fica só neste aparelho. Entre numa conta na tela de título para guardar na nuvem.'}</p>
 <button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode&&!padOn?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
 <div class="difs"><b>Dificuldade</b><div>${Object.entries(DIFS).map(([k,o])=>`<button class="${S.dif===k?'':'ghost'}" data-act="dif" data-d="${k}">${o.n}</button>`).join('')}</div><p>${esc(DF().d)}</p></div>
-<dl class="help">${padOn?PHELP:touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
+<dl class="help">${padOn?PHELP():touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
 $('gm').addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-s],.nd');if(!t)return;if(t.dataset.s){gearAct(t);renderWard();return}
 if(t.dataset.tab){tab=t.dataset.tab;renderMenu();return}
 if(t.classList.contains('nd')){sel=t.dataset.id;tv='det';renderTree();return}
@@ -1659,7 +1659,11 @@ for(const ev of ['touchmove','gesturestart'])document.addEventListener(ev,e=>{if
 // ================= controle (joystick / gamepad) =================
 // Mapeamento padrão (Xbox, PlayStation, genéricos): analógico esquerdo/direcional anda, direito mira e atira,
 // A interage ou ataca, X Y B RB habilidades, gatilhos poções. Nos menus: direcional move o foco, A confirma, B volta, LB/RB trocam de aba.
-const PHELP='<dt>Analógico esquerdo · direcional</dt><dd>Andar</dd><dt>Analógico direito</dt><dd>Mirar; empurrado até o fim, ataca na direção</dd><dt>A</dt><dd>Interagir perto de portas, quadros e água; longe deles, ataque básico (segure) no monstro mais perto</dd><dt>X · Y · B · RB</dt><dd>Habilidades 1 a 4: segure para ver o alcance, mire com o analógico direito e solte para lançar</dd><dt>LT · RT</dt><dd>Poção de vida · Poção de mana</dd><dt>LB</dt><dd>Acender ou apagar a tocha</dd><dt>L3 · R3</dt><dd>Beber água · Comer</dd><dt>Start · Select</dt><dd>Menu · Mapa</dd><dt>Nos menus</dt><dd>Direcional escolhe, A confirma, B volta, LB e RB trocam de aba, analógico direito rola a tela</dd>';
+const PLX={A:'A',B:'B',X:'X',Y:'Y',LB:'LB',RB:'RB',LT:'LT',RT:'RT',START:'Start',SEL:'Select',L3:'L3',R3:'R3'},PLS={A:'✕',B:'○',X:'□',Y:'△',LB:'L1',RB:'R1',LT:'L2',RT:'R2',START:'Options',SEL:'Share',L3:'L3',R3:'R3'};
+let padKind='x',padName='';
+const PL=()=>padKind==='ps'?PLS:PLX;
+function padInfo(g){const id=g&&g.id||'';padKind=/playstation|dualshock|dualsense|054c|ps[345]/i.test(id)?'ps':'x';padName=id.replace(/\s*\(.*$/,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'').trim()||'Controle'}
+const PHELP=()=>{const L=PL();return `<dt>Analógico esquerdo · direcional</dt><dd>Andar</dd><dt>Analógico direito</dt><dd>Mirar; empurrado até o fim, ataca na direção</dd><dt>${L.A}</dt><dd>Interagir perto de portas, quadros e água; longe deles, ataque básico (segure) no monstro mais perto</dd><dt>${L.X} · ${L.Y} · ${L.B} · ${L.RB}</dt><dd>Habilidades 1 a 4: segure para ver o alcance, mire com o analógico direito e solte para lançar</dd><dt>${L.LT} · ${L.RT}</dt><dd>Poção de vida · Poção de mana</dd><dt>${L.LB}</dt><dd>Acender ou apagar a tocha</dd><dt>${L.L3} · ${L.R3}</dt><dd>Beber água · Comer</dd><dt>${L.START} · ${L.SEL}</dt><dd>Menu · Mapa</dd><dt>Nos menus</dt><dd>Direcional escolhe, ${L.A} confirma, ${L.B} volta, ${L.LB} e ${L.RB} trocam de aba, analógico direito rola a tela</dd>`}
 let padOn=false,padPrev=[],padMv=0,padRs=0,padNav={d:null,t:0},padFoc=null,padFC=null,padSk={},padASp=0,padAOn=0,padT=0;
 const PB={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,SEL:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15},PSK={2:0,3:1,1:2,5:3};
 const PCOV={title:'title',menu:'gm',guild:'gd',shop:'sh',place:'pl',map:'map'};
@@ -1691,7 +1695,7 @@ function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];r
  const bt=g.buttons.map(b=>b.pressed||b.value>.5),ax=g.axes,dn=i=>bt[i]&&!padPrev[i],upB=i=>!bt[i]&&padPrev[i];
  const L=padStick(ax[0]||0,ax[1]||0,.22),Rs=padStick(ax[2]||0,ax[3]||0,.25);
  const dp={x:(bt[PB.RIGHT]?1:0)-(bt[PB.LEFT]?1:0),y:(bt[PB.DOWN]?1:0)-(bt[PB.UP]?1:0)};
- const act=bt.some(Boolean)||L||Rs;if(act)padT=performance.now();if(!padOn&&act)padSet(true);
+ const act=bt.some(Boolean)||L||Rs;if(act)padT=performance.now();if(!padOn&&act){padSet(true);popPad(g)}else if(bt.some((v,i)=>v&&!padPrev[i]))inPopTouch();
  if(!padOn){padPrev=bt;return}
  if(state==='play'&&p){
   // andar
@@ -1721,12 +1725,26 @@ function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];r
  if(!PCOV[state]&&padFoc)padFocus(null);
  padPrev=bt}
 function padStop(){padSk={};aimInd=null;if(padAOn){atkHeld=false;padAOn=0}if(padMv){joy.x=joy.y=0;padMv=0}}
-addEventListener('gamepadconnected',e=>{if(state==='play')banner('Controle conectado','Start abre o menu · a lista de botões fica em Menu > Jogo')});
-addEventListener('gamepaddisconnected',()=>{if(!padGet())padSet(false)});
+// aviso (pop-up) quando o jogo percebe um controle ou o teclado
+let inMode=null,popT=null,popAt=0,padSeen='';
+const KSVG='<svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="6" width="60" height="30" rx="5" fill="#2a170b"/><g fill="#f3e3bd">'+[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${7+i*6}" y="11" width="4.5" height="5" rx="1"/>`).join('')+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${10+i*6}" y="19" width="4.5" height="5" rx="1"/>`).join('')+'<rect x="17" y="27" width="30" height="5" rx="1"/></g></svg>';
+const GSVG='<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M14 8h36c7 0 11 6 12 14l1 7c1 6-6 9-10 4l-5-6H16l-5 6c-4 5-11 2-10-4l1-7C3 14 7 8 14 8z" fill="#2a170b"/><g fill="#f3e3bd"><rect x="13" y="15" width="3.5" height="11" rx="1"/><rect x="9.25" y="18.75" width="11" height="3.5" rx="1"/><circle cx="48" cy="15.5" r="2.4"/><circle cx="48" cy="25.5" r="2.4"/><circle cx="43" cy="20.5" r="2.4"/><circle cx="53" cy="20.5" r="2.4"/><circle cx="25" cy="27" r="3.4"/><circle cx="39" cy="27" r="3.4"/></g></svg>';
+function inPop(kind,title,sub,rows,foot){const el=$('inpop');el.className='inpop on '+kind;
+ el.innerHTML=`<div class="ipi">${kind==='kb'?KSVG:GSVG}</div><div class="ipt"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}${rows?`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}${foot?`<p>${esc(foot)}</p>`:''}</div>`;
+ popAt=performance.now();clearTimeout(popT);popT=setTimeout(inPopOff,rows?7000:3500);tone(700,1100,.12,'triangle',.03)}
+function inPopOff(){clearTimeout(popT);const el=$('inpop');if(el)el.classList.remove('on')}
+function inPopTouch(){if(performance.now()-popAt>900)inPopOff()}
+$('inpop').addEventListener('pointerdown',e=>{e.stopPropagation();inPopOff()});
+function popPad(g){padInfo(g);const L=PL(),k=g&&g.id||'?';if(inMode==='pad'&&padSeen===k)return;inMode='pad';padSeen=k;
+ inPop('gp','Controle conectado',padName+(padKind==='ps'?' · botões de PlayStation':''),[['Analógicos','andar e mirar'],[L.A,'interagir ou atacar'],[`${L.X} ${L.Y} ${L.B} ${L.RB}`,'habilidades'],[`${L.LT} ${L.RT}`,'poções'],[L.START,'menu (lista completa em Jogo)']],'Aperte qualquer botão para continuar')}
+function popKb(){if(inMode==='kb')return;inMode='kb';
+ inPop('kb','Teclado em uso',touchMode?'Os botões de toque continuam na tela':'',[['WASD','andar'],['Clique','atacar e mirar'],['Q E R F','habilidades'],['Espaço','interagir'],['Tab','menu (lista completa em Jogo)']],'Aperte qualquer tecla para continuar')}
+addEventListener('gamepadconnected',e=>popPad(e.gamepad));
+addEventListener('gamepaddisconnected',()=>{if(!padGet()){padSet(false);if(inMode==='pad'){inMode=null;padSeen='';inPop('gp','Controle desconectado','Use o teclado, o mouse ou a tela de toque')}}});
 const padIdle=()=>performance.now()-padT>600;
-addEventListener('keydown',e=>{if(e.isTrusted&&padOn&&padIdle())padSet(false)},true);
+addEventListener('keydown',e=>{if(!e.isTrusted)return;if(padOn&&padIdle())padSet(false);inPopTouch();if(!padOn&&!(e.target&&e.target.matches&&e.target.matches('input,textarea'))&&!/^(Unidentified|Gamepad)/.test(e.key))popKb()},true);
 {let mx0=0,my0=0;addEventListener('pointermove',e=>{if(!padOn)return;if(!padIdle())return;if(e.pointerType==='touch'){padSet(false);return}if(Math.abs(e.screenX-mx0)+Math.abs(e.screenY-my0)>12&&(mx0||my0))padSet(false);mx0=e.screenX;my0=e.screenY},true);
-addEventListener('pointerdown',e=>{if(padOn&&e.isTrusted&&padIdle())padSet(false)},true)}
+addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(padOn&&padIdle())padSet(false);if(!padOn&&e.pointerType==='touch')inMode='touch'},true)}
 // versão nova do jogo: o service worker novo assume e a página recarrega no título (no meio da partida, espera voltar ao título)
 let updReady=false;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;

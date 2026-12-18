@@ -399,6 +399,12 @@ button.lgo{background:none;border:0;box-shadow:none;color:#cdb57e;font-size:13px
 .gpf{outline:2px solid #ffd43b!important;outline-offset:2px;box-shadow:0 0 0 4px #0009,0 0 12px #ffd43b88!important}
 body.gp.tm .touch{display:none}
 body.gp #cv{cursor:none}
+.inpop{position:absolute;left:50%;top:5%;transform:translate(-50%,-14px);z-index:20;display:flex;gap:12px;align-items:flex-start;max-width:min(92%,430px);padding:10px 14px 10px 10px;border-radius:10px;background:linear-gradient(#f3e3bd,#e2c792);color:#2e1c0e;border:2px solid #8a6a42;box-shadow:0 0 0 2px #2a170b,0 10px 24px #000a;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.inpop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+.inpop .ipi{flex:none;width:58px;padding:6px 4px;border-radius:8px;background:#cfae74;border:1px solid #8a6a42}.inpop .ipi svg{display:block;width:100%}
+.inpop b{display:block;font-size:17px;color:#9c2f17}.inpop small{display:block;font-size:12px;color:#6e5536;margin-top:1px}
+.inpop dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:7px 0 0;font-size:13px}.inpop dt{font-weight:700;color:#2a170b;white-space:nowrap}.inpop dd{margin:0;color:#4a3520}
+.inpop p{margin:7px 0 0;font-size:11px;color:#6e5536}
 </style>
 </head>
 <body class="intitle">
@@ -426,6 +432,7 @@ body.gp #cv{cursor:none}
       <button class="actb" id="act" hidden></button>
       <button class="mm" id="mmb" aria-label="Abrir o mapa"><canvas id="mm" width="96" height="64"></canvas></button>
       <div class="banner" id="banner"></div>
+      <div class="inpop" id="inpop" role="status" aria-live="polite"></div>
       <div class="touch" id="touch">
         <div class="jzone" id="jzone"><div class="joy" id="joy"><i id="knob"></i></div></div>
         <div class="tb atk" data-k="fb" style="--c:#ff8a2b"><span>Ataque</span></div>
