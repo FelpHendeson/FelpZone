@@ -293,7 +293,7 @@ button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 #gm #pTree::before{background-image:var(--run-gold);opacity:.7}
 #gm .skl{--ink:#f3ead3;--dim:#c9b78f;--fire:#ffb347;color:#f3ead3;border:2px solid #c9954e;box-shadow:inset 0 0 0 3px #2a170b,inset 0 0 0 4px #c9954e88;background:var(--mc-gold) center/90% no-repeat,radial-gradient(#22345a,#0b1222);background-blend-mode:soft-light,normal}
 /* cartões dentro do pergaminho: papel colado com bordas de tinta */
-:is(#gm,#gd,#sh,#pl,#map) :is(.card2,.aside,.skr,.oc,.rk,.it,.bst){background:linear-gradient(#f7ebcbcc,#ead3a2cc);border-color:#8a6a42;box-shadow:inset 0 0 0 1px #fff6dc99,inset 0 0 14px #a0743c44,0 2px 0 #6b442355}
+:is(#gm,#gd,#sh,#pl,#map) :is(.card2,.aside,.skr,.oc,.rk,.it,.bst){--ink:var(--pink);--dim:var(--pdim);--edge:var(--pedge);--fire:var(--pred);color:var(--pink);background:linear-gradient(#f7ebcbcc,#ead3a2cc);border-color:#8a6a42;box-shadow:inset 0 0 0 1px #fff6dc99,inset 0 0 14px #a0743c44,0 2px 0 #6b442355}
 :is(#gm,#gd,#sh,#pl,#map) :is(.skr h3,.aside h3,.oc b,.bst h4,.rk>b,.ranks b,.eqr .on){color:color-mix(in srgb,var(--c) 42%,#2a1608)}
 :is(#gm,#gd,#sh,#pl,#map) :is(.rk>b,.ranks b){background:#fff3d633;border-color:color-mix(in srgb,var(--c) 55%,#2a1608)}
 :is(#gm,#gd,#sh,#pl,#map) .oc.on{border-color:color-mix(in srgb,var(--c) 55%,#2a1608);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 14px #a0743c44}
@@ -309,6 +309,9 @@ button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 :is(#gm,#gd,#sh,#pl) .ghost,#map .ghost{background:#5a3a1c14;color:var(--pink);border:1px solid #8a6a42;box-shadow:inset 0 0 0 1px #fff6dc88,0 2px 0 #6b442366;text-shadow:none}
 :is(#gm,#gd,#sh,#pl) .eqr .ghost.on{background:#fff3d6aa}
 #gm #pTree .ghost{background:#2a170bcc;color:#f0dfb4;border-color:#c9954e}
+button:disabled{opacity:.62;filter:saturate(.4)}
+#gm #pTree .skr{background:var(--paper),linear-gradient(#f7ebcb,#ead3a2)}
+#gm .skl .eqr .on{color:var(--c);border-color:var(--c)}
 #gm .cst-h .sure,:is(#gm,#gd,#sh,#pl) .del.sure{background:#9c2f17;color:#fff;border-color:#5a160a}
 /* quadro de missões: cortiça escura atrás das folhas presas */
 #gd .board{padding:6px}
