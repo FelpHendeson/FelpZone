@@ -1676,7 +1676,13 @@ let NPAD=null;
 window.__np=d=>{if(!d){const had=!!NPAD;NPAD=null;if(had)dispatchEvent(new Event('gamepaddisconnected'));return}
  if(!NPAD)NPAD={id:d.id||'Controle',connected:true,mapping:'standard',native:1,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),lt:[]};
  NPAD.id=d.id||NPAD.id;d.b.forEach((v,i)=>{const B=NPAD.buttons[i];if(!B)return;if(v>.5&&!B.pressed)NPAD.lt[i]=1;B.value=v;B.pressed=v>.5});NPAD.axes=d.a.slice(0,4)};
-function padGet(){if(NPAD)return NPAD;const gs=navigator.getGamepads?navigator.getGamepads():[];for(const g of gs)if(g&&g.connected)return g;return null}
+// vários "controles" no PC (volante, headset, controle virtual da Steam...): prefere o de mapeamento padrão e o usado por último
+function padGet(){if(NPAD)return NPAD;const gs=navigator.getGamepads?navigator.getGamepads():[];let b=null;
+ for(const g of gs){if(!g||!g.connected)continue;if(!b||(g.mapping==='standard')>(b.mapping==='standard')||((g.mapping==='standard')===(b.mapping==='standard')&&g.timestamp>b.timestamp))b=g}return b}
+// calibração: na primeira leitura de cada controle guarda o repouso. Eixo parado longe do centro (gatilho que descansa em -1,
+// eixo quebrado) é ignorado; botão já apertado ao conectar só vale depois de soltar; desvio pequeno do analógico é descontado.
+let padCal=null;
+function padCalib(g){const k=g.index+'|'+g.id;if(!padCal||padCal.k!==k){padCal={k,base:[...g.axes].map(v=>Math.abs(v)>.3?null:v),stuck:g.buttons.map(b=>b.pressed||b.value>.5)};padPrev=[]}return padCal}
 // foco dos menus: anda pelos botões visíveis da tela aberta, pelo lado mais perto
 function padCands(root){const out=[];for(const el of root.querySelectorAll(PSEL)){if(el.disabled||el.closest('[hidden]'))continue;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;out.push(el)}return out}
 function padFocus(el){if(padFoc)padFoc.classList.remove('gpf');padFoc=el;if(!el)return;el.classList.add('gpf');const r=el.getBoundingClientRect();padFC={x:r.left+r.width/2,y:r.top+r.height/2};
@@ -1698,10 +1704,11 @@ function padTab(root,d){const tabs=[...root.querySelectorAll('[role=tab]')].filt
  let i=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true');i=(i+d+tabs.length)%tabs.length;tabs[i].click();tone(500,700,.06,'triangle',.02);padFocus(null);padFC=null;requestAnimationFrame(()=>{if(padOn&&padRoot()===root)padEnsure(root)})}
 function padPress(el){if(!el)return;if(el.matches('input,textarea,select')){el.focus();return}const r=el.getBoundingClientRect();padFC={x:r.left+r.width/2,y:r.top+r.height/2};el.click()}
 function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];return}
- const bt=g.buttons.map((b,i)=>b.pressed||b.value>.5||!!(g.lt&&g.lt[i]));if(g.lt)g.lt=[];const ax=g.axes,dn=i=>bt[i]&&!padPrev[i],upB=i=>!bt[i]&&padPrev[i];
- const L=padStick(ax[0]||0,ax[1]||0,.22),Rs=padStick(ax[2]||0,ax[3]||0,.25);
+ const C=padCalib(g),bt=g.buttons.map((b,i)=>{const on=b.pressed||b.value>.5||!!(g.lt&&g.lt[i]);if(C.stuck[i]){if(!on)C.stuck[i]=false;return false}return on});if(g.lt)g.lt=[];
+ const ax=[0,1,2,3].map(i=>{const b=C.base[i],v=g.axes[i];return b==null||v==null?0:Math.max(-1,Math.min(1,v-b))}),dn=i=>bt[i]&&!padPrev[i],upB=i=>!bt[i]&&padPrev[i];
+ const L=padStick(ax[0],ax[1],.24),Rs=padStick(ax[2],ax[3],.28);
  const dp={x:(bt[PB.RIGHT]?1:0)-(bt[PB.LEFT]?1:0),y:(bt[PB.DOWN]?1:0)-(bt[PB.UP]?1:0)};
- const act=bt.some(Boolean)||L||Rs;if(act)padT=performance.now();if(!padOn&&act){padSet(true);popPad(g)}else if(bt.some((v,i)=>v&&!padPrev[i]))inPopTouch();
+ const big=v=>v&&Math.hypot(v.x,v.y)>.5,act=bt.some((v,i)=>v&&!padPrev[i])||(padOn&&bt.some(Boolean))||big(L)||big(Rs);if(act)padT=performance.now();if(!padOn&&act){padSet(true);popPad(g)}else if(bt.some((v,i)=>v&&!padPrev[i]))inPopTouch();
  if(!padOn){padPrev=bt;return}
  if(state==='play'&&p){
   // andar
@@ -1709,7 +1716,7 @@ function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];r
   // mira e ataque básico pelo analógico direito
   if(Rs){atkV={x:Rs.x,y:Rs.y};padRs=1;if(aimInd)aimInd.v=atkV}else if(padRs){atkV=null;padRs=0;if(aimInd)aimInd.v=null}
   if(dn(PB.A)&&spot){padASp=1;interact()}if(!bt[PB.A])padASp=0;
-  const fire=(bt[PB.A]&&!padASp)||(Rs&&Math.hypot(Rs.x,Rs.y)>.55&&!aimInd);
+  const fire=(bt[PB.A]&&!padASp)||(Rs&&Math.hypot(Rs.x,Rs.y)>.75&&!aimInd);
   if(fire&&!padAOn){atkHeld=true;padAOn=1}else if(!fire&&padAOn){atkHeld=false;padAOn=0}
   // habilidades: segura para ver o alcance e mirar com o analógico direito, solta para lançar
   for(const b in PSK){const id=S.eq[PSK[b]];if(dn(b)){if(!id)continue;if(quick||!lv(id)||!SKM[id])tryCast(id,atkV||undefined);else{padSk[b]=id;aimInd={id,v:atkV}}}
