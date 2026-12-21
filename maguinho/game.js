@@ -43,11 +43,11 @@ slime:{hp:28,spd:30,dmg:7,xp:4,sc:1,col:'#51cf66'},
 bat:{hp:42,spd:56,dmg:11,xp:9,sc:1,col:'#9775fa',fly:1},
 skel:{hp:78,spd:26,dmg:15,xp:16,sc:1,col:'#e9ecef'},
 mush:{kb:80,hp:150,spd:22,dmg:22,xp:30,sc:1,col:'#f783ac'},
-ogre:{hp:3200,spd:24,dmg:38,xp:220,sc:2,col:'#ff6b6b',boss:'Ogro'},
+ogre:{hp:6000,spd:24,dmg:38,xp:220,sc:2,col:'#ff6b6b',boss:'Ogro'},
 wolf:{hp:90,spd:62,dmg:14,xp:18,sc:1,col:'#868e96',noct:1},
 ghost:{hp:110,spd:34,dmg:18,xp:22,sc:1,col:'#dbe4ff',fly:1,noct:1},
 pylon:{hp:260,spd:0,dmg:10,xp:0,sc:1,col:'#9775fa',fixed:1},
-lich:{hp:9000,spd:20,dmg:40,xp:900,sc:2,col:'#b197fc',boss:'Ladislau do Jaraguá, o Arquimago'}};
+lich:{hp:15000,spd:20,dmg:40,xp:900,sc:2,col:'#b197fc',boss:'Ladislau do Jaraguá, o Arquimago'}};
 // dificuldade: escolhida ao criar o personagem e trocável no Menu > Jogo.
 // hp/dmg: força dos monstros; inv: tempo invulnerável depois de levar dano; mp: regeneração de mana; die: parte da experiência perdida ao desmaiar; gold: parte do ouro perdida
 const DIFS={
@@ -885,7 +885,7 @@ if(S.lvl>=MAXL)S.xp=0;if(!up)return;recompute();p.hp=st.maxHp;p.mp=st.maxMp;$('l
 // espaço pessoal: raio do desenho atual do monstro + metade do mago, para não ficarem por cima dele
 const egap=e=>{if(e._gs===e.sc&&e._gr===e.r)return e._gv;const A=SA[e.type],v=Math.max(e.r,((A&&A.sw)||SP[e.type].width)*e.sc/2-1)+6;if(A){e._gs=e.sc;e._gr=e.r;e._gv=v}return v};
 function knock(e,f){const dx=e.x-p.x,dy=ecy(e)-(p.y-7),l=Math.hypot(dx,dy)||1;e.kx=dx/l*f;e.ky=dy/l*f}
-function hurt(e,d,col,nk){if(e.dead)return;d*=(S.hun<25?.85:1)*((S.bk[e.type]||0)>=BK[2]?1.1:1);if(e.mode==='ret'){say(e.x,ecy(e)-6,'imune','#adb5bd');return}aggro(e);if(e.type==='lich'&&en.some(o=>o.type==='pylon'&&!o.dead)){if(R()<.3)say(e.x,ecy(e)-10,'escudo','#d0bfff');return}e.hp-=d;e.hit=.09;hitFx(e,col);if(!nk&&!e.boss&&e.type!=='pylon')knock(e,TYPES[e.type].kb||120);say(e.x+(R()*6-3),ecy(e)-6,Math.round(d),col);
+function hurt(e,d,col,nk){if(e.dead)return;d*=(S.hun<25?.85:1)*((S.bk[e.type]||0)>=BK[2]?1.1:1);if(e.mode==='ret'){say(e.x,ecy(e)-6,'imune','#adb5bd');return}aggro(e);if(e.type==='lich'&&en.some(o=>o.type==='pylon'&&!o.dead)){if(R()<.3)say(e.x,ecy(e)-10,'escudo','#d0bfff');return}if(e.boss){const m=bossMul(e);d*=m;if(m>1&&R()<.15)say(e.x,ecy(e)-14,'crítico!','#ffe066')}e.hp-=d;e.hit=.09;hitFx(e,col);if(!nk&&!e.boss&&e.type!=='pylon')knock(e,TYPES[e.type].kb||120);say(e.x+(R()*6-3),ecy(e)-6,Math.round(d),col);
 if(e.hp<=0)kill(e)}
 function kill(e){e.dead=1;burst(e.x,ecy(e),e.col,e.boss?70:12,e.boss?130:50);tone(e.boss?120:300,e.boss?40:80,e.boss?.6:.15,'square',.04);if(e.minion)return;
  if(S.outfit==='necro'&&S.nec&&!e.boss&&!p.room&&dist(e.x,e.y,p.x,p.y)<140&&R()<.2){const L=Math.max(1,lv('esqueletos'));summon('sk',1,L,{life:10+L*.5,dmg:dm(L,10,1)*necMul()*.8});const a=al[al.length-1];if(a){a.x=e.x;a.y=e.y}say(e.x,e.y-18,'levanta!','#69db7c')}
@@ -1009,7 +1009,7 @@ function stepMove(e,mx,my){const L=Math.hypot(mx,my);if(L<1e-4)return;const a0=M
  if(!e.so){if(tr(a0))return;e.sd=e.sd||(R()<.5?1:-1);e.so=0}
  // seguindo a parede: tenta voltar aos poucos para a direção certa; se não der, abre mais o ângulo
  for(const k of [-1,0,1,2,3]){const so=Math.max(0,Math.min(2.8,Math.abs(e.so)+k*.35));if(tr(a0+e.sd*so)){e.so=so*e.sd||0;if(!so)e.so=0;return}}
- e.sd=-e.sd;e.so=0}
+ if(Math.abs(e.so)>=2.7){e.sd=-e.sd;e.so=0}else e.so=e.sd*Math.min(2.8,Math.abs(e.so)+1.05)/* abre mais no próximo quadro */}
 // ================= golpes anunciados =================
 // Todo golpe forte tem preparação visível (o monstro pisca e aparece uma marca vermelha no chão), o golpe e uma recuperação
 // em que o monstro fica parado: é a janela para contra-atacar. Encostar no monstro machuca pouco (CONTATO); o perigo de verdade
@@ -1042,16 +1042,22 @@ function drawTells(){for(const e of en){if(e.dead)continue;const A=e.atk;
   if(A.S.lunge){const L=A.S.lunge*A.S.lt,x1=e.x+Math.cos(A.a)*L,y1=e.y+Math.sin(A.a)*L;cx.globalAlpha*=.6;cx.lineWidth=Math.max(3,egap(e));cx.beginPath();cx.moveTo(e.x,e.y);cx.lineTo(x1,y1);cx.stroke();cx.lineWidth=1}
   else{cx.globalAlpha=.12+.25*k;cx.beginPath();cx.ellipse(A.x,A.y,A.S.r*k,A.S.r*.75*k,0,0,7);cx.fill();cx.globalAlpha=.6+.3*k;cx.beginPath();cx.ellipse(A.x,A.y,A.S.r,A.S.r*.75,0,0,7);cx.stroke()}
   cx.globalAlpha=1}
+ if(e.tpW>0){const k=1-e.tpW/.8;cx.globalAlpha=.3+.5*k;cx.strokeStyle='#b197fc';cx.lineWidth=1;cx.beginPath();cx.ellipse(e.tpX,e.tpY,16*k+4,(16*k+4)*.6,0,0,7);cx.stroke();cx.globalAlpha=1}
  if(e.tw>0&&e.twR){const k=1-e.tw/e.twT;cx.globalAlpha=.3+.4*k;cx.strokeStyle=e.twC||'#ff922b';cx.lineWidth=1;cx.beginPath();cx.ellipse(e.x,e.y,e.twR*k,e.twR*.7*k,0,0,7);cx.stroke();cx.globalAlpha=1}}}
 // ================= IA dos chefes =================
+// janelas de contra-ataque: o Ogro tem couro grosso (70% do dano), mas tonto depois da investida leva 160%;
+// Ladislau leva 150% logo depois de se teletransportar (exposto)
+function bossMul(e){if(e.type==='ogre')return e.stun>0?1.6:.7;if(e.type==='lich')return e.exp>0?1.5:1;return 1}
 function ogreAI(e,dt,dx,dy,d){const f=e.hp/e.max;
-if(f<.6&&!e.p2){e.p2=1;banner('O Ogro ficou furioso!','Pule as ondas de choque');shake=7;tone(90,40,.6,'sawtooth',.06)}
-if(f<.25&&!e.p3){e.p3=1;banner('O Ogro perdeu a cabeça!','Pedras vão cair do céu');shake=9;tone(80,30,.7,'sawtooth',.06)}
+if(e.stun>0){e.stun-=dt;if(R()<dt*8)parts.push({x:e.x+R()*24-12,y:e.y-e.h-2,vx:0,vy:-10,life:.5,max:.5,col:'#ffe066',sz:1});return[0,0,0]}
+if(e.roar>0){e.roar-=dt;return[0,0,0]}
+if(f<.6&&!e.p2){e.p2=1;e.roar=1.4;e.chg=null;banner('O Ogro ficou furioso!','Pule as ondas de choque');shake=7;tone(90,40,.6,'sawtooth',.06)}
+if(f<.25&&!e.p3){e.p3=1;e.roar=1.4;e.chg=null;banner('O Ogro perdeu a cabeça!','Pedras vão cair do céu');shake=9;tone(80,30,.7,'sawtooth',.06)}
 if(e.p2){e.osl=(e.osl??1.5)-dt;if(e.osl<=0&&!e.chg){e.osl=e.p3?4:5.5;waves.push({x:e.x,y:e.y,r:10,max:160,spd:105,dmg:24,col:'255,146,43'});shake=Math.max(shake,7);noise(.5,.25,300);tone(110,40,.5,'sawtooth',.06);burst(e.x,e.y,'#8d6e4f',30,90,.6)}}
 if(e.p3){e.ork=(e.ork??1)-dt;if(e.ork<=0){e.ork=2.6;for(let i=0;i<4;i++)ebombs.push({x:p.x+R()*90-45,y:p.y+R()*60-30,t:1.2,max:1.2,r:20,dmg:28,rock:1})}}
 e.och=(e.och??4)-dt;
 if(e.chg){const c=e.chg;if(c.tel>0){c.tel-=dt;if(R()<.5)parts.push({x:e.x+R()*20-10,y:e.y,vx:R()*30-15,vy:-R()*20,life:.4,max:.4,col:'#8d6e4f',sz:1});return[0,0,0]}
- c.t-=dt;if(R()<.8)parts.push({x:e.x,y:e.y,vx:-c.vx*40,vy:-c.vy*40,life:.4,max:.4,col:'#adb5bd',sz:2});if(c.t<=0||rectAt(e.x+c.vx*20,e.y+c.vy*20)||zd(e.z,e.x+c.vx*20,e.y+c.vy*20)>1.5||e.y+c.vy*20>WH-8){e.chg=null;shake=Math.max(shake,4)}return[c.vx,c.vy,e.spd*(e.p3?8:7)]}
+ c.t-=dt;if(R()<.8)parts.push({x:e.x,y:e.y,vx:-c.vx*40,vy:-c.vy*40,life:.4,max:.4,col:'#adb5bd',sz:2});if(c.t<=0||rectAt(e.x+c.vx*20,e.y+c.vy*20)||zd(e.z,e.x+c.vx*20,e.y+c.vy*20)>1.5||e.y+c.vy*20>WH-8){const bateu=c.t>0;e.chg=null;shake=Math.max(shake,bateu?7:4);e.stun=bateu?2.2:1.2;e.atk=null;if(bateu&&!e.hs){e.hs=1;banner('O Ogro ficou tonto!','Bateu na pedra: ataque agora, ele leva muito mais dano')}say(e.x,e.y-e.h-8,bateu?'tonto!':'ofegante',bateu?'#ffe066':'#ced4da');if(bateu){burst(e.x,e.y,'#8d6e4f',24,70,.5);noise(.3,.2,300)}}return[c.vx,c.vy,e.spd*(e.p3?8:7)]}
 if(e.och<=0&&d<230&&d>30){e.och=e.p3?3.8:e.p2?5:6.5;e.chg={vx:dx/d,vy:dy/d,tel:.85,t:1};say(e.x,e.y-e.h-6,'!!','#ff6b6b');tone(200,90,.5,'sawtooth',.05)}
 return null}
 function bossFx(dt){for(const w of waves){w.r+=w.spd*dt;const pd=Math.hypot(p.x-w.x,(p.y-w.y)/.7);if(!w.hit&&!p.dead&&Math.abs(pd-w.r)<7){w.hit=1;hit(w.dmg,'onda')}}waves=waves.filter(w=>w.r<w.max);
@@ -1063,12 +1069,14 @@ const L=en.find(e=>e.type==='lich'&&!e.dead);if(L){const py=en.filter(o=>o.type=
  cx.strokeStyle=`rgba(208,191,255,${.45+.2*Math.sin(time*5)})`;cx.lineWidth=1;cx.beginPath();cx.arc(L.x,ecy(L),L.r+8,0,7);cx.stroke()}}}
 function drawRocks(){for(const b of ebombs)if(b.t<.55){const k=b.t/.55,y=b.y-160*k;if(b.rock){cx.fillStyle='#6b4f3a';cx.fillRect(b.x-4|0,y-4|0,8,7);cx.fillStyle='#8d6e4f';cx.fillRect(b.x-3|0,y-4|0,4,3)}else{cx.fillStyle='#b197fc';cx.beginPath();cx.arc(b.x,y,3,0,7);cx.fill();cx.fillStyle='#fff';cx.fillRect(b.x-1|0,y-1|0,2,2)}}}
 
-function lichAI(e,dt){const d=dist(e.x,ecy(e),p.x,p.y-7);e.cd-=dt;e.tp=(e.tp??6)-dt;
+function lichAI(e,dt){const d=dist(e.x,ecy(e),p.x,p.y-7);if(e.exp>0)e.exp-=dt;if(e.pz>0){e.pz-=dt;return d}
+if(e.tpW>0){e.tpW-=dt;if(e.tpW<=0){burst(e.x,ecy(e),'#b197fc',30,80,.6);e.x=e.tpX;e.y=e.tpY;burst(e.x,ecy(e),'#b197fc',30,80,.6);tone(800,200,.3,'sine',.05);e.exp=1.6;e.cd=Math.max(e.cd,1.6);if(!e.hs){e.hs=1;banner('Ladislau surgiu exposto','Logo depois de sumir ele fica vulnerável: ataque quando ele aparecer')}say(e.x,e.y-e.h-8,'exposto!','#ffe066')}return d}
+e.cd-=dt;e.tp=(e.tp??6)-dt;
 if(e.cd<=0){e.cd=e.hp<e.max*.7?1.6:2.3;const a0=Math.atan2(p.y-7-ecy(e),p.x-e.x);for(let i=-1;i<=1;i++){const a=a0+i*.55;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*60,vy:Math.sin(a)*60,life:5,dmg:24,col:'#b197fc',home:1,r:4})}tone(320,140,.3,'triangle',.05)}
-if(e.tp<=0){e.tp=6.5;burst(e.x,ecy(e),'#b197fc',30,80,.6);const a=R()*6.28,r=Math.sqrt(R())*e.z.r*.7;e.x=e.z.x+Math.cos(a)*r;e.y=e.z.y+Math.sin(a)*r;burst(e.x,ecy(e),'#b197fc',30,80,.6);tone(800,200,.3,'sine',.05)}
-if(e.hp<e.max*.4&&!e.p3){e.p3=1;banner('Ladislau ergue cristais de proteção','Quebre os cristais para desfazer o escudo');shake=6;for(let i=0;i<3;i++){const a=i/3*6.28+.5,m=spawn(e.z,'pylon',e.z.x+Math.cos(a)*75,e.z.y+Math.sin(a)*55);m.minion=1;m.mode='chase';burst(m.x,ecy(m),'#9775fa',20,60,.5)}tone(300,900,.6,'sine',.05)}
+if(e.tp<=0){e.tp=6.5;const a=R()*6.28,r=Math.sqrt(R())*e.z.r*.7;e.tpX=e.z.x+Math.cos(a)*r;e.tpY=e.z.y+Math.sin(a)*r;e.tpW=.8;tone(500,900,.3,'sine',.03)}/* marca no chão onde ele vai surgir; ao chegar fica exposto (leva mais dano) */
+if(e.hp<e.max*.4&&!e.p3){e.p3=1;e.pz=1.5;ep=[];banner('Ladislau ergue cristais de proteção','Quebre os cristais para desfazer o escudo');shake=6;for(let i=0;i<3;i++){const a=i/3*6.28+.5,m=spawn(e.z,'pylon',e.z.x+Math.cos(a)*75,e.z.y+Math.sin(a)*55);m.minion=1;m.mode='chase';burst(m.x,ecy(m),'#9775fa',20,60,.5)}tone(300,900,.6,'sine',.05)}
 if(e.p3){e.rn=(e.rn??2)-dt;if(e.rn<=0){e.rn=3.2;for(let i=0;i<5;i++)ebombs.push({x:p.x+R()*120-60,y:p.y+R()*80-40,t:1.1,max:1.1,r:16,dmg:22})}}
-if(e.hp<e.max*.7){if(!e.p2){e.p2=1;banner('Ladislau está furioso!','Ele invoca servos do além')}
+if(e.hp<e.max*.7){if(!e.p2){e.p2=1;e.pz=1.5;ep=[];banner('Ladislau está furioso!','Ele invoca servos do além')}
 e.sm=(e.sm??2)-dt;if(e.sm<=0){e.sm=11;const n=en.filter(o=>o.minion&&!o.dead).length;for(let i=0;i<Math.min(3,5-n);i++){const m=spawn(e.z,'skel',e.x+R()*40-20,e.y+R()*30-15);m.minion=1;m.mode='chase';burst(m.x,m.y-6,'#69db7c',12,40)}}
 e.rg=(e.rg??3)-dt;if(e.rg<=0){e.rg=4.5;for(let i=0;i<18;i++){const a=i/18*6.28+e.t;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*75,vy:Math.sin(a)*75,life:4,dmg:18,col:'#9775fa'})}shake=Math.max(shake,3)}}
 return d}
@@ -1142,13 +1150,13 @@ else if(e.mode==='chase'&&e.run>0){e.run-=dt;vx=-dx/d;vy=-dy/d;s*=1.15;if(e.type
 else if(e.mode==='chase'&&!e.boss&&(e.tA=(AIP[e.type]||{}).ally&&al.length?allyNear(e,d):null)){const a=e.tA,ad=dist(e.x,e.y,a.x,a.y)||1;vx=(a.x-e.x)/ad;vy=(a.y-e.y)/ad;if(ad<egap(e)+4){s=0;biteAlly(e,a)}}
 else if(e.mode==='chase'){vx=dx/d;vy=dy/d;{const P=AIP[e.type];if(P&&P.flank&&d>70){const fl=e.fl||(e.fl=R()<.5?1:-1),gx=p.x-dy/d*P.flank*fl-e.x,gy=p.y-7+dx/d*P.flank*fl-ecy(e),gl=Math.hypot(gx,gy)||1;vx=gx/gl;vy=gy/gl}
  if(P&&P.root&&zd(Z,e.x+vx*8,e.y+vy*8)>.95)s=0}
- {const S0=STRIKE[e.type];if(S0&&!(e.acd>0)&&!e.chg&&!(e.tw>0)&&!p.dead&&d<S0.rng+egap(e)&&(e.type!=='skel'||d<S0.rng+egap(e)-4)){strikeStart(e,S0);vx=vy=0}}
+ {const S0=STRIKE[e.type];if(S0&&!(e.acd>0)&&!e.chg&&!(e.tw>0)&&!(e.stun>0)&&!(e.roar>0)&&!p.dead&&d<S0.rng+egap(e)&&(e.type!=='skel'||d<S0.rng+egap(e)-4)){strikeStart(e,S0);vx=vy=0}}
  if(e.type=='wolf'&&d<70)s*=1.7;
  if(e.type=='ghost'){const w=Math.sin(e.t*3)*.6;[vx,vy]=[vx-vy*w,vy+vx*w]}
  if(e.type=='bat'){const w=Math.sin(e.t*7)*.8;[vx,vy]=[vx-vy*w,vy+vx*w]}
  if(e.type=='skel'){if(d<75){vx=-vx;vy=-vy;s*=.8}else if(d<100)s=0;e.cd-=dt;if(e.cd<=0&&d<200){e.cd=2.3;tell(e,.4,()=>{const a=Math.atan2(p.y-7-ecy(e),p.x-e.x);ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:3,dmg:14,bone:1});tone(700,500,.06,'square',.02)})}}
  if(e.type=='mush'){e.cd-=dt;if(e.cd<=0&&d<170&&!e.atk){e.cd=2.8;tell(e,.5,()=>{const a0=Math.atan2(p.y-7-ecy(e),p.x-e.x);for(let i=-1;i<=1;i++){const a=a0+i*.3;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:2.5,dmg:18,col:'#f783ac'})}tone(240,120,.15,'triangle',.03)})}}
- if(e.type=='ogre'){const o=ogreAI(e,dt,dx,dy,d);if(o){[vx,vy,s]=o}e.cd-=dt;if(e.cd<=0&&!e.atk&&!e.chg){e.cd=e.p2?3.8:3;e.twR=46;e.twT=.6;e.twC='#ff4d4d';tell(e,.6,()=>{for(let i=0;i<14;i++){const a=i/14*6.28+e.t;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:4,dmg:18,col:'#ff4d4d'})}shake=Math.max(shake,3);tone(150,60,.4,'sawtooth',.05)})}}
+ if(e.type=='ogre'){const o=ogreAI(e,dt,dx,dy,d);if(o){[vx,vy,s]=o}e.cd-=dt;if(e.cd<=0&&!e.atk&&!e.chg&&!(e.stun>0)&&!(e.roar>0)){e.cd=e.p2?3.8:3;e.twR=46;e.twT=.6;e.twC='#ff4d4d';tell(e,.6,()=>{for(let i=0;i<14;i++){const a=i/14*6.28+e.t;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:4,dmg:18,col:'#ff4d4d'})}shake=Math.max(shake,3);tone(150,60,.4,'sawtooth',.05)})}}
  if(e.type=='lich'){lichAI(e,dt);if(d<90){vx*=-.5;vy*=-.5}}
  if(e.type=='pylon'){e.cd-=dt;if(e.cd<=0&&d<240){e.cd=2.4;tell(e,.35,()=>{const a=Math.atan2(p.y-7-ecy(e),p.x-e.x);ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:4,dmg:16,col:'#d0bfff',r:3})})}}
  if(e.tw>0)s*=.25;const gap=egap(e);if(!e.chg&&!e.atk&&d<gap+6&&e.type!='skel'&&e.type!='lich')s=0;/* para um pouco antes de encostar: quem machuca é o golpe */if(d<gap+3&&!p.dead&&(ch0(e)||!(e.ct>time))){const h=p.inv<=0,ch=ch0(e);hit(e.dmg*(ch?1.2:CONTATO),ch?'golpe':'contato',e.x,e.y);if(h&&p.inv>0&&!ch)e.ct=time+1.2;if(h&&p.inv>0&&!e.boss)knock(e,160)}}

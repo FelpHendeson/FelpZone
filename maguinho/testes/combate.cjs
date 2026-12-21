@@ -21,7 +21,14 @@ try{
   o.toques=toques;o.contato=Math.round(log3.contato||0);o.dmg=Math.round(s.dmg);
   // 4. dano com origem empurra o mago e deixa o clarão vermelho
   g.en.length=0;p.inv=0;const x0=p.x;g.hit(10,'golpe',p.x-20,p.y);o.recuo=p.x-x0;o.clarao=p.hurtT>0;
+  // 5. Ogro fica tonto ao bater a investida e leva mais dano; Ladislau marca o teleporte e fica exposto
+  {g.en.length=0;const z=g.Z.find(z=>z.type==='ogre');const e=g.spawn(z,'ogre',z.x,z.y);e.mode='chase';p.x=z.x;p.y=z.y+60;p.inv=99;
+   e.chg={vx:1,vy:0,tel:0,t:1};e.x=z.x+z.rx*1.45;run(20);o.tonto=e.stun>0;
+   g.en.length=0;const L=g.Z.find(z=>z.type==='lich');const l=g.spawn(L,'lich',L.x,L.y);l.mode='chase';l.tp=0;p.x=L.x;p.y=L.y+60;let marca=false,exposto=false;
+   for(let i=0;i<120;i++){g.update(1/60);if(l.tpW>0)marca=true;if(l.exp>0)exposto=true}o.marca=marca;o.exposto=exposto}
   return o});
+ confere(r.tonto,'Ogro fica tonto quando a investida bate no limite do covil');
+ confere(r.marca&&r.exposto,'Ladislau marca o chão antes de se teletransportar e chega exposto');
  confere(r.anuncia,'o lobo mostra a preparação do bote antes de acertar');
  confere(r.foge,'quem sai da marca durante a preparação não leva o golpe');
  confere(r.toques<=2,`contato machuca no máximo 1 vez a cada 1,2 s (${r.toques} toques em 2 s)`);
