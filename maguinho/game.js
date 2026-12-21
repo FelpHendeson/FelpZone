@@ -849,8 +849,8 @@ let state='title',p=null,cd,en=[],pr=[],ep=[],gems=[],parts=[],txt=[],bolts=[],r
 const cam={x:FX-W/2,y:FY-H/2},aim={x:0,y:0},mouse={x:W/2,y:H/2,down:false},keys={},joy={x:0,y:0};
 const touchMode=matchMedia('(pointer:coarse)').matches||/[?&]toque\b/.test(location.search);if(touchMode)document.body.classList.add('tm');
 let atkHeld=false,aimInd=null;
-function renderSlots(){$('slots').innerHTML=S.eq.map((id,i)=>{const s=id&&SKM[id];return `<div class="slot${s?'':' lk'}" id="s_${i}" style="--c:${s?EL[s.el].c:'#4d5b5a'}"><b>${SLOTK[i]}</b><small>${s?s.sh:'vazio'}</small><div class="cd"></div></div>`}).join('');
-for(const b of TBS){if(b.dataset.k==='fb')continue;const s=SKM[S.eq[+b.dataset.k]];b.hidden=!s;if(s){b.style.setProperty('--c',EL[s.el].c);b.querySelector('span').textContent=s.sh}}}
+function renderSlots(){$('slots').innerHTML=S.eq.map((id,i)=>{const s=id&&SKM[id];return `<div class="slot${s?'':' lk'}" id="s_${i}" style="--c:${s?EL[s.el].c:'#4d5b5a'}"><b>${padOn?(L=>[L.X,L.Y,L.LB,L.RB][i])(PL()):SLOTK[i]}</b><small>${s?s.sh:'vazio'}</small><div class="cd"></div></div>`}).join('');
+for(const b of TBS){if(b.dataset.k==='fb'||b.dataset.k==='dg')continue;const s=SKM[S.eq[+b.dataset.k]];b.hidden=!s;if(s){b.style.setProperty('--c',EL[s.el].c);b.querySelector('span').textContent=s.sh}}}
 function newRun(){p={x:FX+30,y:FY+6,hp:1,mp:1,inv:1,face:1,orb:'#9775fa',dead:0,dx:1,dy:0,chain2:0,bn:0,sh:0,shT:0,aura:0,auT:0};
 cd={};loot=[];spot=null;en=[];pr=[];ep=[];gems=[];parts=[];txt=[];bolts=[];rings=[];mets=[];amb=[];zs=[];orbs=[];storms=[];waves=[];ebombs=[];vicT=0;area='';bq.length=0;bT=0;fxReset();
 vils=initVillage();
@@ -890,7 +890,7 @@ if(k==='lich'){for(const m of en)if(m.minion&&!m.dead){m.dead=1;burst(m.x,ecy(m)
 refreshDot();save()}}
 function nearest(x,y,max,skip){let b=null,bd=max;for(const e of en){if(e.dead||e.mode==='ret'||(skip&&skip.has(e)))continue;const d=dist(x,y,e.x,ecy(e));if(d<bd){bd=d;b=e}}return b}
 let hitLog=null; // só os testes: soma o dano recebido por origem (contato, projétil, área, onda)
-function hit(d,src){if(p.inv>0||p.dead||state!=='play')return;if(hitLog){const k=src||'outro';hitLog[k]=(hitLog[k]||0)+d*st.dmgTaken*DF().dmg*1.35}d*=st.dmgTaken*DF().dmg*1.35;p.inv=DF().inv;
+function hit(d,src){if(p.dgI>0&&!p.dead){dodged();return}if(p.inv>0||p.dead||state!=='play')return;if(hitLog){const k=src||'outro';hitLog[k]=(hitLog[k]||0)+d*st.dmgTaken*DF().dmg*1.35}d*=st.dmgTaken*DF().dmg*1.35;p.inv=DF().inv;
 if(p.sh>0){const a=Math.min(p.sh,d);p.sh-=a;d-=a;burst(p.x,p.y-7,'#d0bfff',10,50,.3);tone(900,600,.1,'triangle',.04);if(p.sh<=0)shBreak();if(d<=0)return}
 p.hp-=d;shake=4;burst(p.x,p.y-7,'#ff5c5c',14,60,.4);tone(200,90,.2,'square',.06)}
 function shBreak(){p.sh=0;p.shT=0;if(!p.shB)return;rings.push({x:p.x,y:p.y-6,r:4,max:60,life:.4,col:'208,191,255'});
@@ -929,6 +929,18 @@ function pulDir(v){let [dx,dy]=v&&(v.x||v.y)?[v.x,v.y]:moveDir();if(!dx&&!dy){if
 function blink(v,D){const [dx,dy]=pulDir(v),l=1;burst(p.x,p.y-6,'#d0bfff',18,50,.4);
 let d=D||70,nx,ny;do{nx=Math.max(WX0+8,Math.min(WW-8,p.x+dx/l*d));ny=Math.max(WY0+18,Math.min(WH-4,p.y+dy/l*d));d-=6}while(solidAt(nx,ny)&&d>0);if(d>0){p.x=nx;p.y=ny}
 burst(p.x,p.y-6,'#d0bfff',18,50,.4);tone(300,1200,.15,'sine',.05)}
+// ===== esquiva: rolamento curto de qualquer mago, sem mana =====
+// Curta, frequente e defensiva: colide com obstáculos e água. O Pulo arcano é o oposto: vai longe, atravessa rio,
+// pedras e fileiras de monstros e tem explosões nos níveis altos. Esquiva perfeita (golpe evitado no meio do rolamento) devolve mana.
+const DG={d:40,t:.22,i:.2,cd:1,mp:6},DGS={cost:()=>0};
+function dodgeDir(){let [dx,dy]=moveDir();if(!dx&&!dy){const t=nearest(p.x,p.y-7,120);if(t){dx=p.x-t.x;dy=p.y-7-ecy(t)}else{dx=p.x-aim.x;dy=p.y-8-aim.y}}const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
+function dodge(){if(state!=='play'||!p||p.dead||p.room||p.dg)return;if((cd.dodge||0)>0){deny('dodge','esquiva em '+cd.dodge.toFixed(1)+' s','#ced4da');return}
+ const [dx,dy]=dodgeDir();p.dg={t:0,vx:dx*DG.d/DG.t,vy:dy*DG.d/DG.t,rot:dx<0?-1:1,perf:0};p.dgI=DG.i;cd.dodge=DG.cd;p.dgF=0;pend=null;aimInd=null;
+ burst(p.x,p.y-2,'#c9b99f',8,35,.35);tone(240,120,.12,'triangle',.03)}
+function dodged(){const g=p.dg||p.dgL;if(g&&!g.perf){g.perf=1;p.mp=Math.min(st.maxMp,p.mp+DG.mp);say(p.x,p.y-24,'esquivou!','#ffe066');burst(p.x,p.y-8,'#fff3bf',10,40,.35);tone(900,1500,.12,'triangle',.04)}}
+function drawDodge(){if(!p||p.dead||p.room)return;const c=cd.dodge||0;
+ if(c>0){cx.strokeStyle='#ffffff40';cx.lineWidth=1;cx.beginPath();cx.ellipse(p.x,p.y,8,3,0,-Math.PI/2,-Math.PI/2+6.283*(1-c/DG.cd));cx.stroke()}
+ else if(p.dgF>0){cx.strokeStyle=`rgba(255,224,102,${p.dgF/.3})`;cx.lineWidth=1;cx.beginPath();cx.ellipse(p.x,p.y,8+(.3-p.dgF)*14,3+(.3-p.dgF)*5,0,0,7);cx.stroke()}}
 // ===== mira: alcance de cada ataque, prévia e escolha do alvo =====
 const PTR=150;let aimA=null,pend=null,atkV=null,quick=(()=>{try{return localStorage.getItem('maguinho-mira')==='1'}catch(e){return false}})();
 function reach(id){const L=Math.max(1,lv(id)),T=tierOf(L);switch(id){
@@ -961,15 +973,15 @@ else{let dx,dy;if(R0.k==='jump')[dx,dy]=pulDir(v);else{dx=A.x-ox;dy=A.y-oy;const
 cx.restore()}
 // aviso quando a habilidade não sai: o botão treme, um som baixo e um texto curto (no máximo a cada 0,7 s por habilidade)
 let denyT={};
-function deny(id,t,col){const i=S.eq.indexOf(id);for(const el of [i>=0&&$('s_'+i),...TBS.filter(b=>(b.dataset.k==='fb'?'base':S.eq[+b.dataset.k])===id)])if(el){el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}
+function deny(id,t,col){const i=S.eq.indexOf(id);for(const el of [i>=0&&$('s_'+i),id==='dodge'&&$('dgI'),...TBS.filter(b=>tbId(b)===id)])if(el){el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}
  if(time-(denyT[id]||-9)<.7)return;denyT[id]=time;say(p.x,p.y-22,t,col);tone(160,120,.08,'square',.02)}
-function tryCast(id,v){if(state!=='play'||p.dead||p.room||!id)return;const s=SKM[id],L=lv(id);if(!s||!L)return;
+function tryCast(id,v){if(state!=='play'||p.dead||p.room||!id||p.dg)return;const s=SKM[id],L=lv(id);if(!s||!L)return;
 if((cd[id]||0)>0){if(id!=='base')deny(id,'recarga '+(cd[id]<1?cd[id].toFixed(1):Math.ceil(cd[id]))+' s','#ced4da');return}
 const cost=s.cost?s.cost(L)*st.costMul:0;
 if(p.mp<cost){deny(id,'sem mana','#74c0fc');cd[id]=.4;return}
 aimA=aimFor(id,v);aim.x=aimA.x;aim.y=aimA.y;
 if(CAST[id](L,v)===false)return;p.atkT=time+.25;p.mp-=cost;cd[id]=id==='base'?st.atkCd:s.cd(L)*(1-st.cdr)}
-const cdMax=id=>id==='base'?st.atkCd:SKM[id].cd(lv(id))*(1-st.cdr);
+const cdMax=id=>id==='dodge'?DG.cd:id==='base'?st.atkCd:SKM[id].cd(lv(id))*(1-st.cdr);
 // ================= IA dos chefes =================
 function ogreAI(e,dt,dx,dy,d){const f=e.hp/e.max;
 if(f<.6&&!e.p2){e.p2=1;banner('O Ogro ficou furioso!','Pule as ondas de choque');shake=7;tone(90,40,.6,'sawtooth',.06)}
@@ -1008,8 +1020,11 @@ time+=dt;S.time+=dt;
 const town=inTown(p.x,p.y)||!!p.room;
 if(p.dead>0){p.dead-=dt;if(p.dead<=0){p.dead=0;p.x=FX+30;p.y=FY+6;p.hp=st.maxHp;p.mp=st.maxMp;p.inv=1.5;S.hun=Math.max(S.hun,40);S.sed=Math.max(S.sed,40);S.son=Math.max(S.son,30);survHud();{const D=DF();banner('Você acordou na cidade',(D.die>=1?'Perdeu a experiência do nível':D.die>=.5?'Perdeu metade da experiência do nível':'Perdeu um quarto da experiência do nível')+(dLoss?' e '+dLoss+' moedas':''))}save()}}
 else{let [mx,my]=moveDir();const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
-const sm=survMul(),spd=st.spd*sm.spd,nx=Math.max(WX0+8,Math.min(WW-8,p.x+mx*spd*dt)),ny=Math.max(WY0+18,Math.min((p.room?WH+RH:WH)-4,p.y+my*spd*dt));
-if(!solidAt(nx,p.y))p.x=nx;else if(barrierAt(nx,p.y))bump();if(!solidAt(p.x,ny))p.y=ny;else if(barrierAt(p.x,ny))bump();p.moving=ml>.1;if(ml>.1){p.dx=mx/ml;p.dy=my/ml}
+const sm=survMul();if(p.dgI>0)p.dgI-=dt;if(p.dgF>0)p.dgF-=dt;if(p.dgW&&!(cd.dodge>0)){p.dgW=0;p.dgF=.3}
+if(p.dg){const g=p.dg;g.t+=dt;const nx=Math.max(WX0+8,Math.min(WW-8,p.x+g.vx*dt)),ny=Math.max(WY0+18,Math.min(WH-4,p.y+g.vy*dt));if(!solidAt(nx,p.y))p.x=nx;if(!solidAt(p.x,ny))p.y=ny;
+ if(R()<dt*40)parts.push({x:p.x+R()*6-3,y:p.y-1,vx:-g.vx*.15,vy:-8-R()*8,life:.3,max:.3,col:'#a89a80',sz:1});if(g.t>=DG.t){p.dgL=g;p.dg=null;p.dgW=1;setTimeout(()=>{if(p&&p.dgL===g)p.dgL=null},150)}p.moving=1}
+else{const spd=st.spd*sm.spd,nx=Math.max(WX0+8,Math.min(WW-8,p.x+mx*spd*dt)),ny=Math.max(WY0+18,Math.min((p.room?WH+RH:WH)-4,p.y+my*spd*dt));
+if(!solidAt(nx,p.y))p.x=nx;else if(barrierAt(nx,p.y))bump();if(!solidAt(p.x,ny))p.y=ny;else if(barrierAt(p.x,ny))bump();p.moving=ml>.1;if(ml>.1){p.dx=mx/ml;p.dy=my/ml}}
 if(touchMode||padOn){const A=aimInd?aimFor(aimInd.id,aimInd.v):atkV?aimFor('base',atkV):null;if(A){aim.x=A.x;aim.y=A.y}else{const t=nearest(p.x,p.y,170);if(t){aim.x=t.x;aim.y=ecy(t)}else{aim.x=p.x+p.dx*60;aim.y=p.y-8+p.dy*60}}}else{aim.x=mouse.x+cam.x;aim.y=mouse.y+cam.y}
 p.face=Math.abs(aim.x-p.x)<1?p.face:aim.x<p.x?-1:1;
 survTick(dt);p.mp=Math.min(st.maxMp,p.mp+st.regen*(town?3:1)*(p.sh>0&&p.shM?3:1)*sm.mp*dt);if(town&&S.hun>=25)p.hp=Math.min(st.maxHp,p.hp+10*dt);p.inv-=dt;p.bn-=dt;
@@ -1048,7 +1063,7 @@ orbs=orbs.filter(o=>o.life>0);
 for(const s of storms){if((s.t-=dt)<=0){s.t=s.int;s.n--;const c=en.filter(e=>!e.dead&&e.mode!=='ret'&&dist(e.x,e.y,p.x,p.y)<s.R);if(c.length){const e=c[R()*c.length|0];hurt(e,s.dmg,'#ffe066');if(s.stun&&!e.boss&&!e.dead)e.fz=Math.max(e.fz,.6);bolts.push({pts:[[e.x+R()*16-8,ecy(e)-130],[e.x,ecy(e)]],life:.2});burst(e.x,ecy(e),'#fff3bf',10,50,.3);shake=Math.max(shake,2);noise(.2,.12,4000)}}}
 storms=storms.filter(s=>s.n>0);
 for(const b of ep){if(b.home){const dx=p.x-b.x,dy=p.y-7-b.y,d=Math.hypot(dx,dy)||1;b.vx+=(dx/d*62-b.vx)*dt*1.4;b.vy+=(dy/d*62-b.vy)*dt*1.4;if(R()<.4)parts.push({x:b.x,y:b.y,vx:0,vy:0,life:.3,max:.3,col:'#b197fc',sz:1})}
-b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;b.a=(b.a||0)+dt*12;if(!p.dead&&dist(b.x,b.y,p.x,p.y-7)<6){b.life=0;hit(b.dmg,'projetil')}}
+b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;b.a=(b.a||0)+dt*12;if(!p.dead&&dist(b.x,b.y,p.x,p.y-7)<6){if(p.dgI>0)dodged();else{b.life=0;hit(b.dmg,'projetil')}}}
 ep=ep.filter(b=>b.life>0);
 bossFx(dt);if(vicT>0&&(vicT-=dt)<=0&&!p.dead)sceneVictory();
 // monstros
@@ -1309,7 +1324,7 @@ let oy=0,sy=1;if(!isP){if(e.type=='slime'&&!e.fz&&!A){const s=Math.sin(e.t*5);oy
 cx.fillStyle='#0006';cx.beginPath();cx.ellipse(e.x,e.y,sw*.38,2+sc,0,0,7);cx.fill();
 if(isP&&(p.dead||(p.inv>0&&(time*20|0)%2)))return;
 const src=isP?img:e.hit>0?(A?A.F[fi]:SP[e.type+'F']):e.fz>0?(A?A.I[fi]:SP[e.type+'I']):img,dh=h*sy;
-cx.save();if(!isP&&e.mode==='ret')cx.globalAlpha=.5;if(!isP&&e.type==='ghost')cx.globalAlpha*=.55+.2*Math.sin(e.t*3);if(e.minion)cx.globalAlpha*=.8;cx.translate(Math.round(e.x),Math.round(e.y+oy));if(flip)cx.scale(-1,1);cx.drawImage(src,-w/2|0,-dh|0,w,dh|0);cx.restore();if(isP){p.lim=src;p.lfl=flip;drawTorch()}
+cx.save();if(!isP&&e.mode==='ret')cx.globalAlpha=.5;if(!isP&&e.type==='ghost')cx.globalAlpha*=.55+.2*Math.sin(e.t*3);if(e.minion)cx.globalAlpha*=.8;cx.translate(Math.round(e.x),Math.round(e.y+oy));if(isP&&p.dg){const q=Math.min(3,p.dg.t/DG.t*4|0);cx.translate(0,-dh/2|0);cx.rotate(p.dg.rot*q*Math.PI/2);cx.translate(0,dh/2|0)}if(flip)cx.scale(-1,1);cx.drawImage(src,-w/2|0,-dh|0,w,dh|0);cx.restore();if(isP){p.lim=src;p.lfl=flip;drawTorch()}
 if(isP){if(O.fr){const d=p.dir||'d',k=p.atkT>time?1.5:1,T={d:[6,-15],u:[6,-15],r:[7,-15],l:[-7,-15]}[d];p.ox=p.x+T[0]*k;p.oy=p.y+T[1]-(k>1?5:0)}
  else{const a=Math.atan2(aim.y-(p.y-8),aim.x-p.x),hx=p.x+p.face*4,hy=p.y-Math.round(img.height*.3),ex=hx+Math.cos(a)*9,ey=hy+Math.sin(a)*9;cx.strokeStyle=(STAFFS[S.staff]||STAFFS.aprendiz).wood;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(hx,hy+2);cx.lineTo(ex,ey);cx.stroke();cx.fillStyle=p.orb;cx.fillRect(ex-1.5|0,ey-1.5|0,3,3);p.ox=ex;p.oy=ey}}
 else if(e.hp<e.max&&!e.boss){cx.fillStyle='#000a';const bh=A0?A0.fr[0].height*sc:h;cx.fillRect(e.x-6|0,e.y-bh-4|0,12,2);cx.fillStyle='#ff5c5c';cx.fillRect(e.x-6|0,e.y-bh-4|0,12*e.hp/e.max,2)}}
@@ -1326,7 +1341,7 @@ drawGlints();drawPlants();drawPages();drawBossFx();if(p&&p.room)drawRoom();
 const list=p?[p]:[];for(const o of props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const a of al)if(vis(a.x,a.y,30))list.push({ally:a,x:a.x,y:a.y});for(const v of vils)if(!v.inside&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});villageDraw(list);if(vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
 list.sort((a,b)=>a.y-b.y);for(const o of list)drawActor(o);
 for(const q of amb)if(q.t==='fog'){cx.globalAlpha=Math.min(1,q.life/q.max*2,(q.max-q.life)*2)*.09;cx.fillStyle=q.col;cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.fill()}cx.globalAlpha=1;
-if(state==='play'&&p){drawGuide();drawAim()}
+if(state==='play'&&p){drawGuide();drawDodge();drawAim()}
 if(p&&p.room)roomMask();
 cx.restore();
 // escuridão
@@ -1364,8 +1379,8 @@ S.eq.forEach((id,i)=>{const el=$('s_'+i);if(!el||!id)return;el.lastChild.style.h
 minimap();
 if((hudT=(hudT||0)+1)%30===0){survHud();$('clock').textContent=clockTxt();$('clock').classList.toggle('nt',isNight())}
 const ab=$('act'),sv=state==='play'&&spot;if(ab.hidden!==!sv)ab.hidden=!sv;if(sv&&ab.dataset.n!==spot.a){ab.dataset.n=spot.a;ab.innerHTML=(touchMode?'':'<kbd>Espaço</kbd> ')+spot.a}
-if(touchMode)for(const b of TBS){const id=b.dataset.k==='fb'?'base':S.eq[+b.dataset.k];if(!id)continue;const s=SKM[id],c=cd[id]||0,f=id==='base'?0:Math.min(1,c/cdMax(id));if(b.p!==f){b.p=f;b.style.setProperty('--p',f*100)}const t=id!=='base'&&c>.05?(c<1?c.toFixed(1):Math.ceil(c)):'';if(b.em&&b.em.textContent!=t){b.em.textContent=t;b.classList.toggle('cdn',!!t)}b.classList.toggle('lo',id!=='base'&&p.mp<s.cost(lv(id))*st.costMul)}}
-const TBS=[...document.querySelectorAll('.tb')];for(const b of TBS)b.em=b.querySelector('em');
+if(touchMode)for(const b of TBS){const id=tbId(b);if(!id)continue;const s=SKM[id]||DGS,c=cd[id]||0,f=id==='base'?0:Math.min(1,c/cdMax(id));if(b.p!==f){b.p=f;b.style.setProperty('--p',f*100)}const t=id!=='base'&&c>.05?(c<1?c.toFixed(1):Math.ceil(c)):'';if(b.em&&b.em.textContent!=t){b.em.textContent=t;b.classList.toggle('cdn',!!t)}b.classList.toggle('lo',id!=='base'&&p.mp<s.cost(lv(id))*st.costMul)}}
+const TBS=[...document.querySelectorAll('.tb')],tbId=b=>b.dataset.k==='fb'?'base':b.dataset.k==='dg'?'dodge':S.eq[+b.dataset.k];for(const b of TBS)b.em=b.querySelector('em');
 function fit(){const f=$('frame'),a=f.clientWidth/Math.max(1,f.clientHeight);W=Math.max(288,Math.min(512,Math.round(H*a/2)*2));if(cv.width!==W){cv.width=W;dark.width=W;cx.imageSmoothingEnabled=false}}
 fit();addEventListener('resize',fit);
 // tela de título: câmera passeando pelo mapa
@@ -1447,7 +1462,7 @@ return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src
 function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}. ${acct?`Conta ${esc(acct.nome)}: a cópia na nuvem vai a cada 2 minutos${cloudOk?' (último envio às '+new Date(cloudOk).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':''}.`:'Jogando offline: o save fica só neste aparelho. Entre numa conta na tela de título para guardar na nuvem.'}</p>
 <button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode&&!padOn?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="title">Voltar ao título</button>
 <div class="difs"><b>Dificuldade</b><div>${Object.entries(DIFS).map(([k,o])=>`<button class="${S.dif===k?'':'ghost'}" data-act="dif" data-d="${k}">${o.n}</button>`).join('')}</div><p>${esc(DF().d)}</p></div>
-<dl class="help">${padOn?PHELP():touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
+<dl class="help">${padOn?PHELP():touchMode?'<dt>Joystick</dt><dd>Encoste o dedo na metade esquerda</dd><dt>Ataque</dt><dd>Segure para atacar o monstro mais perto; arraste o dedo para mirar</dd><dt>Esquiva</dt><dd>Rolamento curto na direção do joystick, invulnerável por um instante</dd><dt>Habilidades</dt><dd>Segure para ver o alcance, arraste para mirar e solte para lançar. Sem arrastar, mira sozinho</dd><dt>Minimapa</dt><dd>Toque para abrir o mapa inteiro</dd><dt>Missões</dt><dd>Toque na lista de objetivos, embaixo das barras, para ver os detalhes</dd><dt>Água e Comer</dt><dd>Botões abaixo das barras de vida e mana</dd>':'<dt>WASD</dt><dd>Andar</dd><dt>Clique</dt><dd>Ataque básico (segure); mira no mouse e mostra o alcance</dd><dt>Shift · botão direito</dt><dd>Esquiva: rolamento curto na direção em que você anda (parado, para longe do perigo), invulnerável por um instante. Sem mana; recarrega em 1 s</dd><dt>Q E R F</dt><dd>'+(quick?'Lança na hora, mirando no mouse':'Segure para ver o alcance e mirar com o mouse, solte para lançar. Clique também lança; botão direito ou Esc cancela a mira')+' (Espaço também usa o F)</dd><dt>M</dt><dd>Mapa e guia de onde achar cada monstro</dd><dt>L</dt><dd>Missões em andamento</dd><dt>B · V</dt><dd>Beber água · Comer</dd><dt>Z · X</dt><dd>Poção de vida · Poção de mana</dd><dt>Espaço</dt><dd>Interagir (perto de portas, quadros e água)</dd><dt>Tab · K · C</dt><dd>Menu · Habilidades · Status</dd>'}</dl></div>`}
 $('gm').addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act],[data-s],.nd');if(!t)return;if(t.dataset.s){gearAct(t);renderWard();return}
 if(t.dataset.tab){tab=t.dataset.tab;renderMenu();return}
 if(t.classList.contains('nd')){sel=t.dataset.id;tv='det';renderTree();return}
@@ -1975,6 +1990,7 @@ if(k==='tab'||k==='escape'||k==='p'){e.preventDefault();openMenu(k==='tab'?'stat
 if(k==='k'){tv='map';openMenu('tree');return}if(k==='b'){drink();return}if(k==='z'){usePot('v');return}if(k==='x'){usePot('m');return}if(k==='v'){eat();return}if(k==='t'){toggleTorch();return}if(k==='m'){openMap();return}if(k==='j'){openMap('best');return}if(k==='c'){openMenu('status');return}if(k==='l'){openMenu('quest');return}
 if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
 if((k===' '||k==='enter')&&spot){e.preventDefault();if(!e.repeat)interact();return}
+if(k==='shift'){if(!e.repeat)dodge();return}
 if(e.repeat)return;keys[k]=1;const si={q:0,e:1,r:2,f:3,' ':3,'1':0,'2':1,'3':2,'4':3}[k];if(si!==undefined){const id=S.eq[si];if(quick||!id||!lv(id))tryCast(id);else pend={k,id}}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(pend&&pend.k===k){const id=pend.id;pend=null;tryCast(id)}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse.down=false;atkHeld=false;pend=null;atkV=null;aimInd=null;if(state==='play')openMenu()});
@@ -1982,7 +1998,7 @@ addEventListener('pagehide',()=>save());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 const toL=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;Object.assign(mouse,toL(e))});
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;audio();Object.assign(mouse,toL(e));if(pend){const id=pend.id;pend=null;if(e.button===0)tryCast(id);return}if(e.button===0)mouse.down=true});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;audio();Object.assign(mouse,toL(e));if(pend){const id=pend.id;pend=null;if(e.button===0)tryCast(id);return}if(e.button===2&&state==='play'){dodge();return}if(e.button===0)mouse.down=true});
 addEventListener('pointerup',e=>{if(e.pointerType!=='touch')mouse.down=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 // ================= toque =================
@@ -1993,6 +2009,7 @@ jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;kn.style.transform='';jb.style.left=jb.style.top='';jb.classList.remove('act')};jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
 const drags={};
 for(const b of TBS){const k=b.dataset.k;
+if(k==='dg'){b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');dodge()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>b.classList.remove('on'));continue}
 b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.setPointerCapture(e.pointerId);b.classList.add('on');const id=k==='fb'?'base':S.eq[+k],s=id&&SKM[id];drags[e.pointerId]={x0:e.clientX,y0:e.clientY,v:null,s,id};if(k==='fb'){atkHeld=true;atkV=null}if(s&&lv(id))aimInd={id,v:null}});
 b.addEventListener('pointermove',e=>{const d=drags[e.pointerId];if(!d||!d.s)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0,l=Math.hypot(dx,dy);d.v=l<14?null:{x:dx/l*Math.min(1,l/90),y:dy/l*Math.min(1,l/90)};if(k==='fb')atkV=d.v;if(aimInd&&aimInd.id===d.id)aimInd.v=d.v});
 const up=(e,cast)=>{b.classList.remove('on');const d=drags[e.pointerId];delete drags[e.pointerId];if(aimInd&&d&&aimInd.id===d.id)aimInd=null;if(k==='fb'){atkHeld=false;atkV=null;return}if(!d||!cast||!d.s)return;tryCast(d.id,d.v||undefined)};
@@ -2005,12 +2022,12 @@ const PLX={A:'A',B:'B',X:'X',Y:'Y',LB:'LB',RB:'RB',LT:'LT',RT:'RT',START:'Start'
 let padKind='x',padName='';
 const PL=()=>padKind==='ps'?PLS:PLX;
 function padInfo(g){const id=g&&g.id||'';padKind=/playstation|dualshock|dualsense|054c|ps[345]|^wireless controller$/i.test(id.trim())?'ps':'x';padName=id.replace(/\s*\(.*$/,'').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i,'').trim()||'Controle'}
-const PHELP=()=>{const L=PL();return `<dt>Analógico esquerdo · direcional</dt><dd>Andar</dd><dt>Analógico direito</dt><dd>Mirar; empurrado até o fim, ataca na direção</dd><dt>${L.A}</dt><dd>Interagir perto de portas, quadros e água; longe deles, ataque básico (segure) no monstro mais perto</dd><dt>${L.X} · ${L.Y} · ${L.B} · ${L.RB}</dt><dd>Habilidades 1 a 4: segure para ver o alcance, mire com o analógico direito e solte para lançar</dd><dt>${L.LT} · ${L.RT}</dt><dd>Poção de vida · Poção de mana</dd><dt>${L.LB}</dt><dd>Acender ou apagar a tocha</dd><dt>${L.L3} · ${L.R3}</dt><dd>Beber água · Comer</dd><dt>${L.START} · ${L.SEL}</dt><dd>Menu · Mapa</dd><dt>Nos menus</dt><dd>Direcional escolhe, ${L.A} confirma, ${L.B} volta, ${L.LB} e ${L.RB} trocam de aba, analógico direito rola a tela</dd>`}
-let padOn=false,padPrev=[],padMv=0,padRs=0,padNav={d:null,t:0},padFoc=null,padFC=null,padSk={},padASp=0,padAOn=0,padT=0;
-const PB={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,SEL:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15},PSK={2:0,3:1,1:2,5:3};
+const PHELP=()=>{const L=PL();return `<dt>Analógico esquerdo · direcional</dt><dd>Andar</dd><dt>Analógico direito</dt><dd>Mirar; empurrado até o fim, ataca na direção</dd><dt>${L.A}</dt><dd>Interagir perto de portas, quadros e água; longe deles, ataque básico (segure) no monstro mais perto</dd><dt>${L.B}</dt><dd>Esquiva: rolamento curto na direção em que você anda, invulnerável por um instante</dd><dt>${L.X} · ${L.Y} · ${L.LB} · ${L.RB}</dt><dd>Habilidades 1 a 4: segure para ver o alcance, mire com o analógico direito e solte para lançar</dd><dt>${L.LT} · ${L.RT}</dt><dd>Poção de vida · Poção de mana</dd><dt>${L.L3} · ${L.R3}</dt><dd>Beber água · Comer</dd><dt>${L.START} · ${L.SEL}</dt><dd>Menu · Mapa (segure ${L.SEL} para a tocha)</dd><dt>Nos menus</dt><dd>Direcional escolhe, ${L.A} confirma, ${L.B} volta, ${L.LB} e ${L.RB} trocam de aba, analógico direito rola a tela</dd>`}
+let padSel=0,padOn=false,padPrev=[],padMv=0,padRs=0,padNav={d:null,t:0},padFoc=null,padFC=null,padSk={},padASp=0,padAOn=0,padT=0;
+const PB={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,SEL:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15},PSK={2:0,3:1,4:2,5:3};
 const PCOV={title:'title',menu:'gm',guild:'gd',shop:'sh',place:'pl',map:'map'};
 const PSEL='button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),.nd,[data-slot],[data-del],[data-a],[data-c],[data-dif],[data-p],[data-s],[data-bg],[data-bm]';
-function padSet(on){if(padOn===on)return;padOn=on;document.body.classList.toggle('gp',on);if(!on){padFocus(null);padSk={};aimInd=null;atkV=null}if(state==='menu'&&tab==='game')renderGame()}
+function padSet(on){if(padOn===on)return;padOn=on;document.body.classList.toggle('gp',on);renderSlots();if(!on){padFocus(null);padSk={};aimInd=null;atkV=null}if(state==='menu'&&tab==='game')renderGame()}
 function padKey(k){dispatchEvent(new KeyboardEvent('keydown',{key:k}));dispatchEvent(new KeyboardEvent('keyup',{key:k}))}
 function padStick(x,y,dz){const l=Math.hypot(x,y);if(l<dz)return null;const m=Math.min(1,(l-dz)/(1-dz));return{x:x/l*m,y:y/l*m}}
 // no APK o Android lê o controle e manda aqui (o WebView não tem Gamepad API para Bluetooth); "lt" guarda apertos rápidos entre dois quadros
@@ -2063,8 +2080,10 @@ function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];r
   // habilidades: segura para ver o alcance e mirar com o analógico direito, solta para lançar
   for(const b in PSK){const id=S.eq[PSK[b]];if(dn(b)){if(!id)continue;if(quick||!lv(id)||!SKM[id])tryCast(id,atkV||undefined);else{padSk[b]=id;aimInd={id,v:atkV}}}
    else if(upB(b)&&padSk[b]){const sid=padSk[b];delete padSk[b];const v=aimInd&&aimInd.id===sid?aimInd.v:atkV;if(aimInd&&aimInd.id===sid)aimInd=null;tryCast(sid,v||undefined)}}
-  if(dn(PB.LT))usePot('v');if(dn(PB.RT))usePot('m');if(dn(PB.LB))toggleTorch();if(dn(PB.L3))drink();if(dn(PB.R3))eat();
-  if(dn(PB.START)){padStop();openMenu(tab)}else if(dn(PB.SEL)){padStop();openMap()}
+  if(dn(PB.B))dodge();if(dn(PB.LT))usePot('v');if(dn(PB.RT))usePot('m');if(dn(PB.L3))drink();if(dn(PB.R3))eat();
+  // Select: tocar abre o mapa, segurar meio segundo acende ou apaga a tocha
+  if(dn(PB.SEL))padSel=performance.now();else if(bt[PB.SEL]&&padSel&&performance.now()-padSel>450){padSel=0;toggleTorch()}else if(upB(PB.SEL)&&padSel){padSel=0;padStop();openMap()}
+  if(dn(PB.START)){padStop();openMenu(tab)}
  }else if(PCOV[state]){const root=padRoot();
   if(state==='map'&&(dn(PB.SEL)||dn(PB.START))){closeMap()}
   else if(state==='menu'&&dn(PB.START)){closeMenu()}
@@ -2091,9 +2110,9 @@ function inPopOff(){clearTimeout(popT);const el=$('inpop');if(el)el.classList.re
 function inPopTouch(){if(performance.now()-popAt>900)inPopOff()}
 $('inpop').addEventListener('pointerdown',e=>{e.stopPropagation();inPopOff()});
 function popPad(g){padInfo(g);const L=PL(),k=g&&g.id||'?';if(inMode==='pad'&&padSeen===k)return;inMode='pad';padSeen=k;
- inPop('gp','Controle conectado',padName+(padKind==='ps'?' · botões de PlayStation':''),[['Analógicos','andar e mirar'],[L.A,'interagir ou atacar'],[`${L.X} ${L.Y} ${L.B} ${L.RB}`,'habilidades'],[`${L.LT} ${L.RT}`,'poções'],[L.START,'menu (lista completa em Jogo)']],'Aperte qualquer botão para continuar')}
+ inPop('gp','Controle conectado',padName+(padKind==='ps'?' · botões de PlayStation':''),[['Analógicos','andar e mirar'],[L.A,'interagir ou atacar'],[L.B,'esquiva'],[`${L.X} ${L.Y} ${L.LB} ${L.RB}`,'habilidades'],[`${L.LT} ${L.RT}`,'poções'],[L.START,'menu (lista completa em Jogo)']],'Aperte qualquer botão para continuar')}
 function popKb(){if(inMode==='kb')return;inMode='kb';
- inPop('kb','Teclado em uso',touchMode?'Os botões de toque continuam na tela':'',[['WASD','andar'],['Clique','atacar e mirar'],['Q E R F','habilidades'],['Espaço','interagir'],['Tab','menu (lista completa em Jogo)']],'Aperte qualquer tecla para continuar')}
+ inPop('kb','Teclado em uso',touchMode?'Os botões de toque continuam na tela':'',[['WASD','andar'],['Clique','atacar e mirar'],['Shift','esquiva'],['Q E R F','habilidades'],['Espaço','interagir'],['Tab','menu (lista completa em Jogo)']],'Aperte qualquer tecla para continuar')}
 addEventListener('gamepadconnected',e=>popPad(e.gamepad));
 addEventListener('gamepaddisconnected',()=>{if(!padGet()){padSet(false);if(inMode==='pad'){inMode=null;padSeen='';inPop('gp','Controle desconectado','Use o teclado, o mouse ou a tela de toque')}}});
 const padIdle=()=>performance.now()-padT>600;
