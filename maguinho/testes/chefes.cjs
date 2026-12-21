@@ -20,7 +20,8 @@ async function luta(br,url,nome,dif,bn){const L=LUTAS[nome],B=BUILDS[bn],{pg,err
   const zd=(x,y)=>Math.hypot((x-z.x)/z.rx,(y-z.y)/z.ry);
   const dt=1/60;let t=0,pots=0,dg=0,saiu=0,volta=0,cura=0,hp0=e.hp,ang=Math.PI/2;
   for(let i=0;i<60*600&&!e.dead&&!p.dead;i++){t+=dt;
-   g.mouse.x=e.x-g.cam.x;g.mouse.y=e.y-e.h/2-g.cam.y;g.mouse.down=true;
+   const alvo=g.en.find(m=>m.type==='pylon'&&!m.dead)||e;/* com escudo, quebra os cristais primeiro (como pede o aviso) */
+   g.mouse.x=alvo.x-g.cam.x;g.mouse.y=alvo.y-alvo.h/2-g.cam.y;g.mouse.down=true;
    const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;ang=Math.atan2(dy,dx)+.9;
    let gx=e.x+Math.cos(ang)*110,gy=e.y+Math.sin(ang)*90;{const kx=(gx-z.x)/z.rx,ky=(gy-z.y)/z.ry,k=Math.hypot(kx,ky);if(k>.8){gx=z.x+kx/k*.8*z.rx;gy=z.y+ky/k*.8*z.ry}}gy=Math.min(gy,1180);
    let tx=gx-p.x,ty=gy-p.y;const perto=g.en.find(m=>!m.dead&&m.mode==='chase'&&Math.hypot(p.x-m.x,p.y-m.y)<(m.boss?48:22));if(perto){tx=p.x-perto.x;ty=p.y-perto.y;const k=Math.hypot(tx,ty)||1;tx/=k;ty/=k;if(zd(p.x,p.y)>.8){const cx=z.x-p.x,cy=z.y-p.y,c=Math.hypot(cx,cy)||1;tx+=cx/c*1.2;ty+=cy/c*1.2}}const l=Math.hypot(tx,ty)||1;g.joy.x=tx/l;g.joy.y=ty/l;
@@ -47,6 +48,10 @@ try{for(const nome of Object.keys(LUTAS)){if(so&&so!==nome)continue;console.log(
  confere(linhas.every(l=>!l.volta),'chefe não volta ao ninho com o mago vivo dentro da arena');
  confere(linhas.every(l=>!l.cura),'chefe não recupera vida no meio da luta');
  confere(linhas.every(l=>!l.erros.length),'sem erros na página');
+ const med=(n,d)=>{const L=linhas.filter(l=>l.nome===n&&l.dif===d);return L.length?Math.round(L.reduce((a,l)=>a+l.t,0)/L.length):0};
+ for(const d of ['facil','normal'])confere(linhas.filter(l=>l.dif===d).every(l=>l.venceu),`em ${d} todas as construções vencem`);
+ if(!so||so==='ogro')confere(med('ogro','normal')>=30&&med('ogro','normal')<=150,`Ogro em Aventureiro dura entre 30 e 150 s (média ${med('ogro','normal')} s)`);
+ if(!so||so==='ladislau')confere(med('ladislau','normal')>=45&&med('ladislau','normal')<=200,`Ladislau em Aventureiro dura entre 45 e 200 s (média ${med('ladislau','normal')} s)`);
  const mc=Math.round(linhas.reduce((a,l)=>a+l.danoC,0)/linhas.reduce((a,l)=>a+l.dano,0)*100);
  confere(mc<30,`encostar no monstro não é a maior fonte de dano (${mc}% de todo o dano vem de contato; meta abaixo de 30%)`);
 }finally{await br.close();sv.fechar()}
