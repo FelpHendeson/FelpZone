@@ -429,6 +429,9 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
 .ach h4{margin:0 34px 0 0;font-size:16px;color:#2a1a0a}.ach p{margin:0;font-size:13px;color:#5c4630}.ach .rw{color:#7a5a20;font-weight:600}
 .ach i{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#c9a227;color:#3a2416;font-weight:700}
 .ach article.lk i{background:#a89a80;color:#6b5a44}
+/* habilidade que não sai (recarga ou sem mana): o botão treme */
+@keyframes nope{20%{translate:-3px 0}40%{translate:3px 0}60%{translate:-2px 0}80%{translate:2px 0}}
+.slot.no,.tb.no{animation:nope .25s linear}
 </style>
 </head>
 <body class="intitle">

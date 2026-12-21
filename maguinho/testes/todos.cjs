@@ -1,0 +1,5 @@
+// Roda todos os testes do Maguinho em sequência. Uso: node testes/todos.cjs
+const {spawnSync}=require('child_process'),path=require('path');
+const T=['abertura','saves','chefes','desempenho'];let ruins=[];
+for(const t of T){console.log(`\n=== ${t} ===`);const r=spawnSync(process.execPath,[path.join(__dirname,t+'.cjs')],{stdio:'inherit'});if(r.status!==0)ruins.push(t)}
+console.log(ruins.length?`\nFalharam: ${ruins.join(', ')}`:'\nTodos os testes passaram.');process.exit(ruins.length?1:0);
