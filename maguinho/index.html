@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Crônicas do Herói das Alagoas</title>
-<meta name="claude:search" content="Crônicas do Herói das Alagoas, capítulo 1: RPG de ação em pixel art. Um pequeno mago chega à cidade de Massayo, entra na guilda de aventureiros, ajuda o prefeito e enfrenta um ogro e o chefão Morvath, o Arquimago, com cutscenes e fim de capítulo. Tem constelação de habilidades com quatro elementos, loja de cajados, missões, dia e noite, fome e sede, poções e confecção. No celular os controles lembram jogos MOBA.">
+<meta name="claude:search" content="Crônicas do Herói das Alagoas, capítulo 1: RPG de ação em pixel art. Um pequeno mago chega à cidade de Massayo, entra na guilda de aventureiros, ajuda o prefeito e enfrenta um ogro e o chefão Ladislau do Jaraguá, o Arquimago, com cutscenes e fim de capítulo. Tem constelação de habilidades com quatro elementos, loja de cajados, missões, dia e noite, fome e sede, poções e confecção. No celular os controles lembram jogos MOBA.">
 <meta name="theme-color" content="#0c1a1d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -363,8 +363,8 @@ button:disabled{opacity:.62;filter:saturate(.4)}
 #pQuest .sheet{gap:5px}
 #pQuest .sheet.story{max-width:560px;transform:rotate(-.3deg)}
 #pQuest .sheet .who{font-size:12px;color:#7a5a20;font-weight:600}
-#pQuest .qb{display:block;height:7px;margin:2px 0;background:#5a3a1c33;border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 0 #0003}
-#pQuest .qb span{display:block;height:100%;background:#c47a1c}
+#pQuest .qb,#pAch .qb{display:block;height:7px;margin:2px 0;background:#5a3a1c33;border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 0 #0003}
+#pQuest .qb span,#pAch .qb span{display:block;height:100%;background:#c47a1c}
 #pQuest .sheet.ok .qb span{background:#2b8a3e}
 #pQuest .sheet i[style]{border-color:color-mix(in srgb,var(--c) 45%,#3a1a0a);color:color-mix(in srgb,var(--c) 45%,#3a1a0a)}
 #pQuest .qsteps{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#8a7050}
@@ -412,6 +412,23 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
 #title>div>*{min-width:0}
 .slots3.pick{max-width:100%}
 @media(max-height:450px) and (min-width:600px){.slots3.pick{width:100%}}
+
+/* diário do aventureiro e conquistas */
+.dcase{background:linear-gradient(#f6ead0,#e8d6b0);color:#3a2a1a;border-radius:4px;padding:10px 12px;box-shadow:0 4px 0 #0006;margin-bottom:10px}
+.dcase h4{margin:0 0 4px;font-size:17px;color:#2a1a0a}.dcase p{margin:0;font-size:13px;color:#5c4630}
+.dcat{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lore{display:grid;gap:6px;margin-bottom:10px}
+.lore details{background:linear-gradient(#f6ead0,#e8d6b0);border-radius:4px;box-shadow:0 3px 0 #0005;border-left:5px solid var(--c,#c9a227)}
+.lore summary{cursor:pointer;padding:8px 10px;font-weight:600;color:#2a1a0a;font-size:15px;list-style:none}
+.lore summary::-webkit-details-marker{display:none}.lore summary::before{content:"▸ ";color:#7a5a20}.lore details[open] summary::before{content:"▾ "}
+.lore details p{margin:0;padding:0 12px 8px;font-size:14px;line-height:1.4;color:#4a3420}
+.lore .unk{background:#d8c9a8;border-left-color:#8a7f72;padding:8px 10px;border-radius:4px;color:#6b5a44;font-size:14px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ach article{background:linear-gradient(#f6ead0,#e8d6b0);border-radius:4px;padding:10px 12px;box-shadow:0 4px 0 #0006;display:flex;flex-direction:column;gap:4px;position:relative;color:#3a2a1a}
+.ach article.lk{filter:saturate(.3) brightness(.82)}.ach article.ok{outline:3px solid #c9a227}
+.ach h4{margin:0 34px 0 0;font-size:16px;color:#2a1a0a}.ach p{margin:0;font-size:13px;color:#5c4630}.ach .rw{color:#7a5a20;font-weight:600}
+.ach i{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:#c9a227;color:#3a2416;font-weight:700}
+.ach article.lk i{background:#a89a80;color:#6b5a44}
 </style>
 </head>
 <body class="intitle">
@@ -461,6 +478,8 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
           <button data-tab="quest" role="tab">Missões</button>
           <button data-tab="tree" role="tab">Habilidades</button>
           <button data-tab="ward" role="tab">Equipamento</button>
+          <button data-tab="diary" role="tab">Diário</button>
+          <button data-tab="ach" role="tab">Conquistas</button>
           <button data-tab="game" role="tab">Jogo</button>
           <button class="x" data-act="close">Voltar ao jogo</button>
         </div>
@@ -468,6 +487,8 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
         <section class="pane" id="pQuest"></section>
         <section class="pane" id="pTree"></section>
         <section class="pane" id="pWard"></section>
+        <section class="pane" id="pDiary"></section>
+        <section class="pane" id="pAch"></section>
         <section class="pane" id="pGame"></section>
       </div></div>
       <div class="ov" id="gd"><div class="gmw">
@@ -494,7 +515,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
       </div></div>
       <div class="mg" id="mg"><div class="mgb"><b id="mgT"></b><p>Toque, clique ou aperte Espaço quando o ponteiro estiver no verde</p><div class="mgbar"><i id="mgZ"></i><s id="mgC"></s></div><div class="mgd" id="mgD"></div><p class="mgr" id="mgR"></p></div></div>
       <div class="dlg" id="dlg"><b id="dlgN"></b><p id="dlgT"></p><small>Toque ou aperte Espaço para continuar</small></div>
-      <div class="ov end" id="end"><div><p class="sub">Fim do Capítulo 1</p><h2 class="logo"><small>Crônicas do</small>Herói de Massayo</h2><p id="endS"></p><p class="endt">Morvath foi derrotado e Massayo celebra o seu novo herói. Mas o círculo da torre ainda pulsa…</p><button id="endC">Continuar jogando</button></div></div>
+      <div class="ov end" id="end"><div><p class="sub">Fim do Capítulo 1</p><h2 class="logo"><small>Crônicas do</small>Herói de Massayo</h2><p id="endS"></p><p class="endt">Ladislau foi expulso do corpo de Amaro e Massayo celebra o seu novo herói. Mas o espírito do arquimago se escondeu no círculo da torre, e ele ainda pulsa…</p><button id="endC">Continuar jogando</button></div></div>
       <div class="fade" id="fade"><p>Zzz…</p></div>
       <div class="ov" id="map"><div class="maph"><div class="mtabs" role="tablist"><button data-mt="map" aria-selected="true">Mapa</button><button data-mt="best" aria-selected="false">Bestiário</button></div><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="1080" height="720"></canvas><div class="best" id="best"></div></div>
     </div>
