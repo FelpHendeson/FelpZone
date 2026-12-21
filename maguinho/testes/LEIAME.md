@@ -19,11 +19,13 @@ Da pasta `maguinho/`:
 | `node testes/todos.cjs` | tudo abaixo, em sequência |
 | `node testes/abertura.cjs` | abre no PC, no celular e com controle simulado; partida começa; menus, mapa e aviso de recarga |
 | `node testes/saves.cjs` | saves da versão 2, 3, 4 e atual abrem e não perdem nada ao salvar de novo |
-| `node testes/chefes.cjs [ogro\|ladislau] [vezes]` | robô luta contra os chefes com 4 construções nas 4 dificuldades e imprime a tabela |
+| `node testes/esquiva.cjs` | esquiva no teclado, toque e controle |
+| `node testes/combate.cjs` | golpes anunciados, contato fraco, recuo e clarão ao levar dano, opções de conforto |
+| `node testes/chefes.cjs [ogro\|ladislau] [vezes]` | robô luta contra os chefes com 4 construções nas 4 dificuldades, esquivando dos golpes anunciados, e imprime a tabela (contato deve ficar abaixo de 30% do dano). `SEM_ESQUIVA=1` desliga a esquiva do robô; `FONTES=1` mostra o dano por origem |
 | `node testes/desempenho.cjs` | quadros por segundo com a CPU 6× mais lenta, tela de celular |
 
 ## Ganchos de teste no jogo
 
 Com `?debug` na URL o jogo expõe `window.__g` (estado, `update`, `tryCast`, `spawn`, `pause`, `setHitLog`...).
 `__g.pause(true)` para o laço do jogo para os testes chamarem `__g.update(1/60)` na mão, bem mais rápido que o tempo real.
-`__g.setHitLog({})` soma o dano que o mago recebe por origem (`contato`, `projetil`, `area`, `onda`).
+`__g.setHitLog({})` soma o dano que o mago recebe por origem (`contato`, `golpe`, `projetil`, `area`, `onda`).
