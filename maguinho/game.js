@@ -330,7 +330,8 @@ try{muted=!!localStorage.getItem('maguinho-mute')}catch(e){}
 // ================= progressão =================
 const MAXL=30,need=l=>Math.round(10*l**1.5);
 // ===== constelação de habilidades: o Orbe arcano no centro e 3 habilidades para cada elemento =====
-const EL={a:{n:'Arcano',c:'#d0bfff',ang:-2.36},f:{n:'Fogo',c:'#ff8a2b',ang:-.79},g:{n:'Gelo',c:'#74c0fc',ang:2.36},r:{n:'Raio',c:'#ffe066',ang:.79}};
+const EL={a:{n:'Arcano',c:'#d0bfff',ang:-2.36},f:{n:'Fogo',c:'#ff8a2b',ang:-.79},g:{n:'Gelo',c:'#74c0fc',ang:2.36},r:{n:'Raio',c:'#ffe066',ang:.79},n:{n:'Necromancia',c:'#69db7c',ang:1.5708}};
+const ELS=()=>S&&S.nec?'afgrn':'afgr';
 const TIERC=['#e0a96d','#dee2e6','#ffd43b','#f08cff'],TIERN=['Bronze','Prata','Ouro','Astral'],TIERL=[1,6,12,20],MAXSK=12;
 const tierOf=L=>L<1?-1:Math.min(3,Math.floor((L-1)/3));
 const SKL=[
@@ -372,7 +373,16 @@ const SKL=[
  tiers:['Dura mais tempo','Dá choques mais rápido','Explode no fim do caminho']},
 {id:'trovao',el:'r',n:'Fúria do céu',sh:'Fúria',ic:'cloud',req:['raio',3],lv:8,cost:()=>40,cd:()=>15,dmg:[20,1.8],
  d:'Raios caem do céu sobre os monstros ao seu redor.',up:'+12% de dano',pas:[1,'% de redução nas recargas'],
- tiers:['+2 raios','+2 raios e área maior','+3 raios que deixam os monstros tontos']}];
+ tiers:['+2 raios','+2 raios e área maior','+3 raios que deixam os monstros tontos']},
+{id:'esqueletos',el:'n',n:'Exército de ossos',sh:'Ossos',ic:'skull',req:['base',2],lv:1,cost:()=>28,cd:()=>14,dmg:[10,1],
+ d:'Levanta esqueletos guerreiros que lutam ao seu lado por um tempo. Saber de Ladislau, aprendido no grimório.',up:'+12% de dano e duram mais',pas:[3,'% de dano das invocações'],
+ tiers:['+1 esqueleto','+1 esqueleto, e eles explodem ao sumir','Um cavaleiro de ossos dourado vem junto']},
+{id:'arqueiros',el:'n',n:'Arqueiros da cova',sh:'Arqueiros',ic:'bow',req:['esqueletos',3],lv:1,cost:()=>30,cd:()=>16,dmg:[8,.8],
+ d:'Esqueletos arqueiros que atiram de longe e fogem de quem chega perto.',up:'+12% de dano',pas:[3,'% de dano das invocações'],
+ tiers:['+1 arqueiro','Atiram flechas em chamas','+2 arqueiros']},
+{id:'fantasmas',el:'n',n:'Fantasmas famintos',sh:'Fantasmas',ic:'ghost',req:['esqueletos',3],lv:1,cost:()=>35,cd:()=>18,dmg:[7,.7],
+ d:'Fantasmas da cripta atravessam paredes, deixam os monstros lentos e roubam a força deles.',up:'+12% de dano',pas:[3,'% de dano das invocações'],
+ tiers:['+1 fantasma','Cada toque de fantasma devolve vida a você','Explodem em gritos ao sumir']}];
 const SKM=Object.fromEntries(SKL.map(s=>[s.id,s]));
 const SLOTK=['Q','E','R','F'];
 const ATTR=[{k:'pow',n:'Poder',d:'+4% de dano em tudo'},{k:'vit',n:'Vigor',d:'+10 de vida máxima'},{k:'wis',n:'Sabedoria',d:'+6 de mana e regeneração'},{k:'agi',n:'Agilidade',d:'Mais velocidade e recargas curtas'}];
@@ -417,11 +427,13 @@ aprendiz:{n:'Cajado de aprendiz',p:0,r:0,wood:'#8d5a2b',gem:'#9775fa',dmg:0,mp:0
 carvalho:{n:'Cajado de carvalho',p:120,r:0,wood:'#a0703f',gem:'#8ce99a',dmg:.10,mp:10,cdr:0,rg:0,d:'Madeira firme e uma pedra verde: +10% de dano e +10 de mana.'},
 cristal:{n:'Cajado de cristal',p:350,r:1,wood:'#c5ccd6',gem:'#66d9e8',dmg:.15,mp:20,cdr:0,rg:.25,d:'+15% de dano, +20 de mana e a mana volta 25% mais rápido.'},
 runico:{n:'Cajado rúnico',p:800,r:2,wood:'#5c3b1e',gem:'#ff8a2b',dmg:.25,mp:25,cdr:.10,rg:0,d:'Runas entalhadas: +25% de dano, +25 de mana e recargas 10% mais curtas.'},
+mares:{n:'Cajado das Marés Mortas',p:0,r:0,hide:1,wood:'#2b2233',gem:'#69db7c',dmg:.30,mp:30,cdr:.10,rg:.15,nec:.4,d:'O cajado de Ladislau, frio como pedra de cova: +30% de dano, +30 de mana, recargas 10% mais curtas e invocações 40% mais fortes.'},
 estelar:{n:'Cajado estelar',p:2000,r:4,wood:'#2b2d42',gem:'#f08cff',dmg:.40,mp:40,cdr:.15,rg:.25,d:'Feito com um fragmento de estrela: +40% de dano, +40 de mana, recargas 15% mais curtas e mana mais rápida.'}};
 const ARTS={
 fogo:{n:'Brasa eterna',el:'f',p:400,r:1,c:'#ff8a2b',d:'O Orbe arcano vira fogo: +15% de dano e os monstros pegam fogo.'},
 gelo:{n:'Lágrima glacial',el:'g',p:400,r:1,c:'#74c0fc',d:'O Orbe arcano vira gelo: deixa os monstros lentos e às vezes congela.'},
 raio:{n:'Fagulha da tempestade',el:'r',p:400,r:1,c:'#ffe066',d:'O Orbe arcano vira raio: ataque 15% mais rápido e o golpe pode saltar para outro monstro.'},
+necro:{n:'Relíquia de Ladislau',el:'n',p:0,r:0,hide:1,c:'#69db7c',d:'O Orbe arcano vira energia de cova: cada acerto rouba um pouco de vida, cada magia de necromancia chama +1 aliado e as invocações ficam 15% mais fortes.'},
 arcano:{n:'Olho do arcano',el:'a',p:1200,r:2,c:'#d0bfff',boss:'ogre',d:'Desperta o arcano: +1 orbe, os orbes perseguem os monstros, cada acerto devolve mana e todas as habilidades ganham +10% de dano.'}};
 function staffIcon(s){const c=mk(12,24),q=c.getContext('2d');q.fillStyle=s.wood;q.fillRect(5,7,2,17);q.fillRect(4,6,1,3);q.fillRect(7,6,1,3);q.fillStyle=dk(s.wood,.7);q.fillRect(6,7,1,17);
 q.fillStyle=dk(s.gem,.7);q.fillRect(4,1,4,5);q.fillRect(3,2,6,3);q.fillStyle=s.gem;q.fillRect(4,2,3,3);q.fillStyle='#fff';q.fillRect(5,2,1,1);return big(c)}
@@ -678,21 +690,21 @@ function objective(){const s=S.story;return s===0||s===1?'Entre na Guilda de Ave
 // cenas
 function sceneArrival(){p.x=905;p.y=486;p.face=-1;cam.x=Math.max(0,905-W/2);play([{cam:[930,480]},['n','Depois de dias de estrada, um pequeno mago avista os telhados de Massayo.'],['n','Dizem que a cidade precisa de aventureiros. Dizem também que, à noite, luzes roxas piscam na torre a nordeste.'],
 {cam:[MAYOR.x,MAYOR.y]},['pr','Um forasteiro de chapéu pontudo? Seja bem-vindo a Massayo, jovem mago!'],['pr','Se veio atrás de trabalho, procure a Guilda de Aventureiros, no nordeste da praça. Depois venha falar comigo.'],{cam:[905,486]},['eu','(Massayo... parece um bom lugar para começar.)']],()=>{S.story=1;hudInfo();banner('Objetivo',objective());banner('Dica',touchMode?'Toque em Menu e evolua o Orbe arcano na constelação':'Abra o Menu (Tab) e evolua o Orbe arcano na constelação')})}
-function sceneGuild(){play([['ir','Alto aí. Cara nova na minha guilda?'],['ir','Sou a Capitã Iracema. Vinte anos de estrada, três cicatrizes e nenhum aventureiro deixado para trás. É assim que se ganha este posto.'],['ir','Nome no livro... pronto. A partir de hoje você é aventureiro de ranque F. Missões no quadro, pagamento no balcão com a Quitéria.'],['ir','E escute bem: um dos meus, o mago Amaro, sumiu faz três luas perto da velha torre a nordeste. Ranque B, cabeça quente, coração bom.'],['ir','Qualquer rastro dele, qualquer página, qualquer boato: traga para mim. O prefeito Belarmino também anda atrás de gente corajosa. Dispensado.']],()=>{S.story=2;hudInfo();banner('Registrado na guilda!',objective());banner('O sumiço de Amaro','Anote as pistas no Diário (Menu > Diário)')})}
+function sceneGuild(){play([['ir','Alto aí. Cara nova na minha guilda?'],['ir','Sou a Capitã Iracema. Vinte anos de estrada, três cicatrizes e nenhum aventureiro deixado para trás. É assim que se ganha este posto.'],['ir','Nome no livro... pronto. A partir de hoje você é aventureiro de ranque F. Missões no quadro, pagamento no balcão com a Quitéria.'],['ir','E escute bem: um dos meus, o mago Amaro, sumiu faz três luas. Foi atrás de uma torre que apareceu do nada a nordeste, onde antes só tinha mato. Ranque B, cabeça quente, coração bom.'],['ir','Qualquer rastro dele, qualquer página, qualquer boato: traga para mim. O prefeito Belarmino também anda atrás de gente corajosa. Dispensado.']],()=>{S.story=2;hudInfo();banner('Registrado na guilda!',objective());banner('O sumiço de Amaro','Anote as pistas no Diário (Menu > Diário)')})}
 function talkMayor(){if(S.story<2){play([['pr','Primeiro registre-se na guilda, jovem. Ela fica no nordeste da praça.']]);return}
 if(S.story===2)play([['pr','Ah, o novo aventureiro! Preciso da sua ajuda.'],['pr','Um mago tomou a velha torre a nordeste. Ele amaldiçoa nossas colheitas e manda os mortos do cemitério para as nossas ruas.'],['pr','Os velhos juram que é Ladislau do Jaraguá, o arquimago maldito das histórias de avó, que o Dom Teotônio selou há sessenta anos. Eu não sei em que acreditar.'],
 {cam:[TWR.x,TWR.y]},['n','Uma barreira de runas roxas envolve a torre.'],{cam:[MAYOR.x,MAYOR.y]},['pr','A barreira só se abre com o fragmento do selo antigo. O Ogro do covil, ao sul, engoliu esse fragmento anos atrás.'],['pr','Derrote o Ogro e me traga o fragmento. Fique mais forte antes: ele não é brincadeira.'],['pr','Se quiser saber com quem está lidando, a biblioteca ao lado da guilda guarda os livros do velho Dom Teotônio.']],()=>{S.story=3;hudInfo();banner('Nova missão da história',objective())});
 else if(S.story===3&&S.frag)play([['pr','É ele! O fragmento do selo, ainda quente da barriga do Ogro!'],['n','O prefeito ergue o fragmento. Ao longe, a barreira da torre estala e se desfaz.'],{cam:[TWR.x,TWR.y]},{fn:()=>burst(TWR.x,TWR.y,'#b197fc',60,120,1)},['mv','Quem ousa quebrar o meu selo? Venha, então... a torre espera por você.'],{cam:[MAYOR.x,MAYOR.y]},['pr','Massayo conta com você, mago. Volte vivo.']],()=>{S.story=4;hudInfo();banner('A barreira caiu!',objective())});
 else if(S.story===3)play([['pr','O Ogro fica no covil ao sul. Leve poções e fique de olho nas investidas dele.']]);
 else if(S.story===4)play([['pr','Ladislau está na torre a nordeste. Toda a cidade torce por você!']]);
-else play([['pr','Nosso herói! Massayo inteira dorme tranquila graças a você. E o moço Amaro está vivo, quem diria.'],['pr','Dizem que o espírito de Ladislau se escondeu no círculo da torre e que dá para chamá-lo de novo com um ritual. Cuidado com isso.']])}
-function sceneVictory(){ep=[];ebombs=[];waves=[];for(const m of en)if(m.minion||m.type==='lich')m.dead=1;en=en.filter(e=>!e.dead);play([{wait:900},['mv','Impossível... um aprendiz... sessenta anos esperando e um aprendiz...'],{fn:()=>{for(let i=0;i<3;i++)setTimeout(()=>burst(TWR.x,TWR.y-6,'#d0bfff',30,90,1),i*200);shake=6}},['n','A túnica roxa se desfaz em fumaça. Debaixo dela, caído no círculo, está um rapaz magro, de barba por fazer e com a insígnia da guilda no peito.'],['eu','(Esse é... o Amaro? O mago que sumiu!)'],['mv','Este corpo já me serviu, mago. Mas um espírito não morre: o círculo da minha torre me guardará, como guardou por sessenta anos.'],{fn:()=>burst(TWR.x,TWR.y,'#9775fa',60,140,1.2)},['n','Uma sombra sobe do corpo do rapaz e mergulha no círculo de runas, que pulsa uma última vez.'],['am','Eu... eu li o livro. Ele falava comigo toda noite... Obrigado. Obrigado por me tirar de lá.'],{fn:()=>{for(let i=0;i<5;i++)setTimeout(()=>burst(TWR.x,TWR.y,'#b197fc',40,120,1),i*150);$('fade').querySelector('p').textContent='';$('fade').classList.add('on')}},{wait:1200},
+else play([['pr','Nosso herói! Massayo inteira dorme tranquila graças a você. E o moço Amaro está vivo, quem diria.'],['pr','O espírito de Ladislau está selado de novo no círculo da torre, pela sua magia. Dizem que dá para chamá-lo com um ritual e vencê-lo outra vez, para treinar. Cuidado com isso.']])}
+function sceneVictory(){ep=[];ebombs=[];waves=[];for(const m of en)if(m.minion||m.type==='lich')m.dead=1;en=en.filter(e=>!e.dead);play([{wait:900},['mv','Impossível... um aprendiz... sessenta anos esperando e um aprendiz...'],{fn:()=>{for(let i=0;i<3;i++)setTimeout(()=>burst(TWR.x,TWR.y-6,'#d0bfff',30,90,1),i*200);shake=6}},['n','A túnica roxa se desfaz em fumaça. Debaixo dela, caído no círculo, está um rapaz magro, de barba por fazer e com a insígnia da guilda no peito.'],['eu','(Esse é... o Amaro? O mago que sumiu!)'],['mv','Este corpo já me serviu, mago. Mas um necromante não morre: eu encontro outro leitor, e outro, e outro...'],['n','Uma sombra sobe do corpo do rapaz. Sem pensar, você ergue o cajado, e as runas velhas do Dom Teotônio no chão do círculo respondem à sua magia.'],{fn:()=>burst(TWR.x,TWR.y,'#9775fa',60,140,1.2)},['mv','Não! O selo de novo não!'],['n','O espírito é puxado para dentro do círculo, e o selo se fecha outra vez.'],['am','Eu... eu li o livro. Ele falava comigo toda noite... Obrigado. Obrigado por me tirar de lá.'],{fn:()=>{for(let i=0;i<5;i++)setTimeout(()=>burst(TWR.x,TWR.y,'#b197fc',40,120,1),i*150);$('fade').querySelector('p').textContent='';$('fade').classList.add('on')}},{wait:1200},
 {fn:()=>{p.x=FX+26;p.y=FY+24;p.face=-1;cam.x=Math.max(0,FX-W/2);cam.y=Math.max(0,FY-H/2);cutCam={x:FX,y:FY+10};vils.filter(v=>!v.post).slice(0,9).forEach((v,i)=>{v.x=FX-80+i*20;v.y=FY+46;v.hold=40;v.inside=0;v.path=[];v.mv=0;v.dir='u'});$('fade').classList.remove('on');setTimeout(()=>$('fade').querySelector('p').textContent='Zzz…',800)}},{wait:900},
 ['n','Na manhã seguinte, toda Massayo se reúne na praça.'],['pr','Povo de Massayo! A torre está em silêncio e as noites voltaram a ser nossas.'],['pr','Por coragem e por magia, eu declaro este jovem o Herói de Massayo!'],{fn:fireworks},['po','Viva o herói! Viva!'],{fn:fireworks},['pr','E um herói que não só venceu o mago, mas trouxe de volta um dos nossos. O Amaro já descansa na guilda, sob os cuidados da Capitã Iracema.'],['pr','A porta da prefeitura e da guilda estarão sempre abertas para você.']],()=>{S.story=6;S.hero=1;hudInfo();showEnd()})}
 function fireworks(){for(let i=0;i<6;i++)setTimeout(()=>{const x=FX-80+R()*160,y=FY-70+R()*40,c=['#ffd43b','#ff8a2b','#74c0fc','#d0bfff','#8ce99a'][i%5];burst(x,y,c,40,90,1.2);tone(300+R()*600,1200,.3,'triangle',.04)},i*260)}
 function showEnd(){$('endS').innerHTML=`Nível ${S.lvl} · ${S.kills} abates · ranque ${RANKS[rankOf(S.gp)]} · ${fmtTime(S.time)} de jogo`;$('end').classList.add('on');state='end';endAt=performance.now()}
 let endAt=0;
-$('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=performance.now();banner('Fim do Capítulo 1','O círculo da torre agora permite o ritual de Ladislau');save()};
+$('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=performance.now();banner('Fim do Capítulo 1','O círculo da torre agora permite o ritual de Ladislau');banner('O grimório espera','Volte às ruínas da torre: o legado de Ladislau agora pode ser seu');save()};
 // ritual: chama Ladislau de novo de tempos em tempos
 // ================= sprites em imagem =================
 // Pixel art gerada no ChatGPT em sprites/. Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
@@ -727,7 +739,7 @@ const fmtClock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++)setTimeout(()=>{burst(TWR.x,TWR.y,'#9775fa',50,100,.9);tone(200+i*150,900,.4,'sine',.05)},i*300)}},{wait:1300},
  {fn:()=>{const z=ZONES.find(z=>z.type==='lich'),e=spawn(z,'lich',TWR.x,TWR.y-5);burst(e.x,ecy(e),'#b197fc',60,120,1);shake=8}},['mv','Você de novo? Desta vez a torre será o seu túmulo!']],()=>{const e=en.find(e=>e.type==='lich');if(e)aggro(e)})}
 
-const newSave=()=>({v:4,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{}});
+const newSave=()=>({v:4,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0});
 // Saves ficam separados por conta: cada conta tem seus 3 espaços no aparelho (e na nuvem). Sem conta = jogo offline.
 let acct=null;try{const a=JSON.parse(localStorage.getItem('maguinho-sessao'));if(a&&a.token&&a.nome)acct=a}catch(e){}
 const GKEY=i=>'maguinho-slot-'+i,SKEY=i=>acct?'maguinho-c-'+acct.nome.toLowerCase()+'-slot-'+i:GKEY(i);
@@ -749,7 +761,7 @@ if(d.nq&&typeof d.nq==='object')for(const k of Object.keys(d.nq))if(NQM[k]&&d.nq
 if(d.toch!==undefined){s.toch=Math.max(0,Math.min(600,+d.toch||0));s.tOn=d.tOn&&s.toch>0?1:0}else s.inv.tocha=(s.inv.tocha||0)+2;// saves antigos ganham 2 tochas
 if(d.bk&&typeof d.bk==='object'){for(const k of Object.keys(d.bk))if(BINFO[k])s.bk[k]=n(d.bk[k],0,1e7);if(d.bs&&typeof d.bs==='object')for(const k of Object.keys(d.bs))if(BINFO[k])s.bs[k]=1}
 else{for(const z of [...ZONES,...NZONES])if(z.lv<s.lvl&&z.type!=='lich'){s.bs[z.type]=1;if(z.nt)s.bs[z.nt]=1}if(s.bosses.ogre){s.bk.ogre=s.bosses.ogre;s.bs.ogre=1}if(s.bosses.lich){s.bk.lich=s.bosses.lich;s.bs.lich=1}}// saves antigos: o bestiário já conhece o que o mago provavelmente viu
-s.dif=DIFS[d.dif]?d.dif:'normal';
+s.dif=DIFS[d.dif]?d.dif:'normal';s.nec=d.nec&&s.hero?1:0;if(!s.nec)for(const k of ['esqueletos','arqueiros','fantasmas'])if(s.sk[k]){s.skillPts+=s.sk[k];delete s.sk[k]}
 for(const [k,M] of [['lore',LOREM],['ach',null],['zv',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
 if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return s}
 function loadSlot(i){try{return clean(JSON.parse(localStorage.getItem(SKEY(i))))}catch(e){return null}}
@@ -872,7 +884,7 @@ function kill(e){e.dead=1;burst(e.x,ecy(e),e.col,e.boss?70:12,e.boss?130:50);ton
 S.kills++;$('kills').textContent=S.kills;bestKill(e.type);dropLoot(e);questKill(e.type);hudInfo();const df=S.lvl-((e.z&&e.z.lv)||1),xpP=df<=3?1:Math.max(.1,1-.2*(df-3));if(xpP<1&&!xpWarn){xpWarn=1;banner('Pouca experiência aqui','Monstros bem abaixo do seu nível ensinam pouco: procure habitats mais perigosos no mapa (M)')}let n=Math.round(e.xp*st.xpMul*DF().xp*xpP);while(n>=25){gems.push({x:e.x+R()*24-12,y:e.y-3+R()*12-6,v:25});n-=25}while(n>=5){gems.push({x:e.x+R()*16-8,y:e.y-3+R()*8-4,v:5});n-=5}while(n-->0)gems.push({x:e.x+R()*10-5,y:e.y-3+R()*6-3,v:1});
 if(e.boss){shake=9;const k=e.type,first=!S.bosses[k];S.bosses[k]++;e.z.t=e.z.resp||7;
 if(k==='ogre'){banner('Ogro derrotado!',first?'+2 pontos de habilidade':'Ele volta ao covil daqui a pouco');if(first)S.skillPts+=2;unlockOutfit('fogo');waves=[];ebombs=[];if(S.story===3&&!S.frag){S.frag=1;banner('Fragmento do selo','Leve ao prefeito na praça de Massayo');hudInfo()}}
-if(k==='lich'){for(const m of en)if(m.minion&&!m.dead){m.dead=1;burst(m.x,ecy(m),'#b197fc',10,40)}banner('Ladislau caiu!',first?'+3 pontos de habilidade':'O círculo da torre vai se recarregar');if(first)S.skillPts+=3;unlockOutfit('raio');ep=[];ebombs=[];S.ritT=S.time;S.rit=0;if(S.story<6)vicT=2.5}
+if(k==='lich'){for(const m of en)if(m.minion&&!m.dead){m.dead=1;burst(m.x,ecy(m),'#b197fc',10,40)}banner('Ladislau caiu!',first?'+3 pontos de habilidade':'O círculo da torre vai se recarregar');if(first)S.skillPts+=3;else if(!S.own.includes('necro')){S.own.push('necro');setTimeout(()=>banner('Relíquia de Ladislau','O amuleto do arquimago caiu no círculo. Equipe em Menu > Equipamento'),1600)}unlockOutfit('raio');ep=[];ebombs=[];S.ritT=S.time;S.rit=0;if(S.story<6)vicT=2.5}
 refreshDot();save()}}
 function nearest(x,y,max,skip){let b=null,bd=max;for(const e of en){if(e.dead||e.mode==='ret'||(skip&&skip.has(e)))continue;const d=dist(x,y,e.x,ecy(e));if(d<bd){bd=d;b=e}}return b}
 function hit(d){if(p.inv>0||p.dead||state!=='play')return;d*=st.dmgTaken*DF().dmg*1.35;p.inv=DF().inv;
@@ -883,10 +895,13 @@ for(const e of en)if(!e.dead&&dist(p.x,p.y,e.x,e.y)<60){hurt(e,dm(lv('escudo'),1
 function ignite(e,d){if(e.dead)return;e.burn=2;e.bd=Math.max(e.bd||0,d*.3)}
 // ================= magias =================
 function aimDir(v){if(v&&(v.x||v.y)){const l=Math.hypot(v.x,v.y);return[v.x/l,v.y/l]}const dx=aim.x-p.x,dy=aim.y-(p.y-8),l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
-function baseO(){const ar=S.art;return ar?{fogo:{c1:'#ffd43b',c2:'#ff6b1a',spd:200},gelo:{c1:'#f1f9ff',c2:'#74c0fc',spd:190,slow:1},raio:{c1:'#fff9db',c2:'#ffe066',spd:290},arcano:{c1:'#f3d9fa',c2:'#be4bdb',spd:220}}[ar]:OUTFITS[S.outfit].shot}
+function baseO(){const ar=S.art;return ar?{fogo:{c1:'#ffd43b',c2:'#ff6b1a',spd:200},gelo:{c1:'#f1f9ff',c2:'#74c0fc',spd:190,slow:1},raio:{c1:'#fff9db',c2:'#ffe066',spd:290},arcano:{c1:'#f3d9fa',c2:'#be4bdb',spd:220},necro:{c1:'#d3f9d8',c2:'#69db7c',spd:210}}[ar]:OUTFITS[S.outfit].shot}
 function shot(a,o){pr.push(Object.assign({x:p.x+Math.cos(a)*8,y:p.y-8+Math.sin(a)*8,vx:Math.cos(a)*(o.spd||200),vy:Math.sin(a)*(o.spd||200),pierce:0,life:1.1,hits:new Set()},o))}
 const CAST={
-base(L){const ar=S.art,o=baseO(),a0=Math.atan2(aim.y-(p.y-8),aim.x-p.x),T=tierOf(L);for(let i=0;i<st.atkN;i++)shot(a0+(i-(st.atkN-1)/2)*.16,{spd:o.spd,dmg:st.atk,pierce:st.pierce,c1:o.c1,c2:o.c2,slow:o.slow,basic:1,big:S.outfit==='fogo'||ar==='fogo'||T>=2,seek:st.seek?1:0,burn:ar==='fogo',frz:ar==='gelo',zap:ar==='raio',mana:ar==='arcano'?1:0,spark:T>=3?TIERC[3]:0});
+esqueletos(L){const T=tierOf(L),x=S.art==='necro'?1:0;summon('sk',2+(T>=1)+(T>=2)+x,L,{life:15+L*.6,dmg:dm(L,10,1)*necMul(),boom:T>=2});if(T>=3)summon('cav',1,L,{life:15+L*.6,dmg:dm(L,10,1)*necMul()*2.2})},
+arqueiros(L){const T=tierOf(L),x=S.art==='necro'?1:0;summon('arq',1+(T>=1)+(T>=3?2:0)+x,L,{life:16+L*.6,dmg:dm(L,8,.8)*necMul(),burn:T>=2})},
+fantasmas(L){const T=tierOf(L),x=S.art==='necro'?1:0;summon('gh',2+(T>=1)+x,L,{life:12+L*.5,dmg:dm(L,7,.7)*necMul(),heal:T>=2,boom:T>=3})},
+base(L){const ar=S.art,o=baseO(),a0=Math.atan2(aim.y-(p.y-8),aim.x-p.x),T=tierOf(L);for(let i=0;i<st.atkN;i++)shot(a0+(i-(st.atkN-1)/2)*.16,{spd:o.spd,dmg:st.atk,pierce:st.pierce,c1:o.c1,c2:o.c2,slow:o.slow,basic:1,big:S.outfit==='fogo'||ar==='fogo'||T>=2,seek:st.seek?1:0,burn:ar==='fogo',frz:ar==='gelo',zap:ar==='raio',mana:ar==='arcano'?1:0,leech:ar==='necro'?1:0,spark:T>=3?TIERC[3]:0});
  p.orb=o.c2;tone(S.outfit==='raio'?900:520,180,.09,S.outfit==='gelo'?'triangle':'sawtooth',.022)},
 pulo(L,v){const T=tierOf(L),x0=p.x,y0=p.y;blink(v,70+L*3);p.inv=Math.max(p.inv,T>=1?.8:.35);if(T>=2)arcBoom(x0,y0,L);if(T>=3)arcBoom(p.x,p.y,L)},
 misseis(L){const T=tierOf(L),n=3+(T>=1)+(T>=2)+(T>=3?2:0),a0=Math.atan2(aim.y-(p.y-8),aim.x-p.x);for(let i=0;i<n;i++)shot(a0+(i-(n-1)/2)*.45,{spd:T>=2?190:150,dmg:dm(L,9,.9),life:2.2,c1:'#f3d9fa',c2:'#be4bdb',seek:2});p.orb='#be4bdb';tone(700,1300,.18,'sine',.04)},
@@ -993,7 +1008,7 @@ if(p.shT>0&&(p.shT-=dt)<=0)p.sh=0;
 if(p.aura>0){p.aura-=dt;if((p.auT-=dt)<=0){p.auT=.4;let n=0;for(const e of en)if(!e.dead&&dist(p.x,p.y-6,e.x,ecy(e))<p.auR+e.r){hurt(e,p.auD,'#ff922b');if(p.auB)ignite(e,p.auD*3);n++}if(p.auH&&n)p.hp=Math.min(st.maxHp,p.hp+n*1.5)}}
 if((mouse.down&&!pend)||atkHeld)tryCast('base',atkV||undefined);
 if(p.chain2&&(p.chain2.t-=dt)<=0){const c=p.chain2,t=nearest(p.x,p.y,c.r);p.chain2=0;if(t)chain(p.x,p.y-10,t,c.n,c.d,c.jr)}}
-for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);if(roomFade>0)roomFade-=dt;if(p.room&&p.y>RM().r.y+RM().r.h-9&&!p.dead)exitRoom();achTick(dt);
+for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);if(roomFade>0)roomFade-=dt;if(p.room&&p.y>RM().r.y+RM().r.h-9&&!p.dead)exitRoom();achTick(dt);alUpdate(dt);
 if(guide&&!p.dead)guideTick();
 follow();
 const z=p.room?null:zoneAt(p.x,p.y)||NZONES.find(q=>zd(q,p.x,p.y)<1),a=p.room?RM().n:town?'Massayo':z?z.n:'Mata de Massayo';
@@ -1008,7 +1023,7 @@ ambient(dt);
 for(const b of pr){if(b.seek){const t=nearest(b.x,b.y,b.seek>1?200:120,b.hits);if(t){const sp=Math.hypot(b.vx,b.vy),dx=t.x-b.x,dy=ecy(t)-b.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,(b.seek>1?6:2.5)*dt);b.vx+=(dx/d*sp-b.vx)*k;b.vy+=(dy/d*sp-b.vy)*k}}
 b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(R()<.6)parts.push({x:b.x,y:b.y,vx:-b.vx*.1+R()*20-10,vy:-b.vy*.1+R()*20-10,life:.25,max:.25,col:b.spark&&R()<.3?b.spark:R()<.5?b.c1:b.c2,sz:1});
 if(rectAt(b.x,b.y+6)||barrierAt(b.x,b.y+6)){b.life=0;burst(b.x,b.y,b.c2,6,40,.3);continue}
-for(const e of en){if(e.dead||b.hits.has(e))continue;if(dist(b.x,b.y,e.x,ecy(e))<e.r+3){b.hits.add(e);hurt(e,b.dmg,b.c2);if(b.slow)e.slow=1.5;if(b.burn)ignite(e,b.dmg);if(b.mana)p.mp=Math.min(st.maxMp,p.mp+b.mana);if(b.frz&&R()<.1&&!e.boss&&!e.dead)e.fz=Math.max(e.fz,1);if(b.zap&&R()<.2&&!e.dead){const t=nearest(e.x,ecy(e),80,new Set([e]));if(t)chain(e.x,ecy(e),t,2,b.dmg*.6,80)}if(b.fz&&!e.boss&&!e.dead)e.fz=Math.max(e.fz,b.fz);burst(b.x,b.y,b.c2,6,50,.3);
+for(const e of en){if(e.dead||b.hits.has(e))continue;if(dist(b.x,b.y,e.x,ecy(e))<e.r+3){b.hits.add(e);hurt(e,b.dmg,b.c2);if(b.slow)e.slow=1.5;if(b.burn)ignite(e,b.dmg);if(b.mana)p.mp=Math.min(st.maxMp,p.mp+b.mana);if(b.leech)p.hp=Math.min(st.maxHp,p.hp+b.dmg*.04);if(b.frz&&R()<.1&&!e.boss&&!e.dead)e.fz=Math.max(e.fz,1);if(b.zap&&R()<.2&&!e.dead){const t=nearest(e.x,ecy(e),80,new Set([e]));if(t)chain(e.x,ecy(e),t,2,b.dmg*.6,80)}if(b.fz&&!e.boss&&!e.dead)e.fz=Math.max(e.fz,b.fz);burst(b.x,b.y,b.c2,6,50,.3);
 if(b.pierce--<=0){b.life=0;break}}}}
 for(const b of pr)if(b.life<=0&&b.shat){b.shat=0;for(let i=0;i<6;i++){const a=i/6*6.28;pr.push({x:b.x,y:b.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,dmg:b.dmg*.4,pierce:0,life:.4,hits:new Set(b.hits),c1:'#f1f9ff',c2:'#74c0fc',slow:1})}burst(b.x,b.y,'#a5d8ff',16,70,.4)}
 pr=pr.filter(b=>b.life>0);
@@ -1209,6 +1224,43 @@ if(storms.length&&p){cx.globalCompositeOperation='source-over';for(let i=0;i<5;i
 // clarão
 if(fx.flash>0){cx.globalAlpha=Math.min(.35,fx.flash*1.6);cx.fillStyle='#fff8e1';cx.fillRect(cam.x-10,cam.y-10,W+20,H+20);cx.globalAlpha=1}}
 
+// ================= necromancia: o legado de Ladislau =================
+// Só existe depois de derrotar Ladislau e estudar o grimório nas ruínas da torre (S.nec). Até lá, a constelação,
+// o cajado e a relíquia ficam escondidos. As habilidades invocam aliados (al) que lutam sozinhos e somem com o tempo.
+let al=[];const ALMAX=12,ALIMG={};
+const necMul=()=>{const SF=STAFFS[S.staff]||STAFFS.aprendiz;return(1+(lv('esqueletos')+lv('arqueiros')+lv('fantasmas'))*.03)*(1+(SF.nec||0))*(S.art==='necro'?1.15:1)};
+const ALT={sk:{spd:62,r:14,hp:1,cd:.8,base:'skel'},cav:{spd:58,r:18,cd:.9,base:'skel',sc:1.35},arq:{spd:55,r:95,cd:1.15,base:'skel'},gh:{spd:85,r:12,cd:.5,base:'ghost',fly:1}};
+function summon(type,n,L,o){const T=tierOf(L);for(let i=0;i<n;i++){if(al.length>=ALMAX){const old=al.reduce((a,b)=>a.life<b.life?a:b);old.life=0;al=al.filter(a=>a.life>0)}
+ const a=i/n*6.28+R(),x=p.x+Math.cos(a)*18,y=p.y+Math.sin(a)*12;al.push(Object.assign({type,x,y,life:o.life,max:o.life,cd:R()*.5,dmg:o.dmg,f:1,ph:R()*6,T},o));burst(x,y-6,type==='gh'?'#d0bfff':'#69db7c',14,45,.5)}
+ tone(140,70,.5,'sawtooth',.05);noise(.4,.08,600)}
+function alTarget(a){const near=nearest(p.x,p.y,170);if(!near)return null;return nearest(a.x,a.y-6,200)||near}
+function alUpdate(dt){if(!al.length)return;if(p.room||p.dead){al=[];return}
+ for(const a of al){a.life-=dt;a.cd-=dt;const D=ALT[a.type],t=alTarget(a);let tx,ty,mv=1;
+  if(t){const d=dist(a.x,a.y,t.x,t.y);tx=t.x;ty=t.y;if(a.type==='arq'){if(d<70){tx=a.x-(t.x-a.x);ty=a.y-(t.y-a.y)}else if(d<D.r)mv=0}else if(d<D.r)mv=0;
+   if(d<D.r+4&&a.cd<=0){a.cd=D.cd;a.f=t.x<a.x?-1:1;
+    if(a.type==='arq'){const an=Math.atan2(ecy(t)-(a.y-8),t.x-a.x);pr.push({x:a.x,y:a.y-8,vx:Math.cos(an)*210,vy:Math.sin(an)*210,dmg:a.dmg,pierce:0,life:.7,hits:new Set(),c1:'#d3f9d8',c2:a.burn?'#ff922b':'#69db7c',burn:a.burn,arrow:1});tone(700,300,.06,'triangle',.02)}
+    else{hurt(t,a.dmg,a.type==='gh'?'#d0bfff':'#69db7c');if(a.type==='gh'){if(a.heal)p.hp=Math.min(st.maxHp,p.hp+a.dmg*.25);t.slow=1}a.atk=.18}}}
+  else{const k=al.indexOf(a),an=k/Math.max(1,al.length)*6.28+time*.4;tx=p.x+Math.cos(an)*24;ty=p.y+Math.sin(an)*14;if(dist(a.x,a.y,tx,ty)<6)mv=0}
+  if(a.atk>0)a.atk-=dt;
+  if(mv){const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1,sp=D.spd*(d>120&&!t?2:1),nx=a.x+dx/d*sp*dt,ny=a.y+dy/d*sp*dt;
+   if(D.fly||!solidAt(nx,a.y))a.x=nx;if(D.fly||!solidAt(a.x,ny))a.y=ny;if(Math.abs(dx)>2)a.f=dx<0?-1:1;a.mv=1}else a.mv=0;
+  if(dist(a.x,a.y,p.x,p.y)>260){a.x=p.x;a.y=p.y}
+  if(a.life<=0){burst(a.x,a.y-6,a.type==='gh'?'#d0bfff':'#69db7c',10,40,.4);if(a.boom){for(const e of en)if(!e.dead&&dist(a.x,a.y,e.x,ecy(e))<40)hurt(e,a.dmg*2,'#d0bfff');rings.push({x:a.x,y:a.y-6,r:4,max:40,life:.35})}}}
+ al=al.filter(a=>a.life>0)}
+function alImg(a,fi){const D=ALT[a.type],k=a.type+fi,A=SA[D.base];if(ALIMG[k])return ALIMG[k];const src=A?A.fr[fi]:SP[D.base];if(!src)return null;
+ return ALIMG[k]=tint(src,a.type==='cav'?'#ffd43b':a.type==='gh'?'#9775fa':'#69db7c',a.type==='gh'?.35:.28)}
+function drawAlly(a){const D=ALT[a.type],fi=a.atk>0?3:a.mv?[0,1,2,1][(time*7+a.ph|0)%4]:0,im=alImg(a,SA[D.base]?fi:0);if(!im)return;const sc=D.sc||1,w=im.width*sc,h=im.height*sc,fl=a.life<2?(time*12|0)%2?.35:.9:.9;
+ cx.fillStyle='#0005';cx.beginPath();cx.ellipse(a.x,a.y,w*.3,2,0,0,7);cx.fill();
+ cx.save();cx.globalAlpha=a.type==='gh'?fl*.7:fl;cx.translate(Math.round(a.x),Math.round(a.y+(a.type==='gh'?-4+Math.sin(time*3+a.ph)*2:0)));if(a.f<0)cx.scale(-1,1);cx.drawImage(im,-w/2|0,-h|0,w,h);
+ if(a.type==='arq'){cx.fillStyle='#8d6440';for(let i=0;i<11;i++)cx.fillRect(6+Math.round(Math.sin(i/10*Math.PI)*3),-h+8+i,1,1);cx.fillStyle='#e9ecef';cx.fillRect(6,-h+8,1,11)}
+ cx.restore();cx.globalAlpha=1;
+ if((time*4+a.ph|0)%2){cx.fillStyle=a.type==='gh'?'#d0bfff':'#69db7c';cx.fillRect(a.x-1|0,a.y-h-3|0,2,2)}}
+// o que acontece no grimório depois da vitória: Ladislau, selado de novo, ensina sem querer
+function studyGrimoire(){play([['n','Com o espírito de Ladislau trancado de novo no círculo, o grimório agora é só papel velho... quase.'],['am','Se for ler, leia só as invocações. A última página é dele. Nunca leia a última página.'],
+ ['n','As letras verdes mostram como chamar os ossos do cemitério e os fantasmas da cripta para lutar ao seu lado.'],['mv','Isso... use o meu poder, aprendiz. Um dia você vai querer mais. E eu vou estar aqui.'],['eu','(Vou usar. Mas do meu jeito.)']],
+ ()=>{S.nec=1;S.skillPts+=1;recompute();banner('Nova constelação: Necromancia','Menu > Habilidades · +1 ponto de habilidade');tone(120,60,.8,'sawtooth',.06);save()})}
+function takeStaff(){if(S.own.includes('mares'))return;S.own.push('mares');play([['n','Encostado na parede, um cajado de madeira escura com uma pedra verde que brilha como vela de cemitério.'],['n','Amaro usou este cajado enquanto Ladislau mandava no corpo dele. Agora ele é seu.']],
+ ()=>{banner('Cajado das Marés Mortas','Equipe em Menu > Equipamento');tone(300,900,.4,'triangle',.05);save()})}
 // ================= desenho =================
 const dark=mk(W,H),dg=dark.getContext('2d');
 // luzes: carimbos de gradiente guardados por raio e força (antes criava um gradiente novo por luz a cada quadro)
@@ -1225,6 +1277,7 @@ if(OBJ[o.k]&&o.k==='fonte')for(let i=0;i<10;i++){const t=(time*.9+i/10)%1,a=i*2.
 if(OBJ[o.k]&&o.k==='casa-1')for(let i=0;i<4;i++){const t=(time*.22+i/4)%1,r=1+t*3.4|0;cx.globalAlpha=(1-t)*.45*o.al;cx.fillStyle='#ced4da';cx.fillRect(x+w*.78+Math.sin(t*5+i)*2+t*7-r/2|0,y-2-t*20|0,r+1,r)}
 cx.globalAlpha=1}
 function drawActor(o){
+if(o.ally){drawAlly(o.ally);return}
 if(o.img){drawProp(o);return}
 if(o.vil){cx.fillStyle='#0006';cx.beginPath();cx.ellipse(o.x,o.y,VFR[o.v.n]?6:3,VFR[o.v.n]?2.5:1.5,0,0,7);cx.fill();
 if(VFR[o.v.n]){const v=o.v;if(v.mv){const dx=v.tx-v.x,dy=v.ty-v.y;v.dir=Math.abs(dy)>Math.abs(dx)*1.1?(dy>0?'d':'u'):(dx<0?'l':'r')}
@@ -1260,7 +1313,7 @@ fxGround();// marcas no chão (queimado, geada) ficam por baixo dos drops
 for(const q of gems){if(!vis(q.x,q.y,8))continue;const b=Math.sin(time*6+q.x)*1|0,s=q.v>=25?3:q.v>=5?2:1;cx.fillStyle=q.v>=25?'#d0bfff':q.v>=5?'#ffd43b':'#66d9e8';cx.fillRect(q.x-s|0,q.y-2*s+b|0,2*s,4*s);cx.fillRect(q.x-2*s|0,q.y-s+b|0,4*s,2*s);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-s+b|0,1,1)}
 for(const q of loot){if(!vis(q.x,q.y,8))continue;const it=ITEMS[q.id],b=Math.sin(time*5+q.b)*1.5|0;cx.fillStyle='#0006';cx.fillRect(q.x-2|0,q.y+1|0,5,1);cx.fillStyle=it.c;if(it.nuc){cx.fillRect(q.x-1|0,q.y-5+b|0,3,6);cx.fillRect(q.x-2|0,q.y-3+b|0,5,2);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-4+b|0,1,1)}else{cx.fillRect(q.x-2|0,q.y-4+b|0,5,4);cx.fillStyle='#000a';cx.fillRect(q.x-2|0,q.y+b|0,5,1)}}
 drawGlints();drawPlants();drawPages();drawBossFx();if(p&&p.room)drawRoom();
-const list=p?[p]:[];for(const o of props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const v of vils)if(!v.inside&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});villageDraw(list);if(vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
+const list=p?[p]:[];for(const o of props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const a of al)if(vis(a.x,a.y,30))list.push({ally:a,x:a.x,y:a.y});for(const v of vils)if(!v.inside&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});villageDraw(list);if(vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
 list.sort((a,b)=>a.y-b.y);for(const o of list)drawActor(o);
 for(const q of amb)if(q.t==='fog'){cx.globalAlpha=Math.min(1,q.life/q.max*2,(q.max-q.life)*2)*.09;cx.fillStyle=q.col;cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.fill()}cx.globalAlpha=1;
 if(state==='play'&&p){drawGuide();drawAim()}
@@ -1271,7 +1324,7 @@ cx.restore();
 const dkA=p&&p.room?(RM().dk||.06):.08+.6*nightK();litOn=dkA>.12;
 if(litOn){dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle=`rgba(4,10,26,${dkA})`;dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';}
 fxLights();
-for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);villageLights();roomLights();
+for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);villageLights();roomLights();for(const a of al)light(a.x,a.y-8,14,.45);
 for(const b of pr)light(b.x,b.y,28,.7);for(const b of ep)light(b.x,b.y,12,.4);for(const q of gems)light(q.x,q.y,10,.4);for(const q of loot)light(q.x,q.y-2,10,.45);for(const q of amb)if(q.t!=='fog')light(q.x,q.y,8,.35);
 for(const m of mets){if(m.boom)light(m.x,m.y,m.r*2.4,.95);else if(m.t<=.65)light(m.x,m.y,m.r*.8,.4)}for(const o of orbs)light(o.x,o.y,34,.8);for(const z of zs)light(z.x,z.y,z.r*1.2,.35);if(p&&p.aura>0)light(p.x,p.y-6,p.auR*1.6,.7);for(const r of rings)light(r.x,r.y,r.r*1.5,.8);for(const b of bolts)for(const q of b.pts)light(q[0],q[1],30,.8);
 for(const e of en)if(e.type==='lich'&&vis(e.x,e.y,40))light(e.x,ecy(e),36,.5);
@@ -1347,10 +1400,10 @@ $('pStatus').innerHTML=`<div class="stat">
 <div class="card2"><h4>Atributos</h4><p class="pts">Pontos para distribuir: <b>${S.attrPts}</b></p>${ATTR.map(a=>`<div class="attr"><div><b>${a.n}</b><span>${a.d}</span></div><em>${S.attr[a.k]}</em><button data-act="attr" data-k="${a.k}" ${S.attrPts?'':'disabled'} aria-label="Mais um ponto em ${a.n}">+</button></div>`).join('')}
 <p style="margin:10px 0 0"><button class="ghost sm" data-act="attrReset">Redistribuir pontos</button></p></div>
 <div class="card2"><h4>Números do mago</h4><dl class="dl">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></div>`}
-const ICON={flame:'<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 2 4 1-3 1-5 1-8z"/>',plus:'<path class="s" d="M12 5v14M5 12h14"/>',fast:'<path class="s" d="M5 6l6 6-6 6M12 6l6 6-6 6"/>',meteor:'<path d="M15 8a5 5 0 1 1-.01 0z"/><path class="s" d="M3 3l7 7M8 3l4 4M3 8l4 4"/>',arrow:'<path class="s" d="M4 12h15M13 6l6 6-6 6"/>',crown:'<path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z"/>',snow:'<path class="s" d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/>',ring:'<path class="s" d="M12 4a8 8 0 1 0 .01 0zM12 9a3 3 0 1 0 .01 0z"/>',shield:'<path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/>',clock:'<path class="s" d="M12 3a9 9 0 1 0 .01 0zM12 7v5l4 2"/>',heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',star:'<path d="M12 2l2.6 7.2H22l-6 4.6 2.3 7.2L12 16.5 5.7 21 8 13.8 2 9.2h7.4z"/>',drop:'<path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/>',bolt:'<path d="M13 2L4 14h7l-2 8 9-12h-7z"/>',wing:'<path class="s" d="M4 18c4-1 8-5 9-12M9 18c3-1 6-4 7-9M14 18c2-1 4-3 5-6"/>',orb:'<path d="M12 5a7 7 0 1 0 .01 0z"/><path class="s" d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',orbs:'<path d="M12 6a6 6 0 1 0 .01 0z"/><path class="s" d="M3 4l3 3M21 4l-3 3M3 20l3-3M21 20l-3-3"/>',cloud:'<path d="M6 13a4 4 0 0 1 1-8 5 5 0 0 1 9 1 3.5 3.5 0 0 1 2 7z"/><path d="M12 13l-3 5h3l-1 5 4-7h-3l1-3z"/>',magnet:'<path d="M5 3h4v9a3 3 0 0 0 6 0V3h4v9a7 7 0 0 1-14 0z"/>'};
+const ICON={skull:'<path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.3 4 2.5 5v3h9v-3c1.2-1 2.5-2.5 2.5-5a7 7 0 0 0-7-7z"/><path class="s" d="M9 18v3M12 18v3M15 18v3"/>',bow:'<path class="s" d="M7 3c8 3 8 15 0 18M7 3v18M4 12h15M16 9l3 3-3 3"/>',ghost:'<path d="M6 21V10a6 6 0 0 1 12 0v11l-2-2-2 2-2-2-2 2-2-2z"/>',flame:'<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 2 4 1-3 1-5 1-8z"/>',plus:'<path class="s" d="M12 5v14M5 12h14"/>',fast:'<path class="s" d="M5 6l6 6-6 6M12 6l6 6-6 6"/>',meteor:'<path d="M15 8a5 5 0 1 1-.01 0z"/><path class="s" d="M3 3l7 7M8 3l4 4M3 8l4 4"/>',arrow:'<path class="s" d="M4 12h15M13 6l6 6-6 6"/>',crown:'<path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z"/>',snow:'<path class="s" d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/>',ring:'<path class="s" d="M12 4a8 8 0 1 0 .01 0zM12 9a3 3 0 1 0 .01 0z"/>',shield:'<path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/>',clock:'<path class="s" d="M12 3a9 9 0 1 0 .01 0zM12 7v5l4 2"/>',heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',star:'<path d="M12 2l2.6 7.2H22l-6 4.6 2.3 7.2L12 16.5 5.7 21 8 13.8 2 9.2h7.4z"/>',drop:'<path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/>',bolt:'<path d="M13 2L4 14h7l-2 8 9-12h-7z"/>',wing:'<path class="s" d="M4 18c4-1 8-5 9-12M9 18c3-1 6-4 7-9M14 18c2-1 4-3 5-6"/>',orb:'<path d="M12 5a7 7 0 1 0 .01 0z"/><path class="s" d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',orbs:'<path d="M12 6a6 6 0 1 0 .01 0z"/><path class="s" d="M3 4l3 3M21 4l-3 3M3 20l3-3M21 20l-3-3"/>',cloud:'<path d="M6 13a4 4 0 0 1 1-8 5 5 0 0 1 9 1 3.5 3.5 0 0 1 2 7z"/><path d="M12 13l-3 5h3l-1 5 4-7h-3l1-3z"/>',magnet:'<path d="M5 3h4v9a3 3 0 0 0 6 0V3h4v9a7 7 0 0 1-14 0z"/>'};
 const reqOk=s=>!s.req||lv(s.req[0])>=s.req[1];
 const canUp=s=>{const L=lv(s.id);return L<MAXSK&&L<lvCap()&&reqOk(s)&&S.lvl>=s.lv&&S.skillPts>=1};
-const SKPOS={base:[400,222]};for(const k of 'afgr'){const a=EL[k].ang,ns=SKL.filter(s=>s.el===k&&!s.root),at=(d,da)=>[400+Math.cos(a+da)*d*1.6,222+Math.sin(a+da)*d];SKPOS[ns[0].id]=at(105,0);SKPOS[ns[1].id]=at(190,-.3);SKPOS[ns[2].id]=at(190,.3)}
+const SKPOS={base:[400,222]};for(const k of 'afgrn'){const a=EL[k].ang,ns=SKL.filter(s=>s.el===k&&!s.root),at=(d,da)=>[400+Math.cos(a+da)*d*1.6,222+Math.sin(a+da)*d];SKPOS[ns[0].id]=at(105,0);SKPOS[ns[1].id]=at(190,-.3);SKPOS[ns[2].id]=at(190,.3)}
 const STARS=(()=>{let s=7,o='';const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<90;i++)o+=`<circle cx="${(r()*800).toFixed(0)}" cy="${(r()*440).toFixed(0)}" r="${(.4+r()*1.2).toFixed(1)}" fill="#fff" opacity="${(.15+r()*.4).toFixed(2)}"/>`;return o})();
 const GLOW='<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
 function pips(L,r){if(L<1)return'';const t=tierOf(L),c=(L-1)%3+1;let o='';for(let i=0;i<c;i++){const a=(-90+(i-(c-1)/2)*32)*Math.PI/180;o+=`<circle class="pip" cx="${(Math.cos(a)*(r+8)).toFixed(1)}" cy="${(Math.sin(a)*(r+8)).toFixed(1)}" r="${r>30?6:3.6}" fill="${TIERC[t]}"/>`}return o}
@@ -1359,10 +1412,10 @@ return `<g class="nd ${cl}${!big&&sel===s.id?' sel':''}" ${big?'':`data-id="${s.
 function renderTree(){if(tv==='det')return renderSkill();
 let s=`<div class="cst-h"><p class="pts">Pontos de habilidade: <b>${S.skillPts}</b></p><p class="hint">Toque numa estrela para ver os detalhes. Cada cor de pontinho vale 3 níveis: bronze, prata, ouro e astral.</p><button class="ghost sm" data-act="treeReset">Reiniciar</button></div>
 <svg viewBox="0 0 800 440" role="img" aria-label="Constelação de habilidades">${GLOW}${STARS}`;
-for(const k of 'afgr'){const ns=SKL.filter(q=>q.el===k&&!q.root);s+=`<g style="--c:${EL[k].c}">`;
+for(const k of ELS()){const ns=SKL.filter(q=>q.el===k&&!q.root);s+=`<g style="--c:${EL[k].c}">`;
  for(const q of ns){const [x1,y1]=SKPOS[q.req[0]],[x2,y2]=SKPOS[q.id];s+=`<line class="ln${lv(q.id)?' got':''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
- const [lx,ly,an]={a:[16,30,'start'],f:[784,30,'end'],g:[16,428,'start'],r:[784,428,'end']}[k];s+=`<text class="bl" x="${lx}" y="${ly}" style="text-anchor:${an}">${EL[k].n}</text></g>`}
-for(const q of SKL){const [x,y]=SKPOS[q.id];s+=node(q,x,y,q.root?28:21)}
+ const [lx,ly,an]={a:[16,30,'start'],f:[784,30,'end'],g:[16,428,'start'],r:[784,428,'end'],n:[400,436,'middle']}[k];s+=`<text class="bl" x="${lx}" y="${ly}" style="text-anchor:${an}">${EL[k].n}</text></g>`}
+for(const q of SKL){if(q.el==='n'&&!S.nec)continue;const [x,y]=SKPOS[q.id];s+=node(q,x,y,q.root?28:21)}
 $('pTree').innerHTML=s+'</svg>'}
 const fmt=(v,d)=>(+v).toFixed(d||0).replace('.',',');
 function skInfo(s,L){L=Math.max(1,L);const o=[];if(s.id==='base')o.push('Dano '+fmt((8+S.lvl*1.1)*st.pw*(1+.08*(L-1))),fmt(1/(.42*(1-.03*(L-1))),1)+' ataques/s');else if(s.dmg)o.push('Dano '+fmt(dm(L,...s.dmg)));
@@ -1485,14 +1538,14 @@ const LORE=[
 // livros da biblioteca (estantes)
 {id:'b_fund',c:'livro',t:'Crônica da fundação de Massayo',o:'Uma estante da biblioteca',x:['"Massayo nasceu de pescadores e salineiros que ergueram casas de taipa entre o mar e a lagoa."','"Os antigos diziam maçayó: o que tapa o alagadiço. Do nome do brejo veio o nome da vila."','"O primeiro senhor da terra foi Dom Teotônio, que fincou a paliçada no ano em que os mortos andaram."']},
 {id:'b_teo',c:'livro',t:'Dom Teotônio, o Senhor das Runas',o:'Uma estante da biblioteca',x:['"Avô do atual Dom Aurélio, Teotônio partiu moço para estudar nas academias arcanas de além-mar."','"Voltou mestre das runas de selagem, coisa rara nas Alagoas. Dizia que magia boa é a que tranca, não a que queima."','"Foi o único em toda a província a dominar o Selo das Sete Voltas, que prende uma alma sem matá-la."']},
-{id:'b_lad',c:'livro',t:'Ladislau do Jaraguá',o:'Uma estante da biblioteca',x:['"Nascido no porto do Jaraguá, Ladislau lia aos três anos e conjurava aos nove. Ganhou de presente a velha torre do nordeste."','"Prodígio e vaidoso, tinha um só medo: morrer. Gastou a vida tentando escrever o fim da morte."','"De seus estudos nasceu o Grimório das Marés Mortas, que nenhum mago decente deveria abrir."']},
+{id:'b_lad',c:'livro',t:'Ladislau do Jaraguá',o:'Uma estante da biblioteca',x:['"Nascido no porto do Jaraguá, Ladislau lia aos três anos e conjurava aos nove. Ganhou de presente a velha torre do nordeste."','"Prodígio e vaidoso, tinha um só medo: morrer. Gastou a vida tentando escrever o fim da morte."','"Ladislau virou necromante: chamava os ossos do cemitério e os fantasmas da cripta para lutar por ele."','"De seus estudos nasceu o Grimório das Marés Mortas, que nenhum mago decente deveria abrir."']},
 {id:'b_noite',c:'livro',t:'A Noite dos Mortos Andantes',o:'Uma estante da biblioteca',x:['"Há sessenta anos, os mortos do cemitério se levantaram e bateram nas portas de Massayo."','"Não era castigo do céu: era Ladislau, testando no povo a sua magia de voltar da cova."','"Dom Teotônio subiu sozinho à torre. Desceu ao amanhecer, de cabelo branco, e nunca mais falou daquela noite."']},
 {id:'b_selo',c:'livro',t:'Tratado dos selos de alma',o:'Uma estante da biblioteca',x:['"Um selo de alma não mata: prende. O espírito selado se esconde no objeto que mais amou em vida: um anel, um cajado, um livro."','"Quem toca o objeto e lê o que nele está escrito abre uma porta por dentro."','"Por isso a regra mais antiga dos magos: nunca leia em voz alta um grimório selado."']},
-{id:'b_frag',c:'livro',t:'O selo partido',o:'Uma estante da biblioteca',x:['"Para que ninguém abrisse a torre, Dom Teotônio partiu a chave do selo em fragmentos e os espalhou."','"Um deles, contam os caçadores, foi engolido pelo Ogro do covil ao sul, que gosta de pedra brilhante."','"Sem a chave inteira, o selo racha com o tempo. E por rachadura pequena passa gente pequena."']},
+{id:'b_frag',c:'livro',t:'O selo partido',o:'Uma estante da biblioteca',x:['"Para que ninguém abrisse a torre, Dom Teotônio partiu a chave do selo em fragmentos e os espalhou."','"Um deles, contam os caçadores, foi engolido pelo Ogro do covil ao sul, que gosta de pedra brilhante."','"O selo também escondia a torre dos olhos do povo: por sessenta anos, ninguém viu torre nenhuma no nordeste, e ela virou conto de avó."','"Sem a chave inteira, o selo racha com o tempo. Quando a magia enfraquece, a torre volta a aparecer. E por rachadura pequena passa gente pequena."']},
 {id:'b_guilda',c:'livro',t:'Livro de registros da Guilda',o:'Uma estante da biblioteca',x:['"Amaro Cavalcante, mago, ranque B. Bom de fogo, ruim de paciência. Fala em ser o maior mago das Alagoas."','"Última anotação, com a letra da Capitã Iracema: saiu sozinho para investigar as luzes roxas na torre. Não voltou."','"Recompensa da guilda para quem trouxer notícias: em aberto."']},
 {id:'b_cordel',c:'livro',t:'Cordel do mago que não queria morrer',o:'Uma estante da biblioteca',x:['"Lá na torre do nordeste / morava um mago vaidoso / que de medo do coveiro / ficou ruim e ambicioso."','"Mas Dom Teotônio veio / com sete voltas de runa / e trancou o tal Ladislau / sem ouro e sem fortuna."','"Cuidado, menino curioso / com livro velho e fechado: / quem lê o que não devia / acaba sendo lido ao lado."']},
 {id:'b_bichos',c:'livro',t:'Bestiário de bolso do Seu Bartolomeu',o:'Uma estante da biblioteca',x:['"Slime não tem osso, mas tem raiva. Brota das poças de lodo do pântano a leste."','"Morcego dorme de dia nas cavernas do paredão e sai em bando quando escurece."','"Lobo só caça à noite. Fogo espanta, tocha salva."']},
-{id:'b_atlas',c:'livro',t:'Atlas das Alagoas',o:'Uma estante da biblioteca',x:['"Entre o mar de águas mornas e as lagoas Mundaú e Manguaba fica a terra de Massayo."','"Ao norte, o paredão de pedra e suas cavernas. A leste, o rio e o pântano. A oeste, o cemitério velho."','"No canto nordeste, isolada, a torre que ninguém mais visita."']},
+{id:'b_atlas',c:'livro',t:'Atlas das Alagoas',o:'Uma estante da biblioteca',x:['"Entre o mar de águas mornas e as lagoas Mundaú e Manguaba fica a terra de Massayo."','"Ao norte, o paredão de pedra e suas cavernas. A leste, o rio e o pântano. A oeste, o cemitério velho."','"No canto nordeste, só mato. (Na margem, a lápis, letra nova: a torre apareceu de novo este ano.)"']},
 {id:'b_estrelas',c:'livro',t:'As constelações arcanas',o:'Uma estante da biblioteca',x:['"Todo mago carrega um céu por dentro. No centro, o Orbe arcano; em volta, as estrelas do fogo, do gelo e do raio."','"Quem acende uma estrela nova aprende um poder. Quem acende todas, dizem, conversa com o céu."']},
 {id:'b_receitas',c:'livro',t:'Receitas da Maré Mansa',o:'Uma estante da biblioteca',x:['"Sururu ao coco: lave bem o sururu, refogue no coentro e na cebola, e só depois o leite de coco."','"Na margem, a letra da Dona Socorro: o Amaro comia dois pratos. Disse que ia pagar quando voltasse da torre."']},
 // pistas dos interiores
@@ -1500,7 +1553,7 @@ const LORE=[
 {id:'p_recibo',c:'pista',t:'O recibo do Empório',o:'Com o Velho Tibúrcio, no Empório',x:['Recibo do Empório: "Uma lente de ler runas apagadas, um pé de cabra e duas velas de sebo. Comprador: Amaro Cavalcante. Pago em núcleos de cristal."']},
 {id:'p_quarto',c:'pista',t:'O bilhete do quarto 3',o:'Na hospedaria',x:['Preso na porta do quarto 3, um bilhete amassado:','"Dona Socorro, guarde minhas coisas. Vou até a torre ver essas luzes. Se for o que eu penso, volto rico e famoso. Pago o sururu na volta. Amaro."']},
 {id:'p_grim',c:'pista',t:'O Grimório das Marés Mortas',o:'Nas ruínas da torre',x:['O livro está aberto, mas as páginas estão em branco. Quando você chega perto, letras roxas sobem do papel como fumaça:','"Leitor... todo leitor é uma porta. Abra-se para mim."','Você fecha o livro depressa. O couro está quente, como se respirasse.']},
-{id:'p_mochila',c:'pista',t:'A mochila de Amaro',o:'Nas ruínas da torre',x:['Uma mochila de couro com a insígnia da guilda, ranque B. Dentro: a lente de ler runas, duas velas pela metade e um pé de cabra torto.','Ele entrou pela rachadura do selo. Foi a lente que leu o grimório para ele.']},
+{id:'p_mochila',c:'pista',t:'A mochila de Amaro',o:'Nas ruínas da torre',x:['Uma mochila de couro com a insígnia da guilda, ranque B. Dentro: a lente de ler runas, duas velas pela metade e um pé de cabra torto.','Ele entrou pela rachadura do selo. Foi a lente que leu o grimório para ele. Ao lado, o cajado velho de Amaro, largado: ele trocou pelo cajado de Ladislau.']},
 {id:'p_marcas',c:'pista',t:'Riscos na parede',o:'Nas ruínas da torre',x:['Riscados na pedra, com a ponta de alguma coisa, centenas de vezes:','"EU NÃO SOU ELE. EU NÃO SOU ELE. MEU NOME É AMARO."']},
 {id:'p_lad',c:'pista',t:'O retrato de Ladislau',o:'Nas ruínas da torre',x:['O quadro de um homem jovem de olhos fundos, com o porto do Jaraguá ao fundo. Alguém arranhou o rosto dele com raiva.','Embaixo, uma placa de bronze: "Ladislau do Jaraguá, que não aceitou o fim."']},
 // páginas do diário de Amaro, espalhadas pelo mundo
@@ -1508,7 +1561,7 @@ const LORE=[
 {id:'pg2',c:'pagina',t:'Página 2 do diário de Amaro',o:'Perto das Cavernas dos Morcegos',x:['"Dia 3. Contornei o paredão. O selo da torre está rachado no pé da escada: dá para passar de lado, se a gente prender a respiração."']},
 {id:'pg3',c:'pagina',t:'Página 3 do diário de Amaro',o:'No Cemitério Velho',x:['"Dia 5. Toda vez que a torre brilha, as covas daqui se mexem. É a mesma magia. O livro da biblioteca tinha razão."']},
 {id:'pg4',c:'pagina',t:'Página 4 do diário de Amaro',o:'No Bosque dos Cogumelos',x:['"Dia 7. Entrei. Tem um livro aberto no meio da sala, e as letras só aparecem com a lente. Ele sabia o meu nome antes de eu dizer."']},
-{id:'pg5',c:'pagina',t:'Página 5 do diário de Amaro',o:'Na Mata dos Lobos',x:['"Dia 9. Leio toda noite. Durmo de dia. Ouço uma voz velha que me promete o que eu quiser. Acho que já não quero ir embora."']},
+{id:'pg5',c:'pagina',t:'Página 5 do diário de Amaro',o:'Na Mata dos Lobos',x:['"Dia 9. Leio toda noite. Achei o cajado e o amuleto dele num baú e coloquei os dois. Ouço uma voz velha que me promete o que eu quiser. Acho que já não quero ir embora."']},
 {id:'pg6',c:'pagina',t:'Última página do diário de Amaro',o:'Nas ruínas da torre',x:['"Dia... não sei. Ele diz que eu sou o corpo e ele é o nome. Às vezes eu acordo com as mãos brilhando roxo."','"Se alguém achar isto: o mago da torre não sou eu. Não me mate. Me tire daqui."']},
 // conversas que ficam anotadas
 {id:'r_ira',c:'relato',t:'A Capitã Iracema sobre Amaro',o:'Converse com a Capitã Iracema',x:['Amaro é o mago mais talentoso que a guilda já registrou, e o mais teimoso. A capitã proibiu a ida dele à torre. Ele foi mesmo assim.']},
@@ -1616,7 +1669,7 @@ buildRoom();
  rnpc(Q,{id:'zuza',nm:'Zuza, batedor de ranque E',sh:'Zuza',n:18,col:'#69db7c',x:GX+268,y:GY+136,dir:'l',gear:'adaga',a:'Conversar com Zuza',tk:['Psiu. Dizem que o Velho Tibúrcio vendeu umas coisas estranhas pro Amaro antes dele sumir. Pergunte lá no Empório.','A Dona Socorro guardou o quarto do Amaro na hospedaria. Ninguém mexe lá desde então.','Na biblioteca tem um retrato do Dom Teotônio que dá arrepio. Parece que o velho olha pra gente.','Fantasma não gosta de luz. Mas também não gosta de gente. Então...'],htk:['Eu sabia que o Amaro estava vivo! Apostei dez moedas com o Bartô. Ele ainda não pagou.']});
  rnpc(Q,{id:'tonico',nm:'Tonico, novato de ranque F',sh:'Tonico',n:19,col:'#a9e34b',x:GX+124,y:GY+152,dir:'l',gear:'espada',a:'Conversar com Tonico',tk:['Também sou ranque F! A gente devia formar uma dupla. Eu seguro a espada... de madeira, mas seguro.','A Capitã me olhou feio só porque eu chamei ela de "tia". Nunca mais.','Um dia vou ter o meu nome no mural dos ranques. Você vai ver!'],htk:['Você é o meu herói! Quer dizer... depois da Capitã. Não conta pra ela.']});
  rnpc(Q,{id:'amaro',nm:'Amaro Cavalcante, mago de ranque B',sh:'Amaro',n:20,col:'#d0bfff',x:GX+64,y:GY+170,dir:'r',gear:'cajado',gem:'#9775fa',a:'Conversar com Amaro',cond:()=>S.hero,
-  tk:['Eu li o que não devia. Achei que era mais esperto que o livro. Não era.','Lembro de pedaços: a voz dele, as mãos brilhando, o cemitério tremendo. E da sua magia batendo no escudo. Obrigado.','A Capitã me deu bronca por três dias seguidos. Eu mereci cada palavra.','Se for ao círculo da torre chamar Ladislau, não escute o que ele diz. Ele sabe mentir com a nossa voz.']})}
+  tk:['Eu li o que não devia. Achei que era mais esperto que o livro. Não era.','Lembro de pedaços: a voz dele, as mãos brilhando, o cemitério tremendo. E da sua magia batendo no escudo. Obrigado.','A Capitã me deu bronca por três dias seguidos. Eu mereci cada palavra.','Se for ao círculo da torre chamar Ladislau, não escute o que ele diz. Ele sabe mentir com a nossa voz.','Se estudar o grimório, use só as invocações. Ossos e fantasmas obedecem a quem chama. A última página, nunca.']})}
 function drawGuild(){const t=time,fx=GX+254,fy=GF-6;
  for(let i=0;i<7;i++){const k=(t*1.6+i/7)%1,x=fx-8+((i*5)%16)+Math.sin(t*6+i)*1.5,y=fy-k*16;cx.fillStyle=k<.3?'#fff3bf':k<.6?'#ffd43b':'#ff6b1a';cx.globalAlpha=1-k;cx.fillRect(x|0,y|0,k<.5?3:2,k<.5?3:2)}cx.globalAlpha=1;cx.fillStyle='#3a2416';cx.fillRect(fx-9,fy+1,18,2);
  for(let i=0;i<3;i++){const k=(t*.8+i/3)%1;cx.fillStyle='#8ce99a';cx.globalAlpha=1-k;cx.fillRect(GX+21+i*3,GY+141-k*8|0,1,1)}cx.globalAlpha=1;
@@ -1701,10 +1754,12 @@ ROOMS.bib.draw=()=>{const Q=ROOMS.bib;for(const s of Q.spots)if(s.bk&&!S.lore[s.
  for(const [x,y,w] of [[X+36,F+40,30],[X+250,F+70,26],[X+220,F+130,22],[X+40,F+136,18]])radd(Q,rmk(w,10,q=>{for(let i=0;i<w;i+=3){q.fillStyle=['#8a83a3','#6b6580','#a49dbd'][i%3];q.fillRect(i,4+(i*7)%4,4,6-(i*7)%4)}}),x,y,w-4,4,'entulho');
  radd(Q,rmk(34,14,q=>{q.fillStyle='#2a1a10';q.fillRect(0,4,34,10);q.fillStyle='#4a2f1d';q.fillRect(1,5,32,8);for(let i=0;i<8;i++){q.fillStyle=['#5f3dc4','#2b1d4a','#495057'][i%3];q.fillRect(3+i*4,1+(i%2),3,4)}}),X+262,F+112,32,6,'estante-caida');
  Q.lights.push({x:X+150,y:F+60,r:46,c:'#9775fa'},{x:X+66,y:F+104,r:14});
- Q.spots.push({x:X+150,y:F+80,a:'Olhar o grimório',f:()=>{if(S.lore.p_grim){play([['n','O grimório continua fechado. Melhor deixar assim.']]);return}WHO.lv=['O Grimório das Marés Mortas',LCC.pista];play([...LOREM.p_grim.x.map(t=>['lv',t]),['mv',S.hero?'Você... o aprendiz. Eu lembro do seu rosto. Volte ao círculo quando quiser morrer.':'Mais um leitor... que delícia. O rapaz já está quase gasto. Venha me ver no círculo, aprendiz.']],()=>learn('p_grim'))}},
+ Q.spots.push({x:X+150,y:F+80,a:'Olhar o grimório',f:()=>{if(S.hero&&!S.nec){studyGrimoire();return}if(S.lore.p_grim){play([['n','O grimório continua fechado. Melhor deixar assim.']]);return}WHO.lv=['O Grimório das Marés Mortas',LCC.pista];play([...LOREM.p_grim.x.map(t=>['lv',t]),['mv',S.hero?'Você... o aprendiz. Eu lembro do seu rosto. Volte ao círculo quando quiser morrer.':'Mais um leitor... que delícia. O rapaz já está quase gasto. Venha me ver no círculo, aprendiz.']],()=>learn('p_grim'))}},
   {x:X+66,y:F+120,a:'Revirar a mochila',f:()=>readLore('p_mochila')},{x:X+215,y:F+8,a:'Ler os riscos na parede',f:()=>readLore('p_marcas')},{x:X+91,y:F+8,a:'Olhar o retrato',f:()=>readLore('p_lad')},
-  {x:X+84,y:F+124,a:'Pegar o papel no chão',cond:()=>!S.lore.pg6,f:()=>readLore('pg6')})}
+  {x:X+84,y:F+124,a:'Pegar o papel no chão',cond:()=>!S.lore.pg6,f:()=>readLore('pg6')},{x:X+250,y:F+12,a:'Pegar o cajado de Ladislau',cond:()=>S.hero&&!S.own.includes('mares'),f:takeStaff})}
 ROOMS.torre.draw=()=>{const Q=ROOMS.torre,{x:X}=Q.r;for(let i=0;i<8;i++){const k=(time*.35+i/8)%1,a=i*.785+time*.4;cx.fillStyle=i%2?'#b197fc':'#e599f7';cx.globalAlpha=Math.sin(k*3.14)*.8;cx.fillRect(X+150+Math.cos(a)*44|0,Q.F+70+Math.sin(a)*28-k*14|0,1,1)}cx.globalAlpha=1;
+ if(S.hero&&!S.own.includes('mares')){const x=X+250,y=Q.F+4;cx.fillStyle='#2b2233';cx.fillRect(x,y-30,2,30);cx.fillStyle='#1a1424';cx.fillRect(x+1,y-30,1,30);cx.fillStyle='#69db7c';cx.fillRect(x-1,y-35,4,5);cx.fillStyle='#d3f9d8';cx.fillRect(x,y-34,1,1);if((time*3|0)%2){cx.fillStyle='#69db7c';cx.fillRect(x+3,y-38,1,1)}}
+ if(S.hero&&!S.nec&&(time*2|0)%2){cx.fillStyle='#69db7c';cx.fillRect(X+149,Q.F+40,2,2)}
  if(!S.lore.pg6){const b=Math.sin(time*3)*1|0;cx.fillStyle='#f3e4c3';cx.fillRect(X+81,Q.F+118+b,6,5);cx.fillStyle='#6b4a2b';cx.fillRect(X+82,Q.F+120+b,4,1)}};
 // ---- texto curto em pixel (letreiros) ----
 function b2txt(x,y,t,c){const b=bg.getContext('2d');b.font='600 8px "Pixelify Sans",sans-serif';b.textAlign='center';b.fillStyle=c;b.fillText(t,x,y)}
@@ -1719,7 +1774,7 @@ function drawRoom(){roomT+=1/60;const Q=RM();if(Q.draw)Q.draw();
 function roomMask(){const r=RM().r;cx.fillStyle='#07060a';const x0=cam.x-8,y0=cam.y-8,x1=cam.x+W+8,y1=cam.y+H+8;cx.fillRect(x0,y0,x1-x0,r.y-y0);cx.fillRect(x0,r.y+r.h,x1-x0,y1-r.y-r.h);cx.fillRect(x0,r.y,r.x-x0,r.h);cx.fillRect(r.x+r.w,r.y,x1-r.x-r.w,r.h)}
 function roomLights(){if(p&&!p.room)for(const q of PAGES)if(!S.lore[q.id])light(q.x,q.y-3,12,.6);if(!p||!p.room)return;for(const l of RM().lights)light(l.x,l.y,l.r+Math.sin(time*5+l.x)*1.5,.85)}
 let roomFade=0;
-function enterRoom(k){if(state!=='play'||!ROOMS[k])return;const Q=ROOMS[k];p.room=k;p.x=Q.DX;p.y=Q.r.y+Q.r.h-22;p.dir='u';p.dy=-1;p.dx=0;for(const e of en)if(e.mode==='chase')e.mode='ret';roomFade=.35;follow();tone(300,500,.15,'triangle',.03);
+function enterRoom(k){if(state!=='play'||!ROOMS[k])return;const Q=ROOMS[k];al=[];p.room=k;p.x=Q.DX;p.y=Q.r.y+Q.r.h-22;p.dir='u';p.dy=-1;p.dx=0;for(const e of en)if(e.mode==='chase')e.mode='ret';roomFade=.35;follow();tone(300,500,.15,'triangle',.03);
  if(k==='guild'&&S.story<2)setTimeout(()=>{if(p.room==='guild'&&state==='play')sceneGuild()},450);
  if(k==='torre'&&!S.lore.p_grim)setTimeout(()=>{if(p.room==='torre'&&state==='play')play([['n','Cheiro de vela velha e de mar parado. Runas roxas correm pelo chão rachado e se juntam em volta de um livro aberto.'],['eu','(Alguém morou aqui faz pouco tempo...)']])},450);
  if(k==='bib'&&!S.ach.bibv){S.ach.bibv=1;setTimeout(()=>{if(p.room==='bib'&&state==='play')banner('Biblioteca de Massayo','Chegue perto das estantes e aperte para ler')},400)}}
@@ -1798,7 +1853,7 @@ else if(lockB)b=`<button class="ghost sm" disabled>Derrote o Ogro antes</button>
 else b=`<button class="sm" data-s="buy" data-kind="${kind}" data-id="${id}" ${poor?'disabled':''}>Comprar · ${o.p}</button>`;
 return `<div class="oc gear${on?' on':''}" style="--c:${o.c||o.gem}"><img src="${o.img}" alt=""><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${!own&&shop?`<p class="price">${coin(o.p)}${o.r?` · ranque ${RANKS[o.r]}`:''}</p>`:''}${b}</div>`}
 function renderShop(){for(const b of document.querySelectorAll('[data-stab]'))b.setAttribute('aria-selected',b.dataset.stab===stab);
-const L=stab==='staff'?Object.entries(STAFFS).filter(([k])=>k!=='aprendiz'||S.own.includes(k)):Object.entries(ARTS);
+const L=(stab==='staff'?Object.entries(STAFFS).filter(([k])=>k!=='aprendiz'||S.own.includes(k)):Object.entries(ARTS)).filter(([k,o])=>!o.hide);
 $('sPane').innerHTML=`<div class="rk"><div><p>Empório do Velho Tibúrcio</p><p>"Cajados e artefatos para todo aventureiro, ${stab==='staff'?'cada um com sua madeira e sua pedra':'mas só um artefato por vez no peito'}."</p></div><p class="gold">${coin(S.gold)}</p></div><div class="ward gearw">${L.map(([k,o])=>gearCard(stab,k,o,1)).join('')}</div>`}
 function gearAct(t){const a=t.dataset.s,id=t.dataset.id,kind=t.dataset.kind,o=kind==='staff'?STAFFS[id]:ARTS[id];if(!a||!o)return false;
 if(a==='buy'&&!S.own.includes(id)&&S.gold>=o.p&&o.r<=rankOf(S.gp)&&!(o.boss&&!S.bosses[o.boss])){S.gold-=o.p;S.own.push(id);if(kind==='staff')S.staff=id;else S.art=id;banner('Comprou: '+o.n,'Já está equipado');tone(800,1600,.3,'triangle',.05)}
@@ -2040,7 +2095,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/clau
 navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||updReady)return;updReady=true;if(state==='title')location.reload()})}}catch(e){}
 $('frame').addEventListener('pointerdown',e=>{if(state!=='cut')return;e.preventDefault();e.stopPropagation();advCut()},true);
-if(/[?&]debug\b/.test(location.search))window.__g={get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props}};// só para testes
+if(/[?&]debug\b/.test(location.search))window.__g={get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props}};// só para testes
 // ================= início =================
 setMute(muted);recompute();newRun();renderTitle();requestAnimationFrame(loop);
 }
