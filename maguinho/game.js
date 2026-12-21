@@ -861,7 +861,10 @@ for(const z of [...ZONES,...NZONES]){z.t=0;for(let i=0;i<zmax(z);i++)spawn(z,zty
 const ztype=z=>isNight()&&z.nt?z.nt:z.type,zmax=z=>z.type==='lich'?(S.story===4||S.rit?1:0):z.night?(isNight()?z.max:0):(!isNight()&&z.dmax?z.dmax:z.max);
 // ================= ajudantes =================
 const ecy=e=>e.y-e.h/2;
-const rectAt=(x,y)=>solids.some(s=>x>s.x-4&&x<s.x+s.w+4&&y>s.y-2&&y<s.y+s.h+2);
+const rectSlow=(x,y)=>solids.some(s=>x>s.x-4&&x<s.x+s.w+4&&y>s.y-2&&y<s.y+s.h+2);
+// rectAt é chamado por monstro a cada quadro (desvio de obstáculos): guarda o resultado numa grade de 3 px (0 = não sabe, 1 = livre, 2 = sólido)
+const RG=3,RGW=Math.ceil(CW/RG),RGH=Math.ceil(CH/RG);let rgrid=null,rgN=-1;
+const rectAt=(x,y)=>{const i=((x-WX0)/RG)|0,j=((y-WY0)/RG)|0;if(i<0||j<0||i>=RGW||j>=RGH)return rectSlow(x,y);if(rgN!==solids.length){rgrid=new Uint8Array(RGW*RGH);rgN=solids.length}const k=j*RGW+i;let v=rgrid[k];if(!v){v=rectSlow(i*RG+WX0+RG/2,j*RG+WY0+RG/2)?2:1;rgrid[k]=v}return v===2};
 const barrierAt=(x,y)=>S.story<4&&ZONES.some(z=>z.lock&&dist(x,y,z.x,z.y)<z.r+10);
 const solidAt=(x,y)=>rectAt(x,y)||isWater(x,y)||barrierAt(x,y);
 function burst(x,y,col,n,sp,life){if(!OPC.fx)n=Math.ceil(n/3);for(let i=0;i<n;i++){const a=R()*6.28,s=R()*(sp||60);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:(life||.5)*(.5+R()*.5),max:life||.5,col,sz:R()<.3?2:1})}}
@@ -873,7 +876,7 @@ function zrand(z,k){for(let i=0;i<24;i++){const a=R()*6.28,d=Math.sqrt(R())*k,x=
 function spawn(z,type,x,y){type=type||z.type;const T=TYPES[type];let hm=null;if(x===undefined){let k=0;const N=z.nests||[];do{if(N.length&&(T.boss||R()<.65||k>7)){hm=N[R()*N.length|0];const a=R()*6.28,d=T.boss?0:R()*(hm[3]||30);x=hm[0]+Math.cos(a)*d;y=hm[1]+Math.abs(Math.sin(a))*d*.7}else{hm=null;[x,y]=zrand(z,z.night||type==='bat'?1.3:1.2)}}while(!T.boss&&((p&&dist(x,y,p.x,p.y)<110)||isWater(x,y))&&++k<12)}
 if(hm&&p&&vis(x,y,10))burst(x,y-4,'#868e96',8,30,.5);const e={type,z,hm:hm||(z.nests&&z.nests.length?z.nests.reduce((a,b)=>dist(x,y,a[0],a[1])<dist(x,y,b[0],b[1])?a:b):[z.x,z.y]),x,y,hp:T.hp*lvM(z,T)*DF().hp,max:T.hp*lvM(z,T)*DF().hp,spd:T.spd,dmg:T.dmg*(T.boss||T.fixed?1:1+.07*((z.lv||1)-1)),xp:T.xp,col:T.col,boss:T.boss,sc:T.sc,h:SP[type].height*T.sc,r:(SPW[type]||SP[type].width)*T.sc/2-1,t:R()*9,hit:0,fz:0,slow:0,cd:1.5+R()*2,mode:'idle',tx:x,ty:y,wt:R()*3};en.push(e);return e}
 const lvM=(z,T)=>T.boss||T.fixed?1:1+.08*((z.lv||1)-1); // chefes e cristais (fixed) não crescem com o nível do habitat
-function aggro(e){if(e.mode==='chase'||p.dead)return;if(BINFO[e.type]&&!S.bs[e.type]){S.bs[e.type]=1;banner('Nova criatura no bestiário',bName(e.type)+' · veja no mapa (M), aba Bestiário')}e.mode='chase';say(e.x,e.y-e.h-6,'!','#ffd43b');
+function aggro(e){if(e.mode==='chase'||p.dead)return;if(BINFO[e.type]&&!S.bs[e.type]){S.bs[e.type]=1;banner('Nova criatura no bestiário',bName(e.type)+' · veja no mapa (M), aba Bestiário')}e.mode='chase';say(e.x,e.y-e.h-6,'!','#ffd43b');callPack(e);
 for(const o of en)if(o!==e&&o.z===e.z&&o.mode==='idle'&&dist(o.x,o.y,e.x,e.y)<70){o.mode='chase';say(o.x,o.y-o.h-6,'!','#ffd43b')}
 if(e.type==='ogre')banner('O Ogro acordou!','Fuja para longe e ele volta ao covil');if(e.type==='lich')banner('Ladislau do Jaraguá, o Arquimago','"Um aprendiz ousa entrar na minha torre?"')}
 function unlockOutfit(k){if(S.outfits.includes(k))return;S.outfits.push(k);banner('Nova roupa: '+OUTFITS[k].n,'Vista no menu, aba Roupas');tone(500,1500,.5,'triangle',.05)}
@@ -988,6 +991,25 @@ if(p.mp<cost){deny(id,'sem mana','#74c0fc');cd[id]=.4;return}
 aimA=aimFor(id,v);aim.x=aimA.x;aim.y=aimA.y;
 if(CAST[id](L,v)===false)return;p.atkT=time+.25;p.mp-=cost;cd[id]=id==='base'?st.atkCd:s.cd(L)*(1-st.cdr)}
 const cdMax=id=>id==='dodge'?DG.cd:id==='base'?st.atkCd:SKM[id].cd(lv(id))*(1-st.cdr);
+// ================= IA por espécie =================
+// call: distância em que avisa os do mesmo tipo (lobo uiva para a matilha) · leash: até onde persegue fora do habitat (zd)
+// flank: lobo chega pelo lado · run: morcego bate e foge · root: cogumelo não sai de perto do ninho, atira de longe
+// ally: morde as invocações do necromante que estiverem no caminho
+const AIP={slime:{call:46,leash:1.6,ally:1},bat:{call:70,leash:1.8,run:.9,ally:1},wolf:{call:150,leash:2,flank:44,ally:1},skel:{call:90,leash:1.7,ally:1},
+ghost:{call:0,leash:1.9,ally:1},mush:{call:60,leash:1.15,root:1,ally:1}};
+function callPack(e){const A=AIP[e.type];if(!A||!A.call||e.boss)return;if(e.type==='wolf'){tone(300,520,.5,'triangle',.03);say(e.x,e.y-e.h-14,'auuu!','#ced4da')}
+ for(const o of en)if(o!==e&&!o.dead&&o.type===e.type&&o.z===e.z&&o.mode==='idle'&&dist(o.x,o.y,e.x,e.y)<A.call)setTimeout(()=>{if(!o.dead&&o.mode==='idle'&&state==='play')aggro(o)},120+R()*300|0)}
+// aliado mais perto no caminho do monstro (só se estiver mais perto que o mago)
+function allyNear(e,dp){let b=null,bd=Math.min(dp-6,30);for(const a of al){if(a.life<=0)continue;const d=dist(e.x,e.y,a.x,a.y);if(d<bd){bd=d;b=a}}return b}
+function biteAlly(e,a){if(e.ct>time)return;e.ct=time+1.2;a.life-=Math.max(1,e.dmg*.15);a.hf=.2;burst(a.x,a.y-6,'#69db7c',6,30,.3);tone(260,140,.06,'square',.015)}
+// passo com desvio: monstro que anda não atravessa casas, árvores, cercas nem água; tenta deslizar pela parede
+// e, se não der, contorna girando para um lado (e.sd) por um tempo
+function stepOk(e,x,y){return TYPES[e.type].fly||e.boss?true:!solidAt(x,y)||solidAt(e.x,e.y)/* nasceu dentro de algo: deixa sair */}
+function stepMove(e,mx,my){const L=Math.hypot(mx,my);if(L<1e-4)return;const a0=Math.atan2(my,mx),tr=a=>{const x=e.x+Math.cos(a)*L,y=e.y+Math.sin(a)*L;if(stepOk(e,x,y)){e.x=x;e.y=y;return 1}return 0};
+ if(!e.so){if(tr(a0))return;e.sd=e.sd||(R()<.5?1:-1);e.so=0}
+ // seguindo a parede: tenta voltar aos poucos para a direção certa; se não der, abre mais o ângulo
+ for(const k of [-1,0,1,2,3]){const so=Math.max(0,Math.min(2.8,Math.abs(e.so)+k*.35));if(tr(a0+e.sd*so)){e.so=so*e.sd||0;if(!so)e.so=0;return}}
+ e.sd=-e.sd;e.so=0}
 // ================= golpes anunciados =================
 // Todo golpe forte tem preparação visível (o monstro pisca e aparece uma marca vermelha no chão), o golpe e uma recuperação
 // em que o monstro fica parado: é a janela para contra-atacar. Encostar no monstro machuca pouco (CONTATO); o perigo de verdade
@@ -1012,7 +1034,7 @@ function strikeTick(e,dt){const A=e.atk,S0=A.S;A.t+=dt;
   if(!S0.lunge){if(!p.dead&&Math.hypot(p.x-A.x,(p.y-A.y)/.75)<S0.r+3)hit(e.dmg,'golpe',e.x,e.y);burst(A.x,A.y,e.col,e.boss?26:12,e.boss?90:50,.35);shake=Math.max(shake,e.boss?5:2);noise(.15,e.boss?.2:.08,e.boss?400:900);A.ph='r'}
   return[0,0,0]}
  if(A.ph==='s'){const vx=Math.cos(A.a),vy=Math.sin(A.a);if(!A.hit&&!p.dead&&dist(e.x,ecy(e),p.x,p.y-7)<egap(e)+S0.r*.5){A.hit=1;hit(e.dmg,'golpe',e.x,e.y)}if(A.t>=S0.lt){A.ph='r';A.t=0}return[vx,vy,S0.lunge]}
- if(A.t>=S0.rec){e.atk=null;e.acd=S0.cd*(.8+R()*.4);return null}return[0,0,0]}
+ if(A.t>=S0.rec){e.atk=null;e.acd=S0.cd*(.8+R()*.4);const P=AIP[e.type];if(P&&P.run)e.run=P.run;return null}return[0,0,0]}
 // preparação de um ataque à distância: o monstro pisca por t segundos e só então atira (f)
 function tell(e,t,f){if(e.tw>0)return;e.tw=t;e.twf=f}
 function drawTells(){for(const e of en){if(e.dead)continue;const A=e.atk;
@@ -1109,14 +1131,18 @@ bossFx(dt);if(vicT>0&&(vicT-=dt)<=0&&!p.dead)sceneVictory();
 for(const e of en){if(e.dead)continue;e.t+=dt;e.hit-=dt;if(e.slow>0)e.slow-=dt;const Z=e.z,dz=dist(e.x,e.y,Z.x,Z.y),dx=p.x-e.x,dy=(p.y-7)-ecy(e),d=Math.hypot(dx,dy)||1;
 const locked=Z.lock&&S.story<4;
 if(e.mode==='idle'&&!p.dead&&!town&&!locked&&d<Z.ag)aggro(e);
-if(e.mode==='chase'&&(town||p.dead||(e.boss?zd(Z,p.x,p.y)>2.1:zd(Z,e.x,e.y)>1.9)))e.mode='ret'; // chefe: só desiste quando o MAGO sai da arena (antes a investida do Ogro o levava para fora e ele se curava)
+if(e.mode==='chase'&&(town||p.dead||(e.boss?zd(Z,p.x,p.y)>2.1:zd(Z,e.x,e.y)>((AIP[e.type]||{}).leash||1.9))))e.mode='ret'; // chefe: só desiste quando o MAGO sai da arena (antes a investida do Ogro o levava para fora e ele se curava)
 if(e.burn>0){e.burn-=dt;if((e.bk=(e.bk||0)-dt)<=0){e.bk=.5;hurt(e,e.bd,'#ff922b',1);if(R()<.6)burst(e.x,ecy(e),'#ff8a2b',3,20,.3);if(e.dead)continue}}else e.bd=0;
 if(e.fz>0){e.fz-=dt;e.atk=null;e.tw=0;continue}
 if(e.tw>0){e.tw-=dt;if(e.tw<=0&&e.twf&&!p.dead&&e.mode==='chase'){const f=e.twf;e.twf=null;f()}}
 let s=e.spd*(e.slow>0?.55:1),vx=0,vy=0;
 if(e.mode!=='chase')e.atk=null;if(e.acd>0)e.acd-=dt;
 if(e.mode==='chase'&&e.atk){const o=strikeTick(e,dt);if(o)[vx,vy,s]=o}
-else if(e.mode==='chase'){vx=dx/d;vy=dy/d;{const S0=STRIKE[e.type];if(S0&&!(e.acd>0)&&!e.chg&&!(e.tw>0)&&!p.dead&&d<S0.rng+egap(e)&&(e.type!=='skel'||d<S0.rng+egap(e)-4)){strikeStart(e,S0);vx=vy=0}}
+else if(e.mode==='chase'&&e.run>0){e.run-=dt;vx=-dx/d;vy=-dy/d;s*=1.15;if(e.type==='bat'){const w=Math.sin(e.t*7)*.6;[vx,vy]=[vx-vy*w,vy+vx*w]}}
+else if(e.mode==='chase'&&!e.boss&&(e.tA=(AIP[e.type]||{}).ally&&al.length?allyNear(e,d):null)){const a=e.tA,ad=dist(e.x,e.y,a.x,a.y)||1;vx=(a.x-e.x)/ad;vy=(a.y-e.y)/ad;if(ad<egap(e)+4){s=0;biteAlly(e,a)}}
+else if(e.mode==='chase'){vx=dx/d;vy=dy/d;{const P=AIP[e.type];if(P&&P.flank&&d>70){const fl=e.fl||(e.fl=R()<.5?1:-1),gx=p.x-dy/d*P.flank*fl-e.x,gy=p.y-7+dx/d*P.flank*fl-ecy(e),gl=Math.hypot(gx,gy)||1;vx=gx/gl;vy=gy/gl}
+ if(P&&P.root&&zd(Z,e.x+vx*8,e.y+vy*8)>.95)s=0}
+ {const S0=STRIKE[e.type];if(S0&&!(e.acd>0)&&!e.chg&&!(e.tw>0)&&!p.dead&&d<S0.rng+egap(e)&&(e.type!=='skel'||d<S0.rng+egap(e)-4)){strikeStart(e,S0);vx=vy=0}}
  if(e.type=='wolf'&&d<70)s*=1.7;
  if(e.type=='ghost'){const w=Math.sin(e.t*3)*.6;[vx,vy]=[vx-vy*w,vy+vx*w]}
  if(e.type=='bat'){const w=Math.sin(e.t*7)*.8;[vx,vy]=[vx-vy*w,vy+vx*w]}
@@ -1132,7 +1158,7 @@ else{[vx,vy,s]=wander(e,dt)}
 if(e.type=='slime')s*=Math.max(0,Math.sin(e.t*5))*2.1;
 let kx=0,ky=0;if(e.kx||e.ky){kx=e.kx;ky=e.ky;const k=Math.exp(-7*dt);e.kx*=k;e.ky*=k;if(Math.hypot(e.kx,e.ky)<4)e.kx=e.ky=0;else s*=.2}
 if(e.boss&&e.mode==='chase'&&!e.chg&&zd(Z,e.x,e.y)>1.5){const l=dist(e.x,e.y,Z.x,Z.y)||1;vx=(Z.x-e.x)/l;vy=(Z.y-e.y)/l;s=Math.max(s,e.spd)}
-const nx=e.x+(vx*s+kx)*dt,ny=e.y+(vy*s+ky)*dt;if(TYPES[e.type].fly||e.boss||!isWater(nx,ny)){e.x=nx;e.y=ny}}
+stepMove(e,(vx*s+kx)*dt,(vy*s+ky)*dt)}
 for(let i=0;i<en.length;i++)for(let j=i+1;j<en.length;j++){const a=en[i],b=en[j];if(a.z!==b.z)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=(egap(a)+egap(b)-12)*.85;if(d<m){const k=(m-d)/d*.25;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k}}
 if(!p.dead)for(const e of en){if(e.dead||e.chg||e.type==='pylon')continue;const gap=egap(e),dx=e.x-p.x,dy=ecy(e)-(p.y-7),d=Math.hypot(dx,dy);if(d<gap){const k=Math.min(gap-d,90*dt)/(d||1),nx=e.x+(d?dx*k:gap*.5),ny=e.y+(d?dy*k:0);if(TYPES[e.type].fly||e.boss||!isWater(nx,ny)){e.x=nx;e.y=ny}}}
 en=en.filter(e=>!e.dead);
@@ -1301,7 +1327,8 @@ const ALT={sk:{spd:62,r:14,hp:1,cd:.8,base:'skel'},cav:{spd:58,r:18,cd:.9,base:'
 function summon(type,n,L,o){const T=tierOf(L);for(let i=0;i<n;i++){if(al.length>=ALMAX){const old=al.reduce((a,b)=>a.life<b.life?a:b);old.life=0;al=al.filter(a=>a.life>0)}
  const a=i/n*6.28+R(),x=p.x+Math.cos(a)*18,y=p.y+Math.sin(a)*12;const lf=o.life*(S.outfit==='necro'?1.25:1);al.push(Object.assign({type,x,y,life:lf,max:lf,cd:R()*.5,dmg:o.dmg,f:1,ph:R()*6,T},o,{life:lf,max:lf}));burst(x,y-6,type==='gh'?'#d0bfff':'#69db7c',14,45,.5)}
  tone(140,70,.5,'sawtooth',.05);noise(.4,.08,600)}
-function alTarget(a){const near=nearest(p.x,p.y,170);if(!near)return null;return nearest(a.x,a.y-6,200)||near}
+// alvo das invocações: primeiro quem está golpeando o mago ou mordendo um aliado, depois o mais perto
+function alTarget(a){const near=nearest(p.x,p.y,170);if(!near)return null;let b=null,bd=200;for(const e of en){if(e.dead||e.mode!=='chase'||!(e.atk||e.tA||e.tw>0))continue;const d=dist(a.x,a.y,e.x,e.y);if(d<bd){bd=d;b=e}}return b||nearest(a.x,a.y-6,200)||near}
 function alUpdate(dt){if(!al.length)return;if(p.room||p.dead){al=[];return}
  for(const a of al){a.life-=dt;a.cd-=dt;const D=ALT[a.type],t=alTarget(a);let tx,ty,mv=1;
   if(t){const d=dist(a.x,a.y,t.x,t.y);tx=t.x;ty=t.y;if(a.type==='arq'){if(d<70){tx=a.x-(t.x-a.x);ty=a.y-(t.y-a.y)}else if(d<D.r)mv=0}else if(d<D.r)mv=0;
@@ -1309,7 +1336,7 @@ function alUpdate(dt){if(!al.length)return;if(p.room||p.dead){al=[];return}
     if(a.type==='arq'){const an=Math.atan2(ecy(t)-(a.y-8),t.x-a.x);pr.push({x:a.x,y:a.y-8,vx:Math.cos(an)*210,vy:Math.sin(an)*210,dmg:a.dmg,pierce:0,life:.7,hits:new Set(),c1:'#d3f9d8',c2:a.burn?'#ff922b':'#69db7c',burn:a.burn,arrow:1});tone(700,300,.06,'triangle',.02)}
     else{hurt(t,a.dmg,a.type==='gh'?'#d0bfff':'#69db7c');if(a.type==='gh'){if(a.heal)p.hp=Math.min(st.maxHp,p.hp+a.dmg*.25);t.slow=1}a.atk=.18}}}
   else{const k=al.indexOf(a),an=k/Math.max(1,al.length)*6.28+time*.4;tx=p.x+Math.cos(an)*24;ty=p.y+Math.sin(an)*14;if(dist(a.x,a.y,tx,ty)<6)mv=0}
-  if(a.atk>0)a.atk-=dt;
+  if(a.atk>0)a.atk-=dt;if(a.hf>0)a.hf-=dt;
   if(mv){const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1,sp=D.spd*(d>120&&!t?2:1),nx=a.x+dx/d*sp*dt,ny=a.y+dy/d*sp*dt;
    if(D.fly||!solidAt(nx,a.y))a.x=nx;if(D.fly||!solidAt(a.x,ny))a.y=ny;if(Math.abs(dx)>2)a.f=dx<0?-1:1;a.mv=1}else a.mv=0;
   if(dist(a.x,a.y,p.x,p.y)>260){a.x=p.x;a.y=p.y}
@@ -1319,7 +1346,7 @@ function alImg(a,fi){const D=ALT[a.type],k=a.type+fi,A=SA[D.base];if(ALIMG[k])re
  return ALIMG[k]=tint(src,a.type==='cav'?'#ffd43b':a.type==='gh'?'#9775fa':'#69db7c',a.type==='gh'?.35:.28)}
 function drawAlly(a){const D=ALT[a.type],fi=a.atk>0?3:a.mv?[0,1,2,1][(time*7+a.ph|0)%4]:0,im=alImg(a,SA[D.base]?fi:0);if(!im)return;const sc=D.sc||1,w=im.width*sc,h=im.height*sc,fl=a.life<2?(time*12|0)%2?.35:.9:.9;
  cx.fillStyle='#0005';cx.beginPath();cx.ellipse(a.x,a.y,w*.3,2,0,0,7);cx.fill();cx.strokeStyle='#69db7c99';cx.lineWidth=1;cx.beginPath();cx.ellipse(a.x,a.y,w*.32+1,2.5,0,0,7);cx.stroke();
- cx.save();cx.globalAlpha=a.type==='gh'?fl*.7:fl;cx.translate(Math.round(a.x),Math.round(a.y+(a.type==='gh'?-4+Math.sin(time*3+a.ph)*2:0)));if(a.f<0)cx.scale(-1,1);cx.drawImage(im,-w/2|0,-h|0,w,h);
+ cx.save();cx.globalAlpha=a.type==='gh'?fl*.7:fl;cx.translate(Math.round(a.x),Math.round(a.y+(a.type==='gh'?-4+Math.sin(time*3+a.ph)*2:0)));if(a.f<0)cx.scale(-1,1);cx.drawImage(a.hf>0?redOf(im):im,-w/2|0,-h|0,w,h);
  if(a.type==='arq'){cx.fillStyle='#8d6440';for(let i=0;i<11;i++)cx.fillRect(6+Math.round(Math.sin(i/10*Math.PI)*3),-h+8+i,1,1);cx.fillStyle='#e9ecef';cx.fillRect(6,-h+8,1,11)}
  cx.restore();cx.globalAlpha=1;
  if((time*4+a.ph|0)%2){cx.fillStyle=a.type==='gh'?'#d0bfff':'#69db7c';cx.fillRect(a.x-1|0,a.y-h-3|0,2,2)}}
@@ -2172,7 +2199,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/clau
 navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||updReady)return;updReady=true;if(state==='title')location.reload()})}}catch(e){}
 $('frame').addEventListener('pointerdown',e=>{if(state!=='cut')return;e.preventDefault();e.stopPropagation();advCut()},true);
-if(/[?&]debug\b/.test(location.search))window.__g={get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props},studyGrimoire,kill,
+if(/[?&]debug\b/.test(location.search))window.__g={solids,AIP,ALT,get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props},studyGrimoire,kill,
  update,hit,usePot,mouse,aim,joy,keys,lvM,get st(){return st},get cd(){return cd},get cam(){return cam},get ep(){return ep},get ebombs(){return ebombs},get waves(){return waves},setState(v){state=v},setHitLog(o){hitLog=o},pause(v){tPause=!!v;last=performance.now()},newSave,clean,TYPES,DIFS,get time(){return time}};// só para testes
 // ================= início =================
 setMute(muted);recompute();newRun();renderTitle();requestAnimationFrame(loop);
