@@ -179,47 +179,13 @@ function npcTalk(v){if(v.f){v.f();return}
  if(v.first&&v.lore&&!S.lore[v.lore]&&(!v.need||v.need())){play(v.first.map(t=>Array.isArray(t)?t:[v.id,t]),()=>learn(v.lore));return}
  const pool=S.hero&&v.htk?v.htk:v.tk;v.li=((v.li??R()*pool.length|0)+1)%pool.length;const t=pool[v.li];play(Array.isArray(t)?t:[[v.id,t]])}
 // ================= diário do aventureiro: livros, pistas, páginas e conversas =================
-const LORE=[
-// livros da biblioteca (estantes)
-{id:'b_fund',c:'livro',t:'Crônica da fundação de Massayo',o:'Uma estante da biblioteca',x:['"Massayo nasceu de pescadores e salineiros que ergueram casas de taipa entre o mar e a lagoa."','"Os antigos diziam maçayó: o que tapa o alagadiço. Do nome do brejo veio o nome da vila."','"O primeiro senhor da terra foi Dom Teotônio, que fincou a paliçada no ano em que os mortos andaram."']},
-{id:'b_teo',c:'livro',t:'Dom Teotônio, o Senhor das Runas',o:'Uma estante da biblioteca',x:['"Avô do atual Dom Aurélio, Teotônio partiu moço para estudar nas academias arcanas de além-mar."','"Voltou mestre das runas de selagem, coisa rara nas Alagoas. Dizia que magia boa é a que tranca, não a que queima."','"Foi o único em toda a província a dominar o Selo das Sete Voltas, que prende uma alma sem matá-la."']},
-{id:'b_lad',c:'livro',t:'Ladislau do Jaraguá',o:'Uma estante da biblioteca',x:['"Nascido no porto do Jaraguá, Ladislau lia aos três anos e conjurava aos nove. Ganhou de presente a velha torre do nordeste."','"Prodígio e vaidoso, tinha um só medo: morrer. Gastou a vida tentando escrever o fim da morte."','"Ladislau virou necromante: chamava os ossos do cemitério e os fantasmas da cripta para lutar por ele."','"De seus estudos nasceu o Grimório das Marés Mortas, que nenhum mago decente deveria abrir."']},
-{id:'b_noite',c:'livro',t:'A Noite dos Mortos Andantes',o:'Uma estante da biblioteca',x:['"Há sessenta anos, os mortos do cemitério se levantaram e bateram nas portas de Massayo."','"Não era castigo do céu: era Ladislau, testando no povo a sua magia de voltar da cova."','"Dom Teotônio subiu sozinho à torre. Desceu ao amanhecer, de cabelo branco, e nunca mais falou daquela noite."']},
-{id:'b_selo',c:'livro',t:'Tratado dos selos de alma',o:'Uma estante da biblioteca',x:['"Um selo de alma não mata: prende. O espírito selado se esconde no objeto que mais amou em vida: um anel, um cajado, um livro."','"Quem toca o objeto e lê o que nele está escrito abre uma porta por dentro."','"Por isso a regra mais antiga dos magos: nunca leia em voz alta um grimório selado."']},
-{id:'b_frag',c:'livro',t:'O selo partido',o:'Uma estante da biblioteca',x:['"Para que ninguém abrisse a torre, Dom Teotônio partiu a chave do selo em fragmentos e os espalhou."','"Um deles, contam os caçadores, foi engolido pelo Ogro do covil ao sul, que gosta de pedra brilhante."','"O selo também escondia a torre dos olhos do povo: por sessenta anos, ninguém viu torre nenhuma no nordeste, e ela virou conto de avó."','"Sem a chave inteira, o selo racha com o tempo. Quando a magia enfraquece, a torre volta a aparecer. E por rachadura pequena passa gente pequena."']},
-{id:'b_guilda',c:'livro',t:'Livro de registros da Guilda',o:'Uma estante da biblioteca',x:['"Amaro Cavalcante, mago, ranque B. Bom de fogo, ruim de paciência. Fala em ser o maior mago das Alagoas."','"Última anotação, com a letra da Capitã Iracema: saiu sozinho para investigar as luzes roxas na torre. Não voltou."','"Recompensa da guilda para quem trouxer notícias: em aberto."']},
-{id:'b_cordel',c:'livro',t:'Cordel do mago que não queria morrer',o:'Uma estante da biblioteca',x:['"Lá na torre do nordeste / morava um mago vaidoso / que de medo do coveiro / ficou ruim e ambicioso."','"Mas Dom Teotônio veio / com sete voltas de runa / e trancou o tal Ladislau / sem ouro e sem fortuna."','"Cuidado, menino curioso / com livro velho e fechado: / quem lê o que não devia / acaba sendo lido ao lado."']},
-{id:'b_bichos',c:'livro',t:'Bestiário de bolso do Seu Bartolomeu',o:'Uma estante da biblioteca',x:['"Slime não tem osso, mas tem raiva. Brota das poças de lodo do pântano a leste."','"Morcego dorme de dia nas cavernas do paredão e sai em bando quando escurece."','"Lobo só caça à noite. Fogo espanta, tocha salva."']},
-{id:'b_atlas',c:'livro',t:'Atlas das Alagoas',o:'Uma estante da biblioteca',x:['"Entre o mar de águas mornas e as lagoas Mundaú e Manguaba fica a terra de Massayo."','"Ao norte, o paredão de pedra e suas cavernas. A leste, o rio e o pântano. A oeste, o cemitério velho."','"No canto nordeste, só mato. (Na margem, a lápis, letra nova: a torre apareceu de novo este ano.)"']},
-{id:'b_estrelas',c:'livro',t:'As constelações arcanas',o:'Uma estante da biblioteca',x:['"Todo mago carrega um céu por dentro. No centro, o Orbe arcano; em volta, as estrelas do fogo, do gelo e do raio."','"Quem acende uma estrela nova aprende um poder. Quem acende todas, dizem, conversa com o céu."']},
-{id:'b_receitas',c:'livro',t:'Receitas da Maré Mansa',o:'Uma estante da biblioteca',x:['"Sururu ao coco: lave bem o sururu, refogue no coentro e na cebola, e só depois o leite de coco."','"Na margem, a letra da Dona Socorro: o Amaro comia dois pratos. Disse que ia pagar quando voltasse da torre."']},
-// pistas dos interiores
-{id:'p_teo',c:'pista',t:'O retrato de Dom Teotônio',o:'Na biblioteca',x:['Um homem de cabelo branco, de bengala de runas na mão. Na moldura, gravado: "O que se tranca com amor não se abre com vaidade."']},
-{id:'p_recibo',c:'pista',t:'O recibo do Empório',o:'Com o Velho Tibúrcio, no Empório',x:['Recibo do Empório: "Uma lente de ler runas apagadas, um pé de cabra e duas velas de sebo. Comprador: Amaro Cavalcante. Pago em núcleos de cristal."']},
-{id:'p_quarto',c:'pista',t:'O bilhete do quarto 3',o:'Na hospedaria',x:['Preso na porta do quarto 3, um bilhete amassado:','"Dona Socorro, guarde minhas coisas. Vou até a torre ver essas luzes. Se for o que eu penso, volto rico e famoso. Pago o sururu na volta. Amaro."']},
-{id:'p_grim',c:'pista',t:'O Grimório das Marés Mortas',o:'Nas ruínas da torre',x:['O livro está aberto, mas as páginas estão em branco. Quando você chega perto, letras roxas sobem do papel como fumaça:','"Leitor... todo leitor é uma porta. Abra-se para mim."','Você fecha o livro depressa. O couro está quente, como se respirasse.']},
-{id:'p_mochila',c:'pista',t:'A mochila de Amaro',o:'Nas ruínas da torre',x:['Uma mochila de couro com a insígnia da guilda, ranque B. Dentro: a lente de ler runas, duas velas pela metade e um pé de cabra torto.','Ele entrou pela rachadura do selo. Foi a lente que leu o grimório para ele. Ao lado, o cajado velho de Amaro, largado: ele trocou pelo cajado de Ladislau.']},
-{id:'p_marcas',c:'pista',t:'Riscos na parede',o:'Nas ruínas da torre',x:['Riscados na pedra, com a ponta de alguma coisa, centenas de vezes:','"EU NÃO SOU ELE. EU NÃO SOU ELE. MEU NOME É AMARO."']},
-{id:'p_lad',c:'pista',t:'O retrato de Ladislau',o:'Nas ruínas da torre',x:['O quadro de um homem jovem de olhos fundos, com o porto do Jaraguá ao fundo. Alguém arranhou o rosto dele com raiva.','Embaixo, uma placa de bronze: "Ladislau do Jaraguá, que não aceitou o fim."']},
-// páginas do diário de Amaro, espalhadas pelo mundo
-{id:'pg1',c:'pagina',t:'Página 1 do diário de Amaro',o:'Na beira do Pântano dos Slimes',x:['"Dia 1. A capitã não me deixou ir. Fui assim mesmo. As luzes roxas vêm da torre, tenho certeza. Daqui do pântano dá para ver."']},
-{id:'pg2',c:'pagina',t:'Página 2 do diário de Amaro',o:'Perto das Cavernas dos Morcegos',x:['"Dia 3. Contornei o paredão. O selo da torre está rachado no pé da escada: dá para passar de lado, se a gente prender a respiração."']},
-{id:'pg3',c:'pagina',t:'Página 3 do diário de Amaro',o:'No Cemitério Velho',x:['"Dia 5. Toda vez que a torre brilha, as covas daqui se mexem. É a mesma magia. O livro da biblioteca tinha razão."']},
-{id:'pg4',c:'pagina',t:'Página 4 do diário de Amaro',o:'No Bosque dos Cogumelos',x:['"Dia 7. Entrei. Tem um livro aberto no meio da sala, e as letras só aparecem com a lente. Ele sabia o meu nome antes de eu dizer."']},
-{id:'pg5',c:'pagina',t:'Página 5 do diário de Amaro',o:'Na Mata dos Lobos',x:['"Dia 9. Leio toda noite. Achei o cajado e o amuleto dele num baú e coloquei os dois. Ouço uma voz velha que me promete o que eu quiser. Acho que já não quero ir embora."']},
-{id:'pg6',c:'pagina',t:'Última página do diário de Amaro',o:'Nas ruínas da torre',x:['"Dia... não sei. Ele diz que eu sou o corpo e ele é o nome. Às vezes eu acordo com as mãos brilhando roxo."','"Se alguém achar isto: o mago da torre não sou eu. Não me mate. Me tire daqui."']},
-// conversas que ficam anotadas
-{id:'r_ira',c:'relato',t:'A Capitã Iracema sobre Amaro',o:'Converse com a Capitã Iracema',x:['Amaro é o mago mais talentoso que a guilda já registrou, e o mais teimoso. A capitã proibiu a ida dele à torre. Ele foi mesmo assim.']},
-{id:'r_cic',c:'relato',t:'Cícero, o parceiro de Amaro',o:'Converse com os aventureiros da guilda',x:['Cícero Machado fez dupla com Amaro por cinco anos. Conta que, nas últimas semanas, Amaro só falava de um livro "que ensina a não morrer".']},
-{id:'r_cant',c:'relato',t:'A moda do Zé Cantador',o:'Ouça o violeiro da hospedaria',x:['Na hospedaria, o Zé Cantador canta que Dom Teotônio não matou Ladislau: só trancou. "Quem tranca guarda, e o que se guarda um dia volta."']},
-{id:'r_bene',c:'relato',t:'Dona Benedita lembra de Amaro',o:'Converse com a bibliotecária',x:['A bibliotecária conta que Amaro passou dias lendo o tratado dos selos de alma e o livro de Ladislau, e saiu sem devolver a lente de leitura que pegou emprestada.']},
-{id:'r_aur',c:'relato',t:'Dom Aurélio e o avô',o:'Converse com Dom Aurélio na vila',x:['Dom Aurélio guarda a bengala de runas do avô, Dom Teotônio. Diz que o velho, já no leito de morte, repetia: "o selo aguenta enquanto ninguém ler o livro".']}];
+const LORE=D.LORE;
 const LOREM=Object.fromEntries(LORE.map(l=>[l.id,l])),LCAT={livro:'Livros da biblioteca',pista:'Pistas',pagina:'Páginas do diário de Amaro',relato:'Conversas'},LCC={livro:'#e9d9a8',pista:'#ffd43b',pagina:'#d0bfff',relato:'#8ce99a'};
 function learn(id){if(!S.lore||S.lore[id]||!LOREM[id])return;S.lore[id]=1;const L=LOREM[id],n=LORE.filter(q=>q.c===L.c&&S.lore[q.id]).length,t=LORE.filter(q=>q.c===L.c).length;
  banner('Anotado no diário: '+L.t,LCAT[L.c]+' '+n+'/'+t+' · Menu > Diário');tone(900,1300,.15,'triangle',.04);achCheck();save()}
 function readLore(id,who){const L=LOREM[id];if(!L)return;WHO.lv=[who||L.t,LCC[L.c]];play(L.x.map(t=>['lv',t]),()=>learn(id))}
 // páginas do diário de Amaro espalhadas pelo mapa: brilham no chão até alguém pegar
-const PAGES=[{id:'pg1',x:1312,y:500},{id:'pg2',x:470,y:-96},{id:'pg3',x:-24,y:540},{id:'pg4',x:30,y:-24},{id:'pg5',x:40,y:1040}];
+const PAGES=D.PAGES;
 function pageSpot(){for(const q of PAGES)if(!S.lore[q.id]&&dist(p.x,p.y,q.x,q.y)<16)return{n:'Página',a:'Ler a página rasgada',f:()=>readLore(q.id)};return null}
 function drawPages(){for(const q of PAGES){if(S.lore[q.id]||!vis(q.x,q.y,10))continue;const b=Math.sin(time*3+q.x)*1|0;cx.fillStyle='#0005';cx.fillRect(q.x-3,q.y+1,7,1);
  cx.fillStyle='#f3e4c3';cx.fillRect(q.x-3,q.y-5+b,6,6);cx.fillStyle='#c9b48f';cx.fillRect(q.x+2,q.y-5+b,1,6);cx.fillStyle='#6b4a2b';cx.fillRect(q.x-2,q.y-3+b,4,1);cx.fillRect(q.x-2,q.y-1+b,3,1);
@@ -228,35 +194,17 @@ function drawPages(){for(const q of PAGES){if(S.lore[q.id]||!vis(q.x,q.y,10))con
 // ================= conquistas: marcos do jogador, com prêmio =================
 // p: progresso [atual, meta]; r: prêmio (g moedas, sk pontos de habilidade, at pontos de atributo, it [item, qtd])
 const nLore=c=>LORE.filter(q=>q.c===c&&S.lore[q.id]).length,tLore=c=>LORE.filter(q=>q.c===c).length;
-const ACH=[
-{id:'abate1',n:'Primeira vitória',d:'Derrote o seu primeiro monstro.',p:()=>[S.kills,1],r:{g:10}},
-{id:'guilda',n:'Nome no livro',d:'Registre-se na Guilda de Aventureiros.',p:()=>[S.story>=2?1:0,1],r:{g:30}},
-{id:'abate100',n:'Caçador de Massayo',d:'Derrote 100 monstros.',p:()=>[S.kills,100],r:{it:['pv1',3]}},
-{id:'abate500',n:'Terror da mata',d:'Derrote 500 monstros.',p:()=>[S.kills,500],r:{sk:1}},
-{id:'nivel10',n:'Aprendiz não mais',d:'Chegue ao nível 10.',p:()=>[S.lvl,10],r:{g:200}},
-{id:'nivel20',n:'Mago de verdade',d:'Chegue ao nível 20.',p:()=>[S.lvl,20],r:{at:2}},
-{id:'ogro',n:'Barriga do Ogro',d:'Derrote o Ogro do covil e recupere o fragmento do selo.',p:()=>[S.bosses.ogre?1:0,1],r:{g:250}},
-{id:'heroi',n:'Herói das Alagoas',d:'Arranque Ladislau do corpo de Amaro.',p:()=>[S.hero?1:0,1],r:{sk:2}},
-{id:'ritual',n:'Quem tranca guarda',d:'Derrote Ladislau 3 vezes.',p:()=>[S.bosses.lich,3],r:{g:1500}},
-{id:'ranqueC',n:'Ranque C',d:'Alcance o ranque C na guilda.',p:()=>[rankOf(S.gp),3],r:{g:150}},
-{id:'ranqueA',n:'Ranque A',d:'Alcance o ranque A na guilda.',p:()=>[rankOf(S.gp),5],r:{sk:1}},
-{id:'missoes',n:'Mão na massa',d:'Conclua 10 missões da guilda.',p:()=>[S.qd,10],r:{g:200}},
-{id:'vizinho',n:'Bom vizinho',d:'Atenda 5 pedidos dos moradores.',p:()=>[NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===2).length,5],r:{it:['cuscuz',3]}},
-{id:'leitor',n:'Rato de biblioteca',d:'Leia 6 livros da biblioteca.',p:()=>[nLore('livro'),6],r:{at:1}},
-{id:'sabio',n:'Biblioteca inteira',d:'Leia todos os livros da biblioteca.',p:()=>[nLore('livro'),tLore('livro')],r:{sk:1}},
-{id:'paginas',n:'Nas pegadas de Amaro',d:'Ache todas as páginas do diário de Amaro.',p:()=>[nLore('pagina'),tLore('pagina')],r:{g:400}},
-{id:'misterio',n:'Investigador',d:'Encontre todas as pistas e ouça todas as conversas sobre o caso.',p:()=>[nLore('pista')+nLore('relato'),tLore('pista')+tLore('relato')],r:{it:['pm2',3]}},
-{id:'bestiario',n:'Conheço essa fera',d:'Veja todas as criaturas do bestiário.',p:()=>[Object.keys(S.bs).length,Object.keys(BINFO).length],r:{g:300}},
-{id:'explorar',n:'Pé na estrada',d:'Visite todos os habitats em volta de Massayo.',p:()=>[Object.keys(S.zv).length,ZONES.length+NZONES.length],r:{g:150}},
-{id:'coruja',n:'Coruja',d:'Esteja fora da muralha à meia-noite.',p:()=>[S.ach.coruja?1:0,1],r:{it:['tocha',3]}},
-{id:'casa',n:'Lar, doce lar',d:'Compre a casa de Massayo.',p:()=>[S.house,1],r:{it:['tapioca',5]}},
-{id:'rico',n:'Bolso cheio',d:'Junte 3000 moedas.',p:()=>[S.gold,3000],r:{at:1}}];
+// medidas que as conquistas usam: [atual, total que existe no jogo] (a meta de cada conquista vem dos dados; sem meta, vale o total)
+const MEDE={abates:()=>[S.kills],registro:()=>[S.story>=2?1:0],nivel:()=>[S.lvl],ogro:()=>[S.bosses.ogre?1:0],heroi:()=>[S.hero?1:0],ladislau:()=>[S.bosses.lich],ranque:()=>[rankOf(S.gp)],missoes:()=>[S.qd],
+ pedidos:()=>[NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===2).length],livros:()=>[nLore('livro'),tLore('livro')],paginas:()=>[nLore('pagina'),tLore('pagina')],pistas:()=>[nLore('pista')+nLore('relato'),tLore('pista')+tLore('relato')],
+ criaturas:()=>[BTYPES.filter(k=>S.bs[k]).length,BTYPES.length],areas:()=>[[...ZONES,...NZONES].filter(z=>S.zv[z.id]).length,ZONES.length+NZONES.length],meia_noite:()=>[S.ach.coruja?1:0],casa:()=>[S.house],ouro:()=>[S.gold]};
+const ACH=D.ACH;for(const a of ACH){const m=MEDE[a.med];if(!m)throw new Error('conquista '+a.id+': medida '+a.med);a.p=()=>{const [v,t]=m();return[v,a.meta||t]}}
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
 const rwTxt=r=>[r.g?r.g+' moedas':'',r.sk?'+'+r.sk+' ponto'+(r.sk>1?'s':'')+' de habilidade':'',r.at?'+'+r.at+' ponto'+(r.at>1?'s':'')+' de atributo':'',r.it?r.it[1]+' × '+ITEMS[r.it[0]].n:''].filter(Boolean).join(' · ');
 let achT=0;
 function achGive(a){S.ach[a.id]=1;const r=a.r;if(r.g)ganha(r.g);if(r.sk)S.skillPts+=r.sk;if(r.at)S.attrPts+=r.at;if(r.it)addItem(r.it[0],r.it[1]);banner('Conquista: '+a.n,'Prêmio: '+rwTxt(r));tone(660,1320,.35,'triangle',.06);setTimeout(()=>tone(990,1980,.3,'triangle',.05),160);hudInfo();refreshDot()}
 function achCheck(){if(!S||!S.ach||state==='title')return;for(const a of ACH){if(S.ach[a.id])continue;const [c,m]=a.p();if(c>=m)achGive(a)}}
-function achTick(dt){achT-=dt;if(achT>0)return;achT=1;if(!p.room){const z=zoneAt(p.x,p.y)||NZONES.find(q=>zd(q,p.x,p.y)<1);if(z&&!S.zv[z.n])S.zv[z.n]=1;
+function achTick(dt){achT-=dt;if(achT>0)return;achT=1;if(!p.room){const z=zoneAt(p.x,p.y)||NZONES.find(q=>zd(q,p.x,p.y)<1);if(z&&!S.zv[z.id])S.zv[z.id]=1;
  if(!S.ach.coruja&&!inTown(p.x,p.y)&&(S.clk%1440)<30&&!p.dead)achGive(ACHM.coruja)}achCheck()}
 // ================= salão da guilda (o primeiro interior) =================
 const GX=GR.x,GY=GR.y,GW=GR.w,GH=GR.h,GF=GY+52,GDX=GX+GW/2; // GF: onde começa o piso; GDX: meio da porta
@@ -457,8 +405,8 @@ else if(a==='sell1'||a==='sellall'){if(vende(id,a==='sell1'?1:tem(id)))tone(1200
 renderGuild();hudInfo();save()});
 function hudInfo(){$('gold').textContent=S.gold;$('clock').textContent=clockTxt();$('clock').classList.toggle('nt',isNight());const q=$('qtrack'),ob=objective();const gz=guideZone();q.innerHTML=(ob?`<li class="obj">★ ${esc(ob)}</li>`:'')+nqHud()+(gz?`<li class="obj">➜ ${esc(gz.n)} (${dirOf(gz.x,gz.y,p.x,p.y)})</li>`:'')+S.q.map(a=>{const Q=QM[a.id],h=qHave(a);return `<li class="${h>=Q.n?'ok':''}">${esc(Q.ti)} <b>${h}/${Q.n}</b></li>`}).join('')}
 // ================= tela de missões em andamento (aba Missões do menu, tecla L) =================
-const CAP1=[[1,'A chegada','Entre na Guilda de Aventureiros, no nordeste de Massayo, e conheça o quadro de missões.'],[2,'O chamado do prefeito','O prefeito Belarmino quer falar com você na praça, no centro da vila.'],[3,'O Ogro do covil','Um fragmento do selo da torre está com o Ogro, no covil ao sul da cidade. Derrote-o e leve o fragmento ao prefeito.'],[4,'A torre de Ladislau','A barreira da torre caiu. Vá à torre a nordeste e enfrente o mago no círculo de runas. Antes, vale entrar nas ruínas da torre e procurar pistas sobre Amaro.']];
-const AREAN={casa:'em casa',praca:'na praça',taverna:'na hospedaria',roca:'no roçado',galinhas:'no galinheiro',currais:'nos currais',forja:'na forja',bancaJ:'na banca da feira',bancaM:'na banca de frutas',rio:'na beira do rio',jardim:'no jardim do solar',canteiro:'no canteiro',ronda:'fazendo a ronda',guarda:'de guarda'};
+const CAP1=D.CAP1;
+const AREAN=D.AREAN;
 const qBar=(h,n)=>`<span class="qb"><span style="width:${Math.min(100,h/n*100)}%"></span></span>`;
 function qGuideBtn(m){return m&&zonesOf(m).length?`<button class="sm${guide===m?'':' ghost'}" data-act="qguide" data-m="${m}">${guide===m?'Guiando':'Guiar até lá'}</button>`:''}
 function nqGoal(q){return q.t==='kill'?`Derrotar ${q.n} ${MON[q.m][1]}`:q.t==='item'?`Entregar ${q.n} × ${ITEMS[q.m].n}`:q.t==='find'?'Achar a bola e devolver':'Falar com o guarda de cada portão'}
@@ -549,20 +497,13 @@ function openMap(t){if(state!=='play')return;state='map';atkHeld=false;mouse.dow
 function mapTab(t){mtab=t;for(const b of document.querySelectorAll('[data-mt]'))b.setAttribute('aria-selected',b.dataset.mt===t);$('map').classList.toggle('bv',t==='best');if(t==='best')renderBest();else drawMap()}
 // ================= guia: onde achar cada monstro =================
 let mtab='map',mapHL=null,guide=null;
-const BTYPES=['slime','bat','wolf','skel','ghost','mush','ogre','lich'];
-const BINFO={slime:['De dia e de noite','Lentos e fracos, bons para começar. Pulam em quem chega perto.'],
-bat:['Sempre, e mais numerosos à noite','Rápidos e voadores. Fique em movimento e atire primeiro.'],
-wolf:['Só à noite (das 19h às 6h)','Correm muito. A Nova de gelo e o Manto da Geada ajudam a segurá-los.'],
-skel:['De dia (à noite dão lugar aos fantasmas)','Atiram ossos de longe. Desvie andando de lado.'],
-ghost:['Só à noite, no lugar dos esqueletos','Atravessam o cemitério flutuando. Deixam ectoplasma.'],
-mush:['De dia e de noite','Resistentes e batem forte. Mantenha distância e use área.'],
-ogre:['Sempre; volta 1 minuto depois de derrotado','Chefe com 3 fases: investida, ondas de choque e pedras. Leve poções.'],
-lich:['Depois que a barreira cai na história; depois, pelo ritual da torre','O chefe final. Quebre os cristais que dão escudo a ele.']};
+const BTYPES=D.BTYPES;
+const BINFO=D.BINFO;
 const DIRS=['leste','sudeste','sul','sudoeste','oeste','noroeste','norte','nordeste'];
 const dirOf=(x,y,x0=720,y0=480)=>DIRS[((Math.round(Math.atan2(y-y0,x-x0)/(Math.PI/4))%8)+8)%8];
 const zonesOf=t=>[...ZONES,...NZONES].filter(z=>z.type===t||z.nt===t);
 const whereOf=t=>zonesOf(t).map(z=>z.n+', a '+dirOf(z.x,z.y)+' de Massayo').join(' · ');
-const monOfItem=id=>Object.keys(DROP).find(k=>DROP[k][1]===id);
+const monOfItem=id=>Object.keys(DROP).find(k=>DROP[k].some(d=>d.id===id));
 const questMon=q=>q.t==='kill'?q.m:monOfItem(q.m);
 function guideZone(){if(!guide||!p)return null;let b=null,bd=1e9;for(const z of zonesOf(guide)){const d=dist(p.x,p.y,z.x,z.y);if(d<bd){bd=d;b=z}}return b}
 function setGuide(t){guide=guide===t?null:t;if(guide){const z=guideZone();banner('Guia: '+z.n,'Siga a seta amarela até '+MON[t][1])}hudInfo();if(state==='map'&&mtab==='best')renderBest()}
@@ -571,15 +512,8 @@ function drawGuide(){const z=guideZone();if(!z||p.dead||p.room)return;const a=Ma
 cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='#000a';cx.beginPath();cx.moveTo(6,1);cx.lineTo(-3,-4);cx.lineTo(-1,1);cx.lineTo(-3,6);cx.fill();cx.fillStyle='#ffd43b';cx.beginPath();cx.moveTo(5,0);cx.lineTo(-3,-4);cx.lineTo(-1,0);cx.lineTo(-3,4);cx.fill();cx.restore()}
 // ================= bestiário: fichas que se completam com os abates =================
 const BK=[1,10,25],BKN=['Ficha','Estudo','Caçador'];
-const BLORE={slime:'Gosmas vivas que brotam dos poços de lodo do pântano, do outro lado da ponte. Quanto mais chove, mais lodo, e mais slimes. Os pescadores odeiam: grudam nas redes.',
-bat:'Vivem nas cavernas do paredão ao norte. De dia a colônia dorme lá dentro e só uns poucos rondam a boca das cavernas; quando escurece, saem todos para caçar.',
-wolf:'Lobos sombrios que cavam tocas debaixo das pedras da mata a sudoeste, entre as ruínas antigas. Dormem de dia e caçam em bando à noite.',
-skel:'Os mortos do Cemitério Velho, enterrados antes de existir a paliçada. Levantam das covas abertas e atiram os próprios ossos em quem perturba o seu descanso.',
-ghost:'Almas sem descanso que saem da cripta do cemitério quando o sol se põe e somem com a primeira luz da manhã.',
-mush:'Cogumelos que andam. Nascem nos anéis de cogumelos do bosque a noroeste, onde a terra é roxa e as luzinhas nunca apagam. Os esporos ardem na pele.',
-ogre:'Um ogro enorme mora numa caverna ao sul, cercado pelos ossos de quem tentou expulsá-lo. Guardava um fragmento do antigo selo da torre.',
-lich:'Ladislau do Jaraguá, o Arquimago, mago de Massayo selado há sessenta anos, voltou na pele de outro. Se trancou na torre a nordeste atrás de uma barreira arcana. Cristais e servos do além o protegem.'};
-const BNEST={slime:'poços de lodo',bat:'cavernas do paredão',wolf:'tocas debaixo das pedras',skel:'covas abertas',ghost:'cripta',mush:'anéis de cogumelos',ogre:'caverna do covil',lich:'alto da torre'};
+const BLORE=D.BLORE;
+const BNEST=D.BNEST;
 const bName=t=>TYPES[t].boss||MON[t][0].replace(/^./,c=>c.toUpperCase());
 function bestKill(t){if(!BINFO[t])return;S.bs[t]=1;const n=S.bk[t]=(S.bk[t]||0)+1,i=BK.indexOf(n);if(i<0)return;
  banner(i===0?'Bestiário: ficha de '+bName(t):i===1?'Bestiário: estudo de '+bName(t):'Caçador de '+MON[t][1],i===0?'Vida, dano e o que deixa já estão anotados':i===1?'Hábitos e fraquezas anotados':'+10% de dano contra '+MON[t][1]);tone(600,1200,.25,'triangle',.04)}

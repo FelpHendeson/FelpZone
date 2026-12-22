@@ -157,7 +157,7 @@ for(const k of Object.keys(CAST)){const f=CAST[k];CAST[k]=function(L,v){const x0
 // impacto em monstro: faíscas na cor do golpe
 function hitFx(e,col){if(!col||!vis(e.x,e.y,20))return;col=hx(col);const y=ecy(e);spark(e.x,y,col,col==='#ff922b'?2:4,70);if(R()<.5)pulse(e.x,y,col,6+e.r*.4,.18,1)}
 // ---- Lume arcano (passiva) e tochas ----
-const TORCH_MIN=180,TORCH_PRICE=6; // uma tocha queima 3 horas do jogo (90 s)
+const TORCH_MIN=D.R.tocha_minutos,TORCH_PRICE=D.TORCH_PRICE; // uma tocha queima 3 horas do jogo (90 s)
 function lumeR(){if(!p||!st.maxMp)return 40;return 30+26*Math.max(0,Math.min(1,p.mp/st.maxMp))+Math.min(18,(S.attr.wis||0)*1.5)}
 function torchOn(){return S.tOn&&S.toch>0}
 function toggleTorch(){if(state!=='play'||!p||p.dead)return;
@@ -250,8 +250,8 @@ if(fx.flash>0){cx.globalAlpha=Math.min(.35,fx.flash*1.6);cx.fillStyle='#fff8e1';
 // Só existe depois de derrotar Ladislau e estudar o grimório nas ruínas da torre (S.nec). Até lá, a constelação,
 // o cajado e a relíquia ficam escondidos. As habilidades invocam aliados (al) que lutam sozinhos e somem com o tempo.
 let al=[];const ALMAX=12,ALIMG={};
-const necMul=()=>{const SF=STAFFS[S.staff]||STAFFS.aprendiz;return(1+(lv('esqueletos')+lv('arqueiros')+lv('fantasmas'))*.03)*(1+(SF.nec||0))*(S.art==='necro'?1.15:1)*(S.outfit==='necro'?1.25:1)};
-const ALT={sk:{spd:62,r:14,hp:1,cd:.8,base:'skel'},cav:{spd:58,r:18,cd:.9,base:'skel',sc:1.35},arq:{spd:55,r:95,cd:1.15,base:'skel'},gh:{spd:85,r:12,cd:.5,base:'ghost',fly:1}};
+const necMul=()=>{const SF=STAFFS[S.staff]||STAFFS.aprendiz;return(1+['esqueletos','arqueiros','fantasmas'].reduce((a,id)=>a+lv(id)*SKM[id].pas[0],0)*.01)*(1+(SF.nec||0))*(S.art==='necro'?1.15:1)*(S.outfit==='necro'?1.25:1)};
+const ALT=D.ALT;
 function summon(type,n,L,o){const T=tierOf(L);for(let i=0;i<n;i++){if(al.length>=ALMAX){const old=al.reduce((a,b)=>a.life<b.life?a:b);old.life=0;al=al.filter(a=>a.life>0)}
  const a=i/n*6.28+R(),x=p.x+Math.cos(a)*18,y=p.y+Math.sin(a)*12;const lf=o.life*(S.outfit==='necro'?1.25:1);al.push(Object.assign({type,x,y,life:lf,max:lf,cd:R()*.5,dmg:o.dmg,f:1,ph:R()*6,T},o,{life:lf,max:lf}));burst(x,y-6,type==='gh'?'#d0bfff':'#69db7c',14,45,.5)}
  tone(140,70,.5,'sawtooth',.05);noise(.4,.08,600)}

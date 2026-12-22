@@ -5,8 +5,7 @@
 // call: distância em que avisa os do mesmo tipo (lobo uiva para a matilha) · leash: até onde persegue fora do habitat (zd)
 // flank: lobo chega pelo lado · run: morcego bate e foge · root: cogumelo não sai de perto do ninho, atira de longe
 // ally: morde as invocações do necromante que estiverem no caminho
-const AIP={slime:{call:46,leash:1.6,ally:1},bat:{call:70,leash:1.8,run:.9,ally:1},wolf:{call:150,leash:2,flank:44,ally:1},skel:{call:90,leash:1.7,ally:1},
-ghost:{call:0,leash:1.9,ally:1},mush:{call:60,leash:1.15,root:1,ally:1}};
+const AIP=D.AIP;
 function callPack(e){const A=AIP[e.type];if(!A||!A.call||e.boss)return;if(e.type==='wolf'){tone(300,520,.5,'triangle',.03);say(e.x,e.y-e.h-14,'auuu!','#ced4da')}
  for(const o of en)if(o!==e&&!o.dead&&o.type===e.type&&o.z===e.z&&o.mode==='idle'&&dist(o.x,o.y,e.x,e.y)<A.call)setTimeout(()=>{if(!o.dead&&o.mode==='idle'&&state==='play')aggro(o)},120+R()*300|0)}
 // aliado mais perto no caminho do monstro (só se estiver mais perto que o mago)
@@ -30,14 +29,7 @@ function stepMove(e,mx,my){const L=Math.hypot(mx,my);if(L<1e-4)return;const a0=M
 const lvF=e=>Math.sqrt(e.dmg/TYPES[e.type].dmg);
 const CONTATO=.25;// e cada monstro só machuca por contato uma vez a cada 1,2 s (e.ct)
 const ch0=e=>e.chg&&!(e.chg.tel>0);// investida do Ogro: é golpe, não contato
-const STRIKE={
-slime:{w:.55,r:12,cd:1.8,rec:.6,rng:34,lunge:120,lt:.28},
-bat:{w:.45,r:11,cd:1.6,rec:.55,rng:46,lunge:180,lt:.3},
-wolf:{w:.5,r:13,cd:2,rec:.7,rng:64,lunge:210,lt:.3},
-ghost:{w:.6,r:16,cd:2.2,rec:.5,rng:28},
-mush:{w:.75,r:26,cd:2.8,rec:.9,rng:30,self:1},
-skel:{w:.5,r:14,cd:2,rec:.6,rng:28},
-ogre:{w:.8,r:32,cd:2.4,rec:1.1,rng:42,self:1}};
+const STRIKE=D.STRIKE;
 // começa um golpe: guarda o ponto mirado (onde o mago estava), então dá para sair dali
 function strikeStart(e,S0){e.atk={ph:'w',t:0,S:S0,w:S0.w*(DF().tel||1),x:S0.self?e.x:p.x,y:S0.self?e.y:p.y,a:Math.atan2(p.y-e.y,p.x-e.x),hit:0};tone(e.boss?160:420,e.boss?120:360,.1,'triangle',.015)}
 // um quadro do golpe; devolve [vx,vy,s] para o monstro ou null quando acabou

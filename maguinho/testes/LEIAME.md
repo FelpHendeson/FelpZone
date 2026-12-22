@@ -10,7 +10,7 @@ npm i -g playwright
 npx playwright install chromium
 ```
 
-O teste `nuvem` precisa de um Postgres local só para testes (sem ele, é pulado). Rode `npm ci` na pasta `maguinho/` e aponte o banco:
+Os testes `nuvem` e `banco` precisam de um Postgres local só para testes (sem ele, são pulados; o `banco` apaga e recria o esquema `jogo`). Rode `npm ci` na pasta `maguinho/` e aponte o banco:
 
 ```
 TESTE_DATABASE_URL=postgres://usuario:senha@127.0.0.1/banco node testes/nuvem.cjs
@@ -31,6 +31,7 @@ Da pasta `maguinho/`:
 | `node testes/todos.cjs` | tudo abaixo, em sequência |
 | `node testes/abertura.cjs` | abre no PC, no celular e com controle simulado; partida começa; menus, mapa e aviso de recarga |
 | `node testes/dados.cjs` | todo item, monstro, missão, receita e morador citado existe; nenhum código repetido; ouro e bolsa só mudam por `paga`, `ganha`, `addItem` e `tiraItem` |
+| `node testes/banco.cjs` | dados do jogo no banco (`banco/LEIAME.md`): criar, publicar, recusar o que está errado e voltar atrás; o jogo baixa, usa sem internet, recusa pacote ruim e não perde item que ainda não conhece |
 | `node testes/versao.cjs` | a versão do cache (`CACHE` no `sw.js`) subiu se algum arquivo do jogo mudou |
 | `node testes/falhas.cjs` | erro passageiro não para a partida; erro que se repete salva e mostra o aviso; "Jogo salvo" só aparece se salvou |
 | `node testes/nuvem.cjs` | contas e saves na nuvem com a API de verdade: dois aparelhos, rede lenta, conflito, relógio errado, formato mais novo e apagar com falha |
