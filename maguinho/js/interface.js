@@ -65,6 +65,9 @@ if(s.id==='escudo')o.push('Absorve '+(30+L*12+S.lvl*3));if(s.id==='pulo')o.push(
 // escolha do ataque básico: abre com a primeira magia do elemento
 function basicoHtml(){const k=st.bk,e=EL[k],C=st.ci;return `<div class="bas" role="group" aria-label="Ataque básico">${ELS().split('').map(q=>{const c=circOf(q);return `<button class="ghost sm${q===k?' on':''}" style="--c:${EL[q].c}" data-act="bas" data-k="${q}" ${c?'':'disabled'} aria-pressed="${q===k}">${esc(EL[q].b.n)}${c?'':'<small>aprenda uma magia de '+EL[q].n+'</small>'}</button>`}).join('')}</div>
 <p class="st"><b>${esc(e.b.n)}</b>: ${esc(e.b.d)}</p><ul class="mil">${e.b.t.map((t,i)=>`<li class="${C>=i+2?'ok':''}" style="--t:${e.c}"><b>${i+2}º círculo</b> ${esc(t)}</li>`).join('')}</ul>`}
+// duas ramificações por magia, a partir da Prata
+function ramoHtml(s){const on=ramo(s.id),ok=tierOf(lv(s.id))>=1;return `<div class="bas ram" role="group" aria-label="Ramificação">${['a','b'].map(k=>`<button class="ghost sm${on===k?' on':''}" data-act="ram" data-k="${k}" ${ok&&(on===k||!on||S.gold>=RAMP)?'':'disabled'} aria-pressed="${on===k}">${esc(s.ram[k][0])}<small>${esc(s.ram[k][1])}</small></button>`).join('')}</div>
+<p>${ok?on?`Trocar de ramificação custa ${RAMP} moedas.`:'Escolha uma ramificação. A primeira é de graça.':'A ramificação abre na Prata (nível 4).'}</p>`}
 function renderSkill(){const s=SKM[sel],L=lv(s.id),T=tierOf(L),e=EL[s.el],can=canUp(s),pv=v=>'+'+fmt(v,v%1?1:0)+(s.pas[1][0]==='%'?'':' ')+s.pas[1];
 const why=L>=MAXSK?'Nível máximo!':!reqOk(s)?`Precisa de ${SKM[s.req[0]].n} no nível ${s.req[1]}.`:S.lvl<s.lv?`Seu personagem precisa chegar ao nível ${s.lv}.`:L>=lvCap()?`Para passar do nível ${L}, seu personagem precisa chegar ao nível ${TIERL[L/3]}.`:S.skillPts<1?'Faltam pontos de habilidade. Você ganha 1 a cada nível.':L?'Pronta para evoluir.':'Pronta para aprender.';
 $('pTree').innerHTML=`<div class="skd" style="--c:${e.c}"><div class="skl"><svg viewBox="-62 -66 124 124" aria-hidden="true">${GLOW}${node(s,0,0,40,1)}</svg>
@@ -73,7 +76,7 @@ ${s.root?'':`<div class="eqr"><span>Equipar:</span>${SLOTK.map((k,i)=>`<button c
 <div class="skr"><h3>${esc(s.n)}</h3><p>${e.n} · nível ${L} de ${MAXSK}${T>=0?' · '+TIERN[T]:''}</p><p class="st">${esc(s.d)}</p>${s.root?basicoHtml():''}
 <p class="st">${L?'Agora: '+skInfo(s,L):'No nível 1: '+skInfo(s,1)}${L&&L<MAXSK?'<br>No nível '+(L+1)+': '+skInfo(s,L+1):''}</p>
 <p>Cada nível: ${esc(s.up)}. Passivo: ${pv(s.pas[0])} por nível${L?' (agora '+pv(s.pas[0]*L)+')':''}.</p>
-<ul class="mil">${s.tiers.map((t,i)=>`<li class="${T>i?'ok':''}" style="--t:${TIERC[i+1]}"><b>Nível ${i*3+4}</b> ${esc(t)}</li>`).join('')}</ul>
+${s.ram?ramoHtml(s):''}<ul class="mil">${s.tiers.map((t,i)=>`<li class="${T>i?'ok':''}" style="--t:${TIERC[i+1]}"><b>Nível ${i*3+4}</b> ${esc(t)}</li>`).join('')}</ul>
 <p class="st">${why}</p></div></div>`}
 function renderWard(){const sf=Object.keys(STAFFS).filter(k=>S.own.includes(k)),ar=Object.keys(ARTS).filter(k=>S.own.includes(k));
 $('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.map(k=>gearCard('staff',k,STAFFS[k])).join('')}</div><h4 class="wh">Artefatos</h4>${ar.length?`<div class="ward gearw">${ar.map(k=>gearCard('art',k,ARTS[k])).join('')}</div>`:'<p class="ghint">Nenhum artefato ainda. O Empório, no noroeste da vila, vende artefatos que dão poder elemental ao Orbe arcano.</p>'}<h4 class="wh">Roupas</h4><div class="ward">${OKEYS.filter(k=>!OUTFITS[k].hide||S.nec).map(k=>{const o=OUTFITS[k],own=S.outfits.includes(k),on=S.outfit===k;
@@ -100,9 +103,10 @@ else if(a==='up'){const s=SKM[sel];if(canUp(s)){const L=lv(s.id)+1,c0=circOf(s.e
  if(L===1&&!s.root){const i=S.eq.indexOf(null);if(i>=0)S.eq[i]=s.id;banner('Nova habilidade: '+s.n,i>=0?'Equipada no '+SLOTK[i]:'Equipe nos detalhes da habilidade')}
  else if(L>1&&tierOf(L)>tierOf(L-1))banner(s.n+': '+TIERN[tierOf(L)],s.tiers[tierOf(L)-1]);recompute();renderTree()}}
 else if(a==='eq'){const i=+t.dataset.i,j=S.eq.indexOf(sel);if(j===i)S.eq[i]=null;else{if(j>=0)S.eq[j]=S.eq[i];S.eq[i]=sel}recompute();renderTree()}
+else if(a==='ram'){const k=t.dataset.k,s=SKM[sel],on=ramo(sel);if(s.ram&&tierOf(lv(sel))>=1&&k!==on&&(!on||paga(RAMP))){S.ram[sel]=k;if(sel==='pulo'&&p)p.volta=null;save();hudInfo();renderTree();tone(700,1300,.2,'triangle',.05);const b=$('pTree').querySelector(`[data-act=ram][data-k=${k}]`);if(b)b.focus()}}
 else if(a==='bas'&&circOf(t.dataset.k)){S.bas=t.dataset.k;recompute();renderTree();const b=$('pTree').querySelector(`[data-act=bas][data-k=${S.bas}]`);if(b)b.focus();tone(700,1100,.15,'triangle',.04)}
 else if(a==='back'){tv='map';renderTree()}
-else if(a==='treeReset'){if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='Confirmar?';return}for(const id in S.sk)S.skillPts+=S.sk[id]-(id==='base'?1:0);S.sk={base:1};S.eq=[null,null,null,null];cd={};recompute();renderTree()}
+else if(a==='treeReset'){if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='Confirmar?';return}for(const id in S.sk)S.skillPts+=S.sk[id]-(id==='base'?1:0);S.sk={base:1};S.ram={};S.eq=[null,null,null,null];cd={};recompute();renderTree()}
 else if(a==='wear'){S.outfit=t.dataset.k;recompute();renderWard();tone(700,1100,.15,'triangle',.04)}
 else if(a==='save'){const ok=save();savedMsg=ok?performance.now()+1500:0;renderGame();if(!ok)$('pGame').querySelector('[data-act=save]').textContent='Não deu para salvar'}
 else if(a==='sound'){setMute(!muted);audio()}

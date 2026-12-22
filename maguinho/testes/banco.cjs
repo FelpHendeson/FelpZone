@@ -78,7 +78,8 @@ process.env.DATABASE_URL=DB;const mod=f=>import(pathToFileURL(path.join(RAIZ,f))
   // volta atrás no banco
   ctl.fora=false;ctl.corpo=null;await sql`select jogo.voltar(2)`;const p4=await(await pede()).json();confere(p4.versao===4&&p4.save===5&&!p4.tabelas.itens.some(i=>i.id==='escama'),'voltar republica a versão anterior como a mais nova');
   // ferramenta que atualiza o pacote do repositório, numa cópia
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mag-'));for(const d of ['dados','ferramentas'])fs.cpSync(path.join(RAIZ,d),path.join(tmp,d),{recursive:true});fs.writeFileSync(path.join(tmp,'package.json'),'{"type":"module"}');fs.writeFileSync(path.join(tmp,'p.json'),JSON.stringify(p3));
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mag-'));for(const d of ['dados','ferramentas'])fs.cpSync(path.join(RAIZ,d),path.join(tmp,d),{recursive:true});{const a=path.join(tmp,'dados/pacote.js');fs.writeFileSync(a,fs.readFileSync(a,'utf8').replace(/"versao":\d+/,'"versao":1'))} // como no começo: a conta parte da versão 1
+  fs.writeFileSync(path.join(tmp,'package.json'),'{"type":"module"}');fs.writeFileSync(path.join(tmp,'p.json'),JSON.stringify(p3));
   execFileSync(process.execPath,[path.join(tmp,'ferramentas/baixar-dados.mjs'),path.join(tmp,'p.json')]);const novo=fs.readFileSync(path.join(tmp,'dados/pacote.js'),'utf8');fs.rmSync(tmp,{recursive:true});
   confere(/"versao":3/.test(novo)&&novo.includes('slime_azul'),'a ferramenta grava a versão publicada em dados/pacote.js');
   confere(!erros.length,'sem erros na página'+(erros.length?': '+erros.slice(0,3).join(' | '):''));
