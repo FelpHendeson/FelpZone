@@ -10,7 +10,7 @@ npm i -g playwright
 npx playwright install chromium
 ```
 
-Os testes `nuvem`, `banco` e `editor` precisam de um Postgres local só para testes (sem ele, são pulados; o `banco` e o `editor` apagam e recriam o esquema `jogo`, então não rode os dois juntos). Rode `npm ci` na pasta `maguinho/` e aponte o banco:
+Os testes `nuvem`, `banco`, `mudancas` e `editor` precisam de um Postgres local só para testes (sem ele, são pulados; o `banco`, o `mudancas` e o `editor` apagam e recriam o esquema `jogo`, então não rode dois deles juntos). Rode `npm ci` na pasta `maguinho/` e aponte o banco:
 
 ```
 TESTE_DATABASE_URL=postgres://usuario:senha@127.0.0.1/banco node testes/nuvem.cjs
@@ -32,6 +32,7 @@ Da pasta `maguinho/`:
 | `node testes/abertura.cjs` | abre no PC, no celular e com controle simulado; partida começa; menus, mapa e aviso de recarga |
 | `node testes/dados.cjs` | todo item, monstro, missão, receita e morador citado existe; nenhum código repetido; ouro e bolsa só mudam por `paga`, `ganha`, `addItem` e `tiraItem` |
 | `node testes/banco.cjs` | dados do jogo no banco (`banco/LEIAME.md`): criar, publicar, recusar o que está errado e voltar atrás; o jogo baixa, usa sem internet, recusa pacote ruim e não perde item que ainda não conhece |
+| `node testes/mudancas.cjs` | os textos e números novos que vêm com uma versão do jogo (`banco/mudancas/`) chegam ao banco que já existe sem apagar o que foi editado pela tela, e a prévia da Vercel não mexe no banco |
 | `node testes/editor.cjs` | tela de edição dos dados: só o dono entra; salvar sem mexer não muda nada; criar, duplicar, publicar, descartar e voltar atrás |
 | `node testes/versao.cjs` | a versão do cache (`CACHE` no `sw.js`) subiu se algum arquivo do jogo mudou, e é igual à `VERSAO` de `js/erros.js` |
 | `node testes/falhas.cjs` | erro passageiro não para a partida; erro que se repete salva e mostra o aviso; "Jogo salvo" só aparece se salvou; a falha é enviada sem dados da conta |

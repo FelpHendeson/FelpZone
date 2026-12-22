@@ -17,9 +17,9 @@ jobs:
       matrix:
         include:
           - grupo: jogo
-            testes: versao dados abertura saves falhas esquiva combate interface organizacao ia
+            testes: versao dados abertura saves historia falhas esquiva combate interface organizacao ia
           - grupo: nuvem
-            testes: nuvem banco editor
+            testes: nuvem banco mudancas editor
           - grupo: chefes
             testes: chefes
           - grupo: economia

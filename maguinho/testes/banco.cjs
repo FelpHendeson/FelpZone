@@ -7,7 +7,8 @@ if(!DB){console.log('  pulado: defina TESTE_DATABASE_URL para testar os dados no
 if(!/@(localhost|127\.0\.0\.1)[:/]/.test(DB)){console.error('Use só um banco local de teste.');process.exit(1)}
 process.env.DATABASE_URL=DB;const mod=f=>import(pathToFileURL(path.join(RAIZ,f)));
 (async()=>{const {sql}=await mod('api/_db.js');await sql`set client_min_messages to warning`;await sql`drop schema if exists jogo cascade`;
- const API=await mod('api/dados.js'),pede=()=>API.GET(new Request('http://localhost/api/dados')),publica=async()=>(await sql`select jogo.publicar('teste') t`)[0].t;
+ const API=await mod('api/dados.js');globalThis.DADOS_PACOTE.versao=1; // as contas abaixo partem da versão 1, qualquer que seja a do pacote que vem com o jogo
+ const pede=()=>API.GET(new Request('http://localhost/api/dados')),publica=async()=>(await sql`select jogo.publicar('teste') t`)[0].t;
  const erro=async f=>{try{await f();return ''}catch(e){return e.message}};
  // rascunho com erro: tenta publicar e desfaz
  const recusa=f=>erro(()=>sql.begin(async t=>{await f(t);await t`select jogo.publicar('ruim')`}));
@@ -35,7 +36,7 @@ process.env.DATABASE_URL=DB;const mod=f=>import(pathToFileURL(path.join(RAIZ,f))
  // ---- jogo
  const est=await servir(),ctl={corpo:null,fora:false},br=await chromium.launch(),erros=[];
  const sv=http.createServer(async(q,r)=>{if(q.url.startsWith('/api/dados')){if(ctl.fora){r.writeHead(503);return r.end('{}')}r.writeHead(200,{'content-type':'application/json'});return r.end(ctl.corpo||await(await pede()).text())}
-  const x=await fetch(est.url+q.url);r.writeHead(x.status,{'content-type':x.headers.get('content-type')||''});r.end(Buffer.from(await x.arrayBuffer()))});
+  const x=await fetch(est.url+q.url),t=Buffer.from(await x.arrayBuffer());r.writeHead(x.status,{'content-type':x.headers.get('content-type')||''});r.end(q.url.startsWith('/dados/pacote.js')?String(t).replace(/"versao":\d+/,'"versao":1'):t)});
  await new Promise(ok=>sv.listen(0,'127.0.0.1',ok));const U='http://127.0.0.1:'+sv.address().port;
  const aparelho=async()=>{const c=await br.newContext({viewport:{width:960,height:540}}),pg=await c.newPage();pg.on('pageerror',e=>erros.push(e.message));await pg.addInitScript(()=>{if(!localStorage.getItem('maguinho-offline'))localStorage.setItem('maguinho-offline','1')});return pg};
  const abre=async(pg,o='')=>{await pg.goto(U+'/?debug'+o);await pg.waitForFunction(()=>window.__g&&dadosPronto)};

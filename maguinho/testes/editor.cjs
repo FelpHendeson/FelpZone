@@ -6,7 +6,7 @@ const DB=process.env.TESTE_DATABASE_URL;
 if(!DB){console.log('  pulado: defina TESTE_DATABASE_URL para testar a tela de edição');process.exit(process.env.CI?1:0)}
 if(!/@(localhost|127\.0\.0\.1)[:/]/.test(DB)){console.error('Use só um banco local de teste.');process.exit(1)}
 process.env.DATABASE_URL=DB;const API=f=>import(pathToFileURL(path.join(__dirname,'../api',f)));
-(async()=>{const est=await servir(),M={conta:await API('conta.js'),editor:await API('editor.js'),dados:await API('dados.js')},{sql}=await API('_db.js');await sql`drop schema if exists jogo cascade`;
+(async()=>{const est=await servir(),M={conta:await API('conta.js'),editor:await API('editor.js'),dados:await API('dados.js')},{sql}=await API('_db.js');await sql`drop schema if exists jogo cascade`;globalThis.DADOS_PACOTE.versao=1; // as contas abaixo partem da versão 1
  const sv=http.createServer(async(q,r)=>{const m=/^\/api\/(\w+)/.exec(q.url);if(m&&!M[m[1]]){r.writeHead(404);return r.end('{}')}
   if(!m){const x=await fetch(est.url+q.url);r.writeHead(x.status,{'content-type':x.headers.get('content-type')||''});return r.end(Buffer.from(await x.arrayBuffer()))}
   const b=[];for await(const c of q)b.push(c);const s=await M[m[1]][q.method](new Request('http://localhost'+q.url,{method:q.method,headers:q.headers,body:b.length?Buffer.concat(b):undefined}));r.writeHead(s.status,Object.fromEntries(s.headers));r.end(await s.text())});

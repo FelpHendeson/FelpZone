@@ -52,6 +52,7 @@ select jogo.publicar('escama de slime');
 ## Para quem programa
 
 - `esquema.sql`: tabelas e funções. Mudou? Escreva a alteração para um banco que já existe (`alter table ... if not exists`) e suba `ESQUEMA` em `api/_dados.js`; ela roda sozinha no primeiro pedido.
+- `mudancas/<n>.json`: o que uma versão do jogo muda em dados que já estão no banco (textos, números). Mude `dados/pacote.js`, suba a `versao` dele, rode `ferramentas/gerar-mudanca.mjs` e suba `ESQUEMA` para o mesmo número. Na primeira abertura depois de publicar o site, a API troca só os campos que ainda estão como antes (o que foi editado pela tela fica) e publica o pacote. A prévia da Vercel usa o mesmo banco e não faz isso.
 - `js/dados.js`: `montaDados` traduz as linhas para as tabelas que as regras usam. Se o pacote mudar de forma que o jogo antigo não entenda, suba `DADOS_FORMATO`, `FORMATO` e o número em `jogo.publicar`.
 - `editor.html` e `api/editor.js`: a tela de edição. Os campos vêm das tabelas; os nomes que aparecem estão em `CAMPOS` e `NOMES`.
 - `node ferramentas/baixar-dados.mjs` traz a versão publicada para `dados/pacote.js`. Suba o `CACHE` depois.
