@@ -32,14 +32,14 @@ Da pasta `maguinho/`:
 | `node testes/abertura.cjs` | abre no PC, no celular e com controle simulado; partida começa; menus, mapa e aviso de recarga |
 | `node testes/dados.cjs` | todo item, monstro, missão, receita e morador citado existe; nenhum código repetido; ouro e bolsa só mudam por `paga`, `ganha`, `addItem` e `tiraItem` |
 | `node testes/banco.cjs` | dados do jogo no banco (`banco/LEIAME.md`): criar, publicar, recusar o que está errado e voltar atrás; o jogo baixa, usa sem internet, recusa pacote ruim e não perde item que ainda não conhece |
-| `node testes/versao.cjs` | a versão do cache (`CACHE` no `sw.js`) subiu se algum arquivo do jogo mudou |
-| `node testes/falhas.cjs` | erro passageiro não para a partida; erro que se repete salva e mostra o aviso; "Jogo salvo" só aparece se salvou |
-| `node testes/nuvem.cjs` | contas e saves na nuvem com a API de verdade: dois aparelhos, rede lenta, conflito, relógio errado, formato mais novo e apagar com falha |
+| `node testes/versao.cjs` | a versão do cache (`CACHE` no `sw.js`) subiu se algum arquivo do jogo mudou, e é igual à `VERSAO` de `js/erros.js` |
+| `node testes/falhas.cjs` | erro passageiro não para a partida; erro que se repete salva e mostra o aviso; "Jogo salvo" só aparece se salvou; a falha é enviada sem dados da conta |
+| `node testes/nuvem.cjs` | contas e saves na nuvem com a API de verdade: dois aparelhos, rede lenta, conflito, relógio errado, formato mais novo e apagar com falha; código de recuperação, limites, validade do login e registro de falhas |
 | `node testes/saves.cjs` | saves da versão 2, 3, 4 e atual abrem e não perdem nada ao salvar de novo; save de versão mais nova pede atualização; save ilegível abre pela cópia |
 | `node testes/esquiva.cjs` | esquiva no teclado, toque e controle |
 | `node testes/combate.cjs` | golpes anunciados, contato fraco, recuo e clarão ao levar dano, opções de conforto |
 | `node testes/interface.cjs` | números nas barras de vida e mana, aviso de vida baixa e comparação de cajados na loja |
-| `node testes/organizacao.cjs` | os arquivos do jogo (js/ e game.js) carregam em ordem, estão no cache offline e no APK; o jogo abre sem internet; limite de partículas |
+| `node testes/organizacao.cjs` | os arquivos do jogo (js/ e game.js) carregam em ordem, estão no cache offline e no APK; o jogo abre sem internet; a API nunca vem do cache; limite de partículas |
 | `node testes/ia.cjs` | monstros contornam paredes, alertam o grupo, morcego bate e foge, cogumelo fica no ninho, monstros e invocações se enfrentam |
 | `node testes/chefes.cjs [ogro\|ladislau] [vezes]` | robô luta contra os chefes com 4 construções nas 4 dificuldades, esquivando dos golpes anunciados, e imprime a tabela (contato deve ficar abaixo de 30% do dano). `SEM_ESQUIVA=1` desliga a esquiva do robô; `FONTES=1` mostra o dano por origem |
 | `node testes/economia.cjs [dificuldade]` | robô caça 3 min em cada habitat no nível certo e mede abates, experiência e ouro por minuto, tempo sem mana, vida perdida e desmaios. `SEM_ESQUIVA=1` desliga a esquiva |
@@ -50,3 +50,8 @@ Da pasta `maguinho/`:
 Com `?debug` na URL o jogo expõe `window.__g` (estado, `update`, `tryCast`, `spawn`, `pause`, `setHitLog`...).
 `__g.pause(true)` para o laço do jogo para os testes chamarem `__g.update(1/60)` na mão, bem mais rápido que o tempo real.
 `__g.setHitLog({})` soma o dano que o mago recebe por origem (`contato`, `golpe`, `projetil`, `area`, `onda`).
+
+## Falhas registradas
+
+O jogo avisa sozinho as falhas em `/api/erros`. O GET desse endereço lista onde, em que versão e quantas vezes cada uma
+aconteceu. A mensagem e a pilha ficam na tabela `erros` do banco e, na primeira vez, no log da Vercel (`Falha no jogo`).

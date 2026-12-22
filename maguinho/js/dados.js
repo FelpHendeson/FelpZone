@@ -63,7 +63,7 @@ let dadosPronto=false; // vira true quando o jogo termina de abrir (game.js)
 const D=(()=>{const g=dadosLer();if(g)try{
   // se o jogo não terminou de abrir nas últimas três vezes com este pacote, ele é o suspeito
   const n=+localStorage.getItem(DTENTA)||0;if(n>=3)throw new Error('o jogo não abriu com os dados v'+g.versao);const d=montaDados(g);localStorage.setItem(DTENTA,n+1);return d}
- catch(e){console.warn('Dados baixados recusados:',e.message);dadosRecusa(g.versao)}
+ catch(e){relata(e);dadosRecusa(g.versao)}
  return montaDados(DADOS_PACOTE)})();
 addEventListener('error',e=>{if(dadosPronto||!e.error||D.versao===DADOS_PACOTE.versao)return;dadosRecusa(D.versao);location.reload()});
 function dadosAbriu(){dadosPronto=true;try{localStorage.removeItem(DTENTA)}catch(e){}}
@@ -75,6 +75,6 @@ function dadosFaltam(N){const f=[];for(const k in N.TYPES)if(!SP[N.TYPES[k].des]
 // procura um pacote mais novo; ele vale na próxima vez que o jogo abrir
 async function buscaDados(url){try{const r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)return 0;const P=await r.json(),g=dadosLer();
   if(P.formato!==DADOS_FORMATO||!(P.versao>Math.max(D.versao,g?g.versao:0))||P.versao===+localStorage.getItem(DRUIM))return 0;
-  let N;try{N=montaDados(P)}catch(e){console.warn('Dados novos recusados:',e.message);localStorage.setItem(DRUIM,P.versao);return 0}
+  let N;try{N=montaDados(P)}catch(e){relata(e);localStorage.setItem(DRUIM,P.versao);return 0}
   const f=dadosFaltam(N);if(f.length){console.warn('Dados v'+P.versao+' pedem um jogo mais novo:',f.join(', '));return 0}
   localStorage.setItem(DKEY,JSON.stringify(P));localStorage.removeItem(DTENTA);return P.versao}catch(e){return 0}}

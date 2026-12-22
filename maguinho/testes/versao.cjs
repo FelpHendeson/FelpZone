@@ -9,6 +9,7 @@ const num=t=>+(/const CACHE = 'maguinho-v(\d+)'/.exec(t)||[])[1],sw=fs.readFileS
 let base=git('merge-base','HEAD','origin/main');if(base===git('rev-parse','HEAD')&&!git('status','--porcelain','--','.'))base=git('rev-parse','HEAD^');
 const mudou=git('diff','--name-only','--relative',base,'--',...JOGO).split('\n').filter(Boolean),antes=num(git('show',base+':./sw.js')),agora=num(sw);
 confere(agora>0,'sw.js tem a versão do cache (maguinho-v'+agora+')');
+confere(+(/const VERSAO=(\d+)/.exec(fs.readFileSync(path.join(RAIZ,'js/erros.js'),'utf8'))||[])[1]===agora,'a VERSAO em js/erros.js é a mesma do cache');
 confere(!mudou.length||agora>antes,mudou.length?`${mudou.length} arquivos do jogo mudaram: o cache foi de v${antes} para v${agora}`:'nenhum arquivo do jogo mudou');
 const falta=JOGO.flatMap(f=>fs.statSync(path.join(RAIZ,f)).isDirectory()?fs.readdirSync(path.join(RAIZ,f)).map(n=>f+'/'+n):[f]).filter(f=>!sw.includes(`'./${f}'`));
 confere(!falta.length,'todos os arquivos do jogo estão no cache offline'+(falta.length?': faltam '+falta.join(', '):''));
