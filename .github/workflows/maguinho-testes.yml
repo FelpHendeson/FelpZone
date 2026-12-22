@@ -47,7 +47,8 @@ jobs:
         run: |
           npm ci
           npm install --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
+          # sem --with-deps: a máquina do GitHub já tem as bibliotecas do Chrome, e o apt chegou a levar 8 minutos
+          npx playwright install --only-shell chromium
       - name: Testes
         run: |
           falhou=''
