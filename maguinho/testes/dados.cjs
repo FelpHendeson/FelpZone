@@ -15,7 +15,7 @@ const RAIZ=path.join(__dirname,'..');
    const item=(k,de)=>{if(!ITEMS[k])E.itens.push(`${de} cita o item ${k}`)},mon=(k,de)=>{if(!TYPES[k])E.monstros.push(`${de} cita o monstro ${k}`)};
    // itens
    for(const [k,o] of Object.entries(ITEMS))if(!o.n||!o.c||!(o.v>=0))E.itens.push(`${k} sem nome, cor ou valor`);
-   for(const [k,d] of Object.entries(DROP)){mon(k,'DROP');item(d[0],'DROP.'+k);item(d[1],'DROP.'+k)}
+   for(const [k,d] of Object.entries(DROP)){mon(k,'DROP');for(const x of d){item(x.id,'DROP.'+k);if(!(x.ch>0&&x.n>0))E.itens.push(`DROP.${k} sem chance ou quantidade`)}}
    for(const x of RECIPES){item(x.id,'receita');for(const k in x.in)item(k,'receita '+x.id)}
    for(const k in FOODS)item(k,'FOODS');for(const q of PLANTS)item(q.k,'planta');
    for(const a of ACH)if(a.r.it)item(a.r.it[0],'conquista '+a.id);
@@ -36,8 +36,9 @@ const RAIZ=path.join(__dirname,'..');
    // moradores
    for(const v of NPCS){if(!VHOMES[v.home])E.moradores.push(`${v.id} mora em ${v.home}`);if(!v.guard&&!(v.tk&&v.tk.length))E.moradores.push(v.id+' sem falas');for(const [,a] of v.sch)if(a!=='casa'&&a!=='ronda'&&!VAREAS[a])E.moradores.push(`${v.id} vai a ${a}`)}
    for(const v of vils)try{talkNpc(v);if(state!=='cut')E.moradores.push(v.nm+' não responde');__g.skip();state='play'}catch(e){E.moradores.push(`falar com ${v.nm} dá erro (${e.message})`)}
+   E.habilidades.push(...dadosFaltam(D));
    // códigos repetidos: o save usa o código, então dois iguais se misturam (cajado e artefato dividem a mesma lista)
-   for(const [n,L] of Object.entries({QUESTS:QUESTS.map(q=>q.id),NQ:NQ.map(q=>q.id),NPCS:NPCS.map(q=>q.id),SKL:SKL.map(q=>q.id),RECIPES:RECIPES.map(q=>q.id),ACH:ACH.map(q=>q.id),LORE:LORE.map(q=>q.id),habitats:[...ZONES,...NZONES].map(z=>z.n),equipamento:[...Object.keys(STAFFS),...Object.keys(ARTS)]}))
+   for(const [n,L] of Object.entries({QUESTS:QUESTS.map(q=>q.id),NQ:NQ.map(q=>q.id),NPCS:NPCS.map(q=>q.id),SKL:SKL.map(q=>q.id),RECIPES:RECIPES.map(q=>q.id),ACH:ACH.map(q=>q.id),LORE:LORE.map(q=>q.id),habitats:[...ZONES,...NZONES].map(z=>z.id),equipamento:[...Object.keys(STAFFS),...Object.keys(ARTS)]}))
     L.forEach((k,i)=>{if(L.indexOf(k)!==i)E.repetidos.push(n+': '+k)});
    // bolsa e ouro: nada fica negativo e a compra sem dinheiro não acontece
    const B={};S.gold=10;S.inv={gosma:2};

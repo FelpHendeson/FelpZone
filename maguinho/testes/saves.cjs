@@ -35,7 +35,7 @@ try{
  confere(v2&&v2.lvl===7&&v2.pts===7&&v2.at===12,'save da versão 2 vira o espaço 1');
  // save de uma versão mais nova do jogo: não abre, não vira espaço vazio e não perde nada
  const {pg:p3,erros:e3}=await abrir(br,sv.url);
- const fut=await p3.evaluate(()=>{const t=JSON.stringify({...newSave(),v:SAVEV+1,lvl:20,inv:{gosma:2,item_do_futuro:1},reputacao:{guilda:3}});localStorage.setItem(SKEY(0),t);titleView='slots';renderTitle();
+ const fut=await p3.evaluate(()=>{const t=JSON.stringify({...newSave(),v:LESAVE+1,lvl:20,inv:{gosma:2,item_do_futuro:1},reputacao:{guilda:3}});localStorage.setItem(SKEY(0),t);titleView='slots';renderTitle();
   const lista=$('slots3').textContent;document.querySelector('[data-slot="0"]').click();const pede=!!document.querySelector('[data-atualiza]');startSlot(0,'normal');
   return {lista,pede,estado:state,igual:localStorage.getItem(SKEY(0))===t,apagar:lista.includes('Espaço 1 · vazio')}});
  confere(/Nível 20/.test(fut.lista)&&/versão mais nova/.test(fut.lista)&&!fut.apagar&&fut.pede&&fut.estado==='title'&&fut.igual,'save de versão mais nova pede para atualizar e fica intacto');

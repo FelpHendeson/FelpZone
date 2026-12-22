@@ -17,12 +17,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // ================= sprites =================
 const MAGE=["..........oo..",".........oHo..","........oHdo..",".......oHhdo..","......oHhhdo..",".....oHhyhhdo.","....oHhhhhhdo.","..ooHHhhhhhddo",".oyyyyyyyyyyyo","..oocCcCcCcoo.","...occCssCcco.","...ocsesseso..","...ocsesseso..","....otssSsto..","...oolrrrrRoo.","..osllryrrRRso","...olrrrrrRo..","...olrrrrrRRo.","....okko.okko.","....ooo..ooo.."]; // 14×20: mago jovem, franja e olhos grandes
-const OUTFITS={
-basica:{n:'Manto do Aprendiz',c:'#748ffc',pal:{h:'#3b5bdb',H:'#748ffc',r:'#2b3a8f',R:'#1d2766',y:'#ffe066'},bonus:'Sem bônus. O ataque básico é um orbe arcano.',lock:'',shot:{c1:'#e5dbff',c2:'#9775fa',spd:200}},
-fogo:{n:'Manto da Brasa',c:'#ff8a2b',pal:{h:'#c92a2a',H:'#ff8a2b',r:'#7a1f1f',R:'#4f1010',y:'#ffd43b'},bonus:'O ataque básico vira bola de fogo, com 20% a mais de dano.',lock:'Derrote o Ogro',shot:{c1:'#ffd43b',c2:'#ff6b1a',spd:200}},
-gelo:{n:'Manto da Geada',c:'#74c0fc',pal:{h:'#e7f5ff',H:'#74c0fc',r:'#1971c2',R:'#0b4f8a',y:'#a5d8ff'},bonus:'O ataque básico deixa os monstros lentos. Nova de gelo 20% maior.',lock:'Chegue ao nível 12',shot:{c1:'#f1f9ff',c2:'#74c0fc',spd:190,slow:1}},
-raio:{n:'Manto da Tempestade',c:'#ffe066',pal:{h:'#5f3dc4',H:'#ffe066',r:'#3b2a7a',R:'#241a4f',y:'#fff3bf'},bonus:'Ataque 15% mais rápido, mais velocidade e o raio salta mais uma vez.',lock:'Derrote Ladislau',shot:{c1:'#fff9db',c2:'#ffe066',spd:290}},
-necro:{n:'Manto do Necromante',c:'#69db7c',hide:1,pal:{h:'#3a2f4a',H:'#69db7c',r:'#2a2236',R:'#1a1424',y:'#b2f2bb'},bonus:'Invocações com 25% mais dano e vida. O ataque básico rouba vida, e monstros que caem perto de você podem levantar como esqueletos aliados.',lock:'Estude o grimório de Ladislau',shot:{c1:'#d3f9d8',c2:'#69db7c',spd:210}}};
+const OUTFITS=D.OUTFITS;
 const OKEYS=Object.keys(OUTFITS);
 for(const k of OKEYS){const o=OUTFITS[k];o.spr=spr(MAGE,{o:'#1d1830',s:'#f6d0a8',S:'#d99a72',t:'#e8a07c',e:'#1b1b2f',c:'#7a4a2a',C:'#a8693a',k:'#4a2f1d',d:dk(o.pal.h,.72),l:dk(o.pal.H,.78),...o.pal});const c=mk(70,100),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(o.spr,0,0,70,100);o.img=c.toDataURL()}
 const SP={
@@ -38,35 +33,18 @@ SP.pylon=spr(["...p...","..pPp..",".pPwPp.",".pPPPp.","pPPwPPp","pPPPPPp",".pPPP
 for(const k of Object.keys(SP)){SP[k+'F']=tint(SP[k],'#fff',1);SP[k+'I']=tint(SP[k],'#9ad8ff',.55)}
 const VIL=["..hhhh..",".hhhhhh.",".hssssh.","..sese..","..ssss..","..cccc..",".cccccc.","s.cccc.s","..cccc..","..cccc..","..p..p..","..p..p.."];
 const VILS=[['#6b3e1f','#c2410c'],['#e9ecef','#2b8a3e'],['#f1c27d','#862e9c'],['#212529','#1971c2']].map(([h,c])=>spr(VIL,{h,c,s:'#f4c79a',e:'#1b1b2f',p:'#3a2a1f'}));
-const TYPES={
-slime:{hp:28,spd:30,dmg:7,xp:4,sc:1,col:'#51cf66'},
-bat:{hp:42,spd:56,dmg:11,xp:9,sc:1,col:'#9775fa',fly:1},
-skel:{hp:78,spd:26,dmg:15,xp:16,sc:1,col:'#e9ecef'},
-mush:{kb:80,hp:150,spd:22,dmg:22,xp:30,sc:1,col:'#f783ac'},
-ogre:{hp:6000,spd:24,dmg:38,xp:220,sc:2,col:'#ff6b6b',boss:'Ogro'},
-wolf:{hp:90,spd:62,dmg:14,xp:18,sc:1,col:'#868e96',noct:1},
-ghost:{hp:110,spd:34,dmg:18,xp:22,sc:1,col:'#dbe4ff',fly:1,noct:1},
-pylon:{hp:260,spd:0,dmg:10,xp:0,sc:1,col:'#9775fa',fixed:1},
-lich:{hp:15000,spd:20,dmg:40,xp:900,sc:2,col:'#b197fc',boss:'Ladislau do Jaraguá, o Arquimago'}};
+const TYPES=D.TYPES;
+// monstro novo do banco pode usar o desenho de outro (coluna desenho)
+const SPDES={};for(const k in TYPES){const d=TYPES[k].des;if(d===k)continue;if(!SP[d])throw new Error('desenho '+d);(SPDES[d]||(SPDES[d]=[])).push(k);for(const f of ['','F','I'])SP[k+f]=SP[d+f]}
 // dificuldade: escolhida ao criar o personagem e trocável no Menu > Jogo.
 // hp/dmg: força dos monstros; inv: tempo invulnerável depois de levar dano; mp: regeneração de mana; die: parte da experiência perdida ao desmaiar; gold: parte do ouro perdida
-const DIFS={
-facil:{n:'Tranquilo',d:'Para curtir a história. Monstros mais fracos, mana volta rápido e desmaiar custa pouco.',hp:.75,dmg:.6,inv:.75,mp:1.4,xp:1.15,die:.25,gold:0,spd:.9,tel:1.2,c:'#69db7c'},
-normal:{n:'Aventureiro',d:'O jeito pensado do jogo: poções, mana e esquiva fazem diferença.',hp:1,dmg:1,inv:.5,mp:1,xp:1,die:.5,gold:0,spd:1,tel:1,c:'#ffd43b'},
-dificil:{n:'Veterano',d:'Monstros resistentes e cruéis. Desmaiar leva a experiência do nível e 10% do ouro.',hp:1.35,dmg:1.45,inv:.4,mp:.85,xp:1,die:1,gold:.1,spd:1.1,tel:.85,c:'#ff922b'},
-pesadelo:{n:'Pesadelo',d:'Para quem quer sofrer: cada luta pede plano, poção e pulo na hora certa. Desmaiar leva 25% do ouro.',hp:1.7,dmg:1.9,inv:.32,mp:.75,xp:1,die:1,gold:.25,spd:1.2,tel:.72,c:'#ff6b6b'}};
+const DIFS=D.DIFS;
 const DF=()=>(S&&DIFS[S.dif])||DIFS.normal;
 // habitats: cada zona é uma mancha orgânica (elipse de borda ruidosa) que se mistura à mata de Massayo.
 // Os monstros nascem perto dos ninhos (cavernas, poças, covas, anéis de cogumelo, tocas) e às vezes saem para a mata em volta.
-const ZONES=[
-{n:'Pântano dos Slimes',lv:1,x:1480,y:505,rx:192,ry:148,type:'slime',max:12,ag:55,g:[38,74,52],g2:[30,60,44],amb:'bub',nests:[[1376,438,'poca'],[1558,420,'poca'],[1520,590,'poca'],[1378,592,'poca'],[1623,520,'poca'],[1458,505,'poca']]},
-{n:'Cavernas dos Morcegos',lv:4,x:735,y:-110,rx:285,ry:118,type:'bat',max:12,dmax:5,ag:70,g:[70,72,80],g2:[56,58,66],amb:'',nests:[[545,-168,'caverna'],[640,-184,'caverna'],[820,-178,'caverna'],[935,-144,'caverna']]},
-{n:'Cemitério Velho',lv:7,x:-50,y:525,rx:178,ry:140,type:'skel',nt:'ghost',max:10,ag:85,g:[52,62,56],g2:[42,50,46],amb:'fog',nests:[[-79,452,'cripta'],[-137,566,'cova'],[7,610,'cova'],[45,470,'cova']]},
-{n:'Bosque dos Cogumelos',lv:10,x:-40,y:-60,rx:188,ry:138,type:'mush',max:9,ag:75,g:[50,46,70],g2:[40,36,58],amb:'spore',nests:[[-117,-110,'anel'],[57,-126,'anel'],[-21,14,'anel'],[-149,10,'anel']]},
-{n:'Covil do Ogro',lv:12,x:720,y:1060,rx:190,ry:82,type:'ogre',max:1,ag:100,resp:60,g:[74,46,34],g2:[56,34,26],amb:'ember',nests:[[760,1118,'covil',12]]},
-{n:'Torre de Ladislau',lv:15,x:1500,y:-60,r:115,type:'lich',max:1,ag:125,resp:120,lock:15,g:[42,32,58],g2:[32,24,46],amb:'mote'}];
-const NZONES=[{n:'Mata dos Lobos',x:40,y:1010,rx:178,ry:100,type:'wolf',max:7,ag:85,lv:6,night:1,nests:[[-82,978,'toca'],[78,1078,'toca'],[168,968,'toca'],[-2,908,'toca']]}];
-for(const z of [...ZONES,...NZONES]){z.rx=z.rx||z.r;z.ry=z.ry||z.r;z.r=Math.max(z.rx,z.ry)}
+// NZONES: áreas que só existem à noite.
+const ZONES=D.ZONES,NZONES=D.NZONES;
+for(const z of [...ZONES,...NZONES])z.r=Math.max(z.rx,z.ry)
 const znoise=(x,y,s)=>Math.sin(x*.021+s)*Math.cos(y*.027-s*1.3)*.5+Math.sin((x+y)*.043+s*2)*.3+Math.sin(x*.09-y*.07+s)*.2;
 // distância normalizada ao centro do habitat: < 1 é dentro, a borda ondula com o ruído
 const zd=(z,x,y)=>{const dx=(x-z.x)/z.rx,dy=(y-z.y)/z.ry;return Math.sqrt(dx*dx+dy*dy)*(1+.14*znoise(x,y,z.x*.01))};
@@ -80,7 +58,7 @@ const riverX=y=>1000+26*Math.sin(y/90)+10*Math.sin(y/37);
 const lakeD=(x,y)=>((x-1230)/105)**2+((y-830)/58)**2;
 const onPier=(x,y)=>x>1104&&x<1150&&y>824&&y<837;
 const isWater=(x,y)=>(Math.abs(x-riverX(y))<10&&!(y>462&&y<498))||(lakeD(x,y)<1&&!onPier(x,y));
-const TRAILS=[[[300,480],[190,260],[40,40]],[[1130,480],[1310,250],[1460,40]],[[320,480],[210,760],[100,925]]].map(P=>P.slice(1).map((b,i)=>{const a=P[i];return{a,b,x0:Math.min(a[0],b[0])-14,x1:Math.max(a[0],b[0])+14,y0:Math.min(a[1],b[1])-14,y1:Math.max(a[1],b[1])+14}})).flat(); // trilhas: segmentos com caixa para o teste ser barato
+const TRAILS=D.TRILHAS.map(P=>P.slice(1).map((b,i)=>{const a=P[i];return{a,b,x0:Math.min(a[0],b[0])-14,x1:Math.max(a[0],b[0])+14,y0:Math.min(a[1],b[1])-14,y1:Math.max(a[1],b[1])+14}})).flat(); // trilhas: segmentos com caixa para o teste ser barato
 const onTrail=(x,y,r=6)=>{for(const t of TRAILS){if(x<t.x0||x>t.x1||y<t.y0||y>t.y1)continue;const [ax,ay]=t.a,[bx,by]=t.b,dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),w=Math.sin((x+y)/34)*4;if(Math.hypot(x-ax-dx*k,y-ay-dy*k+w)<r)return true}return false};
 const onPath=(x,y)=>onTrail(x,y)||(Math.abs(x-720+Math.sin(y/40)*4)<10&&(y<TOWN.y||y>TOWN.y+TOWN.h))||(Math.abs(y-480+Math.sin(x/40)*4)<10&&(x<TOWN.x||x>TOWN.x+TOWN.w));
 const bg=mk(CW,CH+RH),gnd=mk(CW,CH),deco=mk(CW,CH),g=deco.getContext('2d');g.translate(OX,OY);
@@ -340,93 +318,29 @@ function setMute(m){muted=m;const t='Som: '+(m?'desligado':'ligado');$('tSound')
 try{muted=!!localStorage.getItem('maguinho-mute')}catch(e){}
 
 // ================= progressão =================
-const MAXL=30,need=l=>Math.round(12*l**1.6);// E5: era 10·l^1,5 (um nível a cada 0,6–1,4 min de caça no habitat certo); agora ~1,5× mais
+const MAXL=D.R.nivel_maximo,need=l=>Math.round(D.R.xp_base*l**D.R.xp_expoente);
 // ===== constelação de habilidades: o Orbe arcano no centro e 3 habilidades para cada elemento =====
-const EL={a:{n:'Arcano',c:'#d0bfff',ang:-2.36},f:{n:'Fogo',c:'#ff8a2b',ang:-.79},g:{n:'Gelo',c:'#74c0fc',ang:2.36},r:{n:'Raio',c:'#ffe066',ang:.79},n:{n:'Necromancia',c:'#69db7c',ang:1.5708}};
+const EL=D.EL;
 const ELS=()=>S&&S.nec?'afgrn':'afgr';
-const TIERC=['#e0a96d','#dee2e6','#ffd43b','#f08cff'],TIERN=['Bronze','Prata','Ouro','Astral'],TIERL=[1,6,12,20],MAXSK=12;
+const TIERC=['#e0a96d','#dee2e6','#ffd43b','#f08cff'],TIERN=['Bronze','Prata','Ouro','Astral'],TIERL=[1,6,12,20],MAXSK=D.R.magia_nivel_maximo;
 const tierOf=L=>L<1?-1:Math.min(3,Math.floor((L-1)/3));
-const SKL=[
-{id:'base',el:'a',n:'Orbe arcano',sh:'Ataque',ic:'orb',root:1,lv:1,dmg:[8,1.1],cost:()=>.6, /* Fase 1: o básico quase não gasta mana; a mana fica para as habilidades (antes 2+0,15×nível) */
- d:'Seu ataque básico. Segure o clique (ou o botão Ataque) para atirar orbes. Quase não gasta mana: ela fica para as habilidades.',up:'+2% de dano e ataque 3% mais rápido',pas:[4,'de mana máxima'],
- tiers:['+1 orbe por ataque','Os orbes atravessam um monstro','+1 orbe, e os orbes perseguem o alvo']},
-{id:'pulo',el:'a',n:'Pulo arcano',sh:'Pulo',ic:'wing',req:['base',2],lv:2,aim:'dir',cost:()=>0,cd:L=>2.8-L*.08,
- d:'Um teleporte curto na direção em que você anda.',up:'Pula mais longe e recarrega mais rápido',pas:[1,'de velocidade'],
- tiers:['Fica intocável por mais tempo depois do pulo','Deixa uma explosão arcana onde você estava','A explosão acontece também onde você chega']},
-{id:'misseis',el:'a',n:'Mísseis arcanos',sh:'Mísseis',ic:'star',req:['pulo',3],lv:5,cost:()=>18,cd:()=>5,dmg:[9,.9],
- d:'Dispara mísseis que perseguem os monstros sozinhos.',up:'+12% de dano',pas:[2,'% de experiência'],
- tiers:['+1 míssil','+1 míssil, e eles voam mais rápido','+2 mísseis']},
-{id:'escudo',el:'a',n:'Escudo de mana',sh:'Escudo',ic:'shield',req:['pulo',3],lv:8,cost:()=>25,cd:()=>16,
- d:'Uma bolha que absorve o dano por alguns segundos.',up:'Absorve mais dano',pas:[1,'% de redução de dano'],
- tiers:['Dura 8 segundos','Ao quebrar, explode e empurra os monstros','Enquanto ativo, a mana volta 3 vezes mais rápido']},
-{id:'chamas',el:'f',n:'Leque de chamas',sh:'Chamas',ic:'flame',req:['base',2],lv:2,aim:'dir',cost:()=>12,cd:()=>3.2,dmg:[11,1.1],
- d:'Um leque de chamas curtas à sua frente.',up:'+12% de dano',pas:[1.5,'% de dano em tudo'],
- tiers:['+2 chamas','As chamas deixam os monstros pegando fogo','As chamas atravessam os monstros']},
-{id:'meteoro',el:'f',n:'Meteoro',sh:'Meteoro',ic:'meteor',req:['chamas',3],lv:5,aim:'pt',cost:()=>35,cd:()=>11,dmg:[55,5],
- d:'Uma rocha em chamas cai onde você mirar.',up:'+12% de dano e explosão maior',pas:[1.5,'% de dano em tudo'],
- tiers:['Explosão bem maior','Deixa o chão em brasa por 3 segundos','Cai um segundo meteoro logo depois']},
-{id:'aura',el:'f',n:'Aura de brasas',sh:'Aura',ic:'ring',req:['chamas',3],lv:8,cost:()=>30,cd:()=>14,dmg:[5,.5],
- d:'Brasas giram ao seu redor e queimam quem chega perto.',up:'+12% de dano e dura mais',pas:[3,'de vida máxima'],
- tiers:['Raio maior','Os monstros tocados pegam fogo','Você recupera vida a cada brasa que acerta']},
-{id:'nova',el:'g',n:'Nova de gelo',sh:'Nova',ic:'snow',req:['base',2],lv:2,cost:()=>20,cd:()=>6,dmg:[16,1.5],
- d:'Explode ao seu redor e congela os monstros.',up:'+12% de dano e raio maior',pas:[5,'de vida máxima'],
- tiers:['Raio bem maior','Solta 8 estilhaços de gelo','Congela por mais tempo, até os chefes']},
-{id:'lanca',el:'g',n:'Lança de gelo',sh:'Lança',ic:'arrow',req:['nova',3],lv:5,aim:'dir',cost:()=>16,cd:()=>4,dmg:[20,2],
- d:'Uma lança que atravessa vários monstros e os deixa lentos.',up:'+12% de dano',pas:[1,'% de redução de dano'],
- tiers:['Atravessa mais 2 monstros','Congela quem ela acerta','Estilhaça no fim do caminho']},
-{id:'granizo',el:'g',n:'Chuva de granizo',sh:'Granizo',ic:'drop',req:['nova',3],lv:8,aim:'pt',cost:()=>30,cd:()=>12,dmg:[4,.45],
- d:'Granizo cai numa área por 3 segundos e deixa os monstros lentos.',up:'+12% de dano',pas:[1,'% de redução de dano'],
- tiers:['Área maior','Dura 4,5 segundos','Congela todos na área quando termina']},
-{id:'raio',el:'r',n:'Corrente de raios',sh:'Raio',ic:'bolt',req:['base',2],lv:2,cost:()=>14,cd:()=>3.5,dmg:[18,1.6],
- d:'Um raio que salta de monstro em monstro.',up:'+12% de dano',pas:[1,'de velocidade'],
- tiers:['Salta em mais 2 monstros','Alcança mais longe e salta mais 2 vezes','O raio cai duas vezes seguidas']},
-{id:'esfera',el:'r',n:'Esfera de trovão',sh:'Esfera',ic:'orbs',req:['raio',3],lv:5,aim:'dir',cost:()=>22,cd:()=>7,dmg:[6,.6],
- d:'Uma esfera lenta que dá choques em quem passa perto.',up:'+12% de dano',pas:[2,'% de velocidade de ataque'],
- tiers:['Dura mais tempo','Dá choques mais rápido','Explode no fim do caminho']},
-{id:'trovao',el:'r',n:'Fúria do céu',sh:'Fúria',ic:'cloud',req:['raio',3],lv:8,cost:()=>40,cd:()=>15,dmg:[20,1.8],
- d:'Raios caem do céu sobre os monstros ao seu redor.',up:'+12% de dano',pas:[1,'% de redução nas recargas'],
- tiers:['+2 raios','+2 raios e área maior','+3 raios que deixam os monstros tontos']},
-{id:'esqueletos',el:'n',n:'Exército de ossos',sh:'Ossos',ic:'skull',req:['base',2],lv:1,cost:()=>28,cd:()=>14,dmg:[10,1],
- d:'Levanta esqueletos guerreiros que lutam ao seu lado por um tempo. Saber de Ladislau, aprendido no grimório.',up:'+12% de dano e duram mais',pas:[3,'% de dano das invocações'],
- tiers:['+1 esqueleto','+1 esqueleto, e eles explodem ao sumir','Um cavaleiro de ossos dourado vem junto']},
-{id:'arqueiros',el:'n',n:'Arqueiros da cova',sh:'Arqueiros',ic:'bow',req:['esqueletos',3],lv:1,cost:()=>30,cd:()=>16,dmg:[8,.8],
- d:'Esqueletos arqueiros que atiram de longe e fogem de quem chega perto.',up:'+12% de dano',pas:[3,'% de dano das invocações'],
- tiers:['+1 arqueiro','Atiram flechas em chamas','+2 arqueiros']},
-{id:'fantasmas',el:'n',n:'Fantasmas famintos',sh:'Fantasmas',ic:'ghost',req:['esqueletos',3],lv:1,cost:()=>35,cd:()=>18,dmg:[7,.7],
- d:'Fantasmas da cripta atravessam paredes, deixam os monstros lentos e roubam a força deles.',up:'+12% de dano',pas:[3,'% de dano das invocações'],
- tiers:['+1 fantasma','Cada toque de fantasma devolve vida a você','Explodem em gritos ao sumir']}];
+const SKL=D.SKL;
 const SKM=Object.fromEntries(SKL.map(s=>[s.id,s]));
 const SLOTK=['Q','E','R','F'];
-const ATTR=[{k:'pow',n:'Poder',d:'+4% de dano em tudo'},{k:'vit',n:'Vigor',d:'+10 de vida máxima'},{k:'wis',n:'Sabedoria',d:'+6 de mana e regeneração'},{k:'agi',n:'Agilidade',d:'Mais velocidade e recargas curtas'}];
+const ATTR=D.ATTR;
 // ================= guilda: itens, núcleos, missões e ranques =================
-const ITEMS={
-nuc1:{n:'Núcleo de cristal pequeno',c:'#66d9e8',v:2,nuc:1},nuc2:{n:'Núcleo de cristal médio',c:'#4dabf7',v:6,nuc:1},nuc3:{n:'Núcleo de cristal grande',c:'#9775fa',v:14,nuc:1},nuc4:{n:'Núcleo de cristal de chefe',c:'#f783ac',v:150,nuc:1},
-gosma:{n:'Gosma de slime',c:'#51cf66',v:3},asa:{n:'Asa de morcego',c:'#9775fa',v:5},osso:{n:'Osso velho',c:'#e9ecef',v:8},chapeu:{n:'Chapéu de cogumelo',c:'#f783ac',v:12},chifre:{n:'Chifre do Ogro',c:'#ffd43b',v:90},tomo:{n:'Página do grimório de Ladislau',c:'#b197fc',v:250},pele:{n:'Pele de lobo',c:'#868e96',v:9},ecto:{n:'Ectoplasma',c:'#bac8ff',v:11}};
-const DROP={slime:['nuc1','gosma',.45],bat:['nuc1','asa',.4],skel:['nuc2','osso',.4],mush:['nuc3','chapeu',.35],ogre:['nuc4','chifre',1],lich:['nuc4','tomo',1],wolf:['nuc2','pele',.45],ghost:['nuc2','ecto',.4]};
-const MON={slime:['slime','slimes'],bat:['morcego','morcegos'],skel:['esqueleto','esqueletos'],mush:['cogumelo','cogumelos'],ogre:['Ogro','Ogro'],lich:['Ladislau','Ladislau'],wolf:['lobo','lobos'],ghost:['fantasma','fantasmas']};
-const RANKS=['F','E','D','C','B','A','S'],RANKGP=[0,20,60,130,230,380,600],RANKC=['#adb5bd','#8ce99a','#74c0fc','#b197fc','#ffa94d','#ff6b6b','#ffd43b'];
+const ITEMS=D.ITEMS;
+const DROP=D.DROP; // monstro -> [{id do item, ch: chance, n: quantidade}]
+const MON=D.MON;
+const RANKS=D.RANKS,RANKGP=D.RANKGP,RANKC=D.RANKC;
 const rankOf=gp=>RANKGP.filter(v=>gp>=v).length-1;
-const QUESTS=[
-{id:'q1',r:0,t:'kill',m:'slime',n:8,g:30,xp:20,gp:10,ti:'Limpeza do pântano',d:'Os slimes estão entupindo os canais do pântano a leste.'},
-{id:'q2',r:0,t:'item',m:'gosma',n:5,g:40,xp:20,gp:10,ti:'Gosma para o boticário',d:'O boticário de Massayo usa gosma de slime nos unguentos.'},
-{id:'q3',r:1,t:'kill',m:'bat',n:6,g:60,xp:45,gp:15,ti:'Noites sem morcegos',d:'Os morcegos das cavernas ao norte estão assustando os viajantes.'},
-{id:'q4',r:1,t:'item',m:'asa',n:4,g:70,xp:45,gp:15,ti:'Asas para o alfaiate',d:'O alfaiate quer asas de morcego para capas leves.'},
-{id:'q13',r:1,t:'kill',m:'wolf',n:5,g:80,xp:60,gp:18,ti:'Uivos na noite',d:'Lobos sombrios saem das tocas da mata a sudoeste depois que o sol se põe.'},
-{id:'q14',r:2,t:'item',m:'ecto',n:4,g:150,xp:100,gp:28,ti:'Ectoplasma para o alquimista',d:'À noite, fantasmas vagam pelo Cemitério Velho. O alquimista quer o que eles deixam.'},
-{id:'q5',r:2,t:'kill',m:'skel',n:6,g:110,xp:90,gp:25,ti:'Descanso no cemitério',d:'Os mortos do Cemitério Velho não ficam quietos.'},
-{id:'q6',r:2,t:'item',m:'osso',n:5,g:130,xp:90,gp:25,ti:'Ossos para o ferreiro',d:'O ferreiro tempera lâminas com pó de osso.'},
-{id:'q7',r:3,t:'kill',m:'mush',n:5,g:180,xp:150,gp:35,ti:'Esporos no bosque',d:'Os cogumelos do bosque a noroeste estão se espalhando.'},
-{id:'q8',r:3,t:'item',m:'chapeu',n:4,g:200,xp:150,gp:35,ti:'Chapéus para a curandeira',d:'A curandeira precisa de chapéus de cogumelo para remédios.'},
-{id:'q9',r:4,t:'kill',m:'ogre',n:1,g:400,xp:300,gp:60,ti:'O Ogro do covil',d:'O Ogro ao sul ameaça as fazendas. Derrote-o.'},
-{id:'q10',r:4,t:'item',m:'chifre',n:1,g:300,xp:250,gp:50,ti:'Troféu de caçador',d:'Um colecionador paga bem por um chifre do Ogro.'},
-{id:'q11',r:5,t:'kill',m:'lich',n:1,g:1200,xp:800,gp:120,ti:'O mago da torre',d:'Ladislau do Jaraguá, o Arquimago, atormenta Massayo. Derrote-o.'},
-{id:'q12',r:5,t:'item',m:'tomo',n:1,g:900,xp:600,gp:100,ti:'Segredos do grimório',d:'Os sábios da guilda querem estudar o grimório de Ladislau.'}];
-const QM=Object.fromEntries(QUESTS.map(q=>[q.id,q])),MAXQ=3;
+const QUESTS=D.QUESTS;
+const QM=Object.fromEntries(QUESTS.map(q=>[q.id,q])),MAXQ=D.R.missoes_ativas;
 const qGoal=q=>q.t==='kill'?`Derrotar ${q.n>1?q.n+' '+MON[q.m][1]:MON[q.m][0]}`:`Entregar ${q.n} × ${ITEMS[q.m].n}`;
 const qHave=(a)=>{const q=QM[a.id];return q.t==='kill'?a.c:Math.min(q.n,tem(q.m))};
 const qReady=a=>qHave(a)>=QM[a.id].n;
 let loot=[];
-function dropLoot(e){const d=DROP[e.type];if(!d)return;const put=id=>loot.push({x:e.x+R()*16-8,y:e.y-3+R()*10-5,id,b:R()*6});put(d[0]);if(e.boss)put(d[0]);if(R()<d[2])put(d[1])}
+function dropLoot(e){for(const d of DROP[e.type]||[])if(R()<d.ch)for(let i=0;i<d.n;i++)loot.push({x:e.x+R()*16-8,y:e.y-3+R()*10-5,id:d.id,b:R()*6})}
 // ouro e bolsa: só estas funções mudam S.gold e S.inv (o teste dados.cjs cobra). Quem compra, vende, entrega ou usa passa por aqui.
 const tem=id=>S.inv[id]||0;
 function addItem(id,n){S.inv[id]=tem(id)+n}
@@ -441,19 +355,8 @@ const SPOTS=[{x:612,y:622,n:'Hospedaria',a:'Entrar na hospedaria',f:()=>enterRoo
 let spot=null,gtab='board',hudT=0;
 function interact(){if(state==='play'&&spot&&!p.dead){spot.f();return true}return false}
 // ================= cajados e artefatos (loja de Massayo) =================
-const STAFFS={
-aprendiz:{n:'Cajado de aprendiz',p:0,r:0,wood:'#8d5a2b',gem:'#9775fa',dmg:0,mp:0,cdr:0,rg:0,d:'O cajado simples com que você chegou a Massayo.'},
-carvalho:{n:'Cajado de carvalho',p:120,r:0,wood:'#a0703f',gem:'#8ce99a',dmg:.10,mp:10,cdr:0,rg:0,d:'Madeira firme e uma pedra verde: +10% de dano e +10 de mana.'},
-cristal:{n:'Cajado de cristal',p:350,r:1,wood:'#c5ccd6',gem:'#66d9e8',dmg:.15,mp:20,cdr:0,rg:.25,d:'+15% de dano, +20 de mana e a mana volta 25% mais rápido.'},
-runico:{n:'Cajado rúnico',p:800,r:2,wood:'#5c3b1e',gem:'#ff8a2b',dmg:.25,mp:25,cdr:.10,rg:0,d:'Runas entalhadas: +25% de dano, +25 de mana e recargas 10% mais curtas.'},
-mares:{n:'Cajado das Marés Mortas',p:0,r:0,hide:1,wood:'#2b2233',gem:'#69db7c',dmg:.30,mp:30,cdr:.10,rg:.15,nec:.4,d:'O cajado de Ladislau, frio como pedra de cova: +30% de dano, +30 de mana, recargas 10% mais curtas e invocações 40% mais fortes.'},
-estelar:{n:'Cajado estelar',p:2000,r:4,wood:'#2b2d42',gem:'#f08cff',dmg:.40,mp:40,cdr:.15,rg:.25,d:'Feito com um fragmento de estrela: +40% de dano, +40 de mana, recargas 15% mais curtas e mana mais rápida.'}};
-const ARTS={
-fogo:{n:'Brasa eterna',el:'f',p:400,r:1,c:'#ff8a2b',d:'O Orbe arcano vira fogo: +15% de dano e os monstros pegam fogo.'},
-gelo:{n:'Lágrima glacial',el:'g',p:400,r:1,c:'#74c0fc',d:'O Orbe arcano vira gelo: deixa os monstros lentos e às vezes congela.'},
-raio:{n:'Fagulha da tempestade',el:'r',p:400,r:1,c:'#ffe066',d:'O Orbe arcano vira raio: ataque 15% mais rápido e o golpe pode saltar para outro monstro.'},
-necro:{n:'Relíquia de Ladislau',el:'n',p:0,r:0,hide:1,c:'#69db7c',d:'O Orbe arcano vira energia de cova: cada acerto rouba um pouco de vida, cada magia de necromancia chama +1 aliado e as invocações ficam 15% mais fortes.'},
-arcano:{n:'Olho do arcano',el:'a',p:1200,r:2,c:'#d0bfff',boss:'ogre',d:'Desperta o arcano: +1 orbe, os orbes perseguem os monstros, cada acerto devolve mana e todas as habilidades ganham +10% de dano.'}};
+const STAFFS=D.STAFFS;
+const ARTS=D.ARTS;
 function staffIcon(s){const c=mk(12,24),q=c.getContext('2d');q.fillStyle=s.wood;q.fillRect(5,7,2,17);q.fillRect(4,6,1,3);q.fillRect(7,6,1,3);q.fillStyle=dk(s.wood,.7);q.fillRect(6,7,1,17);
 q.fillStyle=dk(s.gem,.7);q.fillRect(4,1,4,5);q.fillRect(3,2,6,3);q.fillStyle=s.gem;q.fillRect(4,2,3,3);q.fillStyle='#fff';q.fillRect(5,2,1,1);return big(c)}
 function artIcon(a){const c=mk(16,16),q=c.getContext('2d');q.fillStyle='#ced4da';for(const [x,y] of [[3,1],[4,2],[5,3],[6,4],[12,1],[11,2],[10,3],[9,4]])q.fillRect(x,y,1,1);q.fillStyle='#ffd43b';q.fillRect(5,5,6,8);q.fillRect(4,6,8,6);
@@ -466,10 +369,9 @@ const hourOf=()=>(S.clk/60)%24,dayOf=()=>Math.floor(S.clk/1440)+1;
 const isNight=()=>{const h=hourOf();return h>=19||h<6};
 function nightK(){if(state==='title')return 1;const h=hourOf();if(h>=7&&h<17)return 0;if(h>=17&&h<19.5)return(h-17)/2.5;if(h>=4.5&&h<7)return 1-(h-4.5)/2.5;return 1}
 const clockTxt=()=>{const m=Math.floor(S.clk%1440);return 'Dia '+dayOf()+' · '+String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const FOODS={tapioca:{n:'Tapioca',c:'#fff3bf',v:4,p:14,h:35,s:0},cuscuz:{n:'Cuscuz com ovo',c:'#ffd43b',v:7,p:22,h:60,s:0},caju:{n:'Suco de caju',c:'#ff922b',v:3,p:10,h:5,s:45}};
-const MEAL={n:'Sururu ao coco',p:35,h:100,s:40};
-for(const [k,f] of Object.entries(FOODS))ITEMS[k]={n:f.n,c:f.c,v:f.v,food:1};
-const INN_PRICE=20,HOUSE_PRICE=1500;
+const FOODS=D.FOODS;
+const MEAL=D.MEAL;
+const INN_PRICE=D.R.preco_quarto,HOUSE_PRICE=D.R.preco_casa;
 const sv=k=>S[k]<=0?'zero':S[k]<25?'low':'';
 let survMsg={};
 function survTick(dt){const m=dt*MINPS;S.clk+=m;S.hun=Math.max(0,S.hun-m*.0556);S.sed=Math.max(0,S.sed-m*.069);S.son=Math.max(0,S.son-m*.046);
@@ -509,16 +411,7 @@ else if(a==='buyhouse'&&!S.house&&paga(HOUSE_PRICE)){S.house=1;placeMsg='A casa 
 survHud();hudInfo();renderPlace();save()});
 $('qAgua').onclick=()=>drink();$('qTocha').onclick=()=>toggleTorch();$('qFood').onclick=()=>eat();
 // ================= plantas, poções e confecção =================
-FOODS.espetinho={n:'Espetinho de cogumelo',c:'#e8590c',v:9,p:0,h:50,s:0,nobuy:1};
-Object.assign(ITEMS,{aroeira:{n:'Folha de aroeira',c:'#e03131',v:2},flor:{n:'Flor-da-lua',c:'#74c0fc',v:2},
-pv1:{n:'Poção de vida',c:'#ff6b6b',v:10,pot:'v',amt:60},pm1:{n:'Poção de mana',c:'#4dabf7',v:10,pot:'m',amt:60},pv2:{n:'Poção de vida forte',c:'#c92a2a',v:25,pot:'v',amt:160},pm2:{n:'Poção de mana forte',c:'#1971c2',v:25,pot:'m',amt:160},
-espetinho:{n:'Espetinho de cogumelo',c:'#e8590c',v:9,food:1},tocha:{n:'Tocha',c:'#ff922b',v:2}});
-const RECIPES=[
-{id:'pv1',st:'alq',in:{aroeira:2,gosma:1},d:'Recupera 60 de vida.'},
-{id:'pm1',st:'alq',in:{flor:2,asa:1},d:'Recupera 60 de mana.'},
-{id:'pv2',st:'alq',in:{aroeira:3,osso:1},d:'Recupera 160 de vida.'},
-{id:'pm2',st:'alq',in:{flor:3,ecto:1},d:'Recupera 160 de mana.'},
-{id:'espetinho',st:'coz',in:{chapeu:1,aroeira:1},d:'Comida: +50 de fome.'}];
+const RECIPES=D.RECIPES;
 const PLANTS=(()=>{let s=99;const r=()=>(s=(s*16807)%2147483647)/2147483647,o=[];for(let i=0;i<900&&o.length<46;i++){const x=WX0+20+r()*(CW-40),y=WY0+30+r()*(CH-50);
  if(x>TOWN.x-20&&x<TOWN.x+TOWN.w+20&&y>TOWN.y-20&&y<TOWN.y+TOWN.h+20)continue;if(isWater(x,y)||Math.abs(x-riverX(y))<20||lakeD(x,y)<1.3||onPath(x,y)||solids.some(q=>x>q.x-6&&x<q.x+q.w+6&&y>q.y-4&&y<q.y+q.h+4))continue;
  const z=zoneAt(x,y);if(z&&(z.type==='ogre'||z.type==='lich'))continue;if(o.some(q=>dist(q.x,q.y,x,y)<40))continue;o.push({x:x|0,y:y|0,k:o.length%2?'flor':'aroeira'})}return o})();
@@ -549,56 +442,21 @@ $('mg').addEventListener('pointerdown',e=>{e.preventDefault();mgHit()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t||t.disabled)return;const back=state==='guild'?()=>renderGuild():()=>renderPlace();startCraft(t.dataset.c,back)});
 $('qVida').onclick=()=>usePot('v');$('qMana').onclick=()=>usePot('m');
 // ================= história do capítulo 1 e cutscenes =================
-const WHO={n:['Narrador','#a9b8b0'],pr:['Prefeito Belarmino','#ffd43b'],ir:['Capitã Iracema, mestra da guilda','#74c0fc'],mv:['Ladislau do Jaraguá','#b197fc'],am:['Amaro','#d0bfff'],qt:['Quitéria, escrivã da guilda','#a5d8ff'],eu:['Você','#ff8a2b'],po:['Povo de Massayo','#8ce99a']};
+const WHO=D.WHO;
 const MAYOR={n:4,x:744,y:456,img:spr(["..kkkk..",".kkkkkk.","kkkkkkkk","..ssss..","..sese..","..ssss..",".rryrrr.","rrryyrrr","s.rrrr.s","..rrrr..","..pp.p..","..p..p.."],{k:'#212529',s:'#e0a87a',e:'#1b1b2f',r:'#8a1c1c',y:'#ffd43b',p:'#2b2d42'})};
 // ================= moradores de Massayo: rotina, conversa, milícia, bichos e pedidos especiais =================
 // Cada morador tem casa e agenda (hora do jogo → lugar). De noite dorme em casa; de dia trabalha, almoça e passeia.
-const VHOMES={h0:VHOUSE[0],h1:VHOUSE[1],h2:VHOUSE[2],h3:VHOUSE[2],h4:VHOUSE[4],h5:VHOUSE[5],h6:VHOUSE[6],h7:VHOUSE[7],solar:[488,392],quartel:[915,350]};
-const VAREAS={praca:{x:720,y:480,r:58,r0:30},taverna:{x:612,y:638,r:18},roca:{x:492,y:644,r:42},galinhas:{x:496,y:575,r:8},currais:{x:870,y:556,r:8},forja:{x:556,y:458,r:4},
- bancaJ:{x:638,y:548,r:5},bancaM:{x:802,y:466,r:5},rio:{x:972,y:528,r:6},jardim:{x:488,y:428,r:24},canteiro:{x:761,y:672,r:10}};
-const RONDA=[[720,292],[930,480],[720,684],[442,480]],GATEN={n:'Norte',s:'Sul',o:'Oeste',l:'Leste'};
-const NPCS=[
-{id:'ze',nm:'Seu Zé Vaqueiro',sh:'Seu Zé',n:10,col:'#8ce99a',home:'h0',sch:[[0,'casa'],[5.5,'galinhas'],[9,'currais'],[12,'taverna'],[13,'currais'],[16,'galinhas'],[18,'praca'],[20,'casa']],
- tk:['Cabra, vaca, galinha... em Massayo ninguém passa fome não.','Esses currais fui eu que levantei, tábua por tábua.','Dom Aurélio cobra o dízimo, mas em troca a milícia vigia o gado. É justo.','Se ouvir uivo de noite, fique dentro da muralha. Lobo não perdoa.']},
-{id:'rosa',nm:'Rosa Lavradeira',sh:'Rosa',n:2,col:'#ffd8a8',home:'h1',sch:[[0,'casa'],[6,'roca'],[12,'casa'],[13,'roca'],[17,'praca'],[19.5,'casa']],
- tk:['Milho, macaxeira e feijão. O roçado é pequeno, mas alimenta a vila inteira.','Na colheita, Massayo toda vem ajudar. Depois tem forró na praça!','Esse espantalho tem nome: Seu Benedito. Espanta até cobrador de imposto.','Cuidado com os cogumelos do noroeste. Dizem que os esporos secam a terra.']},
-{id:'juca',nm:'Juca Feirante',sh:'Juca',n:9,col:'#ffa94d',home:'h2',sch:[[0,'casa'],[7,'bancaJ'],[12,'taverna'],[13,'bancaJ'],[18,'taverna'],[21,'casa']],
- tk:['Pano, corda, panela de barro... na banca do Juca tem de tudo, menos fiado.','Todo viajante que entra pelo portão leste para aqui primeiro.','Ouvi falar de um mago pequeno que anda derrubando monstro por aí. É você?','Feira boa é feira com moeda tilintando, viu?']},
-{id:'marta',nm:'Marta das Frutas',sh:'Marta',n:8,col:'#b2f2bb',home:'h3',sch:[[0,'casa'],[7,'bancaM'],[12.5,'praca'],[13.5,'bancaM'],[18,'praca'],[20,'casa']],
- tk:['Caju, mangaba, pitanga! Fruta fresquinha, colhida hoje.','Meu marido é guarda no portão norte. Morro de medo quando ele pega a ronda da noite.','A guilda compra os núcleos de cristal, mas fruta boa é comigo.','Dizem que de noite aparecem luzes estranhas lá pros lados da torre.']},
-{id:'socorro',nm:'Dona Socorro, cozinheira',sh:'Dona Socorro',n:11,col:'#ff8787',home:'h4',sch:[[0,'casa'],[6,'taverna'],[22,'casa']],
- tk:['Sururu ao coco, cuscuz, tapioca... a cozinha da Maré Mansa nunca apaga.','Barriga vazia não luta, meu filho. Venha comer antes de sair da muralha.','Dom Aurélio janta aqui toda sexta. Diz que o caldo do solar não chega aos pés do meu.','Quem trabalha muito dorme bem. Tem quarto na hospedaria, viu?']},
-{id:'tiao',nm:'Mestre Tião, ferreiro',sh:'Mestre Tião',n:12,col:'#ced4da',home:'h5',sch:[[0,'casa'],[6.5,'forja'],[12,'taverna'],[13,'forja'],[18,'taverna'],[21.5,'casa']],
- tk:['Ferro bom se tempera com paciência. E com um pouco de pó de osso, cá entre nós.','Todas as lanças da milícia saíram desta bigorna.','Cajado é coisa de mago, mas se quiser uma ponteira de ferro, é só pedir.','O fogo da forja só dorme quando eu durmo.']},
-{id:'firmina',nm:'Dona Firmina, rezadeira',sh:'Dona Firmina',n:1,col:'#d0bfff',home:'h6',sch:[[0,'casa'],[6,'canteiro'],[10,'jardim'],[12,'casa'],[14,'canteiro'],[17,'praca'],[19,'casa']],
- tk:['Arruda, alecrim e aroeira. Com isso eu curo quase tudo, menino.','Quando sair da muralha, leve uma oração e uma poção. As duas ajudam.','A flor-da-lua só brilha à noite. É no escuro que mora a força dela.','Já rezei o Dom Aurélio, a Capitã Jurema e metade da milícia. Tudo cabra teimoso.']},
-{id:'tonho',nm:'Tonho Pescador',sh:'Tonho',n:3,col:'#74c0fc',home:'h7',sch:[[0,'casa'],[5,'rio'],[11,'taverna'],[12,'rio'],[16,'praca'],[18,'taverna'],[21,'casa']],
- tk:['Peixe do rio é pouco, mas o do lago a sudeste é graúdo que só.','Pesco desde menino. O Bentinho vai pelo mesmo caminho, se Deus quiser.','Do outro lado da ponte, cuidado com os slimes. Eles grudam na rede.','Rio calmo, céu limpo... dia bom de pescaria.']},
-{id:'bento',nm:'Bentinho',sh:'Bentinho',n:0,col:'#ffc078',home:'h7',sch:[[0,'casa'],[7,'praca'],[10,'galinhas'],[12,'casa'],[13,'praca'],[15,'currais'],[17,'praca'],[19,'casa']],spd:22,
- tk:['Quando eu crescer quero ser mago igual a você! Ou guarda. Ou pescador.','A cabra do Seu Zé me deu uma cabeçada ontem. Doeu nada!','Painho não deixa eu sair da muralha. Lá fora tem bicho que come gente.','Duvido você pegar uma galinha!']},
-{id:'aurelio',nm:'Dom Aurélio, senhor de Massayo',sh:'Dom Aurélio',n:5,col:'#91a7ff',home:'solar',sch:[[0,'casa'],[8,'jardim'],[11,'praca'],[12,'casa'],[15,'jardim'],[18,'casa']],spd:12,
- tk:['Massayo é pequena, mas é minha, e eu respondo por cada alma dentro desta muralha.','Meu avô, Dom Teotônio, ergueu esta paliçada quando os mortos começaram a andar no cemitério.','Meu avô era versado nas artes arcanas, coisa rara nestas terras. Os livros dele estão na biblioteca, ao lado da guilda.','A guilda caça os monstros e a milícia guarda os portões. É assim que se protege uma terra.','Um senhor que não sabe o nome do seu povo não merece o título.']},
-{id:'jurema',nm:'Capitã Jurema, da milícia',sh:'Capitã Jurema',n:7,col:'#ff6b6b',home:'quartel',sch:[[0,'casa'],[6,'ronda'],[12,'taverna'],[13,'ronda'],[19,'casa']],spd:18,
- tk:['Milícia de Massayo: dez guardas, quatro portões e nenhum sono tranquilo.','Monstro nenhum passa por estes portões enquanto eu estiver de pé.','Treino os recrutas no pátio do quartel ao nascer do sol.','Viu algo estranho perto da muralha? Me avise na hora.']},
-{id:'patrulha',nm:'Guarda de ronda',sh:'Guarda',n:6,col:'#adb5bd',home:'quartel',guard:1,sch:[[0,'ronda']],ri:2,spd:14}];
-const GTALK=['Alto! Ah, é você, mago. Pode passar.','Portão firme e lança afiada.','Turno longo hoje... e a Capitã não perdoa cochilo.','Nada de monstros por aqui. Por enquanto.','À noite a gente acende as tochas e fica de olho no escuro.'];
-const POSTS=[['n',706,290,'r'],['n',734,290,'l'],['s',706,698,'r'],['s',734,698,'l'],['o',438,462,'d'],['o',438,498,'u'],['l',932,462,'d'],['l',932,498,'u']];
-const HTALK=['O herói de Massayo! Ainda nem acredito que você arrancou o Ladislau do corpo daquele moço.','Depois que a torre silenciou, a vila voltou a dormir de janela aberta.'];
+const VHOMES=D.VHOMES;
+const VAREAS=D.VAREAS;
+const RONDA=D.RONDA,GATEN=D.GATEN;
+const NPCS=D.NPCS;
+const GTALK=D.GTALK;
+const POSTS=D.POSTS;
+const HTALK=D.HTALK;
 // pedidos especiais dos moradores (fora do quadro da guilda)
-const NQ=[
-{id:'lobos',who:'ze',t:'kill',m:'wolf',n:4,g:120,xp:90,it:['cuscuz',2],ti:'Lobos no curral',ask:['Os lobos andam rondando o curral à noite. Já levaram uma cabra minha!','Derrube 4 lobos na mata a sudoeste e eu lhe pago com gosto. Eles só aparecem depois que o sol se põe.'],wait:'Ainda faltam lobos. Eles saem das tocas à noite, na mata a sudoeste da muralha.',done:'Agora sim, as cabras dormem sossegadas! Tome a paga, e leve um cuscuz da patroa.'},
-{id:'ervas',who:'socorro',t:'item',m:'aroeira',n:4,g:60,xp:50,it:['tapioca',3],rep:1,ti:'Ervas para o caldo',ask:['Meu caldo precisa de folha de aroeira, e minhas pernas já não aguentam o mato.','Me traz 4 folhas? Elas crescem nos campos fora da muralha.'],wait:'Cadê as aroeiras, meu filho? São 4 folhas.',done:'Que cheiro bom vai ficar! Leve umas tapiocas pra viagem.'},
-{id:'fole',who:'tiao',t:'item',m:'pele',n:3,g:150,xp:110,ti:'Couro para o fole',ask:['Meu fole rasgou e a forja não esquenta direito.','Couro de lobo é o melhor que tem. Traga 3 peles de lobo e eu pago bem.'],wait:'Sem as 3 peles de lobo o fogo não pega, mago.',done:'Isso! A forja ruge de novo. Aqui está o combinado.'},
-{id:'flores',who:'firmina',t:'item',m:'flor',n:3,g:30,xp:70,it:['pv1',2],rep:1,ti:'Flores da lua',ask:['Eu rezo e curo, menino, mas preciso das flores-da-lua.','Elas brilham no escuro, fora da muralha. Me traga 3 que eu lhe dou umas garrafadas de cura.'],wait:'São 3 flores-da-lua. À noite elas brilham, fica fácil de achar.',done:'Deus lhe pague! Leve estas poções de vida, que o mundo lá fora é bravo.'},
-{id:'bola',who:'bento',t:'find',at:[1150,786],n:1,g:25,xp:40,ti:'A bola do Bentinho',ask:['Moço, chutei a bola com força demais e ela foi parar lá no lago, depois da ponte!','Painho não deixa eu sair da muralha... busca pra mim?'],wait:'A bola caiu na beira do lago, a sudeste, depois da ponte do rio. É vermelhinha!',done:'MINHA BOLA! Valeu demais! Toma, é tudo o que tinha no meu cofrinho.'},
-{id:'isca',who:'tonho',t:'item',m:'gosma',n:5,g:70,xp:50,rep:1,ti:'Isca de gosma',ask:['Peixe nenhum resiste a uma isca de gosma de slime, acredita?','Traga 5 gosmas do pântano a leste e eu divido o lucro com você.'],wait:'Faltam gosmas. O pântano dos slimes fica a leste, depois do rio.',done:'Com essa isca eu encho o balaio! Tome a sua parte.'},
-{id:'adubo',who:'rosa',t:'item',m:'chapeu',n:2,g:140,xp:110,ti:'Adubo de cogumelo',ask:['A terra do roçado anda fraca. A Dona Firmina diz que chapéu de cogumelo vira um adubo danado de bom.','Me traz 2 chapéus de cogumelo do bosque a noroeste?'],wait:'São 2 chapéus de cogumelo. O bosque fica a noroeste, e os cogumelos de lá são bravos.',done:'Olha que maravilha! O milho vai crescer até o céu. Obrigada!'},
-{id:'pote',who:'marta',t:'item',m:'ecto',n:2,g:120,xp:90,ti:'Luz de fantasma',ask:['Dizem que ectoplasma brilha a noite inteira dentro de um pote. Queria um pra enfeitar a banca.','Os fantasmas só aparecem à noite, no Cemitério Velho. Traz 2 pra mim?'],wait:'Ainda preciso de 2 ectoplasmas. Fantasma só aparece de noite, no cemitério a oeste.',done:'Que lindo, brilha mesmo! Minha banca vai ser a mais bonita da feira.'},
-{id:'ronda',who:'jurema',t:'visit',n:4,g:80,xp:60,ti:'A ronda dos portões',ask:['Alto lá, mago. Sou a Capitã Jurema, da milícia de Massayo.','Preciso de alguém de confiança: fale com um guarda em cada um dos quatro portões e volte com o relatório.'],wait:'Ainda falta passar em algum portão. Norte, sul, leste e oeste.',done:'Relatório completo. Você tem jeito de soldado, mago. Pegue a sua paga.'},
-{id:'ossos',who:'jurema',t:'kill',m:'skel',n:8,g:220,xp:160,need:'ronda',ti:'Ossos na muralha',ask:['Os mortos do Cemitério Velho andam testando a muralha oeste.','Derrube 8 esqueletos antes que eles cheguem ao portão.'],wait:'Ainda faltam esqueletos. O Cemitério Velho fica a oeste.',done:'A muralha oeste agradece. A milícia não esquece quem a ajuda.'},
-{id:'ninho',who:'aurelio',t:'kill',m:'bat',n:10,g:260,xp:180,st:2,ti:'A estrada do trigo',ask:['Sou Dom Aurélio, senhor destas terras. Massayo me paga o dízimo, e eu protejo Massayo.','Os morcegos das cavernas ao norte atacam as carroças de trigo. Livre a estrada: derrote 10 morcegos.'],wait:'As cavernas dos morcegos ficam no paredão ao norte, logo depois do portão. Ainda faltam alguns.',done:'Muito bem. As carroças voltaram a passar. Receba a gratidão, e o ouro, do senhor de Massayo.'}];
+const NQ=D.NQ;
 const NQM=Object.fromEntries(NQ.map(q=>[q.id,q]));
-for(const v of NPCS)WHO[v.id]=[v.nm,v.col];WHO.gd=['Guarda da milícia','#adb5bd'];
+for(const v of NPCS)WHO[v.id]=[v.nm,v.col];
 // cores de roupa: cada morador novo usa a folha de um aldeão (ou do prefeito) com outra cor
 const RED=(h,s)=>(h>=330||h<=14)&&s>.35;
 const VARS={5:[4,(h,s,v)=>RED(h,s)?[222,s*.8,Math.min(1,v*1.1)]:null],6:[4,'guarda'],7:[2,(h,s,v)=>h>=250&&h<=320&&s>.2?[356,s,v]:null],8:[2,(h,s,v)=>h>=250&&h<=320&&s>.2?[135,s*.8,v]:null],
@@ -728,15 +586,15 @@ $('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=perform
 // ================= sprites em imagem =================
 // Pixel art gerada no ChatGPT em sprites/. Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
 // Mago: folha 5x3 (linhas: baixo, lado, cima; colunas: parado, 3 passos, ataque). Monstro: 4 quadros (3 de andar e 1 de ataque).
-const SPW={},SA={},SG={},VFR=[]; // SPW: largura do desenho antigo (o raio de colisão continua o mesmo); SA: quadros de animação dos monstros
+const SPFOLHAS=['slime','bat','skel','mush','ogre','lich','wolf','ghost','pylon'],SPW={},SA={},SG={},VFR=[]; // SPW: largura do desenho antigo (o raio de colisão continua o mesmo); SA: quadros de animação dos monstros
 const crop=(c,x,y,w,h)=>{const d=mk(w,h);d.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return d};
 function trim(c){const g=c.getContext('2d'),a=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return x1<0?c:crop(c,x0,y0,x1-x0+1,y1-y0+1)}
 (()=>{const L=(f,cb)=>{const i=new Image();i.onload=()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);cb(c)};i.src='sprites/'+f+'.png'};
-for(const k of ['slime','bat','skel','mush','ogre','lich','wolf','ghost','pylon'])L(k,c=>{SPW[k]=SPW[k]||SP[k].width;let one=c;
+for(const k of SPFOLHAS)L(k,c=>{SPW[k]=SPW[k]||SP[k].width;let one=c;const igual=SPDES[k]||[];
  if(c.width>=c.height*3){const fw=c.width/4,fr=[0,1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SA[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55)),sw:trim(fr[0]).width};one=trim(fr[0])}
- SP[k]=one;SP[k+'F']=tint(one,'#fff',1);SP[k+'I']=tint(one,'#9ad8ff',.55)});
+ SP[k]=one;SP[k+'F']=tint(one,'#fff',1);SP[k+'I']=tint(one,'#9ad8ff',.55);for(const n of igual){SPW[n]=SPW[k];if(SA[k])SA[n]=SA[k];for(const f of ['','F','I'])SP[n+f]=SP[k+f]}});
 // golpe completo: 4 quadros (referência, preparar, golpear, voltar)
-for(const k of ['slime','bat','skel','mush','ogre','lich','wolf','ghost','pylon'])L(k+'-atq',c=>{const fw=c.width/4,fr=[1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SG[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55))}});
+for(const k of SPFOLHAS)L(k+'-atq',c=>{const fw=c.width/4,fr=[1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SG[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55))};for(const n of SPDES[k]||[])SG[n]=SG[k]});
 for(const k of OKEYS)L('mago-'+k,c=>{const o=OUTFITS[k];let one=c;
  if(c.width>c.height){const fw=c.width/5,fh=c.height/3;o.fr=[0,1,2].map(r=>[0,1,2,3,4].map(i=>crop(c,i*fw,r*fh,fw,fh)));one=trim(o.fr[0][0]);o.sw=one.width}else o.spr=c;
  const d=mk(70,100),g=d.getContext('2d'),s=Math.min(70/one.width,100/one.height)|0||1;g.imageSmoothingEnabled=false;g.drawImage(one,(70-one.width*s)/2|0,100-one.height*s,one.width*s,one.height*s);o.img=d.toDataURL()});
@@ -751,26 +609,37 @@ Promise.all([Promise.all(names.map(k=>G('obj-'+k))),Promise.all([...Array(12).ke
 names.forEach((k,i)=>{if(ob[i])OBJ[k]=ob[i]});for(const o of props)if(OBJ[o.k])o.img=OBJ[o.k];
 if(OBJ.lampiao)for(const l of lamps)if(l.l)l.y+=17-OBJ.lampiao.height+3;
 bakeBg(ch.every(Boolean)?ch.map(c=>({w:c.width,h:c.height,d:c.getContext('2d').getImageData(0,0,c.width,c.height).data})):null)})})();
-const RITUAL=180;
+const RITUAL=D.R.ritual_intervalo;
 function ritualSpot(){if(S.story<6||dist(p.x,p.y,TWR.x,TWR.y+7)>24||en.some(e=>e.type==='lich'))return null;const left=Math.ceil(RITUAL-(S.time-S.ritT));
  return left>0?{a:'Círculo recarregando: '+fmtClock(left),f:()=>banner('O círculo ainda está fraco','Volte em '+fmtClock(left))}:{a:'Realizar o ritual',f:ritual}}
 const fmtClock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++)setTimeout(()=>{burst(TWR.x,TWR.y,'#9775fa',50,100,.9);tone(200+i*150,900,.4,'sine',.05)},i*300)}},{wait:1300},
  {fn:()=>{const z=ZONES.find(z=>z.type==='lich'),e=spawn(z,'lich',TWR.x,TWR.y-5);burst(e.x,ecy(e),'#b197fc',60,120,1);shake=8}},['mv','Você de novo? Desta vez a torre será o seu túmulo!']],()=>{const e=en.find(e=>e.type==='lich');if(e)aggro(e)})}
 
-// Versão do formato do save. Suba SAVEV quando um save novo tiver algo que o jogo anterior perderia ao abrir (item, habilidade,
-// campo novo) e, se o formato mudar, ponha em MIGRA o passo que leva a versão anterior à nova. Um jogo antigo não abre save de
-// versão mais nova: pede para atualizar. O servidor também recusa trocar um save por outro de versão menor (api/saves.js).
-const SAVEV=4,MIGRA={
+// Versão do formato do save. SAVEV (a que o jogo grava) vem com os dados: o banco passa a mandar 5 quando ganha o primeiro item,
+// missão ou magia que os jogos até a v50 apagariam. LESAVE é a mais nova que este jogo sabe ler: suba quando o formato mudar no
+// código (campo novo) e ponha em MIGRA o passo da anterior para a nova. Um jogo antigo não abre save de versão mais nova: pede
+// para atualizar. O servidor também recusa trocar um save por outro de versão menor (api/saves.js).
+const LESAVE=5,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+ // 4 -> 5: igual; o 5 só avisa que o save pode ter conteúdo criado no banco
+ 4:d=>d,
  // 3 -> 4: a árvore antiga vira constelação e os pontos voltam para o jogador
  3:d=>{if(Array.isArray(d.skills)&&!(d.sk&&typeof d.sk==='object')){d.skillPts=(Math.max(0,Math.floor(+d.skillPts))||0)+d.skills.reduce((a,id)=>a+(/7$/.test(id)?2:1),0);d.migr=1}delete d.skills;return d}};
-const futuro=d=>!!d&&typeof d==='object'&&+d.v>SAVEV;
-function migra(d){d={...d};for(let v=Math.max(3,Math.floor(+d.v)||3);v<SAVEV;v++)d=MIGRA[v](d);d.v=SAVEV;return d}
+const futuro=d=>!!d&&typeof d==='object'&&+d.v>LESAVE;
+function migra(d){d={...d};let v=Math.max(3,Math.floor(+d.v)||3);for(;v<SAVEV;v++)d=MIGRA[v](d);d.v=v;return d}
+// Conteúdo que estes dados ainda não conhecem (o outro aparelho já baixou um item novo, por exemplo) fica guardado em s.fora e volta
+// para o lugar quando os dados chegarem. juntaFora devolve tudo ao save antes da conferência; separaFora guarda o que ela não conhece.
+const objeto=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},lista=o=>Array.isArray(o)?o:[];
+function juntaFora(d){const f=objeto(d.fora);if(!Object.keys(f).length)return d;d={...d};for(const k of ['inv','sk','nq','bk','bs','lore'])if(f[k])d[k]={...objeto(f[k]),...objeto(d[k])};
+ for(const k of ['own','outfits'])if(f[k])d[k]=[...new Set([...lista(d[k]),...lista(f[k])])];if(f.q)d.q=[...lista(d.q),...lista(f.q)];return d}
+function separaFora(d,s){const f={},ok=k=>typeof k==='string'&&k.length<40;for(const [k,M] of [['inv',ITEMS],['sk',SKM],['nq',NQM],['bk',BINFO],['bs',BINFO],['lore',LOREM]]){const o={};for(const id of Object.keys(objeto(d[k])).filter(ok).slice(0,200))if(!M[id]&&d[k][id])o[id]=d[k][id];if(Object.keys(o).length)f[k]=o}
+ for(const [k,tem] of [['own',id=>STAFFS[id]||ARTS[id]],['outfits',id=>OUTFITS[id]]]){const l=lista(d[k]).filter(id=>ok(id)&&!tem(id)).slice(0,200);if(l.length)f[k]=l}
+ const q=lista(d.q).filter(a=>a&&ok(a.id)&&!s.q.some(b=>b.id===a.id)).slice(0,20);if(q.length)f.q=q;if(Object.keys(f).length)s.fora=f;return s}
 const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0});
 // Saves ficam separados por conta: cada conta tem seus 3 espaços no aparelho (e na nuvem). Sem conta = jogo offline.
 let acct=null;try{const a=JSON.parse(localStorage.getItem('maguinho-sessao'));if(a&&a.token&&a.nome)acct=a}catch(e){}
 const GKEY=i=>'maguinho-slot-'+i,SKEY=i=>acct?'maguinho-c-'+acct.nome.toLowerCase()+'-slot-'+i:GKEY(i);
-function clean(d){if(!d||typeof d!=='object'||futuro(d))return null;d=migra(d);const s=newSave();const n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
+function clean(d){if(!d||typeof d!=='object'||futuro(d))return null;d=juntaFora(migra(d));const s=newSave();s.v=d.v;const n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
 s.lvl=n(d.lvl,1,MAXL);s.xp=n(d.xp,0,1e7);s.kills=n(d.kills,0,1e9);s.time=Math.max(0,+d.time||0);s.attrPts=n(d.attrPts,0,999);s.skillPts=n(d.skillPts,0,999);
 for(const a of ATTR)s.attr[a.k]=n(d.attr&&d.attr[a.k],0,999);
 if(d.sk&&typeof d.sk==='object'){for(const k of Object.keys(d.sk))if(SKM[k])s.sk[k]=n(d.sk[k],0,MAXSK);s.sk.base=Math.max(1,s.sk.base||1);
@@ -789,8 +658,9 @@ if(d.toch!==undefined){s.toch=Math.max(0,Math.min(600,+d.toch||0));s.tOn=d.tOn&&
 if(d.bk&&typeof d.bk==='object'){for(const k of Object.keys(d.bk))if(BINFO[k])s.bk[k]=n(d.bk[k],0,1e7);if(d.bs&&typeof d.bs==='object')for(const k of Object.keys(d.bs))if(BINFO[k])s.bs[k]=1}
 else{for(const z of [...ZONES,...NZONES])if(z.lv<s.lvl&&z.type!=='lich'){s.bs[z.type]=1;if(z.nt)s.bs[z.nt]=1}if(s.bosses.ogre){s.bk.ogre=s.bosses.ogre;s.bs.ogre=1}if(s.bosses.lich){s.bk.lich=s.bosses.lich;s.bs.lich=1}}// saves antigos: o bestiário já conhece o que o mago provavelmente viu
 s.dif=DIFS[d.dif]?d.dif:'normal';s.nec=d.nec&&s.hero?1:0;if(s.nec&&!s.outfits.includes('necro'))s.outfits.push('necro');if(!s.nec){s.outfits=s.outfits.filter(k=>k!=='necro');if(s.outfit==='necro')s.outfit='basica'}if(!s.nec)for(const k of ['esqueletos','arqueiros','fantasmas'])if(s.sk[k]){s.skillPts+=s.sk[k];delete s.sk[k]}
-for(const [k,M] of [['lore',LOREM],['ach',null],['zv',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
-if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return s}
+for(const [k,M] of [['lore',LOREM],['ach',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
+for(const k of Object.keys(objeto(d.zv)).slice(0,200)){const z=[...ZONES,...NZONES].find(z=>z.id===k||z.n===k);if(z)s.zv[z.id]=1;else if(k.length<40)s.zv[k]=1} // até a v50 o save guardava o nome da área
+if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return separaFora(d,s)}
 // Cópia do herói como estava ao começar a última partida (chave -antes). Se o save ficar ilegível, o jogo abre por ela.
 const AKEY=i=>SKEY(i)+'-antes';
 function loadSlot(i){let d;try{const t=localStorage.getItem(SKEY(i));if(!t)return null;try{d=JSON.parse(t)}catch(e){}if(futuro(d))return null;return clean(d)||clean(JSON.parse(localStorage.getItem(AKEY(i))))}catch(e){return null}}
@@ -802,17 +672,17 @@ try{const old=JSON.parse(localStorage.getItem('maguinho-save-v2'));if(old&&![0,1
 
 let S=newSave(),slotI=0,st={};
 const lv=id=>S.sk[id]||0,tr=id=>tierOf(lv(id));
-const dm=(L,b,c)=>(b+S.lvl*c)*st.pw*(1+.12*(L-1));
+const dm=(L,b,c)=>(b+S.lvl*c)*st.pw*(1+D.R.magia_dano_por_nivel*(L-1)),dmS=(id,L)=>dm(L,...SKM[id].dmg); // dmS: dano da magia, com os números do banco
 const lvCap=()=>TIERL.filter(c=>S.lvl>=c).length*3;
-function recompute(){const L=S.lvl,A=S.attr,o=S.outfit,old=st.maxHp||0,oldM=st.maxMp||0,k=lv,bL=Math.max(1,k('base')),bT=tierOf(bL);
+function recompute(){const L=S.lvl,A=S.attr,o=S.outfit,old=st.maxHp||0,oldM=st.maxMp||0,k=lv,ps=id=>lv(id)*SKM[id].pas[0],bL=Math.max(1,k('base')),bT=tierOf(bL);
 const SF=STAFFS[S.staff]||STAFFS.aprendiz,ar=S.art;
-const pw=(1+A.pow*.04+L*.02+(k('chamas')+k('meteoro'))*.015)*(1+SF.dmg)*(ar==='arcano'?1.1:1),cdr=Math.min(.45,A.agi*.01+k('trovao')*.01+SF.cdr);
+const pw=(1+A.pow*.04+L*.02+(ps('chamas')+ps('meteoro'))*.01)*(1+SF.dmg)*(ar==='arcano'?1.1:1),cdr=Math.min(.45,A.agi*.01+ps('trovao')*.01+SF.cdr);
 st={pw,cdr,
-maxHp:Math.round(90+L*9+A.vit*10+k('aura')*3+k('nova')*5),maxMp:Math.round(80+L*5+A.wis*6+bL*4+SF.mp),
-regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*DF().mp,spd:72+A.agi*1.2+k('pulo')+k('raio')+(o==='raio'?8:0),
-atk:(8+L*.85)*pw*(1+.02*(bL-1))*(bT>=1?.65:1)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1),atkCd:.42*(1-.03*(bL-1))/(1+k('esfera')*.02)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
+maxHp:Math.round(90+L*9+A.vit*10+ps('aura')+ps('nova')),maxMp:Math.round(80+L*5+A.wis*6+bL*SKM.base.pas[0]+SF.mp),
+regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*DF().mp,spd:72+A.agi*1.2+ps('pulo')+ps('raio')+(o==='raio'?8:0),
+atk:(8+L*.85)*pw*(1+.02*(bL-1))*(bT>=1?.65:1)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1),atkCd:.42*(1-.03*(bL-1))/(1+ps('esfera')*.01)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
 atkN:1+(bT>=1?1:0)+(bT>=3?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||ar==='arcano',
-magnet:40,xpMul:1+k('misseis')*.02,costMul:1,dmgTaken:1-Math.min(.35,(k('escudo')+k('lanca')+k('granizo'))*.01)};
+magnet:40,xpMul:1+ps('misseis')*.01,costMul:1,dmgTaken:1-Math.min(.35,(ps('escudo')+ps('lanca')+ps('granizo'))*.01)};
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}
 renderSlots();refreshDot()}
 // grava no aparelho e agenda a nuvem; devolve false se o aparelho não conseguiu gravar (armazenamento cheio ou bloqueado)

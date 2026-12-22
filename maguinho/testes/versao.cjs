@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const {confere,resultado}=require('./lib.cjs');
 const RAIZ=path.join(__dirname,'..'),git=(...a)=>execFileSync('git',a,{cwd:RAIZ,encoding:'utf8'}).trim();
-const JOGO=['index.html','game.js','manifest.webmanifest','js','sprites','fonts','icons'];
+const JOGO=['index.html','game.js','manifest.webmanifest','js','dados','sprites','fonts','icons'];
 const num=t=>+(/const CACHE = 'maguinho-v(\d+)'/.exec(t)||[])[1],sw=fs.readFileSync(path.join(RAIZ,'sw.js'),'utf8');
 // compara com o ponto em que o trabalho saiu da main; na própria main, com o commit anterior
 let base=git('merge-base','HEAD','origin/main');if(base===git('rev-parse','HEAD')&&!git('status','--porcelain','--','.'))base=git('rev-parse','HEAD^');
