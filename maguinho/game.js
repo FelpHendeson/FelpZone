@@ -51,10 +51,10 @@ lich:{hp:15000,spd:20,dmg:40,xp:900,sc:2,col:'#b197fc',boss:'Ladislau do Jaragu�
 // dificuldade: escolhida ao criar o personagem e trocável no Menu > Jogo.
 // hp/dmg: força dos monstros; inv: tempo invulnerável depois de levar dano; mp: regeneração de mana; die: parte da experiência perdida ao desmaiar; gold: parte do ouro perdida
 const DIFS={
-facil:{n:'Tranquilo',d:'Para curtir a história. Monstros mais fracos, mana volta rápido e desmaiar custa pouco.',hp:.75,dmg:.6,inv:.75,mp:1.4,xp:1.15,die:.25,gold:0,c:'#69db7c'},
-normal:{n:'Aventureiro',d:'O jeito pensado do jogo: poções, mana e esquiva fazem diferença.',hp:1,dmg:1,inv:.5,mp:1,xp:1,die:.5,gold:0,c:'#ffd43b'},
-dificil:{n:'Veterano',d:'Monstros resistentes e cruéis. Desmaiar leva a experiência do nível e 10% do ouro.',hp:1.35,dmg:1.45,inv:.4,mp:.85,xp:1,die:1,gold:.1,c:'#ff922b'},
-pesadelo:{n:'Pesadelo',d:'Para quem quer sofrer: cada luta pede plano, poção e pulo na hora certa. Desmaiar leva 25% do ouro.',hp:1.7,dmg:1.9,inv:.32,mp:.75,xp:1,die:1,gold:.25,c:'#ff6b6b'}};
+facil:{n:'Tranquilo',d:'Para curtir a história. Monstros mais fracos, mana volta rápido e desmaiar custa pouco.',hp:.75,dmg:.6,inv:.75,mp:1.4,xp:1.15,die:.25,gold:0,spd:.9,tel:1.2,c:'#69db7c'},
+normal:{n:'Aventureiro',d:'O jeito pensado do jogo: poções, mana e esquiva fazem diferença.',hp:1,dmg:1,inv:.5,mp:1,xp:1,die:.5,gold:0,spd:1,tel:1,c:'#ffd43b'},
+dificil:{n:'Veterano',d:'Monstros resistentes e cruéis. Desmaiar leva a experiência do nível e 10% do ouro.',hp:1.35,dmg:1.45,inv:.4,mp:.85,xp:1,die:1,gold:.1,spd:1.1,tel:.85,c:'#ff922b'},
+pesadelo:{n:'Pesadelo',d:'Para quem quer sofrer: cada luta pede plano, poção e pulo na hora certa. Desmaiar leva 25% do ouro.',hp:1.7,dmg:1.9,inv:.32,mp:.75,xp:1,die:1,gold:.25,spd:1.2,tel:.72,c:'#ff6b6b'}};
 const DF=()=>(S&&DIFS[S.dif])||DIFS.normal;
 // habitats: cada zona é uma mancha orgânica (elipse de borda ruidosa) que se mistura à mata de Massayo.
 // Os monstros nascem perto dos ninhos (cavernas, poças, covas, anéis de cogumelo, tocas) e às vezes saem para a mata em volta.
@@ -332,7 +332,7 @@ function setMute(m){muted=m;const t='Som: '+(m?'desligado':'ligado');$('tSound')
 try{muted=!!localStorage.getItem('maguinho-mute')}catch(e){}
 
 // ================= progressão =================
-const MAXL=30,need=l=>Math.round(10*l**1.5);
+const MAXL=30,need=l=>Math.round(12*l**1.6);// E5: era 10·l^1,5 (um nível a cada 0,6–1,4 min de caça no habitat certo); agora ~1,5× mais
 // ===== constelação de habilidades: o Orbe arcano no centro e 3 habilidades para cada elemento =====
 const EL={a:{n:'Arcano',c:'#d0bfff',ang:-2.36},f:{n:'Fogo',c:'#ff8a2b',ang:-.79},g:{n:'Gelo',c:'#74c0fc',ang:2.36},r:{n:'Raio',c:'#ffe066',ang:.79},n:{n:'Necromancia',c:'#69db7c',ang:1.5708}};
 const ELS=()=>S&&S.nec?'afgrn':'afgr';
@@ -874,7 +874,7 @@ function banner(t,s){if(bq.length&&bq[bq.length-1][0]===t)return;bq.push([t,s])}
 function tickBanner(dt){if(bT>0){bT-=dt;if(bT<=.3)$('banner').classList.remove('on');if(bT>0)return}if(!bq.length)return;const [t,s]=bq.shift(),b=$('banner');b.textContent=t;if(s){const m=document.createElement('small');m.textContent=s;b.append(m)}b.classList.add('on');bT=2.4}
 function zrand(z,k){for(let i=0;i<24;i++){const a=R()*6.28,d=Math.sqrt(R())*k,x=z.x+Math.cos(a)*d*z.rx,y=z.y+Math.sin(a)*d*z.ry;if(zd(z,x,y)<k&&!isWater(x,y)&&!nearTown(x,y)&&!rectAt(x,y)&&x>WX0+8&&x<WW-8&&y>WY0+20&&y<WH-6)return[x,y]}return[z.x,z.y]}
 function spawn(z,type,x,y){type=type||z.type;const T=TYPES[type];let hm=null;if(x===undefined){let k=0;const N=z.nests||[];do{if(N.length&&(T.boss||R()<.65||k>7)){hm=N[R()*N.length|0];const a=R()*6.28,d=T.boss?0:R()*(hm[3]||30);x=hm[0]+Math.cos(a)*d;y=hm[1]+Math.abs(Math.sin(a))*d*.7}else{hm=null;[x,y]=zrand(z,z.night||type==='bat'?1.3:1.2)}}while(!T.boss&&((p&&dist(x,y,p.x,p.y)<110)||isWater(x,y))&&++k<12)}
-if(hm&&p&&vis(x,y,10))burst(x,y-4,'#868e96',8,30,.5);const e={type,z,hm:hm||(z.nests&&z.nests.length?z.nests.reduce((a,b)=>dist(x,y,a[0],a[1])<dist(x,y,b[0],b[1])?a:b):[z.x,z.y]),x,y,hp:T.hp*lvM(z,T)*DF().hp,max:T.hp*lvM(z,T)*DF().hp,spd:T.spd,dmg:T.dmg*(T.boss||T.fixed?1:1+.07*((z.lv||1)-1)),xp:T.xp,col:T.col,boss:T.boss,sc:T.sc,h:SP[type].height*T.sc,r:(SPW[type]||SP[type].width)*T.sc/2-1,t:R()*9,hit:0,fz:0,slow:0,cd:1.5+R()*2,mode:'idle',tx:x,ty:y,wt:R()*3};en.push(e);return e}
+if(hm&&p&&vis(x,y,10))burst(x,y-4,'#868e96',8,30,.5);const e={type,z,hm:hm||(z.nests&&z.nests.length?z.nests.reduce((a,b)=>dist(x,y,a[0],a[1])<dist(x,y,b[0],b[1])?a:b):[z.x,z.y]),x,y,hp:T.hp*lvM(z,T)*DF().hp,max:T.hp*lvM(z,T)*DF().hp,spd:T.spd*(T.boss?1:(DF().spd||1)),dmg:T.dmg*(T.boss||T.fixed?1:1+.07*((z.lv||1)-1)),xp:T.xp,col:T.col,boss:T.boss,sc:T.sc,h:SP[type].height*T.sc,r:(SPW[type]||SP[type].width)*T.sc/2-1,t:R()*9,hit:0,fz:0,slow:0,cd:1.5+R()*2,mode:'idle',tx:x,ty:y,wt:R()*3};en.push(e);return e}
 const lvM=(z,T)=>T.boss||T.fixed?1:1+.08*((z.lv||1)-1); // chefes e cristais (fixed) não crescem com o nível do habitat
 function aggro(e){if(e.mode==='chase'||p.dead)return;if(BINFO[e.type]&&!S.bs[e.type]){S.bs[e.type]=1;banner('Nova criatura no bestiário',bName(e.type)+' · veja no mapa (M), aba Bestiário')}e.mode='chase';say(e.x,e.y-e.h-6,'!','#ffd43b');callPack(e);
 for(const o of en)if(o!==e&&o.z===e.z&&o.mode==='idle'&&dist(o.x,o.y,e.x,e.y)<70){o.mode='chase';say(o.x,o.y-o.h-6,'!','#ffd43b')}
@@ -1016,6 +1016,8 @@ function stepMove(e,mx,my){const L=Math.hypot(mx,my);if(L<1e-4)return;const a0=M
 // são os golpes, e eles dão para ver chegando e esquivar.
 // w: preparação (s) · r: raio do acerto · cd: intervalo · rec: recuperação parada · rng: distância para começar
 // lunge: velocidade do bote (0 = pancada no lugar) · lt: duração do bote · self: a pancada é em volta do próprio monstro
+// projéteis crescem com o nível do habitat, mais devagar que o golpe (raiz do aumento)
+const lvF=e=>Math.sqrt(e.dmg/TYPES[e.type].dmg);
 const CONTATO=.25;// e cada monstro só machuca por contato uma vez a cada 1,2 s (e.ct)
 const ch0=e=>e.chg&&!(e.chg.tel>0);// investida do Ogro: é golpe, não contato
 const STRIKE={
@@ -1027,10 +1029,10 @@ mush:{w:.75,r:26,cd:2.8,rec:.9,rng:30,self:1},
 skel:{w:.5,r:14,cd:2,rec:.6,rng:28},
 ogre:{w:.8,r:32,cd:2.4,rec:1.1,rng:42,self:1}};
 // começa um golpe: guarda o ponto mirado (onde o mago estava), então dá para sair dali
-function strikeStart(e,S0){e.atk={ph:'w',t:0,S:S0,x:S0.self?e.x:p.x,y:S0.self?e.y:p.y,a:Math.atan2(p.y-e.y,p.x-e.x),hit:0};tone(e.boss?160:420,e.boss?120:360,.1,'triangle',.015)}
+function strikeStart(e,S0){e.atk={ph:'w',t:0,S:S0,w:S0.w*(DF().tel||1),x:S0.self?e.x:p.x,y:S0.self?e.y:p.y,a:Math.atan2(p.y-e.y,p.x-e.x),hit:0};tone(e.boss?160:420,e.boss?120:360,.1,'triangle',.015)}
 // um quadro do golpe; devolve [vx,vy,s] para o monstro ou null quando acabou
 function strikeTick(e,dt){const A=e.atk,S0=A.S;A.t+=dt;
- if(A.ph==='w'){if(A.t<S0.w)return[0,0,0];A.ph='s';A.t=0;e.atkT=time+.3;
+ if(A.ph==='w'){if(A.t<A.w)return[0,0,0];A.ph='s';A.t=0;e.atkT=time+.3;
   if(!S0.lunge){if(!p.dead&&Math.hypot(p.x-A.x,(p.y-A.y)/.75)<S0.r+3)hit(e.dmg,'golpe',e.x,e.y);burst(A.x,A.y,e.col,e.boss?26:12,e.boss?90:50,.35);shake=Math.max(shake,e.boss?5:2);noise(.15,e.boss?.2:.08,e.boss?400:900);A.ph='r'}
   return[0,0,0]}
  if(A.ph==='s'){const vx=Math.cos(A.a),vy=Math.sin(A.a);if(!A.hit&&!p.dead&&dist(e.x,ecy(e),p.x,p.y-7)<egap(e)+S0.r*.5){A.hit=1;hit(e.dmg,'golpe',e.x,e.y)}if(A.t>=S0.lt){A.ph='r';A.t=0}return[vx,vy,S0.lunge]}
@@ -1038,7 +1040,7 @@ function strikeTick(e,dt){const A=e.atk,S0=A.S;A.t+=dt;
 // preparação de um ataque à distância: o monstro pisca por t segundos e só então atira (f)
 function tell(e,t,f){if(e.tw>0)return;e.tw=t;e.twf=f}
 function drawTells(){for(const e of en){if(e.dead)continue;const A=e.atk;
- if(A&&A.ph==='w'){const k=Math.min(1,A.t/A.S.w);cx.globalAlpha=.25+.45*k;cx.strokeStyle='#ff4d4d';cx.fillStyle='#ff4d4d';cx.lineWidth=1;
+ if(A&&A.ph==='w'){const k=Math.min(1,A.t/A.w);cx.globalAlpha=.25+.45*k;cx.strokeStyle='#ff4d4d';cx.fillStyle='#ff4d4d';cx.lineWidth=1;
   if(A.S.lunge){const L=A.S.lunge*A.S.lt,x1=e.x+Math.cos(A.a)*L,y1=e.y+Math.sin(A.a)*L;cx.globalAlpha*=.6;cx.lineWidth=Math.max(3,egap(e));cx.beginPath();cx.moveTo(e.x,e.y);cx.lineTo(x1,y1);cx.stroke();cx.lineWidth=1}
   else{cx.globalAlpha=.12+.25*k;cx.beginPath();cx.ellipse(A.x,A.y,A.S.r*k,A.S.r*.75*k,0,0,7);cx.fill();cx.globalAlpha=.6+.3*k;cx.beginPath();cx.ellipse(A.x,A.y,A.S.r,A.S.r*.75,0,0,7);cx.stroke()}
   cx.globalAlpha=1}
@@ -1154,8 +1156,8 @@ else if(e.mode==='chase'){vx=dx/d;vy=dy/d;{const P=AIP[e.type];if(P&&P.flank&&d>
  if(e.type=='wolf'&&d<70)s*=1.7;
  if(e.type=='ghost'){const w=Math.sin(e.t*3)*.6;[vx,vy]=[vx-vy*w,vy+vx*w]}
  if(e.type=='bat'){const w=Math.sin(e.t*7)*.8;[vx,vy]=[vx-vy*w,vy+vx*w]}
- if(e.type=='skel'){if(d<75){vx=-vx;vy=-vy;s*=.8}else if(d<100)s=0;e.cd-=dt;if(e.cd<=0&&d<200){e.cd=2.3;tell(e,.4,()=>{const a=Math.atan2(p.y-7-ecy(e),p.x-e.x);ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:3,dmg:14,bone:1});tone(700,500,.06,'square',.02)})}}
- if(e.type=='mush'){e.cd-=dt;if(e.cd<=0&&d<170&&!e.atk){e.cd=2.8;tell(e,.5,()=>{const a0=Math.atan2(p.y-7-ecy(e),p.x-e.x);for(let i=-1;i<=1;i++){const a=a0+i*.3;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:2.5,dmg:18,col:'#f783ac'})}tone(240,120,.15,'triangle',.03)})}}
+ if(e.type=='skel'){if(d<75){vx=-vx;vy=-vy;s*=.8}else if(d<100)s=0;e.cd-=dt;if(e.cd<=0&&d<200){e.cd=2.3;tell(e,.4,()=>{const a=Math.atan2(p.y-7-ecy(e),p.x-e.x);ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*95,vy:Math.sin(a)*95,life:3,dmg:14*lvF(e),bone:1});tone(700,500,.06,'square',.02)})}}
+ if(e.type=='mush'){e.cd-=dt;if(e.cd<=0&&d<170&&!e.atk){e.cd=2.8;tell(e,.5,()=>{const a0=Math.atan2(p.y-7-ecy(e),p.x-e.x);for(let i=-1;i<=1;i++){const a=a0+i*.3;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:2.5,dmg:18*lvF(e),col:'#f783ac'})}tone(240,120,.15,'triangle',.03)})}}
  if(e.type=='ogre'){const o=ogreAI(e,dt,dx,dy,d);if(o){[vx,vy,s]=o}e.cd-=dt;if(e.cd<=0&&!e.atk&&!e.chg&&!(e.stun>0)&&!(e.roar>0)){e.cd=e.p2?3.8:3;e.twR=46;e.twT=.6;e.twC='#ff4d4d';tell(e,.6,()=>{for(let i=0;i<14;i++){const a=i/14*6.28+e.t;ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:4,dmg:18,col:'#ff4d4d'})}shake=Math.max(shake,3);tone(150,60,.4,'sawtooth',.05)})}}
  if(e.type=='lich'){lichAI(e,dt);if(d<90){vx*=-.5;vy*=-.5}}
  if(e.type=='pylon'){e.cd-=dt;if(e.cd<=0&&d<240){e.cd=2.4;tell(e,.35,()=>{const a=Math.atan2(p.y-7-ecy(e),p.x-e.x);ep.push({x:e.x,y:ecy(e),vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:4,dmg:16,col:'#d0bfff',r:3})})}}
@@ -2207,7 +2209,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/clau
 navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||updReady)return;updReady=true;if(state==='title')location.reload()})}}catch(e){}
 $('frame').addEventListener('pointerdown',e=>{if(state!=='cut')return;e.preventDefault();e.stopPropagation();advCut()},true);
-if(/[?&]debug\b/.test(location.search))window.__g={solids,AIP,ALT,get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props},studyGrimoire,kill,
+if(/[?&]debug\b/.test(location.search))window.__g={solids,AIP,ALT,get gems(){return gems},get loot(){return loot},get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props},studyGrimoire,kill,
  update,hit,usePot,mouse,aim,joy,keys,lvM,get st(){return st},get cd(){return cd},get cam(){return cam},get ep(){return ep},get ebombs(){return ebombs},get waves(){return waves},setState(v){state=v},setHitLog(o){hitLog=o},pause(v){tPause=!!v;last=performance.now()},newSave,clean,TYPES,DIFS,get time(){return time}};// só para testes
 // ================= início =================
 setMute(muted);recompute();newRun();renderTitle();requestAnimationFrame(loop);
