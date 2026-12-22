@@ -1455,7 +1455,9 @@ cx.restore();
 if(state==='title')return;
 const boss=en.find(e=>e.boss&&e.mode==='chase');if(boss){const bw=Math.min(220,W*.5);cx.fillStyle='#000a';cx.fillRect(W/2-bw/2,42,bw,5);cx.fillStyle=boss.type==='lich'?'#9775fa':'#ff5c5c';cx.fillRect(W/2-bw/2,42,bw*boss.hp/boss.max,5);cx.fillStyle='#ffe3e3';cx.font='600 8px "Pixelify Sans",sans-serif';cx.textAlign='center';cx.fillText(boss.boss,W/2,39)}
 if(!touchMode&&state==='play'){const mx=mouse.x+cam.x,my=mouse.y+cam.y;cx.strokeStyle=en.some(e=>!e.dead&&e.mode!=='ret'&&dist(mx,my,e.x,ecy(e))<e.r+5)?'#ff6b6b':'#ffffffaa';const x=mouse.x|0,y=mouse.y|0;cx.strokeRect(x-2.5,y-2.5,5,5);cx.fillStyle='#fff';cx.fillRect(x,y,1,1)}}
-function hud(){if(!p||state==='title')return;$('hpI').style.width=Math.max(0,p.hp/st.maxHp*100)+'%';$('mpI').style.width=p.mp/st.maxMp*100+'%';$('xpI').style.width=(S.lvl>=MAXL?100:S.xp/need(S.lvl)*100)+'%';
+const hudTx={};// números das barras: só mexe no DOM quando mudam
+function hud(){if(!p||state==='title')return;$('hpI').style.width=Math.max(0,p.hp/st.maxHp*100)+'%';$('mpI').style.width=p.mp/st.maxMp*100+'%';
+{const ht=Math.max(0,Math.ceil(p.hp))+' / '+st.maxHp,mt=Math.floor(p.mp)+' / '+st.maxMp;if(hudTx.h!==ht){hudTx.h=ht;$('hpT').textContent=ht}if(hudTx.m!==mt){hudTx.m=mt;$('mpT').textContent=mt}const lo=!p.dead&&p.hp<st.maxHp*.3;if(hudTx.l!==lo){hudTx.l=lo;$('hpB').classList.toggle('low',lo)}}$('xpI').style.width=(S.lvl>=MAXL?100:S.xp/need(S.lvl)*100)+'%';
 S.eq.forEach((id,i)=>{const el=$('s_'+i);if(!el||!id)return;el.lastChild.style.height=Math.min(1,(cd[id]||0)/cdMax(id))*100+'%';el.classList.toggle('lo',p.mp<SKM[id].cost(lv(id))*st.costMul)});
 minimap();
 if((hudT=(hudT||0)+1)%30===0){survHud();$('clock').textContent=clockTxt();$('clock').classList.toggle('nt',isNight())}
@@ -1956,12 +1958,15 @@ function renderAch(){const n=ACH.filter(a=>S.ach[a.id]).length;
 let stab='staff';
 function openShop(){if(state!=='play')return;state='shop';atkHeld=false;mouse.down=false;for(const k in keys)keys[k]=0;joy.x=joy.y=0;$('banner').classList.remove('on');bT=0;renderShop();$('sh').classList.add('on');tone(500,700,.12,'triangle',.03)}
 function closeShop(){if(state!=='shop')return;state='play';$('sh').classList.remove('on');last=performance.now();save()}
+// compara com o cajado equipado: verde melhora, vermelho piora
+function staffCmp(o){const c=STAFFS[S.staff]||STAFFS.aprendiz,L=[['dmg','% de dano',100],['mp',' de mana',1],['cdr','% de recarga',100],['rg','% na volta da mana',100],['nec','% nas invocações',100]].map(([k,t,m])=>{const d=Math.round(((o[k]||0)-(c[k]||0))*m);const v=k==='cdr'?-d:d;return d?`<span class="${d>0?'up':'dn'}">${v>0?'+':''}${v}${t}</span>`:''}).filter(Boolean);
+ return `<p class="cmp">Comparado ao seu: ${L.length?L.join(' · '):'igual'}</p>`}
 function gearCard(kind,id,o,shop){const own=S.own.includes(id),on=kind==='staff'?S.staff===id:S.art===id,r=rankOf(S.gp),lockR=o.r>r,lockB=o.boss&&!S.bosses[o.boss],poor=S.gold<o.p;
 let b;if(own)b=`<button class="${on?'ghost ':''}sm" data-s="${on&&kind==='art'?'unequip':'equip'}" data-kind="${kind}" data-id="${id}" ${on&&kind==='staff'?'disabled':''}>${on?(kind==='art'?'Tirar':'Equipado'):'Equipar'}</button>`;
 else if(!shop)return'';
 else if(lockB)b=`<button class="ghost sm" disabled>Derrote o Ogro antes</button>`;else if(lockR)b=`<button class="ghost sm" disabled>Ranque ${RANKS[o.r]} necessário</button>`;
 else b=`<button class="sm" data-s="buy" data-kind="${kind}" data-id="${id}" ${poor?'disabled':''}>Comprar · ${o.p}</button>`;
-return `<div class="oc gear${on?' on':''}" style="--c:${o.c||o.gem}"><img src="${o.img}" alt=""><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${!own&&shop?`<p class="price">${coin(o.p)}${o.r?` · ranque ${RANKS[o.r]}`:''}</p>`:''}${b}</div>`}
+return `<div class="oc gear${on?' on':''}" style="--c:${o.c||o.gem}"><img src="${o.img}" alt=""><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${kind==='staff'&&!on?staffCmp(o):''}${!own&&shop?`<p class="price">${coin(o.p)}${o.r?` · ranque ${RANKS[o.r]}`:''}</p>`:''}${b}</div>`}
 function renderShop(){for(const b of document.querySelectorAll('[data-stab]'))b.setAttribute('aria-selected',b.dataset.stab===stab);
 const L=(stab==='staff'?Object.entries(STAFFS).filter(([k])=>k!=='aprendiz'||S.own.includes(k)):Object.entries(ARTS)).filter(([k,o])=>!o.hide);
 $('sPane').innerHTML=`<div class="rk"><div><p>Empório do Velho Tibúrcio</p><p>"Cajados e artefatos para todo aventureiro, ${stab==='staff'?'cada um com sua madeira e sua pedra':'mas só um artefato por vez no peito'}."</p></div><p class="gold">${coin(S.gold)}</p></div><div class="ward gearw">${L.map(([k,o])=>gearCard(stab,k,o,1)).join('')}</div>`}
@@ -2209,7 +2214,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/clau
 navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||updReady)return;updReady=true;if(state==='title')location.reload()})}}catch(e){}
 $('frame').addEventListener('pointerdown',e=>{if(state!=='cut')return;e.preventDefault();e.stopPropagation();advCut()},true);
-if(/[?&]debug\b/.test(location.search))window.__g={solids,AIP,ALT,get gems(){return gems},get loot(){return loot},get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props},studyGrimoire,kill,
+if(/[?&]debug\b/.test(location.search))window.__g={solids,AIP,ALT,openShop,get gems(){return gems},get loot(){return loot},get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props},studyGrimoire,kill,
  update,hit,usePot,mouse,aim,joy,keys,lvM,get st(){return st},get cd(){return cd},get cam(){return cam},get ep(){return ep},get ebombs(){return ebombs},get waves(){return waves},setState(v){state=v},setHitLog(o){hitLog=o},pause(v){tPause=!!v;last=performance.now()},newSave,clean,TYPES,DIFS,get time(){return time}};// só para testes
 // ================= início =================
 setMute(muted);recompute();newRun();renderTitle();requestAnimationFrame(loop);
