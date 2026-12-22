@@ -14,7 +14,7 @@ const copia=o=>JSON.parse(JSON.stringify(o)),ordena=o=>JSON.stringify(o,(k,v)=>v
  const antigo=async()=>{await sql`drop schema if exists jogo cascade`;await sql.unsafe(fs.readFileSync(path.join(RAIZ,'banco/esquema.sql'),'utf8'));await semear(sql,velho);await sql`select jogo.publicar('antigo')`;await sql`insert into jogo.esquema (versao) values (1)`};
  let vez=0;const abre=async()=>{const m=await import(pathToFileURL(path.join(RAIZ,'api/_dados.js')).href+'?'+ ++vez);await m.setupDados();return m.pacoteAtual()}; // módulo novo: como uma função que acabou de subir
  try{await antigo();
-  process.env.VERCEL_ENV='preview';confere((await abre()).versao===1,'a prévia da Vercel não mexe no banco');process.env.VERCEL_ENV='production';
+  process.env.VERCEL='1';process.env.VERCEL_ENV='preview';confere((await abre()).versao===1,'a prévia da Vercel não mexe no banco');delete process.env.VERCEL_ENV;confere((await abre()).versao===1,'nem um servidor que não sabe se é prévia');process.env.VERCEL_ENV='production';
   const [p,q]=await Promise.all([abre(),abre()]);confere(p.versao===B.versao&&q.versao===B.versao&&ordena(p.tabelas)===ordena(B.tabelas),'banco sem edição fica igual aos dados que vêm com o jogo (versão '+p.versao+')');
   confere(/Nada mudou/.test((await sql`select jogo.publicar('x') t`)[0].t),'o rascunho também recebe os textos novos');
   confere((await abre()).versao===B.versao&&(await sql`select count(*)::int n from jogo.pacotes`)[0].n===2,'abrir de novo não publica outra vez');

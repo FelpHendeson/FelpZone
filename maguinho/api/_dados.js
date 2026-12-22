@@ -42,7 +42,9 @@ let pronto = null;
 export const setupDados = () => pronto ??= (async () => {
   const [{ tem }] = await sql`select to_regclass('jogo.esquema') is not null as tem`;
   if (tem && (await sql`select 1 from jogo.esquema where versao >= ${ESQUEMA}`).length) return;
-  if (tem && process.env.VERCEL_ENV === 'preview') return; // a prévia usa o mesmo banco da produção: só a versão publicada mexe nele
+  // a prévia da Vercel usa o mesmo banco da produção: lá, só mexe nele quem tem certeza de ser a versão publicada
+  const { VERCEL, LAMBDA_TASK_ROOT, NODE_ENV, VERCEL_ENV } = process.env;
+  if (tem && (VERCEL || LAMBDA_TASK_ROOT || NODE_ENV === 'production') && VERCEL_ENV !== 'production') return;
   await sql.begin(async tx => {
     await tx`select pg_advisory_xact_lock(49051)`; // duas funções ao mesmo tempo: a segunda espera e encontra tudo pronto
     await tx.unsafe(readFileSync(new URL('../banco/esquema.sql', import.meta.url), 'utf8'));
