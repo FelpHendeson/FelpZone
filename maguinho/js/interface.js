@@ -4,7 +4,7 @@
 // ================= menus =================
 function fmtTime(s){const m=Math.floor(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
 function renderTitle(){if(titleView==='login'){renderLogin();return}$('login').hidden=true;$('slotsW').hidden=false;renderAcctBar();$('slots3').classList.remove('pick');$('slots3').innerHTML=[0,1,2].map(i=>{if(precisaAtualizar(i))return atualizaSlot(i);const d=loadSlot(i);const o=OUTFITS[d?d.outfit:'basica'];
-return `<div class="sl"><button data-slot="${i}"><img src="${o.img}" alt=""><span>${d?`<b>Espaço ${i+1} · Nível ${d.lvl}</b><small>${esc(o.n)} · ${(DIFS[d.dif]||DIFS.normal).n} · ${d.kills} abates · ${fmtTime(d.time)}${d.hero?' · Herói de Massayo':''}${conflitos[i]?' · dois progressos: toque para escolher':''}</small>`:`<b>Espaço ${i+1} · vazio</b><small>Começar uma nova aventura</small>`}</span></button>${d?`<button class="del" data-del="${i}">Apagar</button>`:''}</div>`}).join('')}
+return `<div class="sl"><button data-slot="${i}"><img src="${o.img}" alt=""><span>${d?`<b>Espaço ${i+1} · Nível ${d.lvl}</b><small>${esc(o.n)} · ${(DIFS[d.dif]||DIFS.normal).n} · ${d.kills} abates · ${fmtTime(d.time)}${d.hero?' · Herói da Vila dos Martins':''}${conflitos[i]?' · dois progressos: toque para escolher':''}</small>`:`<b>Espaço ${i+1} · vazio</b><small>Começar uma nova aventura</small>`}</span></button>${d?`<button class="del" data-del="${i}">Apagar</button>`:''}</div>`}).join('')}
 $('slots3').addEventListener('click',e=>{const s=e.target.closest('[data-slot]'),d=e.target.closest('[data-del]');
 if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Confirmar?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Apagar'}},3000);return}apagaSlot(+d.dataset.del);renderTitle();return}
 const cf=e.target.closest('[data-conf]');if(cf){if(cf.dataset.conf!=='back')resolveConflito(+cf.dataset.for,cf.dataset.conf);renderTitle();return}
@@ -24,7 +24,7 @@ function startSlot(i,dif){audio();if(touchMode&&!standalone&&!isFull()){try{cons
 if(precisaAtualizar(i)){atualizaPick();return}
 slotI=i;guardaCopia(i);const d=loadSlot(i),fresh=!d;S=d||newSave();if(!d&&DIFS[dif])S.dif=dif;st={};p=null;newRun();recompute();p.hp=st.maxHp;p.mp=st.maxMp;follow();
 $('lvl').textContent=S.lvl;$('kills').textContent=S.kills;hudInfo();survMsg={};survHud();$('title').classList.remove('on');document.body.classList.remove('intitle');state='play';last=performance.now();
-if(fresh||S.story===0){save();sceneArrival()}else{banner('De volta a Massayo',objective()||'Nível '+S.lvl);if(S.story===4&&S.bosses.lich)vicT=1}if(S.migr){delete S.migr;banner('Nova constelação de habilidades','Seus pontos antigos voltaram: distribua no Menu');refreshDot();save()}}
+if(fresh||S.story===0){S.ach.hist2=1;save();sceneArrival()}else{banner('De volta à Vila dos Martins',objective()||'Nível '+S.lvl);if(!S.ach.hist2){S.ach.hist2=1;banner('A história mudou',S.hero?'Releia o diário e fale com Dom Aurélio':'Releia o diário no Menu')}if(S.story===4&&S.bosses.lich)vicT=1}if(S.migr){delete S.migr;banner('Nova constelação de habilidades','Seus pontos antigos voltaram: distribua no Menu');refreshDot();save()}}
 function toTitle(){save();const envio=cloudPush(0,null,1);if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');$('end').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0;envio.then(syncTitulo)}
 let dLoss=0,tab='status',sel='base',tv='map',savedMsg=0,xpWarn=0;
 function refreshDot(){const a=S.skillPts>0&&SKL.some(canUp),b=S.attrPts>0;$('mbtn').classList.toggle('dot',a||b);
@@ -73,7 +73,7 @@ ${s.root?'':`<div class="eqr"><span>Equipar:</span>${SLOTK.map((k,i)=>`<button c
 <ul class="mil">${s.tiers.map((t,i)=>`<li class="${T>i?'ok':''}" style="--t:${TIERC[i+1]}"><b>Nível ${i*3+4}</b> ${esc(t)}</li>`).join('')}</ul>
 <p class="st">${why}</p></div></div>`}
 function renderWard(){const sf=Object.keys(STAFFS).filter(k=>S.own.includes(k)),ar=Object.keys(ARTS).filter(k=>S.own.includes(k));
-$('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.map(k=>gearCard('staff',k,STAFFS[k])).join('')}</div><h4 class="wh">Artefatos</h4>${ar.length?`<div class="ward gearw">${ar.map(k=>gearCard('art',k,ARTS[k])).join('')}</div>`:'<p class="ghint">Nenhum artefato ainda. O Empório, no noroeste de Massayo, vende artefatos que dão poder elemental ao Orbe arcano.</p>'}<h4 class="wh">Roupas</h4><div class="ward">${OKEYS.filter(k=>!OUTFITS[k].hide||S.nec).map(k=>{const o=OUTFITS[k],own=S.outfits.includes(k),on=S.outfit===k;
+$('pWard').innerHTML=`<h4 class="wh">Cajados</h4><div class="ward gearw">${sf.map(k=>gearCard('staff',k,STAFFS[k])).join('')}</div><h4 class="wh">Artefatos</h4>${ar.length?`<div class="ward gearw">${ar.map(k=>gearCard('art',k,ARTS[k])).join('')}</div>`:'<p class="ghint">Nenhum artefato ainda. O Empório, no noroeste da vila, vende artefatos que dão poder elemental ao Orbe arcano.</p>'}<h4 class="wh">Roupas</h4><div class="ward">${OKEYS.filter(k=>!OUTFITS[k].hide||S.nec).map(k=>{const o=OUTFITS[k],own=S.outfits.includes(k),on=S.outfit===k;
 return `<div class="oc${on?' on':''}${own?'':' lk'}" style="--c:${o.c}"><img src="${o.img}" alt="${esc(o.n)}"><b>${esc(o.n)}</b><p>${esc(o.bonus)}</p>${own?`<button class="${on?'ghost ':''}sm" data-act="wear" data-k="${k}" ${on?'disabled':''}>${on?'Vestindo':'Vestir'}</button>`:`<p><b style="color:var(--dim)">Bloqueada</b><br>${esc(o.lock)}</p>`}</div>`}).join('')}</div>`}
 function renderGame(){$('pGame').innerHTML=`<div class="gopt"><button data-act="save">${savedMsg>performance.now()?'Jogo salvo':'Salvar agora'}</button><p>O jogo também salva sozinho a cada 20 segundos, ao subir de nível e ao abrir este menu. Espaço ${slotI+1}. ${acct?`Conta ${esc(acct.nome)}: a cópia na nuvem vai a cada 2 minutos${cloudOk?' (último envio às '+new Date(cloudOk).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+')':''}.`:'Jogando offline: o save fica só neste aparelho. Entre numa conta na tela de título para guardar na nuvem.'}</p>
 <button class="ghost" id="gSound" data-act="sound">Som: ${muted?'desligado':'ligado'}</button>${standalone?'':`<button class="ghost" id="gFull" data-act="full">${isFull()?'Sair da tela cheia':'Tela cheia'}</button>`}${touchMode&&!padOn?'':`<button class="ghost" data-act="mira">Habilidades: ${quick?'lançar ao apertar':'segurar para mirar'}</button>`}<button class="ghost" data-act="ovol">Volume dos efeitos: ${Math.round(OPC.vol*100)}%</button><button class="ghost" data-act="otre">Tremor da tela: ${OPC.tre?'ligado':'desligado'}</button><button class="ghost" data-act="ofx">Efeitos: ${OPC.fx?'completos':'reduzidos'}</button><button class="ghost" data-act="title">Voltar ao título</button>
@@ -124,7 +124,7 @@ const RY=WH+18,ROOMS={
  guild:{r:GR,n:'Guilda de Aventureiros',out:[806,422]},
  loja:{r:{x:560,y:RY,w:300,h:200},n:'Empório do Velho Tibúrcio',out:[612,422]},
  inn:{r:{x:920,y:RY,w:300,h:200},n:'Hospedaria Maré Mansa',out:[612,632]},
- bib:{r:{x:-300,y:RY,w:300,h:200},n:'Biblioteca de Massayo',out:[850,334]},
+ bib:{r:{x:-300,y:RY,w:300,h:200},n:'Biblioteca da vila',out:[850,334]},
  torre:{r:{x:1280,y:RY,w:300,h:200},n:'Ruínas da torre de Ladislau',out:[TWR.x+40,TWR.y-58],dk:.5}};
 for(const k in ROOMS){const q=ROOMS[k],r=q.r;Object.assign(q,{k,F:r.y+52,DX:r.x+r.w/2,furn:[],npc:[],spots:[],lights:[]})}
 const RM=()=>ROOMS[p.room]||ROOMS.guild;
@@ -238,7 +238,7 @@ function buildRoom(){const b=bg.getContext('2d');b.setTransform(1,0,0,1,OX,OY);c
  add(table,GX+110,GY+150,22,6,'mesa');add(table,GX+196,GY+164,22,6,'mesa');
  const barrel=F(10,12,q=>{q.fillStyle='#7a4f2a';q.fillRect(0,1,10,11);q.fillStyle='#9c6b3d';q.fillRect(1,0,8,12);q.fillStyle='#3a2416';q.fillRect(0,3,10,1);q.fillRect(0,9,10,1)});
  add(barrel,GX+280,GY+150,8,4,'barril');add(barrel,GX+272,GY+160,8,4,'barril');add(barrel,GX+282,GY+170,8,4,'barril');
- // mesa de guerra da capitã, com o mapa de Massayo aberto
+ // mesa de guerra da capitã, com o mapa da vila aberto
  add(F(34,18,q=>{q.fillStyle='#3a2416';q.fillRect(3,9,3,9);q.fillRect(28,9,3,9);q.fillStyle='#6b4a2b';q.fillRect(0,5,34,6);q.fillStyle='#8d6440';q.fillRect(0,5,34,1);q.fillStyle='#e9d9a8';q.fillRect(4,2,26,6);q.fillStyle='#c9b48f';q.fillRect(4,7,26,1);
   q.fillStyle='#4dabf7';q.fillRect(20,3,2,4);q.fillStyle='#2b8a3e';q.fillRect(7,3,6,2);q.fillStyle='#8a1c1c';q.fillRect(26,2,2,2);q.fillStyle='#212529';q.fillRect(14,4,2,2);q.fillStyle='#ffd43b';q.fillRect(10,2,1,3)}),GX+150,GY+76,32,6,'mesa-guerra');
  // paredes como sólidos
@@ -247,7 +247,7 @@ buildRoom();
 {const Q=ROOMS.guild;
  Q.spots.push({x:GX+96,y:GF+8,a:'Ver o quadro de missões',f:()=>openGuild('board')},{x:GX+201,y:GF+8,a:'Ver os ranques',f:()=>openGuild('rank')},{x:GX+40,y:GY+136,a:'Usar a bancada de alquimia',f:()=>openGuild('alch')},{x:GX+46,y:GF+32,a:'Ler o bestiário',f:()=>openMap('best')},
   {x:GX+246,y:GY+104,a:'Falar com a Quitéria (balcão)',f:()=>openGuild('counter')},{x:GX+254,y:GF+10,a:'Aquecer-se na lareira',f:()=>{say(p.x,p.y-24,'que quentinho…','#ffa94d');S.son=Math.min(100,S.son+2);survHud()}},
-  {x:GX+150,y:GY+84,a:'Olhar o mapa da mesa de guerra',f:()=>play([['n','No mapa de Massayo, a capitã marcou com alfinete vermelho a torre a nordeste. Ao lado, escrito a carvão: "Amaro: dia 9 sem notícia".']])});
+  {x:GX+150,y:GY+84,a:'Olhar o mapa da mesa de guerra',f:()=>play([['n','No mapa da vila, a capitã marcou com alfinete vermelho a torre a nordeste. Ao lado, escrito a carvão: "Amaro: dia 9 sem notícia".']])});
  rnpc(Q,{id:'qt',nm:'Quitéria, escrivã da guilda',sh:'Quitéria',n:13,col:'#a5d8ff',x:GX+246,y:GY+82,dir:'d',a:'Falar com a Quitéria (balcão)',f:()=>openGuild('counter')});
  rnpc(Q,{id:'ir',nm:'Capitã Iracema, mestra da guilda',sh:'Capitã Iracema',n:'cap',im:CAPI,col:'#74c0fc',x:GX+164,y:GY+96,a:'Falar com a Capitã Iracema',lore:'r_ira',need:()=>S.story>=2,
   first:['Você quer saber do Amaro? Então escute, que eu só conto uma vez.','Talento ele tinha de sobra. Juízo, não. Eu proibi a ida dele à torre, e ele foi mesmo assim, de madrugada, sem avisar ninguém.','Comecei a contar os dias no mapa da mesa. Se você achar qualquer coisa dele, uma página, um bilhete, me traga. Ninguém da minha guilda fica para trás.'],
@@ -262,7 +262,7 @@ buildRoom();
  rnpc(Q,{id:'zuza',nm:'Zuza, batedor de ranque E',sh:'Zuza',n:18,col:'#69db7c',x:GX+268,y:GY+136,dir:'l',gear:'adaga',a:'Conversar com Zuza',tk:['Psiu. Dizem que o Velho Tibúrcio vendeu umas coisas estranhas pro Amaro antes dele sumir. Pergunte lá no Empório.','A Dona Socorro guardou o quarto do Amaro na hospedaria. Ninguém mexe lá desde então.','Na biblioteca tem um retrato do Dom Teotônio que dá arrepio. Parece que o velho olha pra gente.','Fantasma não gosta de luz. Mas também não gosta de gente. Então...'],htk:['Eu sabia que o Amaro estava vivo! Apostei dez moedas com o Bartô. Ele ainda não pagou.']});
  rnpc(Q,{id:'tonico',nm:'Tonico, novato de ranque F',sh:'Tonico',n:19,col:'#a9e34b',x:GX+124,y:GY+152,dir:'l',gear:'espada',a:'Conversar com Tonico',tk:['Também sou ranque F! A gente devia formar uma dupla. Eu seguro a espada... de madeira, mas seguro.','A Capitã me olhou feio só porque eu chamei ela de "tia". Nunca mais.','Um dia vou ter o meu nome no mural dos ranques. Você vai ver!'],htk:['Você é o meu herói! Quer dizer... depois da Capitã. Não conta pra ela.']});
  rnpc(Q,{id:'amaro',nm:'Amaro Cavalcante, mago de ranque B',sh:'Amaro',n:20,col:'#d0bfff',x:GX+64,y:GY+170,dir:'r',gear:'cajado',gem:'#9775fa',a:'Conversar com Amaro',cond:()=>S.hero,
-  tk:['Eu li o que não devia. Achei que era mais esperto que o livro. Não era.','Lembro de pedaços: a voz dele, as mãos brilhando, o cemitério tremendo. E da sua magia batendo no escudo. Obrigado.','A Capitã me deu bronca por três dias seguidos. Eu mereci cada palavra.','Se for ao círculo da torre chamar Ladislau, não escute o que ele diz. Ele sabe mentir com a nossa voz.','Se estudar o grimório, use só as invocações. Ossos e fantasmas obedecem a quem chama. A última página, nunca.']})}
+  tk:['Eu li o que não devia. Achei que era mais esperto que o livro. Não era.','Eu burlei a barreira e achei que tinha vencido. Ele me deixou entrar. Cada feitiço que me ensinou era ele tirando a medida da roupa.','Quando ele dormia dentro de mim, sonhava com dois meninos rodando pião. Um era ele. O outro ele chamava de Teó.','Lembro de pedaços: a voz dele, as mãos brilhando, o cemitério tremendo. E da sua magia batendo no escudo. Obrigado.','A Capitã me deu bronca por três dias seguidos. Eu mereci cada palavra.','Se for ao círculo da torre chamar Ladislau, não escute o que ele diz. Ele sabe mentir com a nossa voz.','Se estudar o grimório, use só as invocações. Ossos e fantasmas obedecem a quem chama. A última página, nunca.']})}
 function drawGuild(){const t=time,fx=GX+254,fy=GF-6;
  for(let i=0;i<7;i++){const k=(t*1.6+i/7)%1,x=fx-8+((i*5)%16)+Math.sin(t*6+i)*1.5,y=fy-k*16;cx.fillStyle=k<.3?'#fff3bf':k<.6?'#ffd43b':'#ff6b1a';cx.globalAlpha=1-k;cx.fillRect(x|0,y|0,k<.5?3:2,k<.5?3:2)}cx.globalAlpha=1;cx.fillStyle='#3a2416';cx.fillRect(fx-9,fy+1,18,2);
  for(let i=0;i<3;i++){const k=(t*.8+i/3)%1;cx.fillStyle='#8ce99a';cx.globalAlpha=1-k;cx.fillRect(GX+21+i*3,GY+141-k*8|0,1,1)}cx.globalAlpha=1;
@@ -289,7 +289,7 @@ ROOMS.guild.draw=drawGuild;
  rnpc(Q,{id:'tib',nm:'Velho Tibúrcio, dono do Empório',sh:'Tibúrcio',n:21,col:'#d0bfff',x:X+150,y:F+30,dir:'d',a:'Falar com o Velho Tibúrcio',lore:'p_recibo',need:()=>S.story>=2,
   first:['O Amaro? Ah, freguês bom, pagava em núcleo de cristal. Deixe ver... guardei o recibo da última compra dele.',['n','Tibúrcio tira um papel amarelado da gaveta.'],'Uma lente de ler runas apagadas. Coisa fina, de antes do Dom Teotônio. Eu perguntei para que ele queria. Ele só riu e disse "para ler o que ninguém lê".','Se eu soubesse, não tinha vendido.'],
   tk:['Cajado bom é como sapato: tem que caber na mão de quem usa.','Artefato é coisa séria. Um de cada vez no peito, senão a magia briga com ela mesma.','Quando o ranque sobe, a vitrine abre. Regra da casa, e regra da Capitã.','Tenho cajado de carvalho, de cristal, rúnico... e um estelar que eu nem sei de onde veio.'],
-  htk:['O Herói de Massayo no meu Empório! Vou pendurar um retrato seu atrás do balcão.','Joguei fora todas as lentes de ler runas que sobraram. Nunca mais vendo uma.']})}
+  htk:['O herói da vila no meu Empório! Vou pendurar um retrato seu atrás do balcão.','Joguei fora todas as lentes de ler runas que sobraram. Nunca mais vendo uma.']})}
 ROOMS.loja.draw=()=>{const Q=ROOMS.loja,{x:X}=Q.r;if((time*3|0)%4===0){cx.fillStyle='#fff';cx.fillRect(X+246,Q.F+76,1,1)}};
 // ================= Hospedaria Maré Mansa =================
 {const Q=ROOMS.inn,{x:X,y:Y,w:Wd,h:Hd}=Q.r,F=Q.F,P=hall(Q,flWood('#80542f','#8a5c35'),(x,y,dy,up)=>up<=9?(up===9?'#a47a52':up<=2?'#2e1c10':'#5c3b1e'):dy<5?(dy<2?'#2a1d14':'#4a2f1d'):(x%40<4)?'#5c3b1e':hash2(x>>2,y>>2)<.08?'#c9b896':'#d8c9a8');
@@ -307,13 +307,13 @@ ROOMS.loja.draw=()=>{const Q=ROOMS.loja,{x:X}=Q.r;if((time*3|0)%4===0){cx.fillSt
   {x:X+69,y:F+8,a:'Ver a porta do quarto 3',f:()=>S.story>=2?readLore('p_quarto'):play([['n','Uma porta trancada, com o número 3 pintado à mão.']])});
  rnpc(Q,{id:'dam',nm:'Seu Damião, dono da Maré Mansa',sh:'Seu Damião',n:22,col:'#ffa94d',x:X+240,y:F+26,dir:'d',gear:'avental',a:'Falar com Seu Damião',f:()=>openPlace('inn')});
  rnpc(Q,{id:'cant',nm:'Zé Cantador, violeiro',sh:'Zé Cantador',n:23,col:'#74c0fc',x:X+30,y:F+116,dir:'r',gear:'viola',a:'Ouvir o Zé Cantador',lore:'r_cant',
-  first:['Senta aí, que eu canto uma moda velha, do tempo do meu avô.','♪ Dom Teotônio subiu a torre / com a bengala de runa na mão / não matou o tal Ladislau / trancou ele no próprio porão ♪','♪ Quem tranca guarda, quem guarda espera / e o que se espera um dia vem / cuidado, moço, com livro velho / que livro velho lê a gente também ♪','Bonita, né? A minha avó dizia que não era moda. Era aviso.'],
-  tk:['♪ Ô Massayo de pescador / de sururu e de maré mansa / quem chega aqui de chapéu pontudo / sai daqui com nome e lembrança ♪','Toco xote, baião e martelo agalopado. Só não toco à meia-noite: dá azar.','Essa viola era do meu pai. Ainda tem a marca do dente da cabra do Seu Zé.'],
+  first:['Senta aí, que eu canto uma moda velha, do tempo do avô do meu avô.','♪ Dom Teotônio subiu a torre / com a bengala de runa na mão / não matou o tal Ladislau / trancou ele no próprio porão ♪','♪ Quem tranca guarda, quem guarda espera / e o que se espera um dia vem / cuidado, moço, com livro velho / que livro velho lê a gente também ♪','Bonita, né? A minha avó dizia que não era moda. Era aviso.'],
+  tk:['♪ Vila dos Martins no alto / do tabuleiro a ventar / quem chega aqui de chapéu pontudo / faz um nome antes de voltar ♪','Toco xote, baião e martelo agalopado. Só não toco à meia-noite: dá azar.','Essa viola era do meu pai. Ainda tem a marca do dente da cabra do Seu Zé.'],
   htk:['♪ Veio um mago pequenino / de chapéu e de coragem / tirou o moço da torre / e o fantasma da viagem ♪ Já estou compondo a sua, viu?']});
- rnpc(Q,{id:'nena',nm:'Nena, caçadora de ranque C',sh:'Nena',n:25,col:'#ff8787',x:X+150,y:F+90,dir:'d',gear:'arco',a:'Conversar com Nena',tk:['Voltei agora do pântano. Achei um papel boiando perto da margem oeste, com letra de gente estudada. Deixei lá, estava molhado.','O sururu daqui é o melhor das Alagoas. Não conte pra ninguém de Jaraguá.','Lobo grande anda em matilha. Se ouvir mais de um uivo, volte.'],htk:['Bebo à saúde do herói! E do Amaro, que voltou mais magro que vara de pescar.']})}
+ rnpc(Q,{id:'nena',nm:'Nena, caçadora de ranque C',sh:'Nena',n:25,col:'#ff8787',x:X+150,y:F+90,dir:'d',gear:'arco',a:'Conversar com Nena',tk:['Voltei agora do pântano. Achei um papel boiando perto da margem oeste, com letra de gente estudada. Deixei lá, estava molhado.','O sururu vem de Massayo de carroça, e aqui ainda fica melhor que lá. Não conte pra ninguém do Jaraguá.','Lobo grande anda em matilha. Se ouvir mais de um uivo, volte.'],htk:['Bebo à saúde do herói! E do Amaro, que voltou mais magro que vara de pescar.']})}
 ROOMS.inn.draw=()=>{const Q=ROOMS.inn,{x:X}=Q.r,fx=X+152,fy=Q.F-6;for(let i=0;i<7;i++){const k=(time*1.6+i/7)%1,x=fx-8+((i*5)%16)+Math.sin(time*6+i)*1.5,y=fy-k*16;cx.fillStyle=k<.3?'#fff3bf':k<.6?'#ffd43b':'#ff6b1a';cx.globalAlpha=1-k;cx.fillRect(x|0,y|0,k<.5?3:2,k<.5?3:2)}cx.globalAlpha=1;
  const c=ROOMS.inn.npc.find(v=>v.id==='cant');if(c&&(time*1.5|0)%3===0){cx.fillStyle='#ffd43b';const k=time*1.5%1;cx.globalAlpha=1-k;cx.fillRect(c.x+6+k*4|0,c.y-30-k*8|0,2,3);cx.fillRect(c.x+8+k*4|0,c.y-31-k*8|0,1,2);cx.globalAlpha=1}};
-// ================= Biblioteca de Massayo: estantes que se leem, como nos jogos antigos =================
+// ================= Biblioteca da vila: estantes que se leem, como nos jogos antigos =================
 // Fica no prédio de pedra ao lado da guilda (onde era a 4ª casa do norte). Cada estante guarda um livro do diário.
 {const Q=ROOMS.bib,{x:X,y:Y,w:Wd,h:Hd}=Q.r,F=Q.F,P=hall(Q,flTile('#5c3b25','#66432a','#3f2817'),(x,y,dy,up)=>up<=9?(up===9?'#c9a227':up<=2?'#2e1c10':'#4a2f1d'):dy<5?(dy<2?'#2a1d14':'#4a2f1d'):(x%12===0)?'#5a1f24':hash2(x>>2,y>>2)<.1?'#5a1f24':'#6e2a2a');
  const BK=LORE.filter(l=>l.c==='livro').map(l=>l.id);let bi=0;
@@ -328,7 +328,7 @@ ROOMS.inn.draw=()=>{const Q=ROOMS.inn,{x:X}=Q.r,fx=X+152,fy=Q.F-6;for(let i=0;i<
  radd(Q,rmk(36,16,q=>{q.drawImage(deskImg(36,'#5c3b1e','#7a5434'),0,0);q.fillStyle='#f3e4c3';q.fillRect(8,1,12,4);q.fillStyle='#c9b48f';q.fillRect(14,1,1,4);candle(q,26,1)}),X+228,F+128,34,6,'mesa-leitura');
  radd(Q,rmk(14,22,q=>{q.fillStyle='#3a2416';q.fillRect(6,12,2,8);q.fillRect(2,20,10,2);q.fillStyle='#c9a227';q.fillRect(1,5,1,8);q.fillStyle='#1c7ed6';q.beginPath();q.arc(7,7,6,0,7);q.fill();q.fillStyle='#51cf66';q.fillRect(3,4,4,3);q.fillRect(8,8,3,3);q.fillStyle='#fff';q.fillRect(4,3,1,1)}),X+272,F+134,8,4,'globo');
  Q.lights.push({x:X+93,y:F+112,r:22},{x:X+254,y:F+114,r:22},{x:X+150,y:F-12,r:26});
- Q.spots.push({x:X+272,y:F+140,a:'Girar o globo',f:()=>play([['n','O globo gira devagar. Alguém desenhou à mão, bem pequenininho, onde fica Massayo: entre o mar e a lagoa.']])});
+ Q.spots.push({x:X+272,y:F+140,a:'Girar o globo',f:()=>play([['n','O globo gira devagar. Alguém desenhou à mão, bem pequenininho, onde fica Massayo: entre o mar e a lagoa. A Vila dos Martins nem aparece.']])});
  rnpc(Q,{id:'bene',nm:'Dona Benedita, bibliotecária',sh:'Dona Benedita',n:24,col:'#e599f7',x:X+60,y:F+120,dir:'d',gear:'livro',a:'Falar com Dona Benedita',lore:'r_bene',need:()=>S.story>=2,
   first:['Psiu, fale baixo. Os livros estão dormindo.','O rapaz da guilda, o Amaro? Passou dias sentado naquela mesa ali. Leu o tratado dos selos de alma de cabo a rabo, e depois o livro do Ladislau.','Levou emprestada a lente de ler runas do Dom Teotônio e nunca devolveu. Se encontrar, me traga. E traga ele também, de orelha puxada.'],
   tk:['Cada estante tem um livro que vale a pena. Chegue perto e leia: o que você aprender fica anotado no seu diário.','O Dom Teotônio doou a biblioteca inteira à vila. Dizia que livro trancado é pior que porta trancada.','Silêncio na biblioteca, por favor. Até para heróis.','Os livros de magia ficam na fileira de cima. Os de receita, onde dá para alcançar.'],
@@ -337,9 +337,9 @@ ROOMS.bib.draw=()=>{const Q=ROOMS.bib;for(const s of Q.spots)if(s.bk&&!S.lore[s.
 // ================= ruínas da torre de Ladislau =================
 {const Q=ROOMS.torre,{x:X,y:Y,w:Wd,h:Hd}=Q.r,F=Q.F,P=hall(Q,(x,y,dy)=>{const cr=hash2(x>>4,y>>4)<.22&&(((x-2*y)%23+23)%23===0||((x+y)%31===0&&hash2(x>>4,y>>4)<.1)),r=Math.hypot(x-(X+150),(y-(F+70))*1.6);
   if(r>54&&r<57||r>40&&r<42)return '#5f3dc4';if(cr)return '#1e1a26';const tx=(x>>4),ty=(dy>>3);return x%16===0||dy%8===0?'#2a2433':(tx+ty)%3?'#4a4458':hash2(tx,ty)<.3?'#3e3a4c':'#544e64'},wlStone('#3a3346','#463e54','#241f2c'));
- // janelas quebradas, o retrato de Ladislau e os riscos na parede
+ // janelas quebradas, o retrato dos fundadores e os riscos na parede
  for(const x of [X+40,X+250]){P(x,Y+10,14,20,'#1a1424');P(x+1,Y+11,12,18,'#2b1d4a');P(x+3,Y+14,2,2,'#e9ecef');P(x+8,Y+20,1,1,'#e9ecef')}
- P(X+76,Y+8,30,36,'#6b4a2b');P(X+78,Y+10,26,32,'#2b2233');P(X+84,Y+14,14,12,'#c9a27a');P(X+82,Y+12,18,5,'#212529');P(X+86,Y+18,2,2,'#5f3dc4');P(X+94,Y+18,2,2,'#5f3dc4');P(X+82,Y+26,18,16,'#5f3dc4');for(let i=0;i<5;i++)P(X+83+i*3,Y+15+i*2,1,6,'#e9ecef');
+ P(X+76,Y+8,30,36,'#6b4a2b');P(X+78,Y+10,26,32,'#2b2233');P(X+88,Y+11,6,14,'#4a4458');P(X+80,Y+17,8,9,'#c9a27a');P(X+79,Y+15,10,4,'#212529');P(X+81,Y+21,2,2,'#5f3dc4');P(X+85,Y+21,2,2,'#5f3dc4');P(X+79,Y+27,11,15,'#5f3dc4');P(X+93,Y+17,8,9,'#c9a27a');P(X+92,Y+15,10,3,'#6b4a2b');P(X+92,Y+27,10,15,'#1c4f8a');P(X+101,Y+26,1,16,'#868e96');P(X+100,Y+24,3,3,'#9775fa');for(let i=0;i<5;i++)P(X+92+i*2,Y+16+i%3*2,1,7,'#e9ecef');
  for(let i=0;i<9;i++)P(X+196+(i*7)%40,Y+12+(i*5)%30,6,1,'#868e96');
  // atril do grimório no meio do círculo, mochila de Amaro, entulho e estantes tombadas
  radd(Q,rmk(18,26,q=>{q.fillStyle='#2a1d14';q.fillRect(7,10,4,14);q.fillRect(3,23,12,3);q.fillStyle='#3a2416';q.fillRect(1,7,16,5);q.fillStyle='#2b1d4a';q.fillRect(1,2,8,6);q.fillRect(9,2,8,6);q.fillStyle='#b197fc';q.fillRect(2,3,6,1);q.fillRect(10,3,6,1);q.fillRect(2,5,5,1);q.fillRect(10,5,5,1);q.fillStyle='#e599f7';q.fillRect(8,1,2,7)}),X+150,F+72,10,4,'grimorio');
@@ -370,7 +370,7 @@ let roomFade=0;
 function enterRoom(k){if(state!=='play'||!ROOMS[k])return;const Q=ROOMS[k];al=[];p.room=k;p.x=Q.DX;p.y=Q.r.y+Q.r.h-22;p.dir='u';p.dy=-1;p.dx=0;for(const e of en)if(e.mode==='chase')e.mode='ret';roomFade=.35;follow();tone(300,500,.15,'triangle',.03);
  if(k==='guild'&&S.story<2)setTimeout(()=>{if(p.room==='guild'&&state==='play')sceneGuild()},450);
  if(k==='torre'&&!S.lore.p_grim)setTimeout(()=>{if(p.room==='torre'&&state==='play')play([['n','Cheiro de vela velha e de mar parado. Runas roxas correm pelo chão rachado e se juntam em volta de um livro aberto.'],['eu','(Alguém morou aqui faz pouco tempo...)']])},450);
- if(k==='bib'&&!S.ach.bibv){S.ach.bibv=1;setTimeout(()=>{if(p.room==='bib'&&state==='play')banner('Biblioteca de Massayo','Chegue perto das estantes e aperte para ler')},400)}}
+ if(k==='bib'&&!S.ach.bibv){S.ach.bibv=1;setTimeout(()=>{if(p.room==='bib'&&state==='play')banner('Biblioteca da vila','Chegue perto das estantes e aperte para ler')},400)}}
 function exitRoom(){const o=RM().out;p.room=0;p.x=o[0];p.y=o[1];p.dir='d';p.dy=1;roomFade=.35;follow();tone(500,300,.15,'triangle',.03);save()}
 const enterGuild=()=>enterRoom('guild'),exitGuild=exitRoom;
 function towerDoor(){if(S.story<4){play([['n','Runas roxas cobrem a porta da torre. Sem quebrar a barreira, ninguém entra.']]);return}if(en.some(e=>e.type==='lich'&&e.mode==='chase')){banner('Agora não dá!','O mago está atacando você');return}enterRoom('torre')}
@@ -412,13 +412,13 @@ function qGuideBtn(m){return m&&zonesOf(m).length?`<button class="sm${guide===m?
 function nqGoal(q){return q.t==='kill'?`Derrotar ${q.n} ${MON[q.m][1]}`:q.t==='item'?`Entregar ${q.n} × ${ITEMS[q.m].n}`:q.t==='find'?'Achar a bola e devolver':'Falar com o guarda de cada portão'}
 function renderQuest(){const s=S.story,cur=s===0?1:s===5?4:s,hero=s>=6,act=NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===1),open=NQ.filter(nqOpen).length,nqd=NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===2).length;
 let h=`<p class="ghint">Missões ativas: <b>${(hero?0:1)+S.q.length+act.length}</b> · Concluídas: <b>${S.qd}</b> da guilda e <b>${nqd}</b> pedidos de moradores. Toque em <b>Guiar</b> para seguir a seta amarela.</p>`;
-h+=`<h4 class="wh">História · Capítulo 1</h4><article class="sheet story act${hero?' ok':''}"><i>★</i><h4>${hero?'Herói de Massayo':esc(CAP1[cur-1][1])}</h4><p>${hero?'Ladislau foi arrancado do corpo de Amaro e Massayo voltou a dormir em paz. O capítulo 1 está completo.':esc(CAP1[cur-1][2])}</p>${hero?'':`<p class="obj">${esc(objective())}</p>`}
+h+=`<h4 class="wh">História · Capítulo 1</h4><article class="sheet story act${hero?' ok':''}"><i>★</i><h4>${hero?'Herói da Vila dos Martins':esc(CAP1[cur-1][1])}</h4><p>${hero?'Ladislau foi arrancado do corpo de Amaro e a vila voltou a dormir em paz. O capítulo 1 está completo.':esc(CAP1[cur-1][2])}</p>${hero?'':`<p class="obj">${esc(objective())}</p>`}
 <ol class="qsteps">${CAP1.map(([k,t])=>`<li class="${hero||cur>k?'ok':cur===k?'on':''}">${hero||cur>k?'✓':cur===k?'➜':'·'} ${cur>=k||hero?esc(t):'???'}</li>`).join('')}</ol>${!hero&&s===3&&!S.frag?qGuideBtn('ogre'):''}${!hero&&s===4?qGuideBtn('lich'):''}</article>`;
 if(S.story>=2){const ci=caseInfo();h+=`<h4 class="wh">Investigação · O sumiço de Amaro</h4><article class="sheet story act${S.hero?' ok':''}"><i>?</i><h4>O mistério da torre</h4><p>${esc(ci.tip)}</p><p class="obj">Pistas no diário: <b>${ci.c}/${ci.t}</b></p>${qBar(ci.c,ci.t)}</article>`}
 h+=`<h4 class="wh">Guilda de Aventureiros</h4>`+(S.q.length?`<div class="board">${S.q.map(a=>{const q=QM[a.id],n=qHave(a),ok=qReady(a);
  return `<article class="sheet act${ok?' ok':''}"><i style="--c:${RANKC[q.r]}">${RANKS[q.r]}</i><h4>${esc(q.ti)}</h4><p>${esc(q.d)}</p><p class="obj">${qGoal(q)} · <b>${n}/${q.n}</b></p>${qBar(n,q.n)}
- <p class="wh2">${ok?'Pronta! Entregue no quadro de missões da guilda, no nordeste de Massayo.':'Onde: '+esc(whereOf(questMon(q)))}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência · ${q.gp} pontos de guilda</p>${ok?'':qGuideBtn(questMon(q))}</article>`}).join('')}</div>`
- :`<p class="ghint">Nenhuma missão da guilda agora. Pegue até ${MAXQ} no quadro de missões, no nordeste de Massayo.</p>`);
+ <p class="wh2">${ok?'Pronta! Entregue no quadro de missões da guilda, no nordeste da vila.':'Onde: '+esc(whereOf(questMon(q)))}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência · ${q.gp} pontos de guilda</p>${ok?'':qGuideBtn(questMon(q))}</article>`}).join('')}</div>`
+ :`<p class="ghint">Nenhuma missão da guilda agora. Pegue até ${MAXQ} no quadro de missões, no nordeste da vila.</p>`);
 h+=`<h4 class="wh">Pedidos dos moradores</h4>`+(act.length?`<div class="board">${act.map(q=>{const v=NPCS.find(x=>x.id===q.who),n=nqHave(q),ok=nqReady(q),m=q.t==='kill'?q.m:q.t==='item'?monOfItem(q.m):null;
  return `<article class="sheet act${ok?' ok':''}"><i style="--c:${v.col}">✦</i><h4>${esc(q.ti)}</h4><p class="who">Pedido de ${esc(v.nm)}</p><p>“${esc(q.ask[q.ask.length-1])}”</p><p class="obj">${nqGoal(q)} · <b>${n}/${q.n}</b></p>${qBar(n,q.n)}
  <p class="wh2">${ok?`Pronto! Volte a falar com ${esc(v.sh)}, que agora está ${AREAN[vSched(v)]||'pela vila'}.`:esc(q.wait)}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência${q.it?' · '+q.it[1]+' × '+esc(ITEMS[q.it[0]].n):''}</p>${ok?'':qGuideBtn(m)}</article>`}).join('')}</div>`
@@ -426,8 +426,8 @@ h+=`<h4 class="wh">Pedidos dos moradores</h4>`+(act.length?`<div class="board">$
 $('pQuest').innerHTML=h}
 // ================= diário do aventureiro e conquistas (abas do menu) =================
 function caseInfo(){const c=['pista','pagina','relato'].reduce((a,k)=>a+nLore(k),0),t=['pista','pagina','relato'].reduce((a,k)=>a+tLore(k),0);
- const tip=S.hero?'Caso encerrado: Amaro foi salvo e o espírito de Ladislau se escondeu no círculo da torre.':S.story<2?'Registre-se na guilda para começar a investigar.':
-  !S.lore.r_ira?'Fale com a Capitã Iracema, na guilda.':!S.lore.p_quarto?'O quarto de Amaro na hospedaria ainda guarda alguma coisa.':!S.lore.p_recibo?'O Velho Tibúrcio, no Empório, vendeu algo a Amaro.':!S.lore.r_bene?'A bibliotecária lembra de Amaro.':nLore('pagina')<4?'Páginas do diário de Amaro se espalharam pelos habitats em volta de Massayo. Procure papéis brilhando no chão.':S.story<4?'A resposta está dentro da torre. A barreira precisa cair primeiro.':!S.lore.p_marcas?'Entre nas ruínas da torre e procure pistas antes de enfrentar o mago.':'Você já sabe o bastante. Enfrente o mago no círculo da torre.';
+ const tip=S.hero&&S.lore.r_aur&&!S.ach.aurv?'Amaro foi salvo, mas falta uma resposta. Dom Aurélio sabe mais do que contou.':S.hero?'Caso encerrado: Amaro foi salvo e o espírito de Ladislau se escondeu no círculo da torre.':S.story<2?'Registre-se na guilda para começar a investigar.':
+  !S.lore.r_ira?'Fale com a Capitã Iracema, na guilda.':!S.lore.p_quarto?'O quarto de Amaro na hospedaria ainda guarda alguma coisa.':!S.lore.p_recibo?'O Velho Tibúrcio, no Empório, vendeu algo a Amaro.':!S.lore.r_bene?'A bibliotecária lembra de Amaro.':nLore('pagina')<4?'Páginas do diário de Amaro se espalharam pelos habitats em volta da vila. Procure papéis brilhando no chão.':S.story<4?'A resposta está dentro da torre. A barreira precisa cair primeiro.':!S.lore.p_marcas?'Entre nas ruínas da torre e procure pistas antes de enfrentar o mago.':'Você já sabe o bastante. Enfrente o mago no círculo da torre.';
  return {c,t,tip}}
 function renderDiary(){const ci=caseInfo();let h=`<div class="dcase"><h4>O mistério da torre · ${ci.c}/${ci.t} pistas</h4><p>${esc(ci.tip)}</p></div>`;
  for(const cat of ['pista','pagina','relato','livro']){const L=LORE.filter(q=>q.c===cat);h+=`<h4 class="wh dcat"><span>${LCAT[cat]}</span><span>${L.filter(q=>S.lore[q.id]).length}/${L.length}</span></h4><div class="lore">`+
@@ -469,7 +469,7 @@ const a=Math.atan2(p.dy,p.dx),px=X(p.x),py=Y(p.y);mmg.fillStyle='#fff';mmg.begin
 // contorno do habitat (onde zd = 1), para o mapa
 function zoutline(z){if(z._ol)return z._ol;const P=[];for(let i=0;i<64;i++){const a=i/64*6.28;let lo=0,hi=2;for(let k=0;k<14;k++){const t=(lo+hi)/2;zd(z,z.x+Math.cos(a)*t*z.rx,z.y+Math.sin(a)*t*z.ry)<1?lo=t:hi=t}P.push([z.x+Math.cos(a)*lo*z.rx,z.y+Math.sin(a)*lo*z.ry])}return z._ol=P}
 // mapa (M): limpo de propósito. Só o essencial: habitats (contorno, nome, nível e um monstro), os lugares
-// principais de Massayo, chefes vivos, a linha do guia e você. Ninhos só aparecem no habitat destacado pelo bestiário.
+// principais da vila, chefes vivos, a linha do guia e você. Ninhos só aparecem no habitat destacado pelo bestiário.
 function drawMap(){const c=mpg,s=mapc.width/CW,X=x=>(x+OX)*s,Y=y=>(y+OY)*s;c.imageSmoothingEnabled=false;c.drawImage(bg,0,0,CW,CH,0,0,mapc.width,mapc.height);c.fillStyle='#0003';c.fillRect(0,0,mapc.width,mapc.height);
 c.fillStyle='#08180c99';for(const o of props)if(o.k&&o.k.startsWith('arvore')){c.beginPath();c.arc(X(o.x),Y(o.y-8),4,0,7);c.fill()}
 c.textAlign='center';
@@ -487,8 +487,8 @@ for(const z of [...ZONES,...NZONES]){const ty=[z.type,z.nt].filter(Boolean);if(!
 for(const z of [...ZONES,...NZONES]){const ty=[z.type,z.nt].filter(Boolean),x=X(z.x),y=Y(z.y),lk=z.lock&&S.story<4;
  ty.forEach((t,i)=>{const im=SP[t],k=Math.min(2.4,28/Math.max(im.width,im.height));c.drawImage(im,(x-(ty.length-1)*15+i*30-im.width*k/2)|0,(y-20-im.height*k)|0,im.width*k|0,im.height*k|0)});
  F(600,19);lab(z.n,x,y-4,z.night?'#a5d8ff':z.lv>S.lvl+2?'#ff8787':'#f3ead3');F(400,15);lab(z.night?'lobos, só à noite':'nível '+z.lv+(lk?' · trancado':''),x,y+14,'#a9b8b0')}
-// Massayo: só os lugares que o jogador procura
-F(700,24);lab('Massayo',X(TOWN.x+TOWN.w/2),Y(TOWN.y)+26,'#ffd43b');F(600,15);
+// a vila: só os lugares que o jogador procura
+F(700,24);lab('Vila dos Martins',X(TOWN.x+TOWN.w/2),Y(TOWN.y)+26,'#ffd43b');F(600,15);
 for(const [t,x,y,col] of [['Guilda',806,350,'#74c0fc'],['Empório',612,350,'#d0bfff'],['Hospedaria',612,560,'#ffa94d'],['Biblioteca',850,262,'#e599f7'],[S.house?'Sua casa':'Casa à venda',828,560,'#8ce99a'],['Prefeito',MAYOR.x,MAYOR.y-20,'#ffd43b']])lab(t,X(x),Y(y),col);
 for(const e of en)if(e.boss){c.fillStyle='#ff8787';c.beginPath();c.arc(X(e.x),Y(e.y),4,0,7);c.fill()}
 const gz=guideZone();if(gz){c.strokeStyle='#ffd43b';c.setLineDash([6,5]);c.lineWidth=2;c.beginPath();c.moveTo(X(p.x),Y(p.y));c.lineTo(X(gz.x),Y(gz.y));c.stroke();c.setLineDash([])}
@@ -502,7 +502,7 @@ const BINFO=D.BINFO;
 const DIRS=['leste','sudeste','sul','sudoeste','oeste','noroeste','norte','nordeste'];
 const dirOf=(x,y,x0=720,y0=480)=>DIRS[((Math.round(Math.atan2(y-y0,x-x0)/(Math.PI/4))%8)+8)%8];
 const zonesOf=t=>[...ZONES,...NZONES].filter(z=>z.type===t||z.nt===t);
-const whereOf=t=>zonesOf(t).map(z=>z.n+', a '+dirOf(z.x,z.y)+' de Massayo').join(' · ');
+const whereOf=t=>zonesOf(t).map(z=>z.n+', a '+dirOf(z.x,z.y)+' da vila').join(' · ');
 const monOfItem=id=>Object.keys(DROP).find(k=>DROP[k].some(d=>d.id===id));
 const questMon=q=>q.t==='kill'?q.m:monOfItem(q.m);
 function guideZone(){if(!guide||!p)return null;let b=null,bd=1e9;for(const z of zonesOf(guide)){const d=dist(p.x,p.y,z.x,z.y);if(d<bd){bd=d;b=z}}return b}
