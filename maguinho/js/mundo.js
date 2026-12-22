@@ -823,7 +823,6 @@ function save(){if(state==='title')return true;const o={...S};delete o.migr;o.t=
  salvou=ok;cloudPush(slotI,o);return ok}
 // ================= contas, login e saves na nuvem =================
 // A API fica na própria Vercel (maguinho/api). No APK (Capacitor) o jogo abre em https://localhost: aí chama a Vercel direto.
-const CAPP=!!window.Capacitor||(location.protocol==='https:'&&location.hostname==='localhost'),API=CAPP?'https://maguinho.vercel.app/api/':'/api/';
 let cloudAt=0,cloudOk=0,cloudPend=null,acctOff=0; // cloudPend: último save que ainda não foi enviado
 async function api(path,o={}){const h={'Content-Type':'application/json'};if(acct)h.Authorization='Bearer '+acct.token;
  let r;try{r=await fetch(API+path,{...o,headers:h})}catch(e){throw new Error('Sem conexão com o servidor. Tente de novo.')}
@@ -899,29 +898,54 @@ function renderLogin(msg,err){$('login').innerHTML=`<form class="lgf" id="lgf" a
 <label>Senha<input id="lgP" name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
 <p class="lgm${err?' err':''}" id="lgM">${msg||'Entre na sua conta para guardar seus heróis na nuvem e jogar em qualquer aparelho.'}</p>
 <div class="lgb"><button type="submit" class="mmo" data-l="entrar">Entrar</button><button type="button" class="mmo alt" data-l="criar">Criar conta</button></div>
-<button type="button" class="lgo" data-l="off">Jogar offline neste aparelho</button></form>`;
+<div class="lgk"><button type="button" class="lgo" data-l="esqueci">Esqueci a senha</button><button type="button" class="lgo" data-l="off">Jogar offline neste aparelho</button></div></form>`;
  $('login').hidden=false;$('slotsW').hidden=true;srvPing()}
+// esqueci a senha: conta + código de recuperação + senha nova
+function renderRecupera(u){titleView='recupera';$('login').innerHTML=`<form class="lgf" id="lgf" autocomplete="on">
+<label>Conta<input id="lgU" name="username" autocomplete="username" maxlength="16" spellcheck="false" autocapitalize="off" required></label>
+<label>Código de recuperação<input id="lgC" name="codigo" autocomplete="off" maxlength="20" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" required></label>
+<label class="lgw">Senha nova<input id="lgP" name="password" type="password" autocomplete="new-password" maxlength="72" required></label>
+<p class="lgm" id="lgM">O código apareceu quando a conta foi criada. A senha troca e a conta sai dos outros aparelhos.</p>
+<div class="lgb"><button type="submit" class="mmo" data-l="recuperar">Trocar senha</button><button type="button" class="mmo alt" data-l="voltar">Voltar</button></div></form>`;
+ $('lgU').value=u||'';$('login').hidden=false;$('slotsW').hidden=true}
+// gerar outro código pede a senha, para ninguém pegar a conta num aparelho emprestado
+function renderNovoCodigo(){titleView='codigo';$('login').innerHTML=`<form class="lgf" id="lgf" autocomplete="on"><input name="username" autocomplete="username" value="${esc(acct.nome)}" hidden>
+<label class="lgw">Senha da conta ${esc(acct.nome)}<input id="lgP" name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+<p class="lgm" id="lgM">O código de recuperação troca a senha se você esquecer. Gerar um novo cancela o anterior.</p>
+<div class="lgb"><button type="submit" class="mmo" data-l="codigo">Gerar código</button><button type="button" class="mmo alt" data-l="pronto">Voltar</button></div></form>`;
+ $('login').hidden=false;$('slotsW').hidden=true}
+function mostraCodigo(c){titleView='codigo';$('login').innerHTML=`<div class="lgf"><p class="lgm lgw">Guarde este código de recuperação. Sem ele, quem esquece a senha perde a conta. Ele só aparece agora.</p>
+<output class="lgc" id="lgCod">${esc(c)}</output>
+<div class="lgb"><button type="button" class="mmo" data-l="pronto">Já guardei</button><button type="button" class="mmo alt" data-l="copiar">Copiar</button></div></div>`;
+ $('login').hidden=false;$('slotsW').hidden=true}
+async function copiaCodigo(b){let ok=false;try{await navigator.clipboard.writeText($('lgCod').textContent);ok=true}catch(e){try{const s=getSelection();s.selectAllChildren($('lgCod'));ok=document.execCommand('copy')}catch(x){}}if(b.isConnected)b.textContent=ok?'Copiado':'Copie à mão'}
+async function geraCodigo(){if(loginBusy)return;const m=$('lgM');loginBusy=1;$('login').classList.add('busy');
+ try{const r=await api('conta',{method:'POST',body:JSON.stringify({acao:'codigo',usuario:acct.nome,senha:$('lgP').value})});acctMsg='';mostraCodigo(r.codigo)}
+ catch(e){m.className='lgm err';m.textContent=e.message}finally{loginBusy=0;$('login').classList.remove('busy')}}
 function srvPing(){const d=$('srvDot'),t=$('srvSt');if(!d)return;fetch(API+'conta',{cache:'no-store'}).then(r=>{const on=r.status===401||r.ok;d.className='dot '+(on?'on':'off');t.textContent=on?'online':'em manutenção'}).catch(()=>{d.className='dot off';t.textContent='sem conexão'})}
 async function doLogin(acao){if(loginBusy)return;const u=$('lgU').value.trim(),pw=$('lgP').value,m=$('lgM');
  if(!/^[A-Za-z0-9_]{3,16}$/.test(u)){m.className='lgm err';m.textContent='O nome da conta tem de 3 a 16 letras, números ou _ (sem espaço).';return}
  if(pw.length<6){m.className='lgm err';m.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
- loginBusy=1;$('login').classList.add('busy');m.className='lgm';m.textContent=acao==='criar'?'Criando sua conta…':'Entrando…';
- try{const r=await api('conta',{method:'POST',body:JSON.stringify({acao,usuario:u,senha:pw})});
+ loginBusy=1;$('login').classList.add('busy');m.className='lgm';m.textContent=acao==='criar'?'Criando sua conta…':acao==='recuperar'?'Trocando a senha…':'Entrando…';
+ try{const r=await api('conta',{method:'POST',body:JSON.stringify({acao,usuario:u,senha:pw,...(acao==='recuperar'?{codigo:$('lgC').value}:{})})});
   const guest=[0,1,2].map(i=>localStorage.getItem(GKEY(i)));setAcct({nome:r.nome,token:r.token});acctOff=0;cloudPend=null;for(const i in conflitos)delete conflitos[i];
   // conta nova: os heróis que já estavam neste aparelho vão junto para ela
   let moved=0;if(r.nova)guest.forEach((g,i)=>{if(g&&!localStorage.getItem(SKEY(i))){localStorage.setItem(SKEY(i),g);moved++}});
   let sy={down:0,up:0};try{sy=await syncAcct()}catch(e){}
   titleView='slots';renderTitle();tone(500,1200,.25,'triangle',.05);
-  showAcctMsg(r.nova?`Conta criada. Bem-vindo, ${r.nome}!`+(moved?` ${moved>1?'Seus heróis deste aparelho vieram':'Seu herói deste aparelho veio'} junto.`:''):`Bem-vindo de volta, ${r.nome}!`+(sy.down?` ${sy.down} ${sy.down>1?'heróis vieram':'herói veio'} da nuvem.`:''))}
+  showAcctMsg(r.nova?`Conta criada. Bem-vindo, ${r.nome}!`+(moved?` ${moved>1?'Seus heróis deste aparelho vieram':'Seu herói deste aparelho veio'} junto.`:''):`Bem-vindo de volta, ${r.nome}!`+(sy.down?` ${sy.down} ${sy.down>1?'heróis vieram':'herói veio'} da nuvem.`:'')+(r.semCodigo?' Crie um código de recuperação: sem ele, quem esquece a senha perde a conta.':''));
+  if(r.codigo)mostraCodigo(r.codigo)}
  catch(e){m.className='lgm err';m.textContent=e.message}finally{loginBusy=0;$('login').classList.remove('busy')}}
-$('login').addEventListener('submit',e=>{e.preventDefault();doLogin('entrar')});
+$('login').addEventListener('submit',e=>{e.preventDefault();if(titleView==='codigo')geraCodigo();else doLogin(titleView==='recupera'?'recuperar':'entrar')});
 $('login').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.type==='submit')return;const a=b.dataset.l;
- if(a==='criar')doLogin('criar');else if(a==='off'){try{localStorage.setItem('maguinho-offline','1')}catch(err){}titleView='slots';renderTitle()}});
+ if(a==='esqueci')renderRecupera($('lgU').value.trim());else if(a==='voltar'){titleView='login';renderTitle()}else if(a==='pronto'){titleView='slots';renderTitle()}else if(a==='copiar')copiaCodigo(b);
+ else if(a==='criar')doLogin('criar');else if(a==='off'){try{localStorage.setItem('maguinho-offline','1')}catch(err){}titleView='slots';renderTitle()}});
 let acctMsg='';const showAcctMsg=t=>{acctMsg=t;const el=$('acctBar');if(el)renderAcctBar()};
-function renderAcctBar(){$('acctBar').innerHTML=acct?`<span>Conta <b>${esc(acct.nome)}</b>${acctOff?' · <em>sessão expirada</em>':cloudOk?' · <em>na nuvem</em>':''}</span><button class="lgo" data-a="sync">${acctOff?'Entrar de novo':'Sincronizar'}</button><button class="lgo" data-a="out">Sair</button>${acctMsg?`<p>${esc(acctMsg)}</p>`:''}`
+function renderAcctBar(){$('acctBar').innerHTML=acct?`<span>Conta <b>${esc(acct.nome)}</b>${acctOff?' · <em>sessão expirada</em>':cloudOk?' · <em>na nuvem</em>':''}</span><button class="lgo" data-a="sync">${acctOff?'Entrar de novo':'Sincronizar'}</button>${acctOff?'':'<button class="lgo" data-a="cod">Código de recuperação</button>'}<button class="lgo" data-a="out">Sair</button>${acctMsg?`<p>${esc(acctMsg)}</p>`:''}`
  :`<span>Jogando offline neste aparelho</span><button class="lgo" data-a="in">Entrar numa conta</button>`}
 $('acctBar').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='in'){try{localStorage.removeItem('maguinho-offline')}catch(err){}titleView='login';renderTitle();return}
+ if(a==='cod'){renderNovoCodigo();return}
  if(a==='out'||(a==='sync'&&acctOff)){const tk=acct&&acct.token;if(a==='out'&&tk&&!acctOff)fetch(API+'conta',{method:'DELETE',headers:{Authorization:'Bearer '+tk}}).catch(()=>{});
   const nm=acct&&acct.nome;setAcct(null);acctOff=0;cloudPend=null;for(const i in conflitos)delete conflitos[i];acctMsg='';titleView='login';renderTitle();if(a==='sync'&&nm)$('lgU').value=nm;return}
  b.disabled=true;b.textContent='Sincronizando…';try{const r=await syncAcct();acctMsg=r.down||r.up?`Pronto: ${r.down} da nuvem, ${r.up} enviados.`:'Tudo em dia com a nuvem.';renderTitle()}catch(err){acctMsg=err.message;renderAcctBar()}});

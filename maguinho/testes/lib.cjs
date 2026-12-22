@@ -3,9 +3,10 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const RAIZ=path.join(__dirname,'..');
 const TIPOS={'.js':'text/javascript','.html':'text/html','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.json':'application/json'};
-function servir(){return new Promise(ok=>{const sv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(RAIZ,u);
+// com {saves:1}, GET /api/saves responde quem pediu e o número do pedido, para o teste do cache
+function servir({saves}={}){const api=[];return new Promise(ok=>{const sv=http.createServer((q,r)=>{if(saves&&q.url==='/api/saves'){api.push(q.url);r.writeHead(200,{'content-type':'text/plain','cache-control':'no-store'});r.end(q.headers.authorization+' '+api.length);return}let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(RAIZ,u);
  if(!f.startsWith(RAIZ)){r.writeHead(403);r.end();return}fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':TIPOS[path.extname(f)]||'application/octet-stream'});r.end(d)})});
- sv.listen(0,'127.0.0.1',()=>ok({url:'http://127.0.0.1:'+sv.address().port,fechar:()=>sv.close()}))})}
+ sv.listen(0,'127.0.0.1',()=>ok({url:'http://127.0.0.1:'+sv.address().port,api,fechar:()=>sv.close()}))})}
 let pw;try{pw=require('playwright')}catch(e){console.error('Playwright não encontrado. Rode: npm i -g playwright && npx playwright install chromium');process.exit(2)}
 // abre o jogo com ?debug e junta os erros da página (a API de contas não existe no servidor local: 404 em /api é esperado)
 async function abrir(br,base,{query='',ctx={}}={}){const c=await br.newContext({viewport:{width:960,height:540},...ctx});const pg=await c.newPage();const erros=[];

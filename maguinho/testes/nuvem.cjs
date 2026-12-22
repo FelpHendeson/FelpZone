@@ -8,7 +8,7 @@ if(!/@(localhost|127\.0\.0\.1)[:/]/.test(DB)){console.error('Use só um banco lo
 process.env.DATABASE_URL=DB;
 const API=f=>import(pathToFileURL(path.join(__dirname,'../api',f)));
 const sessao=pg=>pg.evaluate(()=>acct.token);
-(async()=>{const est=await servir(),M={conta:await API('conta.js'),saves:await API('saves.js')},{sql}=await API('_db.js'),ctl={espera:0,trava:null,falha:''};
+(async()=>{const est=await servir(),M={conta:await API('conta.js'),saves:await API('saves.js'),erros:await API('erros.js')},{sql}=await API('_db.js'),ctl={espera:0,trava:null,falha:''};
 // junta o jogo (estático) e a API no mesmo endereço, como na Vercel
 const sv=http.createServer(async(q,r)=>{const m=/^\/api\/(\w+)/.exec(q.url);
  if(!m){const x=await fetch(est.url+q.url);r.writeHead(x.status,{'content-type':x.headers.get('content-type')||''});r.end(Buffer.from(await x.arrayBuffer()));return}
@@ -18,7 +18,8 @@ const sv=http.createServer(async(q,r)=>{const m=/^\/api\/(\w+)/.exec(q.url);
 await new Promise(ok=>sv.listen(0,'127.0.0.1',ok));const U='http://127.0.0.1:'+sv.address().port;const br=await chromium.launch(),erros=[];
 const abre=async pg=>{await pg.goto(U+'/?debug');await pg.waitForFunction(()=>window.__g)},parado=pg=>pg.waitForFunction(()=>!syncando);
 const aparelho=async()=>{const c=await br.newContext({viewport:{width:960,height:540}}),pg=await c.newPage();pg.on('pageerror',e=>erros.push(e.message));await abre(pg);return pg};
-const entra=async(pg,u,b)=>{await pg.fill('#lgU',u);await pg.fill('#lgP','senha123');await pg.click(`[data-l=${b}]`);await pg.waitForFunction(()=>titleView==='slots'&&!loginBusy)};
+const guardei=async pg=>{const c=await pg.textContent('#lgCod');await pg.click('[data-l=pronto]');return c};let codigo='';
+const entra=async(pg,u,b)=>{await pg.fill('#lgU',u);await pg.fill('#lgP','senha123');await pg.click(`[data-l=${b}]`);if(b==='criar'){await pg.waitForSelector('#lgCod');codigo=await guardei(pg)}await pg.waitForFunction(()=>titleView==='slots'&&!loginBusy)};
 const toca=async pg=>{await pg.click('[data-slot="0"]');await pg.waitForFunction(()=>state!=='title'||document.querySelector('[data-conf]'),null,{timeout:9000})};
 const jogo=(pg,o)=>pg.evaluate(o=>{__g.skip();state='play';Object.assign(S,o);cloudAt=0;save()},o);
 const sai=async pg=>{await pg.evaluate(()=>toTitle());await pg.waitForTimeout(150);await parado(pg)};
@@ -70,6 +71,26 @@ try{const u='t'+Date.now()%1e9,A=await aparelho();
  await P('DELETE','?slot=0');await B.evaluate(()=>{localStorage.removeItem(SKEY(0));localStorage.removeItem(MKEY(0))});await abre(B);await parado(B);await B.evaluate(()=>{startSlot(0,'normal')});await jogo(B,{gold:3});await ate(()=>nuvem(B),'1/3');
  const t0=(await(await P('GET','')).json()).slots[0].t;await P('POST','',{slot:0,t:t0+1e6,data:v5,base:[t0]});await jogo(B,{gold:4});await sai(B);
  confere((await naNuvem()).v===5&&/versão mais nova/.test(await B.textContent('#slots3')),'aparelho desatualizado no meio da partida não apaga o progresso novo');
+ // contas: código de recuperação, limites e validade do login
+ const C=async(o,ip='1.1.1.1')=>{const r=await fetch(U+'/api/conta',{method:'POST',headers:{'x-forwarded-for':ip},body:JSON.stringify(o)});return{s:r.status,...await r.json()}},vale=async t=>(await fetch(U+'/api/conta',{headers:{Authorization:'Bearer '+t}})).status===200;
+ const tkA=await sessao(A);confere(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){2}$/.test(codigo),'conta nova mostra o código de recuperação');
+ confere((await C({acao:'recuperar',usuario:u,codigo:'AAAA-AAAA-AAAA',senha:'outra123'})).s===401,'código errado não troca a senha');
+ for(let i=0;i<10;i++)await C({acao:'entrar',usuario:u,senha:'errada1'});confere((await C({acao:'entrar',usuario:u,senha:'senha123'},'2.2.2.2')).s===429,'10 senhas erradas bloqueiam a conta');
+ const D=await aparelho();await D.fill('#lgU',u);await D.click('[data-l=esqueci]');await D.fill('#lgC',codigo.toLowerCase().replace(/-/g,' '));await D.fill('#lgP','nova1234');await D.click('[data-l=recuperar]');await D.waitForSelector('#lgCod');const cod2=await guardei(D);
+ confere(cod2!==codigo&&await vale(await sessao(D))&&!await vale(tkA),'o código troca a senha mesmo com a conta bloqueada, e os outros aparelhos saem');
+ confere((await C({acao:'recuperar',usuario:u,codigo,senha:'maisuma1'})).s===401&&(await C({acao:'entrar',usuario:u,senha:'senha123'})).s===401&&(await C({acao:'entrar',usuario:u,senha:'nova1234'})).s===200,'o código usado e a senha antiga não valem mais');
+ await D.click('[data-a=cod]');await D.fill('#lgP','errada12');await D.click('[data-l=codigo]');await D.waitForSelector('#lgM.err');const naoSaiu=await D.evaluate(()=>!acctOff);await D.fill('#lgP','nova1234');await D.click('[data-l=codigo]');await D.waitForSelector('#lgCod');const cod3=await guardei(D);
+ confere(naoSaiu&&cod3!==cod2&&(await C({acao:'recuperar',usuario:u,codigo:cod2,senha:'maisuma1'})).s===401,'gerar outro código pede a senha e cancela o anterior');
+ await sql`update contas set rec_hash = null, rec_salt = null where usuario = ${u}`;const antiga=await C({acao:'entrar',usuario:u,senha:'nova1234'});confere(antiga.semCodigo===true&&(await C({acao:'recuperar',usuario:u,codigo:'',senha:'maisuma1'})).s===401,'conta antiga, sem código, entra normalmente e é avisada');
+ const r1=[];for(let i=0;i<12;i++)r1.push((await C({acao:'criar',usuario:u+'x'+i,senha:'senha123'},'3.3.3.3')).s);confere(r1.filter(s=>s===200).length===10&&r1[11]===429&&(await C({acao:'criar',usuario:u+'y',senha:'senha123'},'4.4.4.4')).s===200,'no máximo 10 contas por hora na mesma rede');
+ for(let i=0;i<40;i++)await C({acao:'entrar',usuario:u+'x'+i%10,senha:'errada1'},'5.5.5.5');confere((await C({acao:'entrar',usuario:u+'y',senha:'senha123'},'5.5.5.5')).s===429&&(await C({acao:'entrar',usuario:u+'y',senha:'senha123'},'6.6.6.6')).s===200,'senhas erradas em várias contas bloqueiam a rede, não as outras');
+ let certas=0;for(let i=0;i<45;i++)certas+=(await C({acao:'entrar',usuario:u+'y',senha:'senha123'},'7.7.7.7')).s===200;const [ap]=await sql`select count(*)::int as n from sessoes s join contas c on c.id = s.conta where c.usuario = ${u+'y'}`;confere(certas===45&&ap.n===10,'entrar com a senha certa não gasta o limite, e a conta guarda só 10 aparelhos');
+ const tk=await sessao(D);await sql`update sessoes set usado = now() - interval '89 days'`;const v89=await vale(tk);await sql`update sessoes set usado = now() - interval '91 days'`;confere(v89&&!await vale(tk),'o login vence depois de 90 dias sem uso');
+ // falhas do jogo
+ const E=(o,ip='8.8.8.8')=>fetch(U+'/api/erros',{method:'POST',headers:{'x-forwarded-for':ip},body:JSON.stringify(o)}),f0={versao:50,onde:'js/laco.js:'+(Date.now()%1e6)+':5',tipo:'TypeError',msg:'<b>x</b>',pilha:'p'};
+ const log=console.error,vistos=[];console.error=(...a)=>vistos.push(a.join(' '));await E(f0);await E(f0);await E({versao:'x'});console.error=log;const lista=(await(await fetch(U+'/api/erros')).json()).erros,minha=lista.filter(x=>x.onde===f0.onde);
+ confere(minha.length===1&&minha[0].qtd===2&&minha[0].msg===undefined&&vistos.length===1,'falha repetida soma na mesma linha, vai uma vez para o log, e a lista pública não mostra textos');
+ const r2=[];for(let i=0;i<35;i++)r2.push((await E(f0)).status);confere(r2[34]===429,'avisos de falha têm limite por rede');
  confere(!erros.length,'sem erros na página'+(erros.length?': '+erros[0]:''));
 }finally{await br.close();sv.close();est.fechar();await sql.end()}
 process.exit(resultado()?1:0)})().catch(e=>{console.error(e);process.exit(1)});

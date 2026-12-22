@@ -76,7 +76,7 @@ escudo(L){const T=tierOf(L);p.sh=30+L*12+S.lvl*3;p.shT=T>=1?8:5;p.shB=T>=2;p.shM
 chamas(L,v){const T=tierOf(L),n=3+(T>=1?2:0),[dx,dy]=aimDir(v),a0=Math.atan2(dy,dx);for(let i=0;i<n;i++)shot(a0+(i-(n-1)/2)*(.7/(n-1)),{spd:170,life:.38,dmg:dm(L,11,1.1),pierce:T>=3?9:0,burn:T>=2,c1:'#ffd43b',c2:'#ff6b1a',big:1,flame:1});p.orb='#ff6b1a';noise(.25,.1,1500)},
 meteoro(L){const T=tierOf(L),m={x:aim.x,y:aim.y,t:.65,r:40+L*1.2+(T>=1?14:0),dmg:dm(L,55,5),fire:T>=2};mets.push(m);if(T>=3)mets.push({...m,x:m.x+R()*30-15,y:m.y+R()*20-10,t:1.25});p.orb='#ff6b6b';tone(200,600,.5,'sine',.04)},
 aura(L){const T=tierOf(L);p.aura=5+L*.25;p.auT=0;p.auR=34+(T>=1?12:0);p.auD=dm(L,5,.5);p.auB=T>=2;p.auH=T>=3;p.orb='#ff8a2b';tone(180,500,.4,'sawtooth',.04)},
-nova(L){const T=tierOf(L),R0=(55+L*1.5+(T>=1?16:0))*(S.outfit==='gelo'?1.2:1),d=dm(L,16,1.5),fz=1.6+(T>=3?1.2:0);rings.push({x:p.x,y:p.y-6,r:4,max:R0,life:.4});
+nova(L){const T=tierOf(L),R0=novaR(L),d=dm(L,16,1.5),fz=1.6+(T>=3?1.2:0);rings.push({x:p.x,y:p.y-6,r:4,max:R0,life:.4,ov:1});
  for(const e of en)if(dist(p.x,p.y-6,e.x,ecy(e))<R0+e.r){hurt(e,d,'#a5d8ff');if(!e.boss||T>=3||R()<.5)e.fz=e.boss?fz*.4:fz}
  if(T>=2)for(let i=0;i<8;i++){const a=i/8*6.28;pr.push({x:p.x,y:p.y-6,vx:Math.cos(a)*170,vy:Math.sin(a)*170,dmg:d*.5,pierce:1,life:.6,hits:new Set(),c1:'#f1f9ff',c2:'#74c0fc',slow:1})}
  burst(p.x,p.y-6,'#a5d8ff',40,R0*2.2,.45);p.orb='#74c0fc';tone(1400,300,.35,'triangle',.05);noise(.3,.08,3000)},
@@ -108,10 +108,12 @@ function drawDodge(){if(!p||p.dead||p.room)return;const c=cd.dodge||0;
 // ===== mira: alcance de cada ataque, prévia e escolha do alvo =====
 let hstop=0;// pausa curtinha no golpe forte (impacto)
 const PTR=150;let aimA=null,pend=null,atkV=null,quick=(()=>{try{return localStorage.getItem('maguinho-mira')==='1'}catch(e){return false}})();
+// raio da Nova de gelo: o dano, a prévia e o desenho usam o mesmo número
+function novaR(L){return(55+L*1.5+(tierOf(L)>=1?16:0))*(S.outfit==='gelo'?1.2:1)}
 function reach(id){const L=Math.max(1,lv(id)),T=tierOf(L);switch(id){
 case 'base':return{k:'dir',r:Math.round(baseO().spd*1.1)};case 'pulo':return{k:'jump',r:70+L*3};case 'misseis':return{k:'dir',r:170};
 case 'escudo':return{k:'self',r:13};case 'chamas':return{k:'cone',r:65,w:.4};case 'meteoro':return{k:'pt',r:PTR,a:40+L*1.2+(T>=1?14:0)};
-case 'aura':return{k:'self',r:34+(T>=1?12:0)};case 'nova':return{k:'self',r:(55+L*1.5+(T>=1?16:0))*(S.outfit==='gelo'?1.2:1)};
+case 'aura':return{k:'self',r:34+(T>=1?12:0)};case 'nova':return{k:'self',r:novaR(L)};
 case 'lanca':return{k:'dir',r:234};case 'granizo':return{k:'pt',r:PTR,a:40+(T>=1?12:0)};case 'raio':return{k:'tgt',r:170+(T>=2?40:0)};
 case 'esfera':return{k:'dir',r:Math.round(55*(3+(T>=1?1.5:0)))};case 'trovao':return{k:'self',r:T>=2?150:120}}return{k:'self',r:20}}
 // ponto mirado: arrastando o dedo (v), com o mouse, ou o monstro mais perto (toque sem arrastar)
