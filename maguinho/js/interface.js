@@ -3,19 +3,26 @@
 // dividem o mesmo escopo global; o game.js, por último, dá a partida.
 // ================= menus =================
 function fmtTime(s){const m=Math.floor(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
-function renderTitle(){if(titleView==='login'){renderLogin();return}$('login').hidden=true;$('slotsW').hidden=false;renderAcctBar();$('slots3').classList.remove('pick');$('slots3').innerHTML=[0,1,2].map(i=>{const d=loadSlot(i);const o=OUTFITS[d?d.outfit:'basica'];
+function renderTitle(){if(titleView==='login'){renderLogin();return}$('login').hidden=true;$('slotsW').hidden=false;renderAcctBar();$('slots3').classList.remove('pick');$('slots3').innerHTML=[0,1,2].map(i=>{if(precisaAtualizar(i))return atualizaSlot(i);const d=loadSlot(i);const o=OUTFITS[d?d.outfit:'basica'];
 return `<div class="sl"><button data-slot="${i}"><img src="${o.img}" alt=""><span>${d?`<b>Espaço ${i+1} · Nível ${d.lvl}</b><small>${esc(o.n)} · ${(DIFS[d.dif]||DIFS.normal).n} · ${d.kills} abates · ${fmtTime(d.time)}${d.hero?' · Herói de Massayo':''}${conflitos[i]?' · dois progressos: toque para escolher':''}</small>`:`<b>Espaço ${i+1} · vazio</b><small>Começar uma nova aventura</small>`}</span></button>${d?`<button class="del" data-del="${i}">Apagar</button>`:''}</div>`}).join('')}
 $('slots3').addEventListener('click',e=>{const s=e.target.closest('[data-slot]'),d=e.target.closest('[data-del]');
 if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Confirmar?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Apagar'}},3000);return}apagaSlot(+d.dataset.del);renderTitle();return}
 const cf=e.target.closest('[data-conf]');if(cf){if(cf.dataset.conf!=='back')resolveConflito(+cf.dataset.for,cf.dataset.conf);renderTitle();return}
+if(e.target.closest('[data-atualiza]')){atualizaJogo();return}if(e.target.closest('[data-volta]')){renderTitle();return}
 const df=e.target.closest('[data-dif]');if(df){if(df.dataset.dif==='back')renderTitle();else startSlot(+df.dataset.for,df.dataset.dif);return}
 if(s)abreSlot(+s.dataset.slot)});
+// herói salvo por uma versão mais nova do jogo: não abre aqui, para não perder o que esta versão não conhece
+const APK_URL='https://github.com/FelpHendeson/FelpZone/releases/download/maguinho-apk/heroi-das-alagoas.apk';
+function atualizaSlot(i){const l=rawSlot(SKEY(i)),d=futuro(l)?l:conflitos[i].data;return `<div class="sl"><button data-slot="${i}"><span><b>Espaço ${i+1} · Nível ${Math.floor(+d.lvl)||1}</b><small>Salvo numa versão mais nova do jogo: toque para atualizar</small></span></button></div>`}
+function atualizaPick(){$('slots3').classList.add('pick');$('slots3').innerHTML=`<p class="difh">Este herói foi salvo numa versão mais nova do jogo. Atualize este aparelho para continuar. Seu progresso está guardado.</p><div class="sl"><button data-atualiza><span><b>Atualizar o jogo</b><small>${CAPP?'Baixa o aplicativo novo':'Busca a versão nova e abre de novo'}</small></span></button></div><div class="sl"><button class="ghost" data-volta><span><b>Voltar</b></span></button></div>`}
+async function atualizaJogo(){if(CAPP){window.open(APK_URL,'_blank');return}try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const w=r&&(r.installing||r.waiting);if(w)await Promise.race([new Promise(ok=>w.addEventListener('statechange',()=>w.state==='activated'&&ok())),new Promise(ok=>setTimeout(ok,15000))])}catch(e){}location.reload()}
 // dois aparelhos avançaram no mesmo herói: mostra os dois e o jogador escolhe
 function conflitoPick(i){const c=conflitos[i],q=(d,t)=>`Nível ${d.lvl} · ${d.kills} abates · ${fmtTime(d.time)} · ${d.gold} moedas · salvo em ${new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`,l=loadSlot(i),n=clean(c.data);if(!l||!n){delete conflitos[i];renderTitle();return}
 $('slots3').classList.add('pick');$('slots3').innerHTML=`<p class="difh">Este herói avançou em dois aparelhos. Qual progresso você quer manter? O outro será apagado.</p>`+[['aparelho','Deste aparelho',q(l,rawSlot(SKEY(i)).t)],['nuvem','Da nuvem',q(n,c.t)]].map(([k,t,d])=>`<div class="sl"><button data-conf="${k}" data-for="${i}"><span><b>${t}</b><small>${esc(d)}</small></span></button></div>`).join('')+`<div class="sl"><button class="ghost" data-conf="back"><span><b>Decidir depois</b></span></button></div>`}
 function difPick(i){$('slots3').classList.add('pick');$('slots3').innerHTML=`<p class="difh">Quanto você quer sofrer? Dá para trocar depois no Menu, aba Jogo.</p>`+Object.entries(DIFS).map(([k,o])=>`<div class="sl"><button data-dif="${k}" data-for="${i}"><span class="difm" style="background:${o.c}"></span><span><b>${o.n}</b><small>${esc(o.d)}</small></span></button></div>`).join('')+`<div class="sl"><button class="ghost" data-dif="back"><span><b>Voltar</b></span></button></div>`}
 function startSlot(i,dif){audio();if(touchMode&&!standalone&&!isFull()){try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}).finally(()=>setTimeout(fit,300))}catch(e){}}
-slotI=i;const d=loadSlot(i),fresh=!d;S=d||newSave();if(!d&&DIFS[dif])S.dif=dif;st={};p=null;newRun();recompute();p.hp=st.maxHp;p.mp=st.maxMp;follow();
+if(precisaAtualizar(i)){atualizaPick();return}
+slotI=i;guardaCopia(i);const d=loadSlot(i),fresh=!d;S=d||newSave();if(!d&&DIFS[dif])S.dif=dif;st={};p=null;newRun();recompute();p.hp=st.maxHp;p.mp=st.maxMp;follow();
 $('lvl').textContent=S.lvl;$('kills').textContent=S.kills;hudInfo();survMsg={};survHud();$('title').classList.remove('on');document.body.classList.remove('intitle');state='play';last=performance.now();
 if(fresh||S.story===0){save();sceneArrival()}else{banner('De volta a Massayo',objective()||'Nível '+S.lvl);if(S.story===4&&S.bosses.lich)vicT=1}if(S.migr){delete S.migr;banner('Nova constelação de habilidades','Seus pontos antigos voltaram: distribua no Menu');refreshDot();save()}}
 function toTitle(){save();const envio=cloudPush(0,null,1);if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');$('end').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0;envio.then(syncTitulo)}
@@ -247,7 +254,7 @@ const ACH=[
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
 const rwTxt=r=>[r.g?r.g+' moedas':'',r.sk?'+'+r.sk+' ponto'+(r.sk>1?'s':'')+' de habilidade':'',r.at?'+'+r.at+' ponto'+(r.at>1?'s':'')+' de atributo':'',r.it?r.it[1]+' × '+ITEMS[r.it[0]].n:''].filter(Boolean).join(' · ');
 let achT=0;
-function achGive(a){S.ach[a.id]=1;const r=a.r;if(r.g)S.gold+=r.g;if(r.sk)S.skillPts+=r.sk;if(r.at)S.attrPts+=r.at;if(r.it)addItem(r.it[0],r.it[1]);banner('Conquista: '+a.n,'Prêmio: '+rwTxt(r));tone(660,1320,.35,'triangle',.06);setTimeout(()=>tone(990,1980,.3,'triangle',.05),160);hudInfo();refreshDot()}
+function achGive(a){S.ach[a.id]=1;const r=a.r;if(r.g)ganha(r.g);if(r.sk)S.skillPts+=r.sk;if(r.at)S.attrPts+=r.at;if(r.it)addItem(r.it[0],r.it[1]);banner('Conquista: '+a.n,'Prêmio: '+rwTxt(r));tone(660,1320,.35,'triangle',.06);setTimeout(()=>tone(990,1980,.3,'triangle',.05),160);hudInfo();refreshDot()}
 function achCheck(){if(!S||!S.ach||state==='title')return;for(const a of ACH){if(S.ach[a.id])continue;const [c,m]=a.p();if(c>=m)achGive(a)}}
 function achTick(dt){achT-=dt;if(achT>0)return;achT=1;if(!p.room){const z=zoneAt(p.x,p.y)||NZONES.find(q=>zd(q,p.x,p.y)<1);if(z&&!S.zv[z.n])S.zv[z.n]=1;
  if(!S.ach.coruja&&!inTown(p.x,p.y)&&(S.clk%1440)<30&&!p.dead)achGive(ACHM.coruja)}achCheck()}
@@ -436,17 +443,18 @@ else if(gtab==='counter'){const ids=Object.keys(ITEMS).filter(k=>S.inv[k]>0),nuc
  <p><button class="sm" data-g="sellnuc" ${nuc?'':'disabled'}>Vender todos os núcleos por ${nuc} moedas</button></p>
  ${ids.length?`<div class="inv">${ids.map(k=>{const it=ITEMS[k];return `<div class="it"><i style="--c:${it.c}" class="${it.nuc?'nuc':''}"></i><div><b>${esc(it.n)}</b><small>× ${S.inv[k]} · ${it.v} moedas cada${need.has(k)?' · <em>usado numa missão ativa</em>':''}</small></div><button class="ghost sm" data-g="sell1" data-id="${k}">Vender 1</button><button class="ghost sm" data-g="sellall" data-id="${k}">Todos</button></div>`}).join('')}</div>`:'<p class="ghint">Sua bolsa está vazia. Derrote monstros para juntar núcleos e partes.</p>'}`}
 else{el.innerHTML=rankCard()+`<div class="ranks">${RANKS.map((k,i)=>`<div class="${i<=r?'on':''}"><b style="--c:${RANKC[i]}">${k}</b><small>${RANKGP[i]} pontos</small></div>`).join('')}</div><p class="ghint">Cada missão concluída dá pontos de guilda. Ranques mais altos liberam missões mais perigosas e mais bem pagas. Missões concluídas: ${S.qd}.</p>`}}
+const vende=(id,n)=>tiraItem(id,n)&&(ganha(n*ITEMS[id].v),true);
 $('gd').addEventListener('click',e=>{const t=e.target.closest('[data-gtab],[data-g]');if(!t)return;if(t.dataset.gtab){gtab=t.dataset.gtab;renderGuild();return}
 const a=t.dataset.g,id=t.dataset.id;
 if(a==='close'){closeGuild();return}
 if(a==='take'&&S.q.length<MAXQ&&!S.q.some(x=>x.id===id)){S.q.push({id,c:0});tone(600,900,.1,'triangle',.04);if(!guide)guide=questMon(QM[id])}
 else if(a==='guide'){const m=questMon(QM[id]);guide=guide===m?null:m}
 else if(a==='drop'){S.q=S.q.filter(x=>x.id!==id)}
-else if(a==='turn'){const x=S.q.find(x=>x.id===id),q=QM[id];if(x&&qReady(x)){if(q.t==='item')S.inv[q.m]-=q.n;S.q=S.q.filter(y=>y!==x);const r0=rankOf(S.gp);S.gold+=q.g;S.gp+=q.gp;S.qd++;gainXp(q.xp);tone(700,1600,.4,'triangle',.06);
+else if(a==='turn'){const x=S.q.find(x=>x.id===id),q=QM[id];if(x&&qReady(x)){if(q.t==='item')tiraItem(q.m,q.n);S.q=S.q.filter(y=>y!==x);const r0=rankOf(S.gp);ganha(q.g);S.gp+=q.gp;S.qd++;gainXp(q.xp);tone(700,1600,.4,'triangle',.06);
  const r1=rankOf(S.gp);if(r1>r0)banner('Novo ranque: '+RANKS[r1]+'!','A guilda reconhece seu trabalho');else banner('Missão concluída!','+'+q.g+' moedas')}}
-else if(a==='sellnuc'){for(const k in ITEMS)if(ITEMS[k].nuc&&S.inv[k]){S.gold+=S.inv[k]*ITEMS[k].v;S.inv[k]=0}tone(1200,1800,.15,'triangle',.04)}
-else if(a==='sell1'||a==='sellall'){const n=a==='sell1'?1:S.inv[id]||0;if(n>0&&S.inv[id]>=n){S.inv[id]-=n;S.gold+=n*ITEMS[id].v;tone(1200,1800,.1,'triangle',.04)}}
-for(const k in S.inv)if(!S.inv[k])delete S.inv[k];renderGuild();hudInfo();save()});
+else if(a==='sellnuc'){for(const k in ITEMS)if(ITEMS[k].nuc)vende(k,tem(k));tone(1200,1800,.15,'triangle',.04)}
+else if(a==='sell1'||a==='sellall'){if(vende(id,a==='sell1'?1:tem(id)))tone(1200,1800,.1,'triangle',.04)}
+renderGuild();hudInfo();save()});
 function hudInfo(){$('gold').textContent=S.gold;$('clock').textContent=clockTxt();$('clock').classList.toggle('nt',isNight());const q=$('qtrack'),ob=objective();const gz=guideZone();q.innerHTML=(ob?`<li class="obj">★ ${esc(ob)}</li>`:'')+nqHud()+(gz?`<li class="obj">➜ ${esc(gz.n)} (${dirOf(gz.x,gz.y,p.x,p.y)})</li>`:'')+S.q.map(a=>{const Q=QM[a.id],h=qHave(a);return `<li class="${h>=Q.n?'ok':''}">${esc(Q.ti)} <b>${h}/${Q.n}</b></li>`}).join('')}
 // ================= tela de missões em andamento (aba Missões do menu, tecla L) =================
 const CAP1=[[1,'A chegada','Entre na Guilda de Aventureiros, no nordeste de Massayo, e conheça o quadro de missões.'],[2,'O chamado do prefeito','O prefeito Belarmino quer falar com você na praça, no centro da vila.'],[3,'O Ogro do covil','Um fragmento do selo da torre está com o Ogro, no covil ao sul da cidade. Derrote-o e leve o fragmento ao prefeito.'],[4,'A torre de Ladislau','A barreira da torre caiu. Vá à torre a nordeste e enfrente o mago no círculo de runas. Antes, vale entrar nas ruínas da torre e procurar pistas sobre Amaro.']];
@@ -497,7 +505,7 @@ function renderShop(){for(const b of document.querySelectorAll('[data-stab]'))b.
 const L=(stab==='staff'?Object.entries(STAFFS).filter(([k])=>k!=='aprendiz'||S.own.includes(k)):Object.entries(ARTS)).filter(([k,o])=>!o.hide);
 $('sPane').innerHTML=`<div class="rk"><div><p>Empório do Velho Tibúrcio</p><p>"Cajados e artefatos para todo aventureiro, ${stab==='staff'?'cada um com sua madeira e sua pedra':'mas só um artefato por vez no peito'}."</p></div><p class="gold">${coin(S.gold)}</p></div><div class="ward gearw">${L.map(([k,o])=>gearCard(stab,k,o,1)).join('')}</div>`}
 function gearAct(t){const a=t.dataset.s,id=t.dataset.id,kind=t.dataset.kind,o=kind==='staff'?STAFFS[id]:ARTS[id];if(!a||!o)return false;
-if(a==='buy'&&!S.own.includes(id)&&S.gold>=o.p&&o.r<=rankOf(S.gp)&&!(o.boss&&!S.bosses[o.boss])){S.gold-=o.p;S.own.push(id);if(kind==='staff')S.staff=id;else S.art=id;banner('Comprou: '+o.n,'Já está equipado');tone(800,1600,.3,'triangle',.05)}
+if(a==='buy'&&!S.own.includes(id)&&o.r<=rankOf(S.gp)&&!(o.boss&&!S.bosses[o.boss])&&paga(o.p)){S.own.push(id);if(kind==='staff')S.staff=id;else S.art=id;banner('Comprou: '+o.n,'Já está equipado');tone(800,1600,.3,'triangle',.05)}
 else if(a==='equip'&&S.own.includes(id)){if(kind==='staff')S.staff=id;else S.art=id;tone(700,1100,.15,'triangle',.04)}
 else if(a==='unequip')S.art=null;
 recompute();hudInfo();save();return true}

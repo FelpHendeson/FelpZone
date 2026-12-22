@@ -33,6 +33,17 @@ try{
  await p2.evaluate(()=>{localStorage.clear();localStorage.setItem('maguinho-offline','1');localStorage.setItem('maguinho-save-v2',JSON.stringify({lvl:7,kills:50}))});await p2.reload();await p2.waitForFunction(()=>window.__g);
  const v2=await p2.evaluate(()=>{const s=JSON.parse(localStorage.getItem('maguinho-slot-0')||'null');return s&&{lvl:s.lvl,pts:s.skillPts,at:s.attrPts}});
  confere(v2&&v2.lvl===7&&v2.pts===7&&v2.at===12,'save da versão 2 vira o espaço 1');
+ // save de uma versão mais nova do jogo: não abre, não vira espaço vazio e não perde nada
+ const {pg:p3,erros:e3}=await abrir(br,sv.url);
+ const fut=await p3.evaluate(()=>{const t=JSON.stringify({...newSave(),v:SAVEV+1,lvl:20,inv:{gosma:2,item_do_futuro:1},reputacao:{guilda:3}});localStorage.setItem(SKEY(0),t);titleView='slots';renderTitle();
+  const lista=$('slots3').textContent;document.querySelector('[data-slot="0"]').click();const pede=!!document.querySelector('[data-atualiza]');startSlot(0,'normal');
+  return {lista,pede,estado:state,igual:localStorage.getItem(SKEY(0))===t,apagar:lista.includes('Espaço 1 · vazio')}});
+ confere(/Nível 20/.test(fut.lista)&&/versão mais nova/.test(fut.lista)&&!fut.apagar&&fut.pede&&fut.estado==='title'&&fut.igual,'save de versão mais nova pede para atualizar e fica intacto');
+ // cópia do início da partida: salva o herói se o save ficar ilegível
+ const cop=await p3.evaluate(A=>{localStorage.setItem(SKEY(1),JSON.stringify(A));startSlot(1);__g.skip();state='play';S.gold=9;save();toTitle();const usa=loadSlot(1).gold;localStorage.setItem(SKEY(1),'{"v":4,"lvl":');const volta=loadSlot(1);apagaSlot(1);return {usa,volta:volta&&volta.gold,fim:loadSlot(1),resto:localStorage.getItem(AKEY(1))}},ATUAL);
+ confere(cop.usa===9&&cop.volta===2350,'save ilegível abre pela cópia do início da partida');
+ confere(cop.fim===null&&cop.resto===null,'apagar o herói apaga também a cópia');
+ e2.push(...e3);
  confere(!erros.length&&!e2.length,'sem erros na página'+([...erros,...e2].length?': '+[...erros,...e2].slice(0,3).join(' | '):''))
 }finally{await br.close();sv.fechar()}
 process.exit(resultado()?1:0)})();

@@ -423,11 +423,18 @@ const QUESTS=[
 {id:'q12',r:5,t:'item',m:'tomo',n:1,g:900,xp:600,gp:100,ti:'Segredos do grimório',d:'Os sábios da guilda querem estudar o grimório de Ladislau.'}];
 const QM=Object.fromEntries(QUESTS.map(q=>[q.id,q])),MAXQ=3;
 const qGoal=q=>q.t==='kill'?`Derrotar ${q.n>1?q.n+' '+MON[q.m][1]:MON[q.m][0]}`:`Entregar ${q.n} × ${ITEMS[q.m].n}`;
-const qHave=(a)=>{const q=QM[a.id];return q.t==='kill'?a.c:Math.min(q.n,S.inv[q.m]||0)};
+const qHave=(a)=>{const q=QM[a.id];return q.t==='kill'?a.c:Math.min(q.n,tem(q.m))};
 const qReady=a=>qHave(a)>=QM[a.id].n;
 let loot=[];
 function dropLoot(e){const d=DROP[e.type];if(!d)return;const put=id=>loot.push({x:e.x+R()*16-8,y:e.y-3+R()*10-5,id,b:R()*6});put(d[0]);if(e.boss)put(d[0]);if(R()<d[2])put(d[1])}
-function addItem(id,n){S.inv[id]=(S.inv[id]||0)+n}
+// ouro e bolsa: só estas funções mudam S.gold e S.inv (o teste dados.cjs cobra). Quem compra, vende, entrega ou usa passa por aqui.
+const tem=id=>S.inv[id]||0;
+function addItem(id,n){S.inv[id]=tem(id)+n}
+// tira n itens da bolsa; se não houver o bastante, não mexe em nada e devolve false
+function tiraItem(id,n=1){if(!(n>0&&tem(id)>=n))return false;S.inv[id]-=n;if(!S.inv[id])delete S.inv[id];return true}
+function ganha(n){S.gold+=n}
+// paga n moedas; se faltar dinheiro, não mexe em nada e devolve false
+function paga(n){if(!(n>=0&&S.gold>=n))return false;S.gold-=n;return true}
 function questKill(type){nqKill(type);for(const a of S.q){const q=QM[a.id];if(q.t==='kill'&&q.m===type&&a.c<q.n){a.c++;if(a.c===q.n)banner('Missão pronta: '+q.ti,'Entregue no quadro de missões da guilda')}}}
 // lugares onde dá para interagir
 const SPOTS=[{x:612,y:622,n:'Hospedaria',a:'Entrar na hospedaria',f:()=>enterRoom('inn')},{x:828,y:622,n:'Casa',a:'Ver a casa',f:()=>openPlace('casa')},{x:612,y:412,n:'Empório',a:'Entrar no Empório',f:()=>enterRoom('loja')},{x:850,y:330,n:'Biblioteca',a:'Entrar na biblioteca',f:()=>enterRoom('bib')},{x:TWR.x+40,y:TWR.y-64,n:'Torre',a:'Entrar na torre',f:()=>towerDoor()},{x:806,y:412,n:'Guilda de Aventureiros',a:'Entrar na guilda',f:()=>enterGuild()},{x:862,y:416,n:'Quadro de missões',a:'Ver o quadro',f:()=>S.story<2?sceneGuild():openGuild('board')},{x:744,y:462,n:'Prefeito',a:'Falar com o prefeito',f:()=>talkMayor()}];
@@ -470,11 +477,11 @@ for(const [k,n,lo,z] of [['hun','Fome','Você está com fome','Você está famin
 if(S.hun<=0)p.hp-=1.5*dt;if(S.sed<=0)p.hp-=1.5*dt}
 const survMul=()=>({spd:S.son<=0?.6:S.son<25?.8:1,dmg:S.hun<25?.85:1,mp:S.sed<25?.5:1});
 function drink(){if(state!=='play'||p.dead)return;if(S.agua<=0){say(p.x,p.y-24,'garrafa vazia','#74c0fc');return}S.agua--;S.sed=Math.min(100,S.sed+35);say(p.x,p.y-24,'+35 sede','#74c0fc');tone(500,300,.15,'sine',.04);survHud()}
-function eat(){if(state!=='play'||p.dead)return;const k=Object.keys(FOODS).find(k=>S.inv[k]>0);if(!k){say(p.x,p.y-24,'sem comida','#ffa94d');return}const f=FOODS[k];S.inv[k]--;if(!S.inv[k])delete S.inv[k];S.hun=Math.min(100,S.hun+f.h);S.sed=Math.min(100,S.sed+f.s);say(p.x,p.y-24,f.n,'#ffd43b');tone(300,500,.12,'triangle',.04);survHud()}
+function eat(){if(state!=='play'||p.dead)return;const k=Object.keys(FOODS).find(k=>S.inv[k]>0);if(!k){say(p.x,p.y-24,'sem comida','#ffa94d');return}const f=FOODS[k];tiraItem(k);S.hun=Math.min(100,S.hun+f.h);S.sed=Math.min(100,S.sed+f.s);say(p.x,p.y-24,f.n,'#ffd43b');tone(300,500,.12,'triangle',.04);survHud()}
 const WATERSPOT={n:'Água',a:'Encher a garrafa e beber',f:()=>{S.agua=3;S.sed=Math.min(100,S.sed+25);say(p.x,p.y-24,'Garrafa cheia!','#74c0fc');burst(p.x,p.y-4,'#74c0fc',10,30,.4);tone(400,900,.2,'sine',.04);survHud()}};
 const nearWater=()=>[[0,12],[0,-12],[12,0],[-12,0],[0,0]].some(([a,b])=>isWater(p.x+a,p.y+b));
 function sleep(where){if(state!=='place'&&state!=='play')return;const h=hourOf();if(S.son>80&&h>=6&&h<19){placeMsg='Você ainda não está com sono.';renderPlace();return}
-if(where==='inn'){if(S.gold<INN_PRICE){placeMsg='Faltam moedas para o quarto.';renderPlace();return}S.gold-=INN_PRICE}
+if(where==='inn'){if(!paga(INN_PRICE)){placeMsg='Faltam moedas para o quarto.';renderPlace();return}}
 closePlace();state='sleep';const f=$('fade');f.classList.add('on');tone(400,200,1,'sine',.04);
 setTimeout(()=>{let t=Math.floor(S.clk/1440)*1440+360;if(t<=S.clk)t+=1440;S.son=100;S.hun=Math.max(5,S.hun-15);S.sed=Math.max(5,S.sed-20);S.clk=t;p.hp=st.maxHp;p.mp=st.maxMp;
 for(const e of en)if(TYPES[e.type].noct&&e.mode!=='chase')e.dead=1;en=en.filter(e=>!e.dead);survHud();hudInfo();save();
@@ -494,11 +501,11 @@ else{h=S.house?`<div class="rk"><div><p>Sua casa em Massayo</p><p>Um cantinho s�
 :`<div class="rk"><div><p>Casa à venda</p><p>Uma casa de tijolo com quintal, perto da praça de Massayo. Dormir em casa é de graça.</p></div><p class="gold">${coin(S.gold)}</p></div>${m}<p><button data-p="buyhouse" ${S.gold<HOUSE_PRICE?'disabled':''}>Comprar por ${HOUSE_PRICE} moedas</button></p>`}
 $('plPane').innerHTML=h}
 $('pl').addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-plx]');if(!t)return;if(t.dataset.plx!==undefined){closePlace();return}const a=t.dataset.p;placeMsg='';
-if(a==='meal'&&S.gold>=MEAL.p){S.gold-=MEAL.p;S.hun=Math.min(100,S.hun+MEAL.h);S.sed=Math.min(100,S.sed+MEAL.s);placeMsg='Delícia! Você está satisfeito.';tone(300,600,.2,'triangle',.04)}
-else if(a==='buy'){const f=FOODS[t.dataset.id];if(f&&S.gold>=f.p){S.gold-=f.p;addItem(t.dataset.id,1);placeMsg=f.n+' na bolsa.';tone(1200,1800,.1,'triangle',.04)}}
-else if(a==='buyt'&&S.gold>=TORCH_PRICE){S.gold-=TORCH_PRICE;addItem('tocha',1);placeMsg='Tocha na bolsa.';tone(1200,1800,.1,'triangle',.04);torchHud()}
+if(a==='meal'&&paga(MEAL.p)){S.hun=Math.min(100,S.hun+MEAL.h);S.sed=Math.min(100,S.sed+MEAL.s);placeMsg='Delícia! Você está satisfeito.';tone(300,600,.2,'triangle',.04)}
+else if(a==='buy'){const f=FOODS[t.dataset.id];if(f&&paga(f.p)){addItem(t.dataset.id,1);placeMsg=f.n+' na bolsa.';tone(1200,1800,.1,'triangle',.04)}}
+else if(a==='buyt'&&paga(TORCH_PRICE)){addItem('tocha',1);placeMsg='Tocha na bolsa.';tone(1200,1800,.1,'triangle',.04);torchHud()}
 else if(a==='sleep'){sleep('inn');return}else if(a==='sleephome'){sleep('casa');return}
-else if(a==='buyhouse'&&S.gold>=HOUSE_PRICE&&!S.house){S.gold-=HOUSE_PRICE;S.house=1;placeMsg='A casa é sua! Bem-vindo ao lar.';banner('Casa comprada!','Agora você pode dormir de graça');tone(500,1500,.5,'triangle',.06)}
+else if(a==='buyhouse'&&!S.house&&paga(HOUSE_PRICE)){S.house=1;placeMsg='A casa é sua! Bem-vindo ao lar.';banner('Casa comprada!','Agora você pode dormir de graça');tone(500,1500,.5,'triangle',.06)}
 survHud();hudInfo();renderPlace();save()});
 $('qAgua').onclick=()=>drink();$('qTocha').onclick=()=>toggleTorch();$('qFood').onclick=()=>eat();
 // ================= plantas, poções e confecção =================
@@ -521,14 +528,14 @@ function drawPlants(){for(let i=0;i<PLANTS.length;i++){const q=PLANTS[i];if(!vis
  if(ok){if(q.k==='aroeira'){cx.fillStyle='#e03131';cx.fillRect(x-1,y-6,1,1);cx.fillRect(x+1,y-5,1,1);cx.fillRect(x+2,y-7,1,1);cx.fillStyle='#ff8787';cx.fillRect(x,y-7,1,1)}else{const b=.6+.4*Math.sin(time*3+i);cx.fillStyle=`rgba(116,192,252,${b})`;cx.fillRect(x-1,y-7,3,3);cx.fillStyle='#e7f5ff';cx.fillRect(x,y-6,1,1)}}}}
 // usar poções
 function usePot(t){if(state!=='play'||p.dead||(p.potCd||0)>0)return;const k=['pv1','pv2','pm1','pm2'].find(k=>ITEMS[k].pot===t&&S.inv[k]>0);if(!k){say(p.x,p.y-24,'sem poção','#ff8787');return}
- const it=ITEMS[k];S.inv[k]--;if(!S.inv[k])delete S.inv[k];if(t==='v'){p.hp=Math.min(st.maxHp,p.hp+it.amt);burst(p.x,p.y-8,'#ff6b6b',16,40,.5)}else{p.mp=Math.min(st.maxMp,p.mp+it.amt);burst(p.x,p.y-8,'#4dabf7',16,40,.5)}
+ const it=ITEMS[k];tiraItem(k);if(t==='v'){p.hp=Math.min(st.maxHp,p.hp+it.amt);burst(p.x,p.y-8,'#ff6b6b',16,40,.5)}else{p.mp=Math.min(st.maxMp,p.mp+it.amt);burst(p.x,p.y-8,'#4dabf7',16,40,.5)}
  say(p.x,p.y-24,'+'+it.amt+(t==='v'?' vida':' mana'),it.c);p.potCd=1.5;tone(600,1000,.2,'sine',.04);survHud()}
 // lista de receitas
-const canCraft=r=>Object.entries(r.in).every(([k,n])=>(S.inv[k]||0)>=n);
+const canCraft=r=>Object.entries(r.in).every(([k,n])=>tem(k)>=n);
 function craftHtml(sts){return `<div class="inv">${RECIPES.filter(r=>sts.includes(r.st)).map(r=>{const it=ITEMS[r.id];return `<div class="it"><i style="--c:${it.c}"></i><div><b>${esc(it.n)}</b><small>${esc(r.d)} · ${Object.entries(r.in).map(([k,n])=>`<span class="${(S.inv[k]||0)>=n?'':'miss'}">${n} ${esc(ITEMS[k].n)} (${S.inv[k]||0})</span>`).join(' + ')}</small></div><button class="sm" data-c="${r.id}" ${canCraft(r)?'':'disabled'}>${r.st==='coz'?'Cozinhar':'Preparar'}</button></div>`}).join('')}</div>`}
 // minigame: pare o ponteiro na faixa verde, 3 vezes
 let mg=null;
-function startCraft(id,back){const r=RECIPES.find(r=>r.id===id);if(!r||!canCraft(r))return;for(const [k,n] of Object.entries(r.in)){S.inv[k]-=n;if(!S.inv[k])delete S.inv[k]}
+function startCraft(id,back){const r=RECIPES.find(r=>r.id===id);if(!r||!canCraft(r))return;for(const [k,n] of Object.entries(r.in))tiraItem(k,n);
  mg={r,back,round:0,hits:0,x:0,dir:1,spd:.9,zone:0,w:.24,done:0,prev:state};state='craft';newZone();$('mgT').textContent=(r.st==='coz'?'Cozinhando: ':'Preparando: ')+ITEMS[r.id].n;$('mgR').textContent='';$('mg').classList.add('on');mgDraw();mgLast=performance.now();requestAnimationFrame(mgTick)}
 function newZone(){mg.w=.26-mg.round*.05;mg.zone=.1+R()*(.8-mg.w);mg.spd=.9+mg.round*.35}
 let mgLast=0;
@@ -664,18 +671,18 @@ function vSpear(v,im){const h=im.height;if(nightK()>.35){const f=(time*10+v.x|0)
 function villageLights(){if(nightK()<.2)return;for(const v of vils)if(v.guard&&!v.inside&&vis(v.x,v.y,40))light(v.x+(v.dir==='l'?-6:6),v.y-24,34,.85)}
 // pedidos especiais
 const nqS=id=>S.nq[id]||null;
-function nqReady(q){const a=nqS(q.id);if(!a||a.s!==1)return false;return q.t==='kill'?a.c>=q.n:q.t==='item'?(S.inv[q.m]||0)>=q.n:q.t==='find'?a.c>=1:q.t==='visit'?[0,1,2,3].filter(i=>a.c>>i&1).length>=4:false}
+function nqReady(q){const a=nqS(q.id);if(!a||a.s!==1)return false;return q.t==='kill'?a.c>=q.n:q.t==='item'?tem(q.m)>=q.n:q.t==='find'?a.c>=1:q.t==='visit'?[0,1,2,3].filter(i=>a.c>>i&1).length>=4:false}
 function nqOpen(q){const a=nqS(q.id);if(a&&a.s===1)return false;if(a&&a.s===2&&!(q.rep&&dayOf()>a.d))return false;if(q.st&&S.story<q.st)return false;if(q.need&&!(S.nq[q.need]&&S.nq[q.need].s===2))return false;return true}
 const nqOf=v=>NQ.filter(q=>q.who===v.id);
 function nqMark(v){if(v.post)return'';const L=nqOf(v);return L.some(nqReady)?'✓':L.some(nqOpen)?'!':''}
 function nqKill(type){for(const q of NQ){const a=nqS(q.id);if(q.t==='kill'&&q.m===type&&a&&a.s===1&&a.c<q.n){a.c++;if(a.c===q.n)banner('Pedido pronto: '+q.ti,'Volte a falar com '+NPCS.find(v=>v.id===q.who).sh)}}}
-const nqHave=q=>{const a=nqS(q.id);return q.t==='kill'?Math.min(q.n,a.c):q.t==='item'?Math.min(q.n,S.inv[q.m]||0):q.t==='find'?a.c:[0,1,2,3].filter(i=>a.c>>i&1).length};
+const nqHave=q=>{const a=nqS(q.id);return q.t==='kill'?Math.min(q.n,a.c):q.t==='item'?Math.min(q.n,tem(q.m)):q.t==='find'?a.c:[0,1,2,3].filter(i=>a.c>>i&1).length};
 function nqHud(){return NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===1).map(q=>`<li class="${nqReady(q)?'ok':''}">✦ ${esc(q.ti)} <b>${nqHave(q)}/${q.n}</b></li>`).join('')}
-function talkNpc(v){v.hold=3;const L=[],who=v.post?'gd':v.id;
+function talkNpc(v){v.hold=3;const L=[],who=v.guard?'gd':v.id;
  if(v.post){const a=nqS('ronda'),bit=1<<'nslo'.indexOf(v.gate);if(a&&a.s===1&&!(a.c&bit)){a.c|=bit;L.push([who,'Portão '+GATEN[v.gate]+' sem novidades. Pode avisar à Capitã Jurema.']);
-   const k=[0,1,2,3].filter(i=>a.c>>i&1).length;play(L,()=>{banner(k>=4?'Ronda completa':'Portão conferido: '+k+' de 4',k>=4?'Volte a falar com a Capitã Jurema':'Falta passar nos outros portões');hudInfo()});return}
-  play([[who,GTALK[(v.li=(v.li??R()*5|0)+1)%GTALK.length]]]);return}
- const done=nqOf(v).find(nqReady);if(done){const a=nqS(done.id);if(done.t==='item'){S.inv[done.m]-=done.n;if(!S.inv[done.m])delete S.inv[done.m]}a.s=2;a.d=dayOf();S.gold+=done.g;gainXp(done.xp);if(done.it)addItem(done.it[0],done.it[1]);
+   const k=[0,1,2,3].filter(i=>a.c>>i&1).length;play(L,()=>{banner(k>=4?'Ronda completa':'Portão conferido: '+k+' de 4',k>=4?'Volte a falar com a Capitã Jurema':'Falta passar nos outros portões');hudInfo()});return}}
+ if(v.guard){play([[who,GTALK[(v.li=(v.li??R()*5|0)+1)%GTALK.length]]]);return}
+ const done=nqOf(v).find(nqReady);if(done){const a=nqS(done.id);if(done.t==='item')tiraItem(done.m,done.n);a.s=2;a.d=dayOf();ganha(done.g);gainXp(done.xp);if(done.it)addItem(done.it[0],done.it[1]);
   play([[who,done.done]],()=>{tone(700,1600,.4,'triangle',.06);banner('Pedido cumprido: '+done.ti,'+'+done.g+' moedas'+(done.it?' · '+done.it[1]+' × '+ITEMS[done.it[0]].n:''));hudInfo();survHud()});return}
  const cur=nqOf(v).find(q=>nqS(q.id)&&nqS(q.id).s===1);if(cur){play([[who,cur.wait+' ('+nqHave(cur)+'/'+cur.n+')']]);return}
  const nw=nqOf(v).find(nqOpen);if(nw){play(nw.ask.map(t=>[who,t]),()=>{S.nq[nw.id]={s:1,c:0,d:0};const m=nw.t==='kill'?nw.m:monOfItem(nw.m);if(!guide&&m&&zonesOf(m).length)guide=m;banner('Novo pedido: '+nw.ti,v.sh+' conta com você');hudInfo()});return}
@@ -751,16 +758,24 @@ const fmtClock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++)setTimeout(()=>{burst(TWR.x,TWR.y,'#9775fa',50,100,.9);tone(200+i*150,900,.4,'sine',.05)},i*300)}},{wait:1300},
  {fn:()=>{const z=ZONES.find(z=>z.type==='lich'),e=spawn(z,'lich',TWR.x,TWR.y-5);burst(e.x,ecy(e),'#b197fc',60,120,1);shake=8}},['mv','Você de novo? Desta vez a torre será o seu túmulo!']],()=>{const e=en.find(e=>e.type==='lich');if(e)aggro(e)})}
 
-const newSave=()=>({v:4,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0});
+// Versão do formato do save. Suba SAVEV quando um save novo tiver algo que o jogo anterior perderia ao abrir (item, habilidade,
+// campo novo) e, se o formato mudar, ponha em MIGRA o passo que leva a versão anterior à nova. Um jogo antigo não abre save de
+// versão mais nova: pede para atualizar. O servidor também recusa trocar um save por outro de versão menor (api/saves.js).
+const SAVEV=4,MIGRA={
+ // 3 -> 4: a árvore antiga vira constelação e os pontos voltam para o jogador
+ 3:d=>{if(Array.isArray(d.skills)&&!(d.sk&&typeof d.sk==='object')){d.skillPts=(Math.max(0,Math.floor(+d.skillPts))||0)+d.skills.reduce((a,id)=>a+(/7$/.test(id)?2:1),0);d.migr=1}delete d.skills;return d}};
+const futuro=d=>!!d&&typeof d==='object'&&+d.v>SAVEV;
+function migra(d){d={...d};for(let v=Math.max(3,Math.floor(+d.v)||3);v<SAVEV;v++)d=MIGRA[v](d);d.v=SAVEV;return d}
+const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0});
 // Saves ficam separados por conta: cada conta tem seus 3 espaços no aparelho (e na nuvem). Sem conta = jogo offline.
 let acct=null;try{const a=JSON.parse(localStorage.getItem('maguinho-sessao'));if(a&&a.token&&a.nome)acct=a}catch(e){}
 const GKEY=i=>'maguinho-slot-'+i,SKEY=i=>acct?'maguinho-c-'+acct.nome.toLowerCase()+'-slot-'+i:GKEY(i);
-function clean(d){if(!d||typeof d!=='object')return null;const s=newSave();const n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
+function clean(d){if(!d||typeof d!=='object'||futuro(d))return null;d=migra(d);const s=newSave();const n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
 s.lvl=n(d.lvl,1,MAXL);s.xp=n(d.xp,0,1e7);s.kills=n(d.kills,0,1e9);s.time=Math.max(0,+d.time||0);s.attrPts=n(d.attrPts,0,999);s.skillPts=n(d.skillPts,0,999);
 for(const a of ATTR)s.attr[a.k]=n(d.attr&&d.attr[a.k],0,999);
 if(d.sk&&typeof d.sk==='object'){for(const k of Object.keys(d.sk))if(SKM[k])s.sk[k]=n(d.sk[k],0,MAXSK);s.sk.base=Math.max(1,s.sk.base||1);
  if(Array.isArray(d.eq))s.eq=[0,1,2,3].map(i=>{const id=d.eq[i];return SKM[id]&&id!=='base'&&s.sk[id]?id:null})}
-else if(Array.isArray(d.skills)){s.skillPts+=d.skills.reduce((a,id)=>a+(/7$/.test(id)?2:1),0);s.migr=1}// árvore antiga: os pontos voltam para a constelação
+if(d.migr)s.migr=1;
 s.outfits=Array.isArray(d.outfits)?d.outfits.filter(k=>OUTFITS[k]):['basica'];if(!s.outfits.includes('basica'))s.outfits.unshift('basica');s.outfit=s.outfits.includes(d.outfit)?d.outfit:'basica';
 s.bosses={ogre:n(d.bosses&&d.bosses.ogre,0,1e6),lich:n(d.bosses&&d.bosses.lich,0,1e6)};
 s.gold=n(d.gold,0,1e9);s.gp=n(d.gp,0,1e6);s.qd=n(d.qd,0,1e6);if(d.inv&&typeof d.inv==='object')for(const k of Object.keys(d.inv))if(ITEMS[k]&&n(d.inv[k],0,1e6))s.inv[k]=n(d.inv[k],0,1e6);
@@ -776,7 +791,12 @@ else{for(const z of [...ZONES,...NZONES])if(z.lv<s.lvl&&z.type!=='lich'){s.bs[z.
 s.dif=DIFS[d.dif]?d.dif:'normal';s.nec=d.nec&&s.hero?1:0;if(s.nec&&!s.outfits.includes('necro'))s.outfits.push('necro');if(!s.nec){s.outfits=s.outfits.filter(k=>k!=='necro');if(s.outfit==='necro')s.outfit='basica'}if(!s.nec)for(const k of ['esqueletos','arqueiros','fantasmas'])if(s.sk[k]){s.skillPts+=s.sk[k];delete s.sk[k]}
 for(const [k,M] of [['lore',LOREM],['ach',null],['zv',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
 if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return s}
-function loadSlot(i){try{return clean(JSON.parse(localStorage.getItem(SKEY(i))))}catch(e){return null}}
+// Cópia do herói como estava ao começar a última partida (chave -antes). Se o save ficar ilegível, o jogo abre por ela.
+const AKEY=i=>SKEY(i)+'-antes';
+function loadSlot(i){let d;try{const t=localStorage.getItem(SKEY(i));if(!t)return null;try{d=JSON.parse(t)}catch(e){}if(futuro(d))return null;return clean(d)||clean(JSON.parse(localStorage.getItem(AKEY(i))))}catch(e){return null}}
+function guardaCopia(i){try{const t=localStorage.getItem(SKEY(i));if(t&&clean(JSON.parse(t)))localStorage.setItem(AKEY(i),t)}catch(e){}}
+// herói salvo por uma versão mais nova do jogo, neste aparelho ou na nuvem: só abre depois de atualizar
+const precisaAtualizar=i=>futuro(rawSlot(SKEY(i)))||!!(conflitos[i]&&futuro(conflitos[i].data));
 // save da versão anterior vira o espaço 1
 try{const old=JSON.parse(localStorage.getItem('maguinho-save-v2'));if(old&&![0,1,2].some(i=>localStorage.getItem(GKEY(i)))){const s=newSave();s.lvl=Math.max(1,Math.min(MAXL,Math.floor(old.lvl)||1));s.kills=Math.floor(old.kills)||0;s.skillPts=s.lvl;s.attrPts=(s.lvl-1)*2;localStorage.setItem(SKEY(0),JSON.stringify(s))}}catch(e){}
 
@@ -833,13 +853,13 @@ async function enviaSave(i,d){const k=MKEY(i),conta=acct,m=lerMeta(k),base=m.v.s
 // manda o save da conta para a nuvem no máximo a cada 2 minutos (e na hora, ao sair do app ou voltar ao título)
 async function cloudPush(i,o,now){if(!acct||acctOff)return;if(o)cloudPend={i,o};if(!cloudPend||!navigator.onLine||conflitos[cloudPend.i])return;if(!now&&Date.now()-cloudAt<120000)return;
  const {i:sl,o:d}=cloudPend,conta=acct;cloudPend=null;cloudAt=Date.now();
- try{const r=await enviaSave(sl,d);if(r.conflito&&emUso(sl))banner('Este herói avançou em outro aparelho','Ao voltar ao título, escolha qual progresso manter')}
+ try{const r=await enviaSave(sl,d);if(r.conflito&&emUso(sl))banner('Este herói avançou em outro aparelho',futuro(r.nuvem.data)?'Lá o jogo é mais novo. Volte ao título e atualize este aparelho':'Ao voltar ao título, escolha qual progresso manter')}
  catch(e){if(acct===conta&&!acctOff){cloudPend=cloudPend||{i:sl,o:d};cloudAt=Date.now()-90000}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudPush(0,null,1)}else if(state==='title')syncTitulo()});
 // apaga na nuvem o herói apagado aqui. Se falhar, a marca "apagar" fica e a próxima sincronização tenta de novo.
 // Se outro aparelho avançou nesse herói, ele não é apagado e volta a aparecer.
 async function apagaNuvem(i){const k=MKEY(i),m=lerMeta(k),r=await api('saves?slot='+i+(m.v.length?'&base='+m.v.join(','):''),{method:'DELETE'});gravaMeta(k,{v:[],b:0,apagar:0});return r.apagado!==false}
-function apagaSlot(i){try{localStorage.removeItem(SKEY(i))}catch(e){}delete conflitos[i];if(cloudPend&&cloudPend.i===i)cloudPend=null;if(!acct)return;
+function apagaSlot(i){try{localStorage.removeItem(SKEY(i));localStorage.removeItem(AKEY(i))}catch(e){}delete conflitos[i];if(cloudPend&&cloudPend.i===i)cloudPend=null;if(!acct)return;
  const k=MKEY(i),m=lerMeta(k),conta=acct;m.apagar=1;m.b=0;gravaMeta(k,m);
  if(!acctOff)(syncando||Promise.resolve()).catch(()=>{}).then(()=>{if(acct===conta&&lerMeta(k).apagar)return apagaNuvem(i)}).catch(()=>{})}
 function baixaSave(i,c){localStorage.setItem(SKEY(i),JSON.stringify({...c.data,t:c.t}));gravaMeta(MKEY(i),{v:[c.t],b:c.t,apagar:0})}
@@ -847,7 +867,7 @@ function baixaSave(i,c){localStorage.setItem(SKEY(i),JSON.stringify({...c.data,t
 let syncando=null;
 function syncAcct(){return syncando||(syncando=fazSync().finally(()=>{syncando=null}))}
 async function fazSync(){const conta=acct,{slots}=await api('saves'),cs={};let down=0,up=0;
- for(const c of slots||[])if([0,1,2].includes(c.slot)&&clean(c.data))cs[c.slot]=c;
+ for(const c of slots||[])if([0,1,2].includes(c.slot)&&(futuro(c.data)||clean(c.data)))cs[c.slot]=c;
  for(const i of [0,1,2]){if(acct!==conta)break;if(emUso(i))continue;let c=cs[i];const k=MKEY(i);
   if(lerMeta(k).apagar){if(await apagaNuvem(i))c=null;if(acct!==conta)break;if(emUso(i))continue}
   const l=rawSlot(SKEY(i)),m=lerMeta(k);delete conflitos[i];
@@ -858,7 +878,7 @@ async function fazSync(){const conta=acct,{slots}=await api('saves'),cs={};let d
   if(c&&l)conflitos[i]=c}
  if(acct===conta)cloudOk=Date.now();return {down,up}}
 // o jogador escolheu qual progresso manter
-function resolveConflito(i,qual){const c=conflitos[i];if(!c)return;
+function resolveConflito(i,qual){const c=conflitos[i];if(!c||precisaAtualizar(i))return;
  if(qual==='nuvem')baixaSave(i,c);
  else{const k=MKEY(i),m=lerMeta(k);m.v.push(c.t);gravaMeta(k,m);const l=rawSlot(SKEY(i));if(l){l.t=novaVersao(i);localStorage.setItem(SKEY(i),JSON.stringify(l))}}
  delete conflitos[i];if(qual!=='nuvem')syncTitulo()}
@@ -871,7 +891,7 @@ const ESPERA=4000;
 async function abreSlot(i){const conta=acct;
  if(syncando){$('slots3').classList.add('pick');$('slots3').innerHTML='<p class="difh">Buscando seu herói na nuvem…</p>';
   await Promise.race([syncando.catch(()=>{}),new Promise(ok=>setTimeout(ok,ESPERA))]);if(state!=='title'||acct!==conta||titleView!=='slots')return}
- if(conflitos[i])conflitoPick(i);else if(loadSlot(i))startSlot(i);else difPick(i)}
+ if(precisaAtualizar(i))atualizaPick(i);else if(conflitos[i])conflitoPick(i);else if(loadSlot(i))startSlot(i);else difPick(i)}
 // ---- tela de login (estilo MMO clássico) ----
 let titleView=acct||localStorage.getItem('maguinho-offline')==='1'?'slots':'login',loginBusy=0;
 function renderLogin(msg,err){$('login').innerHTML=`<form class="lgf" id="lgf" autocomplete="on"><div class="lgh"><span class="srv"><i class="dot" id="srvDot"></i>Servidor Massayo <b id="srvSt">conectando…</b></span></div>
