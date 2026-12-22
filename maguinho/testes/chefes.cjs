@@ -26,8 +26,8 @@ async function luta(br,url,nome,dif,bn){const L=LUTAS[nome],B=BUILDS[bn],{pg,err
    let gx=e.x+Math.cos(ang)*110,gy=e.y+Math.sin(ang)*90;{const kx=(gx-z.x)/z.rx,ky=(gy-z.y)/z.ry,k=Math.hypot(kx,ky);if(k>.8){gx=z.x+kx/k*.8*z.rx;gy=z.y+ky/k*.8*z.ry}}gy=Math.min(gy,1180);
    let tx=gx-p.x,ty=gy-p.y;const perto=g.en.find(m=>!m.dead&&m.mode==='chase'&&Math.hypot(p.x-m.x,p.y-m.y)<(m.boss?48:22));if(perto){tx=p.x-perto.x;ty=p.y-perto.y;const k=Math.hypot(tx,ty)||1;tx/=k;ty/=k;if(zd(p.x,p.y)>.8){const cx=z.x-p.x,cy=z.y-p.y,c=Math.hypot(cx,cy)||1;tx+=cx/c*1.2;ty+=cy/c*1.2}}const l=Math.hypot(tx,ty)||1;g.joy.x=tx/l;g.joy.y=ty/l;
    const perigo=g.ebombs.some(b=>b.t<.4&&Math.hypot(p.x-b.x,(p.y-b.y)/.7)<b.r+4)||g.waves.some(w=>Math.abs(Math.hypot(p.x-w.x,(p.y-w.y)/.7)-w.r)<14)||(e.chg&&e.chg.tel<.2&&d<60)||g.ep.some(q=>Math.hypot(q.x-p.x,q.y-p.y+7)<14);
-   const A=e.atk,golpe=A&&A.ph==='w'&&A.t>A.S.w-.25&&(A.S.lunge?d<A.S.lunge*A.S.lt+30:Math.hypot(p.x-A.x,(p.y-A.y)/.75)<A.S.r+8);
-   const minion=g.en.some(m=>m!==e&&!m.dead&&m.atk&&m.atk.ph==='w'&&m.atk.t>m.atk.S.w-.2&&Math.hypot(p.x-m.x,p.y-m.y)<50);
+   const A=e.atk,golpe=A&&A.ph==='w'&&A.t>A.w-.25&&(A.S.lunge?d<A.S.lunge*A.S.lt+30:Math.hypot(p.x-A.x,(p.y-A.y)/.75)<A.S.r+8);
+   const minion=g.en.some(m=>m!==e&&!m.dead&&m.atk&&m.atk.ph==='w'&&m.atk.t>m.atk.w-.2&&Math.hypot(p.x-m.x,p.y-m.y)<50);
    if(ESQ&&(perigo||golpe||minion)&&!(g.cd.dodge>0)&&!p.dg){g.joy.x=-dy/d;g.joy.y=dx/d;dispatchEvent(new KeyboardEvent('keydown',{key:'Shift'}));dg++}
    else if((perigo||golpe)&&B.eq.includes('pulo')&&!(g.cd.pulo>0))g.tryCast('pulo',{x:-dy/d,y:dx/d});
    for(const id of B.eq)if(id&&id!=='pulo'&&!(g.cd[id]>0))g.tryCast(id);

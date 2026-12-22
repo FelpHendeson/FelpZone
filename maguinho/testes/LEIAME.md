@@ -23,6 +23,7 @@ Da pasta `maguinho/`:
 | `node testes/combate.cjs` | golpes anunciados, contato fraco, recuo e clarão ao levar dano, opções de conforto |
 | `node testes/ia.cjs` | monstros contornam paredes, alertam o grupo, morcego bate e foge, cogumelo fica no ninho, monstros e invocações se enfrentam |
 | `node testes/chefes.cjs [ogro\|ladislau] [vezes]` | robô luta contra os chefes com 4 construções nas 4 dificuldades, esquivando dos golpes anunciados, e imprime a tabela (contato deve ficar abaixo de 30% do dano). `SEM_ESQUIVA=1` desliga a esquiva do robô; `FONTES=1` mostra o dano por origem |
+| `node testes/economia.cjs [dificuldade]` | robô caça 3 min em cada habitat no nível certo e mede abates, experiência e ouro por minuto, tempo sem mana, vida perdida e desmaios. `SEM_ESQUIVA=1` desliga a esquiva |
 | `node testes/desempenho.cjs` | quadros por segundo com a CPU 6× mais lenta, tela de celular |
 
 ## Ganchos de teste no jogo
