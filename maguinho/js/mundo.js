@@ -589,7 +589,9 @@ $('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=perform
 const SPFOLHAS=['slime','bat','skel','mush','ogre','lich','wolf','ghost','pylon'],SPW={},SA={},SG={},VFR=[]; // SPW: largura do desenho antigo (o raio de colisão continua o mesmo); SA: quadros de animação dos monstros
 const crop=(c,x,y,w,h)=>{const d=mk(w,h);d.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return d};
 function trim(c){const g=c.getContext('2d'),a=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return x1<0?c:crop(c,x0,y0,x1-x0+1,y1-y0+1)}
-(()=>{const L=(f,cb)=>{const i=new Image();i.onload=()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);cb(c)};i.src='sprites/'+f+'.png'};
+// os desenhos podem chegar antes dos outros arquivos de js/, que as funções abaixo usam: espera a página terminar de carregar
+const jogoCarregado=f=>document.readyState==='loading'?addEventListener('DOMContentLoaded',f,{once:true}):f();
+(()=>{const L=(f,cb)=>{const i=new Image();i.onload=()=>jogoCarregado(()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);cb(c)});i.src='sprites/'+f+'.png'};
 for(const k of SPFOLHAS)L(k,c=>{SPW[k]=SPW[k]||SP[k].width;let one=c;const igual=SPDES[k]||[];
  if(c.width>=c.height*3){const fw=c.width/4,fr=[0,1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SA[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55)),sw:trim(fr[0]).width};one=trim(fr[0])}
  SP[k]=one;SP[k+'F']=tint(one,'#fff',1);SP[k+'I']=tint(one,'#9ad8ff',.55);for(const n of igual){SPW[n]=SPW[k];if(SA[k])SA[n]=SA[k];for(const f of ['','F','I'])SP[n+f]=SP[k+f]}});
@@ -603,7 +605,7 @@ const folk=(c,n)=>{if(c.height<50)return c;const fw=c.width/4,fh=c.height/3;VFR[
 VILS.forEach((v,n)=>L('aldeao-'+n,c=>{const im=folk(c,n);VILS[n]=im;for(const q of vils)if(q.img===v)q.img=im}));
 L('prefeito',c=>MAYOR.img=folk(c,4));
 // cenário: objetos (obj-*.png) e chão (chao-N.png, na ordem dos tipos de CL). Monta o mapa uma vez, quando tudo chegou.
-const G=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);ok(c)};i.onerror=()=>ok(null);i.src='sprites/'+f+'.png'});
+const G=f=>new Promise(ok=>{const i=new Image();i.onload=()=>jogoCarregado(()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);ok(c)});i.onerror=()=>jogoCarregado(()=>ok(null));i.src='sprites/'+f+'.png'});
 const names=[...new Set([...props.map(o=>o.k),...OPS.map(o=>o.k)])].filter(k=>!/^(v-|h-|bicho)/.test(k));
 Promise.all([Promise.all(names.map(k=>G('obj-'+k))),Promise.all([...Array(12).keys()].map(i=>G('chao-'+i))),chaoPronto]).then(([ob,ch])=>{
 names.forEach((k,i)=>{if(ob[i])OBJ[k]=ob[i]});for(const o of props)if(OBJ[o.k])o.img=OBJ[o.k];

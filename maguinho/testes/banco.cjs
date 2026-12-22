@@ -70,7 +70,7 @@ process.env.DATABASE_URL=DB;const mod=f=>import(pathToFileURL(path.join(RAIZ,f))
   ctl.corpo=ruim(t=>{t.itens=t.itens.filter(i=>i.id!=='tocha')},4);await abre(pg);await pg.waitForFunction(()=>localStorage.getItem(DRUIM)==='4',null,{timeout:8000});await abre(pg);
   confere(await pg.evaluate(()=>D.versao)===3,'pacote quebrado é recusado e o jogo fica com o anterior');
   ctl.corpo=ruim(t=>{t.monstros[0].desenho='dragao'},5);await abre(pg);await pg.waitForTimeout(1200);await abre(pg);
-  confere(await pg.evaluate(()=>D.versao===3&&localStorage.getItem(DRUIM)==='4'),'pacote que pede um jogo mais novo espera a atualização');
+  const esp=await pg.evaluate(()=>[D.versao,localStorage.getItem(DRUIM)].join());confere(esp==='3,4','pacote que pede um jogo mais novo espera a atualização ('+esp+')'+(erros.length?erros.join(' | '):''));
   // pacote que passa na conferência mas derruba a abertura: o jogo descarta e abre com o que veio com ele
   await pg.evaluate(x=>{const o=JSON.parse(x);localStorage.setItem(DKEY,x)},ruim(t=>{t.monstros[0].desenho='dragao'},6));ctl.fora=true;erros.length=0;await abre(pg);
   confere(await pg.evaluate(()=>D.versao===1&&localStorage.getItem(DRUIM)==='6'&&state==='title'),'dados que derrubam a abertura são descartados e o jogo abre');erros.length=0;
