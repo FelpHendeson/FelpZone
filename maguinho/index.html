@@ -42,6 +42,9 @@ button:disabled{opacity:.45;cursor:default;filter:none;transform:none}
 .bars{display:grid;gap:4px;width:clamp(110px,28%,240px)}
 .bar{height:clamp(7px,1.3vw,12px);background:#0009;border:1px solid #000;border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;transition:width .1s}
+.hpb,.mpb{position:relative;height:clamp(10px,1.8vw,16px)}.hpb b,.mpb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1.4vw,12px);line-height:1;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;font-weight:400;pointer-events:none}
+.hpb.low{animation:lowhp .8s ease-in-out infinite alternate}@keyframes lowhp{from{box-shadow:0 0 0 #ff000000}to{box-shadow:0 0 10px #ff3b3bcc}}
+.gear .cmp{margin:.2em 0;font-size:.85em}.gear .cmp .up{color:#2b8a3e}.gear .cmp .dn{color:#c92a2a}
 .hpb i{background:linear-gradient(#ff8787,var(--hp))}.mpb i{background:linear-gradient(#74c0fc,var(--mana))}
 .info{text-shadow:0 2px 0 #000;line-height:1.25;margin-top:4px}.info b{color:var(--fire)}
 .xpb{height:clamp(5px,.8vw,8px);margin-top:6px}.xpb i{background:var(--xp)}
@@ -444,8 +447,8 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
       <canvas id="cv" width="384" height="216"></canvas>
       <div class="hud">
         <div class="bars">
-          <div class="bar hpb"><i id="hpI"></i></div>
-          <div class="bar mpb"><i id="mpI"></i></div>
+          <div class="bar hpb" id="hpB"><i id="hpI"></i><b id="hpT"></b></div>
+          <div class="bar mpb"><i id="mpI"></i><b id="mpT"></b></div>
           <div class="surv"><span class="sb" id="sv_hun" title="Fome"><i></i></span><span class="sb" id="sv_sed" title="Sede"><i></i></span><span class="sb" id="sv_son" title="Sono"><i></i></span></div>
           <div class="quick"><button id="qAgua">Água 3/3</button><button id="qFood">Comer 0</button><button id="qVida" class="qv">Vida 0</button><button id="qMana" class="qm">Mana 0</button><button id="qTocha" class="qt">Tocha 0</button></div>
           <div class="info"><b id="zone">Massayo</b> <span class="clock" id="clock"></span><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates · <span class="coin" id="gold">0</span></div>
