@@ -339,8 +339,8 @@ const ELS=()=>S&&S.nec?'afgrn':'afgr';
 const TIERC=['#e0a96d','#dee2e6','#ffd43b','#f08cff'],TIERN=['Bronze','Prata','Ouro','Astral'],TIERL=[1,6,12,20],MAXSK=12;
 const tierOf=L=>L<1?-1:Math.min(3,Math.floor((L-1)/3));
 const SKL=[
-{id:'base',el:'a',n:'Orbe arcano',sh:'Ataque',ic:'orb',root:1,lv:1,dmg:[8,1.1],cost:L=>2+L*.15,
- d:'Seu ataque básico. Segure o clique (ou o botão Ataque) para atirar orbes. Cada ataque gasta um pouco de mana.',up:'+8% de dano e ataque 3% mais rápido',pas:[4,'de mana máxima'],
+{id:'base',el:'a',n:'Orbe arcano',sh:'Ataque',ic:'orb',root:1,lv:1,dmg:[8,1.1],cost:()=>.6, /* Fase 1: o básico quase não gasta mana; a mana fica para as habilidades (antes 2+0,15×nível) */
+ d:'Seu ataque básico. Segure o clique (ou o botão Ataque) para atirar orbes. Quase não gasta mana: ela fica para as habilidades.',up:'+2% de dano e ataque 3% mais rápido',pas:[4,'de mana máxima'],
  tiers:['+1 orbe por ataque','Os orbes atravessam um monstro','+1 orbe, e os orbes perseguem o alvo']},
 {id:'pulo',el:'a',n:'Pulo arcano',sh:'Pulo',ic:'wing',req:['base',2],lv:2,aim:'dir',cost:()=>0,cd:L=>2.8-L*.08,
  d:'Um teleporte curto na direção em que você anda.',up:'Pula mais longe e recarrega mais rápido',pas:[1,'de velocidade'],
@@ -782,7 +782,7 @@ const pw=(1+A.pow*.04+L*.02+(k('chamas')+k('meteoro'))*.015)*(1+SF.dmg)*(ar==='a
 st={pw,cdr,
 maxHp:Math.round(90+L*9+A.vit*10+k('aura')*3+k('nova')*5),maxMp:Math.round(80+L*5+A.wis*6+bL*4+SF.mp),
 regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*DF().mp,spd:72+A.agi*1.2+k('pulo')+k('raio')+(o==='raio'?8:0),
-atk:(8+L*.85)*pw*(1+.08*(bL-1))*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1),atkCd:.42*(1-.03*(bL-1))/(1+k('esfera')*.02)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
+atk:(8+L*.85)*pw*(1+.02*(bL-1))*(bT>=1?.65:1)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1),atkCd:.42*(1-.03*(bL-1))/(1+k('esfera')*.02)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
 atkN:1+(bT>=1?1:0)+(bT>=3?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||ar==='arcano',
 magnet:40,xpMul:1+k('misseis')*.02,costMul:1,dmgTaken:1-Math.min(.35,(k('escudo')+k('lanca')+k('granizo'))*.01)};
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}
