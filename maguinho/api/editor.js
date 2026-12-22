@@ -97,7 +97,10 @@ async function dono(req) {
   if (!D) return { fora: json(req, { erro: 'A tela de edição ainda não tem dono (variável DONO_CONTA).' }, 403) };
   await setup();
   const c = await contaDo(req);
-  if (!c) return { fora: json(req, { erro: 'Entre com a sua conta.' }, 401) };
+  if (!c) {
+    const [ha] = await sql`select 1 from contas where usuario = ${D}`; // o nome é reservado (api/conta.js), então avisar aqui não abre brecha
+    return { fora: json(req, { erro: ha ? 'Entre com a sua conta.' : 'A conta dona desta tela ainda não existe no jogo.' }, 401) };
+  }
   if (c.nome.toLowerCase() !== D) return { fora: json(req, { erro: 'Esta conta não pode editar os dados do jogo.' }, 403) };
   await setupDados();
   return { nome: c.nome };

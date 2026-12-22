@@ -20,6 +20,7 @@ process.env.DATABASE_URL=DB;const API=f=>import(pathToFileURL(path.join(__dirnam
   process.env.DONO_CONTA=dono;confere((await E()).status===401&&(await E('x'.repeat(43))).status===401,'sem entrar na conta, não abre');
   confere((await E(outro)).status===403&&(await E(outro,{acao:'publicar'})).status===403,'outra conta não lê nem publica');
   confere((await E(tk)).status===200,'o dono entra');
+  process.env.DONO_CONTA='livre'+id;const semDona=await(await E()).json(),pega=await cria('Livre'+id);process.env.DONO_CONTA=dono;confere(/ainda não existe/.test(semDona.erro)&&!pega,'o nome da conta dona fica reservado se ela ainda não existe');
   // ---- API: nomes de tabela e campo vêm de quem chama
   const ruim=async c=>{const r=await E(tk,c);return [r.status,(await r.json()).erro||'']};
   const T=[{acao:'salvar',tabela:'pacotes',linha:{versao:9}},{acao:'salvar',tabela:'codigo',linha:{}},{acao:'salvar',tabela:'itens"; drop table contas; --',linha:{}},{acao:'apagar',tabela:'__proto__',chave:{}},{acao:'apagar',tabela:'itens'},{acao:'voltar',versao:'1'},{acao:'x'}];

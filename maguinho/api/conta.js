@@ -60,7 +60,8 @@ export async function POST(req) {
 
   if (b.acao === 'criar') {
     const [ja] = await sql`select 1 from contas where usuario = ${usuario}`;
-    if (ja) return json(req, { erro: 'Esse nome de conta já existe' }, 409);
+    // o nome da conta dona da tela de edição fica reservado: ninguém pode criá-la depois para entrar lá
+    if (ja || usuario === (process.env.DONO_CONTA || '').trim().toLowerCase()) return json(req, { erro: 'Esse nome de conta já existe' }, 409);
     if (!await gasta('criar:' + origem(req), 10, 60)) return json(req, { erro: 'Muitas contas criadas nesta rede. Tente de novo em uma hora.' }, 429);
     const salt = novoSalt(), hash = await hashSenha(senha, salt);
     const r = await sql`insert into contas (usuario, nome, hash, salt) values (${usuario}, ${nome}, ${hash}, ${salt})
