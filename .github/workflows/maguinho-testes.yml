@@ -1,0 +1,58 @@
+name: Testes do Maguinho
+
+# Chamado pelo workflow do APK, que só gera e publica se tudo passar.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: ${{ matrix.grupo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - grupo: jogo
+            testes: versao abertura saves falhas esquiva combate interface organizacao ia
+          - grupo: nuvem
+            testes: nuvem
+          - grupo: chefes
+            testes: chefes
+          - grupo: economia
+            testes: economia
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: teste
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TESTE_DATABASE_URL: postgres://postgres:teste@127.0.0.1:5432/postgres
+    defaults:
+      run:
+        working-directory: maguinho
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Dependências
+        run: |
+          npm ci
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Testes
+        run: |
+          falhou=''
+          for t in ${{ matrix.testes }}; do
+            echo "=== $t"
+            node testes/$t.cjs || falhou="$falhou $t"
+          done
+          if [ -n "$falhou" ]; then echo "::error::Falharam:$falhou"; exit 1; fi

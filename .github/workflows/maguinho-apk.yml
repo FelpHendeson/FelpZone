@@ -4,7 +4,7 @@ name: APK do Maguinho
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['maguinho/**', '.github/workflows/maguinho-apk.yml']
+    paths: ['maguinho/**', '.github/workflows/maguinho-*.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  testes:
+    uses: ./.github/workflows/maguinho-testes.yml
+
   apk:
+    needs: testes
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -38,6 +42,16 @@ jobs:
         run: npm run android
       - name: Ícone do jogo
         run: npx capacitor-assets generate --android --iconBackgroundColor '#0b1020' --splashBackgroundColor '#0b1020' || echo "ícone padrão mantido"
+      # O Android só atualiza por cima se todas as versões tiverem a mesma assinatura. A chave fixa fica no segredo
+      # APK_CHAVE (keystore em base64, senha e alias padrão de debug). Sem ele, o Gradle cria uma chave nova a cada build.
+      - name: Assinatura fixa
+        env:
+          APK_CHAVE: ${{ secrets.APK_CHAVE }}
+        run: |
+          if [ -z "$APK_CHAVE" ]; then echo "::warning::Sem o segredo APK_CHAVE: este APK não atualiza por cima do anterior."; exit 0; fi
+          mkdir -p ~/.android
+          printf '%s' "$APK_CHAVE" | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
       - name: Compilar APK
         working-directory: maguinho/apk/android
         # o Maven Central às vezes falha na rede do GitHub: tenta de novo antes de desistir

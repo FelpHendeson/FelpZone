@@ -64,6 +64,7 @@ body.intitle .hud,body.intitle .mbtn,body.intitle .touch,body.intitle .banner{di
 /* overlays */
 .ov{position:absolute;inset:0;display:none;overflow:auto;z-index:3}
 .ov.on{display:grid}
+.falha{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:#0c1a1de6;color:#f3e3bd;text-align:center}.falha[hidden]{display:none}.falha b{font-size:20px}.falha p{margin:8px 0 14px}
 #title{background:linear-gradient(90deg,#050d0ef0 0%,#050d0ec4 40%,#050d0e00 70%);place-items:center start;padding:clamp(12px,4%,44px)}
 .logo small{display:block;font-size:.42em;color:var(--ink);text-shadow:0 2px 0 #000;margin-bottom:2px}
 .logo{font-size:clamp(32px,6.4vw,62px);line-height:.95;margin:0;color:var(--fire);text-shadow:0 4px 0 #6b2a07,0 0 34px #ff8a2b66}
@@ -525,6 +526,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
       <div class="dlg" id="dlg"><b id="dlgN"></b><p id="dlgT"></p><small>Toque ou aperte Espaço para continuar</small></div>
       <div class="ov end" id="end"><div><p class="sub">Fim do Capítulo 1</p><h2 class="logo"><small>Crônicas do</small>Herói de Massayo</h2><p id="endS"></p><p class="endt">Ladislau foi expulso do corpo de Amaro e selado de novo pela sua magia. Massayo celebra o seu novo herói. Mas o grimório continua na torre, e o círculo ainda pulsa…</p><button id="endC">Continuar jogando</button></div></div>
       <div class="fade" id="fade"><p>Zzz…</p></div>
+      <div class="falha" id="falha" role="alertdialog" aria-labelledby="falhaT" hidden><div><b id="falhaT">O jogo encontrou um erro e parou</b><p id="falhaS"></p><button id="falhaB">Recarregar o jogo</button></div></div>
       <div class="ov" id="map"><div class="maph"><div class="mtabs" role="tablist"><button data-mt="map" aria-selected="true">Mapa</button><button data-mt="best" aria-selected="false">Bestiário</button></div><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="1080" height="720"></canvas><div class="best" id="best"></div></div>
     </div>
   </div>
