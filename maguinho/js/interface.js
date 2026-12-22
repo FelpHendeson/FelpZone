@@ -56,18 +56,21 @@ let s=`<div class="cst-h"><p class="pts">Pontos de habilidade: <b>${S.skillPts}<
 <svg viewBox="0 0 800 440" role="img" aria-label="Constelação de habilidades">${GLOW}${STARS}`;
 for(const k of ELS()){const ns=SKL.filter(q=>q.el===k&&!q.root);s+=`<g style="--c:${EL[k].c}">`;
  for(const q of ns){const [x1,y1]=SKPOS[q.req[0]],[x2,y2]=SKPOS[q.id];s+=`<line class="ln${lv(q.id)?' got':''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
- const [lx,ly,an]={a:[16,30,'start'],f:[784,30,'end'],g:[16,428,'start'],r:[784,428,'end'],n:[400,436,'middle']}[k];s+=`<text class="bl" x="${lx}" y="${ly}" style="text-anchor:${an}">${EL[k].n}</text></g>`}
+ const [lx,ly,an]={a:[16,30,'start'],f:[784,30,'end'],g:[16,428,'start'],r:[784,428,'end'],n:[400,436,'middle']}[k];s+=`<text class="bl" x="${lx}" y="${ly}" style="text-anchor:${an}">${EL[k].n}${circOf(k)?` · ${circOf(k)}º círculo`:''}</text></g>`}
 for(const q of SKL){if(q.el==='n'&&!S.nec)continue;const [x,y]=SKPOS[q.id];s+=node(q,x,y,q.root?28:21)}
 $('pTree').innerHTML=s+'</svg>'}
 const fmt=(v,d)=>(+v).toFixed(d||0).replace('.',',');
-function skInfo(s,L){L=Math.max(1,L);const o=[];if(s.id==='base')o.push('Dano '+fmt((8+S.lvl*1.1)*st.pw*(1+.08*(L-1))),fmt(1/(.42*(1-.03*(L-1))),1)+' ataques/s');else if(s.dmg)o.push('Dano '+fmt(dm(L,...s.dmg)));
+function skInfo(s,L){L=Math.max(1,L);const o=[];if(s.id==='base'){const b=x=>(1+.02*(x-1))*(tierOf(x)>=1?.65:1),r=x=>1-.03*(x-1),A=Math.max(1,lv('base')),N=st.atkN+(tierOf(L)>=1)-(tierOf(A)>=1)+(tierOf(L)>=3)-(tierOf(A)>=3);o.push('Dano '+fmt(st.atk*b(L)/b(A),1)+(N>1?' × '+N:''),fmt(1/(st.atkCd*r(L)/r(A)),1)+' ataques/s')}else if(s.dmg)o.push('Dano '+fmt(dm(L,...s.dmg)));
 if(s.id==='escudo')o.push('Absorve '+(30+L*12+S.lvl*3));if(s.id==='pulo')o.push('Distância '+(70+L*3));if(s.cd)o.push('Recarga '+fmt(s.cd(L)*(1-st.cdr),1)+' s');if(s.cost&&s.cost(L))o.push(s.cost(L)+' de mana');return o.join(' · ')}
+// escolha do ataque básico: abre com a primeira magia do elemento
+function basicoHtml(){const k=st.bk,e=EL[k],C=st.ci;return `<div class="bas" role="group" aria-label="Ataque básico">${ELS().split('').map(q=>{const c=circOf(q);return `<button class="ghost sm${q===k?' on':''}" style="--c:${EL[q].c}" data-act="bas" data-k="${q}" ${c?'':'disabled'} aria-pressed="${q===k}">${esc(EL[q].b.n)}${c?'':'<small>aprenda uma magia de '+EL[q].n+'</small>'}</button>`}).join('')}</div>
+<p class="st"><b>${esc(e.b.n)}</b>: ${esc(e.b.d)}</p><ul class="mil">${e.b.t.map((t,i)=>`<li class="${C>=i+2?'ok':''}" style="--t:${e.c}"><b>${i+2}º círculo</b> ${esc(t)}</li>`).join('')}</ul>`}
 function renderSkill(){const s=SKM[sel],L=lv(s.id),T=tierOf(L),e=EL[s.el],can=canUp(s),pv=v=>'+'+fmt(v,v%1?1:0)+(s.pas[1][0]==='%'?'':' ')+s.pas[1];
 const why=L>=MAXSK?'Nível máximo!':!reqOk(s)?`Precisa de ${SKM[s.req[0]].n} no nível ${s.req[1]}.`:S.lvl<s.lv?`Seu personagem precisa chegar ao nível ${s.lv}.`:L>=lvCap()?`Para passar do nível ${L}, seu personagem precisa chegar ao nível ${TIERL[L/3]}.`:S.skillPts<1?'Faltam pontos de habilidade. Você ganha 1 a cada nível.':L?'Pronta para evoluir.':'Pronta para aprender.';
 $('pTree').innerHTML=`<div class="skd" style="--c:${e.c}"><div class="skl"><svg viewBox="-62 -66 124 124" aria-hidden="true">${GLOW}${node(s,0,0,40,1)}</svg>
 <p class="pts">Pontos: <b>${S.skillPts}</b></p><button data-act="up" ${can?'':'disabled'}>${L?'Evoluir':'Aprender'} · 1 ponto</button>
 ${s.root?'':`<div class="eqr"><span>Equipar:</span>${SLOTK.map((k,i)=>`<button class="ghost sm${S.eq[i]===s.id?' on':''}" data-act="eq" data-i="${i}" ${L?'':'disabled'} aria-label="Equipar no ${k}">${k}</button>`).join('')}</div>`}<button class="ghost sm" data-act="back">Voltar à constelação</button></div>
-<div class="skr"><h3>${esc(s.n)}</h3><p>${e.n} · nível ${L} de ${MAXSK}${T>=0?' · '+TIERN[T]:''}</p><p class="st">${esc(s.d)}</p>
+<div class="skr"><h3>${esc(s.n)}</h3><p>${e.n} · nível ${L} de ${MAXSK}${T>=0?' · '+TIERN[T]:''}</p><p class="st">${esc(s.d)}</p>${s.root?basicoHtml():''}
 <p class="st">${L?'Agora: '+skInfo(s,L):'No nível 1: '+skInfo(s,1)}${L&&L<MAXSK?'<br>No nível '+(L+1)+': '+skInfo(s,L+1):''}</p>
 <p>Cada nível: ${esc(s.up)}. Passivo: ${pv(s.pas[0])} por nível${L?' (agora '+pv(s.pas[0]*L)+')':''}.</p>
 <ul class="mil">${s.tiers.map((t,i)=>`<li class="${T>i?'ok':''}" style="--t:${TIERC[i+1]}"><b>Nível ${i*3+4}</b> ${esc(t)}</li>`).join('')}</ul>
@@ -92,10 +95,12 @@ else if(a==='ofx'){OPC.fx=OPC.fx?0:1;opcSave();renderGame()}
 else if(a==='mira'){quick=!quick;try{localStorage.setItem('maguinho-mira',quick?'1':'0')}catch(e){}renderGame()}
 else if(a==='attr'&&S.attrPts>0){S.attr[t.dataset.k]++;S.attrPts--;recompute();renderStatus();tone(600,900,.08,'triangle',.03)}
 else if(a==='attrReset'){for(const k in S.attr){S.attrPts+=S.attr[k];S.attr[k]=0}recompute();renderStatus()}
-else if(a==='up'){const s=SKM[sel];if(canUp(s)){const L=lv(s.id)+1;S.sk[s.id]=L;S.skillPts--;tone(500,1400,.35,'triangle',.05);
+else if(a==='up'){const s=SKM[sel];if(canUp(s)){const L=lv(s.id)+1,c0=circOf(s.el);S.sk[s.id]=L;const c1=circOf(s.el);if(c1>c0&&c1>1&&p)p.brk={k:s.el,c:c1};
+ if(c1&&!c0)banner('Novo ataque básico: '+EL[s.el].b.n,'Escolha no centro da constelação');S.skillPts--;tone(500,1400,.35,'triangle',.05);
  if(L===1&&!s.root){const i=S.eq.indexOf(null);if(i>=0)S.eq[i]=s.id;banner('Nova habilidade: '+s.n,i>=0?'Equipada no '+SLOTK[i]:'Equipe nos detalhes da habilidade')}
  else if(L>1&&tierOf(L)>tierOf(L-1))banner(s.n+': '+TIERN[tierOf(L)],s.tiers[tierOf(L)-1]);recompute();renderTree()}}
 else if(a==='eq'){const i=+t.dataset.i,j=S.eq.indexOf(sel);if(j===i)S.eq[i]=null;else{if(j>=0)S.eq[j]=S.eq[i];S.eq[i]=sel}recompute();renderTree()}
+else if(a==='bas'&&circOf(t.dataset.k)){S.bas=t.dataset.k;recompute();renderTree();const b=$('pTree').querySelector(`[data-act=bas][data-k=${S.bas}]`);if(b)b.focus();tone(700,1100,.15,'triangle',.04)}
 else if(a==='back'){tv='map';renderTree()}
 else if(a==='treeReset'){if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='Confirmar?';return}for(const id in S.sk)S.skillPts+=S.sk[id]-(id==='base'?1:0);S.sk={base:1};S.eq=[null,null,null,null];cd={};recompute();renderTree()}
 else if(a==='wear'){S.outfit=t.dataset.k;recompute();renderWard();tone(700,1100,.15,'triangle',.04)}

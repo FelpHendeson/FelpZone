@@ -639,7 +639,7 @@ function juntaFora(d){const f=objeto(d.fora);if(!Object.keys(f).length)return d;
 function separaFora(d,s){const f={},ok=k=>typeof k==='string'&&k.length<40;for(const [k,M] of [['inv',ITEMS],['sk',SKM],['nq',NQM],['bk',BINFO],['bs',BINFO],['lore',LOREM]]){const o={};for(const id of Object.keys(objeto(d[k])).filter(ok).slice(0,200))if(!M[id]&&d[k][id])o[id]=d[k][id];if(Object.keys(o).length)f[k]=o}
  for(const [k,tem] of [['own',id=>STAFFS[id]||ARTS[id]],['outfits',id=>OUTFITS[id]]]){const l=lista(d[k]).filter(id=>ok(id)&&!tem(id)).slice(0,200);if(l.length)f[k]=l}
  const q=lista(d.q).filter(a=>a&&ok(a.id)&&!s.q.some(b=>b.id===a.id)).slice(0,20);if(q.length)f.q=q;if(Object.keys(f).length)s.fora=f;return s}
-const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0});
+const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a'});
 // Saves ficam separados por conta: cada conta tem seus 3 espaços no aparelho (e na nuvem). Sem conta = jogo offline.
 let acct=null;try{const a=JSON.parse(localStorage.getItem('maguinho-sessao'));if(a&&a.token&&a.nome)acct=a}catch(e){}
 const GKEY=i=>'maguinho-slot-'+i,SKEY=i=>acct?'maguinho-c-'+acct.nome.toLowerCase()+'-slot-'+i:GKEY(i);
@@ -661,7 +661,7 @@ if(d.nq&&typeof d.nq==='object')for(const k of Object.keys(d.nq))if(NQM[k]&&d.nq
 if(d.toch!==undefined){s.toch=Math.max(0,Math.min(600,+d.toch||0));s.tOn=d.tOn&&s.toch>0?1:0}else s.inv.tocha=(s.inv.tocha||0)+2;// saves antigos ganham 2 tochas
 if(d.bk&&typeof d.bk==='object'){for(const k of Object.keys(d.bk))if(BINFO[k])s.bk[k]=n(d.bk[k],0,1e7);if(d.bs&&typeof d.bs==='object')for(const k of Object.keys(d.bs))if(BINFO[k])s.bs[k]=1}
 else{for(const z of [...ZONES,...NZONES])if(z.lv<s.lvl&&z.type!=='lich'){s.bs[z.type]=1;if(z.nt)s.bs[z.nt]=1}if(s.bosses.ogre){s.bk.ogre=s.bosses.ogre;s.bs.ogre=1}if(s.bosses.lich){s.bk.lich=s.bosses.lich;s.bs.lich=1}}// saves antigos: o bestiário já conhece o que o mago provavelmente viu
-s.dif=DIFS[d.dif]?d.dif:'normal';s.nec=d.nec&&s.hero?1:0;if(s.nec&&!s.outfits.includes('necro'))s.outfits.push('necro');if(!s.nec){s.outfits=s.outfits.filter(k=>k!=='necro');if(s.outfit==='necro')s.outfit='basica'}if(!s.nec)for(const k of ['esqueletos','arqueiros','fantasmas'])if(s.sk[k]){s.skillPts+=s.sk[k];delete s.sk[k]}
+s.bas=EL[d.bas]?d.bas:'a';s.dif=DIFS[d.dif]?d.dif:'normal';s.nec=d.nec&&s.hero?1:0;if(s.nec&&!s.outfits.includes('necro'))s.outfits.push('necro');if(!s.nec){s.outfits=s.outfits.filter(k=>k!=='necro');if(s.outfit==='necro')s.outfit='basica'}if(!s.nec)for(const k of ['esqueletos','arqueiros','fantasmas'])if(s.sk[k]){s.skillPts+=s.sk[k];delete s.sk[k]}
 for(const [k,M] of [['lore',LOREM],['ach',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
 for(const k of Object.keys(objeto(d.zv)).slice(0,200)){const z=[...ZONES,...NZONES].find(z=>z.id===k||z.n===k);if(z)s.zv[z.id]=1;else if(k.length<40)s.zv[k]=1} // até a v50 o save guardava o nome da área
 if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return separaFora(d,s)}
@@ -677,14 +677,19 @@ try{const old=JSON.parse(localStorage.getItem('maguinho-save-v2'));if(old&&![0,1
 let S=newSave(),slotI=0,st={};
 const lv=id=>S.sk[id]||0,tr=id=>tierOf(lv(id));
 const dm=(L,b,c)=>(b+S.lvl*c)*st.pw*(1+D.R.magia_dano_por_nivel*(L-1)),dmS=(id,L)=>dm(L,...SKM[id].dmg); // dmS: dano da magia, com os números do banco
+// Círculos: a melhor cor (bronze, prata, ouro, astral) entre as magias do elemento diz em que círculo o mago está nele (0 = nenhum).
+// O ataque básico do elemento abre no 1º círculo; do 2º ao 4º ele melhora e o corpo do mago muda (drawCirc, em laco.js).
+const CIRCN=['','Lançar','Moldar','Vestir','Invocar'];
+const circOf=k=>k==='n'&&!S.nec?0:SKL.reduce((a,s)=>s.el===k?Math.max(a,tierOf(lv(s.id))+1):a,0);
+const basAtual=()=>EL[S.bas]&&circOf(S.bas)>0?S.bas:'a'; // quem reinicia a constelação volta ao Orbe até reaprender
 const lvCap=()=>TIERL.filter(c=>S.lvl>=c).length*3;
 function recompute(){const L=S.lvl,A=S.attr,o=S.outfit,old=st.maxHp||0,oldM=st.maxMp||0,k=lv,ps=id=>lv(id)*SKM[id].pas[0],bL=Math.max(1,k('base')),bT=tierOf(bL);
-const SF=STAFFS[S.staff]||STAFFS.aprendiz,ar=S.art;
+const SF=STAFFS[S.staff]||STAFFS.aprendiz,ar=S.art,bk=basAtual(),bb=EL[bk].b;
 const pw=(1+A.pow*.04+L*.02+(ps('chamas')+ps('meteoro'))*.01)*(1+SF.dmg)*(ar==='arcano'?1.1:1),cdr=Math.min(.45,A.agi*.01+ps('trovao')*.01+SF.cdr);
-st={pw,cdr,
+st={pw,cdr,bk,ci:circOf(bk),
 maxHp:Math.round(90+L*9+A.vit*10+ps('aura')+ps('nova')),maxMp:Math.round(80+L*5+A.wis*6+bL*SKM.base.pas[0]+SF.mp),
 regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*DF().mp,spd:72+A.agi*1.2+ps('pulo')+ps('raio')+(o==='raio'?8:0),
-atk:(8+L*.85)*pw*(1+.02*(bL-1))*(bT>=1?.65:1)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1),atkCd:.42*(1-.03*(bL-1))/(1+ps('esfera')*.01)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
+atk:(8+L*.85)*pw*(1+.02*(bL-1))*(bT>=1?.65:1)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1)*bb.dm,atkCd:.42*bb.rt*(1-.03*(bL-1))/(1+ps('esfera')*.01)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
 atkN:1+(bT>=1?1:0)+(bT>=3?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||ar==='arcano',
 magnet:40,xpMul:1+ps('misseis')*.01,costMul:1,dmgTaken:1-Math.min(.35,(ps('escudo')+ps('lanca')+ps('granizo'))*.01)};
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}

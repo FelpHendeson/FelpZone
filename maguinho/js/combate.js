@@ -62,14 +62,19 @@ for(const e of en)if(!e.dead&&dist(p.x,p.y,e.x,e.y)<60){hurt(e,dm(lv('escudo'),1
 function ignite(e,d){if(e.dead)return;e.burn=2;e.bd=Math.max(e.bd||0,d*.3)}
 // ================= magias =================
 function aimDir(v){if(v&&(v.x||v.y)){const l=Math.hypot(v.x,v.y);return[v.x/l,v.y/l]}const dx=aim.x-p.x,dy=aim.y-(p.y-8),l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
-function baseO(){const ar=S.art;return ar?{fogo:{c1:'#ffd43b',c2:'#ff6b1a',spd:200},gelo:{c1:'#f1f9ff',c2:'#74c0fc',spd:190,slow:1},raio:{c1:'#fff9db',c2:'#ffe066',spd:290},arcano:{c1:'#f3d9fa',c2:'#be4bdb',spd:220},necro:{c1:'#d3f9d8',c2:'#69db7c',spd:210}}[ar]:OUTFITS[S.outfit].shot}
+// cores e velocidade do ataque básico: o Orbe segue o artefato e a roupa; os dos outros elementos têm as suas
+function baseO(){const ar=S.art,b=EL[st.bk||'a'].b;if(st.bk&&st.bk!=='a')return{c1:b.c1,c2:b.c2,spd:b.spd};return ar?{fogo:{c1:'#ffd43b',c2:'#ff6b1a',spd:200},gelo:{c1:'#f1f9ff',c2:'#74c0fc',spd:190,slow:1},raio:{c1:'#fff9db',c2:'#ffe066',spd:290},arcano:{c1:'#f3d9fa',c2:'#be4bdb',spd:220},necro:{c1:'#d3f9d8',c2:'#69db7c',spd:210}}[ar]:OUTFITS[S.outfit].shot}
 function shot(a,o){pr.push(Object.assign({x:p.x+Math.cos(a)*8,y:p.y-8+Math.sin(a)*8,vx:Math.cos(a)*(o.spd||200),vy:Math.sin(a)*(o.spd||200),pierce:0,life:1.1,hits:new Set()},o))}
 const CAST={
 esqueletos(L){const T=tierOf(L),x=S.art==='necro'?1:0;summon('sk',2+(T>=1)+(T>=2)+x,L,{life:15+L*.6,dmg:dmS('esqueletos',L)*necMul(),boom:T>=2});if(T>=3)summon('cav',1,L,{life:15+L*.6,dmg:dmS('esqueletos',L)*necMul()*2.2})},
 arqueiros(L){const T=tierOf(L),x=S.art==='necro'?1:0;summon('arq',1+(T>=1)+(T>=3?2:0)+x,L,{life:16+L*.6,dmg:dmS('arqueiros',L)*necMul(),burn:T>=2})},
 fantasmas(L){const T=tierOf(L),x=S.art==='necro'?1:0;summon('gh',2+(T>=1)+x,L,{life:12+L*.5,dmg:dmS('fantasmas',L)*necMul(),heal:T>=2,boom:T>=3})},
-base(L){const ar=S.art,o=baseO(),a0=Math.atan2(aim.y-(p.y-8),aim.x-p.x),T=tierOf(L);for(let i=0;i<st.atkN;i++)shot(a0+(i-(st.atkN-1)/2)*.16,{spd:o.spd,dmg:st.atk,pierce:st.pierce,c1:o.c1,c2:o.c2,slow:o.slow,basic:1,big:S.outfit==='fogo'||ar==='fogo'||T>=2,seek:st.seek?1:0,burn:ar==='fogo',frz:ar==='gelo',zap:ar==='raio',mana:ar==='arcano'?1:0,leech:ar==='necro'||S.outfit==='necro'?1:0,spark:T>=3?TIERC[3]:0});
- p.orb=o.c2;tone(S.outfit==='raio'?900:520,180,.09,S.outfit==='gelo'?'triangle':'sawtooth',.022)},
+base(L){const ar=S.art,o=baseO(),a0=Math.atan2(aim.y-(p.y-8),aim.x-p.x),T=tierOf(L),k=st.bk,C=st.ci;
+ // o que é só do elemento escolhido; os efeitos do artefato somam com qualquer um
+ const x={a:{mana:C>=2?.5:0,kb:C>=4?1:0},f:{burn:1,flame:1,life:1.3,expl:C>=4?34:C>=2?22:0},g:{slow:1,dart:1,life:.75,frzP:C>=4?.15:0},n:{seek:3,wisp:1,life:2.2,soul:C}}[k]||{},el=k==='a';
+ if(k==='r'){sparkHit(a0,o);p.orb=o.c2;return}
+ for(let i=0;i<st.atkN;i++)shot(a0+(i-(st.atkN-1)/2)*(k==='n'?.5:k==='g'?.07:.16),{spd:o.spd,dmg:st.atk,pierce:st.pierce,c1:o.c1,c2:o.c2,slow:o.slow,basic:1,big:C>=4||(el&&(S.outfit==='fogo'||ar==='fogo'||T>=2)),seek:st.seek?1:0,burn:ar==='fogo',frz:ar==='gelo',zap:ar==='raio',mana:ar==='arcano'?1:0,leech:ar==='necro'||S.outfit==='necro'?1:0,spark:T>=3?TIERC[3]:0,...x,pierce:st.pierce+(k==='g'&&C>=2?1:0),mana:(ar==='arcano'?1:0)+(x.mana||0)});
+ p.orb=o.c2;const [f0,f1,w]={f:[300,120,'sawtooth'],g:[1300,500,'triangle'],n:[420,640,'sine']}[k]||[S.outfit==='raio'?900:520,180,S.outfit==='gelo'?'triangle':'sawtooth'];tone(f0,f1,.09,w,.022)},
 pulo(L,v){const T=tierOf(L),x0=p.x,y0=p.y;blink(v,70+L*3);p.inv=Math.max(p.inv,T>=1?.8:.35);if(T>=2)arcBoom(x0,y0,L);if(T>=3)arcBoom(p.x,p.y,L)},
 misseis(L){const T=tierOf(L),n=3+(T>=1)+(T>=2)+(T>=3?2:0),a0=Math.atan2(aim.y-(p.y-8),aim.x-p.x);for(let i=0;i<n;i++)shot(a0+(i-(n-1)/2)*.45,{spd:T>=2?190:150,dmg:dmS('misseis',L),life:2.2,c1:'#f3d9fa',c2:'#be4bdb',seek:2});p.orb='#be4bdb';tone(700,1300,.18,'sine',.04)},
 escudo(L){const T=tierOf(L);p.sh=30+L*12+S.lvl*3;p.shT=T>=1?8:5;p.shB=T>=2;p.shM=T>=3;p.orb='#d0bfff';burst(p.x,p.y-7,'#d0bfff',24,50,.5);tone(400,800,.3,'sine',.05)},
@@ -86,6 +91,27 @@ raio(L){const T=tierOf(L),n=3+(T>=1?2:0)+(T>=2?2:0)+(S.outfit==='raio'?1:0),r=17
  chain(p.x,p.y-10,t,n,d,jr);p.orb='#ffe066';if(T>=3)p.chain2={t:.3,n,d:d*.8,r,jr}},
 esfera(L,v){const T=tierOf(L),[dx,dy]=aimDir(v);orbs.push({x:p.x+dx*8,y:p.y-8+dy*8,vx:dx*55,vy:dy*55,life:3+(T>=1?1.5:0),int:T>=2?.2:.35,tick:0,dmg:dmS('esfera',L),boom:T>=3});p.orb='#ffe066';tone(300,900,.3,'square',.03)},
 trovao(L){const T=tierOf(L);storms.push({n:5+(T>=1?2:0)+(T>=2?2:0)+(T>=3?3:0),int:.22,t:0,R:T>=2?150:120,dmg:dmS('trovao',L),stun:T>=3});p.orb='#ffe066';noise(.6,.08,800)}};
+// Faísca: acerta na hora o alvo mirado que estiver perto e pula para os vizinhos. Projéteis a mais viram dano e saltos.
+function sparkHit(a0,o){const ar=S.art,C=st.ci,r=EL.r.b.spd,t=pickTgt(r,aimA),n=1+st.atkN+(C>=2?1:0)+(C>=4?1:0),x0=p.x,y0=p.y-10;tone(1100,300,.07,'square',.02);
+ if(!t){const pts=[[x0,y0]];for(let i=1;i<4;i++)pts.push([x0+Math.cos(a0)*r*.2*i+R()*8-4,y0+Math.sin(a0)*r*.2*i+R()*8-4]);bolts.push({pts,life:.1});return}
+ let cur=t,d=st.atk*(1+(st.atkN-1)*.8);const seen=new Set(),pts=[[x0,y0]];
+ for(let i=0;i<n&&cur;i++){seen.add(cur);const e=cur,x=e.x,y=ecy(e);pts.push([x,y]);hurt(e,d,o.c2);if(ar==='arcano')p.mp=Math.min(st.maxMp,p.mp+1);if(ar==='necro'||S.outfit==='necro')p.hp=Math.min(st.maxHp,p.hp+d*.04);
+  if(!e.dead){if(ar==='fogo')ignite(e,d);if(ar==='gelo')e.slow=1.5;if(!e.boss&&(C>=4&&R()<.2||ar==='gelo'&&R()<.1))e.fz=Math.max(e.fz,.5)}cur=nearest(x,y,75,seen);d*=.75}
+ bolts.push({pts,life:.16})}
+// efeitos do acerto que são do elemento: explosão da Bola de fogo, gelo do Dardo, alma do Fogo-fátuo, empurrão do Orbe
+function basicHit(b,e){if(b.expl){const x=b.x,y=b.y;pulse(x,y,'#ff6b1a',b.expl,.3,2);spark(x,y,'#ffd43b',8,90);for(const o of en)if(o!==e&&!o.dead&&dist(x,y,o.x,ecy(o))<b.expl+o.r){hurt(o,b.dmg*.4,b.c2,1)}}
+ if(b.frzP&&!e.boss&&!e.dead&&R()<b.frzP)e.fz=Math.max(e.fz,.8);
+ if(b.kb&&!e.boss&&!e.dead&&e.type!=='pylon')knock(e,(TYPES[e.type].kb||120)*1.5);
+ if(b.soul&&e.dead){p.mp=Math.min(st.maxMp,p.mp+4);if(b.soul>=2)p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.02);fx.sp.push({x:e.x,y:ecy(e),vx:(p.x-e.x)*3,vy:(p.y-10-ecy(e))*3,life:.4,max:.4,col:'#d3f9d8',len:.03});pulse(e.x,ecy(e),'#69db7c',14,.35,1);
+  if(b.soul>=4&&!b.filho)pr.push({...b,x:e.x,y:ecy(e),life:2,pierce:0,hits:new Set([e]),tr:null,filho:1})}}
+// a partir do 3º círculo, a esquiva muda com o elemento do ataque básico
+function dodgeCirc(){if(st.ci<3)return;const k=st.bk,x=p.x,y=p.y,perto=r=>en.filter(e=>!e.dead&&e.mode!=='ret'&&dist(x,y,e.x,e.y)<r+e.r);
+ if(k==='a')p.mp=Math.min(st.maxMp,p.mp+3);
+ else if(k==='g'){for(const e of perto(38))e.slow=Math.max(e.slow||0,2);mark(x,y,38,'frost',1.6)}
+ else if(k==='n'){const L=perto(45);for(const e of L.slice(0,4)){hurt(e,st.atk*.5,'#69db7c',1);p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.01)}pulse(x,y-6,'#69db7c',45,.4,2)}
+ else if(k==='r'){p.dg.vx*=1.4;p.dg.vy*=1.4;spark(x,y-8,'#fff3bf',12,120)}}
+// rastro de fogo da esquiva, soltado durante o rolamento (chamado por update)
+function dodgeTrail(){const g=p.dg;if(st.bk!=='f'||st.ci<3||g.t<(g.nt||0))return;g.nt=g.t+.07;zs.push({kind:'fire',x:p.x,y:p.y,r:13,t:1.4,int:.35,tick:.1,dmg:st.atk*.3,burn:1,col:'#ff922b'})}
 function arcBoom(x,y,L){rings.push({x,y:y-6,r:4,max:40,life:.35,col:'208,191,255'});for(const e of en)if(!e.dead&&dist(x,y-6,e.x,ecy(e))<40+e.r)hurt(e,dm(L,14,1.2),'#d0bfff');burst(x,y-6,'#d0bfff',24,70,.4)}
 function chain(x0,y0,first,n,dmg,jr){let cur=first;const hitS=new Set(),pts=[[x0,y0]];for(let i=0;i<n&&cur;i++){hitS.add(cur);pts.push([cur.x,ecy(cur)]);hurt(cur,dmg,'#ffe066');burst(cur.x,ecy(cur),'#fff3bf',6,40,.3);cur=nearest(cur.x,ecy(cur),jr,hitS);dmg*=.92}bolts.push({pts,life:.22});shake=Math.max(shake,2);noise(.25,.14,5000);tone(900,200,.2,'square',.03)}
 function moveDir(){return[joy.x||((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)),joy.y||((keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0))]}
@@ -99,7 +125,7 @@ burst(p.x,p.y-6,'#d0bfff',18,50,.4);tone(300,1200,.15,'sine',.05)}
 const DG={d:40,t:.22,i:.2,cd:1,mp:6},DGS={cost:()=>0};
 function dodgeDir(){let [dx,dy]=moveDir();if(!dx&&!dy){const t=nearest(p.x,p.y-7,120);if(t){dx=p.x-t.x;dy=p.y-7-ecy(t)}else{dx=p.x-aim.x;dy=p.y-8-aim.y}}const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
 function dodge(){if(state!=='play'||!p||p.dead||p.room||p.dg)return;if((cd.dodge||0)>0){deny('dodge','esquiva em '+cd.dodge.toFixed(1)+' s','#ced4da');return}
- const [dx,dy]=dodgeDir();p.dg={t:0,vx:dx*DG.d/DG.t,vy:dy*DG.d/DG.t,rot:dx<0?-1:1,perf:0};p.dgI=DG.i;cd.dodge=DG.cd;p.dgF=0;pend=null;aimInd=null;
+ const [dx,dy]=dodgeDir();p.dg={t:0,vx:dx*DG.d/DG.t,vy:dy*DG.d/DG.t,rot:dx<0?-1:1,perf:0};p.dgI=DG.i;dodgeCirc();cd.dodge=DG.cd;p.dgF=0;pend=null;aimInd=null;
  burst(p.x,p.y-2,'#c9b99f',8,35,.35);tone(240,120,.12,'triangle',.03)}
 function dodged(){const g=p.dg||p.dgL;if(g&&!g.perf){g.perf=1;p.mp=Math.min(st.maxMp,p.mp+DG.mp);say(p.x,p.y-24,'esquivou!','#ffe066');burst(p.x,p.y-8,'#fff3bf',10,40,.35);tone(900,1500,.12,'triangle',.04)}}
 function drawDodge(){if(!p||p.dead||p.room)return;const c=cd.dodge||0;
@@ -111,7 +137,7 @@ const PTR=150;let aimA=null,pend=null,atkV=null,quick=(()=>{try{return localStor
 // raio da Nova de gelo: o dano, a prévia e o desenho usam o mesmo número
 function novaR(L){return(55+L*1.5+(tierOf(L)>=1?16:0))*(S.outfit==='gelo'?1.2:1)}
 function reach(id){const L=Math.max(1,lv(id)),T=tierOf(L);switch(id){
-case 'base':return{k:'dir',r:Math.round(baseO().spd*1.1)};case 'pulo':return{k:'jump',r:70+L*3};case 'misseis':return{k:'dir',r:170};
+case 'base':{const k=st.bk,s=baseO().spd;return k==='r'?{k:'tgt',r:s}:{k:'dir',r:Math.round(k==='f'?s*1.3:k==='g'?s*.75:k==='n'?170:s*1.1)}};case 'pulo':return{k:'jump',r:70+L*3};case 'misseis':return{k:'dir',r:170};
 case 'escudo':return{k:'self',r:13};case 'chamas':return{k:'cone',r:65,w:.4};case 'meteoro':return{k:'pt',r:PTR,a:40+L*1.2+(T>=1?14:0)};
 case 'aura':return{k:'self',r:34+(T>=1?12:0)};case 'nova':return{k:'self',r:novaR(L)};
 case 'lanca':return{k:'dir',r:234};case 'granizo':return{k:'pt',r:PTR,a:40+(T>=1?12:0)};case 'raio':return{k:'tgt',r:170+(T>=2?40:0)};
@@ -125,7 +151,7 @@ return pt?{x:p.x+p.dx*60,y:p.y+p.dy*60}:{x:p.x+p.dx*R0.r,y:oy+p.dy*R0.r}}
 function pickTgt(r,A){if(!A||!A.man)return nearest(p.x,p.y,r);let b=null,bd=1e9;for(const e of en){if(e.dead||e.mode==='ret'||dist(p.x,p.y,e.x,ecy(e))>r+e.r)continue;const d=dist(A.x,A.y,e.x,ecy(e));if(d<bd){bd=d;b=e}}return b}
 function drawAim(){if(!p||p.dead||state!=='play')return;let id=null,v=null;
 if(touchMode||padOn){if(!aimInd)return;id=aimInd.id;v=aimInd.v}else if(pend)id=pend.id;else if(mouse.down)id='base';
-if(!id||!SKM[id]||!lv(id))return;const R0=reach(id),A=aimFor(id,v),col=EL[SKM[id].el].c,ox=p.x,oy=p.y-8;
+if(!id||!SKM[id]||!lv(id))return;const R0=reach(id),A=aimFor(id,v),col=id==='base'?baseO().c2:EL[SKM[id].el].c,ox=p.x,oy=p.y-8;
 cx.save();cx.lineWidth=1;const ring=(x,y,r,a,f)=>{cx.beginPath();cx.ellipse(x,y,r,r*.75,0,0,7);if(f){cx.globalAlpha=f;cx.fillStyle=col;cx.fill()}cx.globalAlpha=a;cx.strokeStyle=col;cx.stroke();cx.globalAlpha=1};
 const tick=(x,y)=>{cx.fillStyle='#000a';cx.fillRect(x-2|0,y-1|0,5,3);cx.fillStyle=col;cx.fillRect(x-1|0,y|0,3,1);cx.fillRect(x|0,y-1|0,1,3)};
 if(R0.k==='self'){cx.setLineDash([3,3]);ring(p.x,p.y-6,R0.r,.8,.12)}
