@@ -86,20 +86,27 @@ const onPath=(x,y)=>onTrail(x,y)||(Math.abs(x-720+Math.sin(y/40)*4)<10&&(y<TOWN.
 const bg=mk(CW,CH+RH),gnd=mk(CW,CH),deco=mk(CW,CH),g=deco.getContext('2d');g.translate(OX,OY);
 const CL=new Uint8Array(CW*CH),VS=new Int8Array(CW*CH),OPS=[]; // CL: tipo de chão de cada pixel; VS: variação de luz; OPS: objetos do chão que podem virar imagem
 const solids=[],props=[],lamps=[],wins=[],glows=[];
-(()=>{const im=gnd.getContext('2d').createImageData(CW,CH),D=im.data;
-const K0=[70,64,58],K1=[110,102,92],K2=[50,92,58],K3=[60,106,68],K4=[70,140,170],K5=[30,78,108],K6=[84,74,52],K7=[98,88,62],K8=[140,120,96],K9=[112,86,56],K10=[36,70,46],K11=[64,112,76],K12=[180,160,90],K13=[47,90,60]; // cores do chão (fixas, para não criar um array por pixel)
-const SX37=new Float32Array(CW),SX53=new Float32Array(CW),CX53=new Float32Array(CW);for(let x=WX0;x<WW;x++){SX37[x+OX]=Math.sin(x/37)*4;SX53[x+OX]=Math.sin(x/53);CX53[x+OX]=Math.cos(x/53)} // senos por coluna: o laço do chão é o que mais pesa na abertura
-for(let y=WY0;y<WH;y++){const rx=riverX(y),sy=Math.sin(y/29)*4,cy=Math.cos(y/29)*4,ly=((y-830)/58)**2,ty=y>TOWN.y&&y<TOWN.y+TOWN.h,zr=ZONES.filter(q=>Math.abs(y-q.y)<=q.ry*1.35);for(let x=WX0;x<WW;x++){const j=x+OX,r=rnd(),dr=Math.abs(x-rx),ld=((x-1230)/105)**2+ly;let c,v=SX37[j]+sy*CX53[j]+cy*SX53[j],cl,z=null;
+// Tipo de chão de cada pixel. É o laço mais pesado da abertura (3 milhões de pixels): roda em fatias curtas, sem travar a
+// tela de título, enquanto as imagens chegam (chaoPronto avisa quando acabou). Cada linha só olha as
+// trilhas e os habitats que passam por ela, e o ruído da borda (zd) só é calculado onde pode mudar o resultado.
+// Até as imagens chegarem o chão é um verde liso; a textura (sprites/chao-*) entra no bakeBg. Se faltar imagem, chaoSimples pinta.
+const GCOR=[[47,90,60],[60,106,68],[110,102,92],[30,78,108],[98,88,62],[140,120,96],...ZONES.map(z=>z.g)];
+{const c=gnd.getContext('2d');c.fillStyle='#2f5a3c';c.fillRect(0,0,CW,CH)}
+function chaoSimples(){const im=gnd.getContext('2d').createImageData(CW,CH),D=im.data;for(let k=0,i=0;k<CL.length;k++,i+=4){const c=GCOR[CL[k]],v=VS[k];D[i]=c[0]+v;D[i+1]=c[1]+v;D[i+2]=c[2]+v;D[i+3]=255}gnd.getContext('2d').putImageData(im,0,0)}
+const chaoPronto=(async()=>{let fatia=performance.now();const N0=.86,N1=1.14; // znoise fica entre -1 e 1: zd = distância × (N0 a N1)
+const SX37=new Float32Array(CW),SX53=new Float32Array(CW),CX53=new Float32Array(CW);for(let x=WX0;x<WW;x++){SX37[x+OX]=Math.sin(x/37)*4;SX53[x+OX]=Math.sin(x/53);CX53[x+OX]=Math.cos(x/53)}
+for(let y=WY0;y<WH;y++){if(performance.now()-fatia>12){await new Promise(ok=>setTimeout(ok));fatia=performance.now()}
+const rx=riverX(y),sy=Math.sin(y/29)*4,cy=Math.cos(y/29)*4,ly=((y-830)/58)**2,ty=y>TOWN.y&&y<TOWN.y+TOWN.h,zr=ZONES.filter(q=>Math.abs(y-q.y)<=q.ry*1.35),
+ tr=TRAILS.filter(t=>y>=t.y0&&y<=t.y1),estrada=Math.abs(y-480)<14;let k=(y+OY)*CW;
+for(let x=WX0;x<WW;x++,k++){const j=x+OX,dr=Math.abs(x-rx),ld=((x-1230)/105)**2+ly;let cl;
 if(ty&&x>TOWN.x&&x<TOWN.x+TOWN.w)cl=Math.abs(x-720)<14||Math.abs(y-480)<14||Math.hypot(x-FX,y-FY)<50?2:1;
-else if(dr<10||ld<1)cl=3;else if(dr<14||ld<1.12)cl=4;else if(onPath(x,y))cl=5;
-else{for(const q of zr){if(Math.abs(x-q.x)>q.rx*1.35)continue;const d=zd(q,x,y);if(d<.88||(d<1.14&&hash2(x>>2,y>>2)<(1.14-d)/.26)){z=q;break}}cl=z?6+ZONES.indexOf(z):0}
-const k=(y+OY)*CW+j,i=k*4;CL[k]=cl;VS[k]=v;
-if(cl===2){const m=(x+((y/6|0)&1)*4)%8==0||y%6==0;c=m?K0:K1;v=r*10}else if(cl===1)c=r<.1?K2:K3;
-else if(cl===3){c=(x*3+y*7)%41==0||((y+((x/9)|0)*3)%17==0&&r<.5)?K4:K5;v=Math.sin(y/7+x/11)*5}
-else if(cl===4)c=r<.2?K6:K7;else if(cl===5)c=r<.05?K8:K9;else if(z)c=r<.12?z.g2:z.g;
-else c=r<.06?K10:r<.11?K11:r<.112?K12:K13;
-D[i]=c[0]+v;D[i+1]=c[1]+v;D[i+2]=c[2]+v;D[i+3]=255}}
-gnd.getContext('2d').putImageData(im,0,0)})()
+else if(dr<10||ld<1)cl=3;else if(dr<14||ld<1.12)cl=4;
+else if((estrada||Math.abs(x-720)<14||tr.some(t=>x>=t.x0&&x<=t.x1))&&onPath(x,y))cl=5;
+else{cl=0;for(const q of zr){if(Math.abs(x-q.x)>q.rx*1.35)continue;const dx=(x-q.x)/q.rx,dy=(y-q.y)/q.ry,d0=Math.sqrt(dx*dx+dy*dy);
+  if(d0*N0>=1.14)continue;let dentro=d0*N1<.88;if(!dentro){const d=zd(q,x,y);dentro=d<.88||(d<1.14&&hash2(x>>2,y>>2)<(1.14-d)/.26)}
+  if(dentro){cl=6+ZONES.indexOf(q);break}}}
+CL[k]=cl;VS[k]=SX37[j]+sy*CX53[j]+cy*SX53[j]}}})();
+seed=seed+Math.imul(CW*CH,0x6D2B79F5)|0; // o sorteio do cenário continua do mesmo ponto de sempre: árvores e pedras não mudam de lugar
 // tufos de grama e flores
 for(let i=0;i<2000;i++){const x=WX0+rnd()*CW|0,y=WY0+rnd()*CH|0;if(inTown(x,y)||isWater(x,y)||onPath(x,y)||zoneAt(x,y))continue;if(i%7==0){g.fillStyle=['#ffd8a8','#e599f7','#ffe066','#a5d8ff','#ff8787'][i%5];g.fillRect(x,y,1,1);g.fillStyle='#2b8a3e';g.fillRect(x,y+1,1,1)}else{g.fillStyle=i%2?'#3d6b4a':'#244a30';g.fillRect(x,y,1,2);g.fillRect(x+2,y+1,1,2);g.fillRect(x+1,y-1,1,2)}}
 // ponte
@@ -313,6 +320,7 @@ const SOFT=c=>c===0||c>=5; // terrenos naturais se misturam nas bordas
 function bakeBg(T){const b=bg.getContext('2d');
 if(T){const im=gnd.getContext('2d').createImageData(CW,CH),D=im.data;for(let y=0,k=0;y<CH;y++)for(let x=0;x<CW;x++,k++){let c=CL[k];if(SOFT(c)){const r=((x>>1)*73856093^(y>>1)*19349663)>>>0,X=x+(r%9)-4,Y=y+((r>>>8)%9)-4,c2=X>=0&&Y>=0&&X<CW&&Y<CH?CL[Y*CW+X]:c;if(SOFT(c2))c=c2}const q=T[c]||T[0],j=((y%q.h)*q.w+x%q.w)*4,i=k*4,up=y?CL[k-CW]:c,lf=x?CL[k-1]:c;let v=VS[k];
  if((up!==c||lf!==c)&&!SOFT(c))v-=c===3?34:c===2?22:10;D[i]=q.d[j]+v;D[i+1]=q.d[j+1]+v;D[i+2]=q.d[j+2]+v;D[i+3]=255}gnd.getContext('2d').putImageData(im,0,0)}
+else if(T===null)chaoSimples();
 b.setTransform(1,0,0,1,0,0);b.drawImage(gnd,0,0);b.drawImage(deco,0,0);b.setTransform(1,0,0,1,OX,OY);
 for(const o of OPS){const im=OBJ[o.k];if(im&&o.p){if(!o.on){o.on=1;props.push({img:im,x:o.x,y:o.y,k:o.k})}}else if(im)b.drawImage(im,Math.round(o.x-im.width/2),Math.round(o.y-im.height));else o.f(b)}}
 bakeBg();
@@ -732,7 +740,7 @@ L('prefeito',c=>MAYOR.img=folk(c,4));
 // cenário: objetos (obj-*.png) e chão (chao-N.png, na ordem dos tipos de CL). Monta o mapa uma vez, quando tudo chegou.
 const G=f=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);ok(c)};i.onerror=()=>ok(null);i.src='sprites/'+f+'.png'});
 const names=[...new Set([...props.map(o=>o.k),...OPS.map(o=>o.k)])].filter(k=>!/^(v-|h-|bicho)/.test(k));
-Promise.all([Promise.all(names.map(k=>G('obj-'+k))),Promise.all([...Array(12).keys()].map(i=>G('chao-'+i)))]).then(([ob,ch])=>{
+Promise.all([Promise.all(names.map(k=>G('obj-'+k))),Promise.all([...Array(12).keys()].map(i=>G('chao-'+i))),chaoPronto]).then(([ob,ch])=>{
 names.forEach((k,i)=>{if(ob[i])OBJ[k]=ob[i]});for(const o of props)if(OBJ[o.k])o.img=OBJ[o.k];
 if(OBJ.lampiao)for(const l of lamps)if(l.l)l.y+=17-OBJ.lampiao.height+3;
 bakeBg(ch.every(Boolean)?ch.map(c=>({w:c.width,h:c.height,d:c.getContext('2d').getImageData(0,0,c.width,c.height).data})):null)})})();
@@ -787,30 +795,83 @@ atkN:1+(bT>=1?1:0)+(bT>=3?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||
 magnet:40,xpMul:1+k('misseis')*.02,costMul:1,dmgTaken:1-Math.min(.35,(k('escudo')+k('lanca')+k('granizo'))*.01)};
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}
 renderSlots();refreshDot()}
-function save(){if(state==='title')return;try{const o={...S};delete o.migr;o.t=Date.now();localStorage.setItem(SKEY(slotI),JSON.stringify(o));cloudPush(slotI,o)}catch(e){}}
+// grava no aparelho e agenda a nuvem; devolve false se o aparelho não conseguiu gravar (armazenamento cheio ou bloqueado)
+let salvou=true;
+function save(){if(state==='title')return true;const o={...S};delete o.migr;o.t=novaVersao(slotI);let ok=true;
+ try{localStorage.setItem(SKEY(slotI),JSON.stringify(o))}catch(e){ok=false}
+ if(!ok&&salvou)banner('Não deu para salvar neste aparelho',acct&&!acctOff?'O armazenamento está cheio ou bloqueado. A cópia na nuvem continua.':'O armazenamento está cheio ou bloqueado. Libere espaço para não perder o progresso.');
+ salvou=ok;cloudPush(slotI,o);return ok}
 // ================= contas, login e saves na nuvem =================
 // A API fica na própria Vercel (maguinho/api). No APK (Capacitor) o jogo abre em https://localhost: aí chama a Vercel direto.
 const CAPP=!!window.Capacitor||(location.protocol==='https:'&&location.hostname==='localhost'),API=CAPP?'https://maguinho.vercel.app/api/':'/api/';
-let cloudAt=0,cloudOk=0,cloudPend=null,acctOff=0;
+let cloudAt=0,cloudOk=0,cloudPend=null,acctOff=0; // cloudPend: último save que ainda não foi enviado
 async function api(path,o={}){const h={'Content-Type':'application/json'};if(acct)h.Authorization='Bearer '+acct.token;
  let r;try{r=await fetch(API+path,{...o,headers:h})}catch(e){throw new Error('Sem conexão com o servidor. Tente de novo.')}
  let b={};try{b=await r.json()}catch(e){}if(r.status===401&&acct&&!(path==='conta'&&o.method==='POST'))acctOff=1;
  if(!r.ok)throw new Error(b.erro||'O servidor não respondeu ('+r.status+')');return b}
 const setAcct=a=>{acct=a;try{a?localStorage.setItem('maguinho-sessao',JSON.stringify(a)):localStorage.removeItem('maguinho-sessao')}catch(e){}};
-// manda o save da conta para a nuvem no máximo a cada 2 minutos (e na hora, ao sair do app)
-function cloudPush(i,o,now){if(!acct||acctOff)return;if(o)cloudPend={i,o};if(!cloudPend||!navigator.onLine)return;if(!now&&Date.now()-cloudAt<120000)return;
- const {i:sl,o:d}=cloudPend;cloudPend=null;cloudAt=Date.now();
- const h={'Content-Type':'application/json',Authorization:'Bearer '+acct.token};
- return fetch(API+'saves',{method:'POST',headers:h,body:JSON.stringify({slot:sl,t:d.t||Date.now(),data:d}),keepalive:true})
-  .then(r=>{if(r.status===401){acctOff=1;return}if(!r.ok)throw 0;cloudOk=Date.now()}).catch(()=>{cloudPend=cloudPend||{i:sl,o:d};cloudAt=Date.now()-90000})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='title'){save();cloudPush(0,null,1)}});
 const rawSlot=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-// junta aparelho e nuvem: cada espaço fica com o save mais novo; o que só o aparelho tem sobe
-async function syncAcct(){const {slots}=await api('saves');const cs={};for(const c of slots||[])if([0,1,2].includes(c.slot)&&clean(c.data))cs[c.slot]=c;
- let down=0,up=0;for(const i of [0,1,2]){const l=rawSlot(SKEY(i)),c=cs[i],lt=(l&&l.t)||0;
-  if(c&&c.t>lt){localStorage.setItem(SKEY(i),JSON.stringify({...c.data,t:c.t}));down++}
-  else if(l&&(!c||lt>c.t)){if(!l.t){l.t=Date.now();localStorage.setItem(SKEY(i),JSON.stringify(l))}await api('saves',{method:'POST',body:JSON.stringify({slot:i,t:l.t,data:l})});up++}}
- cloudOk=Date.now();return {down,up}}
+// ---- versões: quem é mais novo não depende do relógio de cada aparelho ----
+// Cada save tem uma versão (t). Ao lado do save de cada espaço fica o que este aparelho sabe da nuvem:
+//   v: versões da nuvem que o save daqui já contém (as que ele baixou ou enviou) · b: a última confirmada pelo servidor
+//   apagar: o herói foi apagado aqui e falta apagar na nuvem
+// O servidor só troca o save se a versão que está lá for uma das conhecidas. Se for outra, um segundo aparelho avançou
+// no mesmo herói: vira conflito, e o jogador escolhe qual manter na tela de título.
+const MKEY=i=>SKEY(i)+'-nuvem';
+const lerMeta=k=>{const m=rawSlot(k)||{};return{v:Array.isArray(m.v)?m.v.filter(Number.isFinite):[],b:m.b||0,apagar:m.apagar?1:0}};
+const gravaMeta=(k,m)=>{m.v=[...new Set(m.v)].slice(-12);try{localStorage.setItem(k,JSON.stringify(m))}catch(e){}};
+let ultT=0;
+function novaVersao(i){return ultT=Math.max(Date.now(),ultT+1,...lerMeta(MKEY(i)).v.map(t=>t+1))}
+const conflitos={}; // espaço -> {t,lvl,data} da nuvem, até o jogador escolher
+const emUso=i=>state!=='title'&&i===slotI;
+// envia um save; devolve a resposta do servidor ({guardado} ou {conflito,nuvem})
+async function enviaSave(i,d){const k=MKEY(i),conta=acct,m=lerMeta(k),base=m.v.slice();m.v.push(d.t);gravaMeta(k,m);
+ const body=JSON.stringify({slot:i,t:d.t,data:d,base}),r=await api('saves',{method:'POST',body,keepalive:body.length<6e4});
+ if(r.guardado){const n=lerMeta(k);n.b=d.t;n.apagar=0;gravaMeta(k,n);if(acct===conta)cloudOk=Date.now()}
+ else if(r.conflito&&acct===conta)conflitos[i]=r.nuvem;
+ return r}
+// manda o save da conta para a nuvem no máximo a cada 2 minutos (e na hora, ao sair do app ou voltar ao título)
+async function cloudPush(i,o,now){if(!acct||acctOff)return;if(o)cloudPend={i,o};if(!cloudPend||!navigator.onLine||conflitos[cloudPend.i])return;if(!now&&Date.now()-cloudAt<120000)return;
+ const {i:sl,o:d}=cloudPend,conta=acct;cloudPend=null;cloudAt=Date.now();
+ try{const r=await enviaSave(sl,d);if(r.conflito&&emUso(sl))banner('Este herói avançou em outro aparelho','Ao voltar ao título, escolha qual progresso manter')}
+ catch(e){if(acct===conta&&!acctOff){cloudPend=cloudPend||{i:sl,o:d};cloudAt=Date.now()-90000}}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();cloudPush(0,null,1)}else if(state==='title')syncTitulo()});
+// apaga na nuvem o herói apagado aqui. Se falhar, a marca "apagar" fica e a próxima sincronização tenta de novo.
+// Se outro aparelho avançou nesse herói, ele não é apagado e volta a aparecer.
+async function apagaNuvem(i){const k=MKEY(i),m=lerMeta(k),r=await api('saves?slot='+i+(m.v.length?'&base='+m.v.join(','):''),{method:'DELETE'});gravaMeta(k,{v:[],b:0,apagar:0});return r.apagado!==false}
+function apagaSlot(i){try{localStorage.removeItem(SKEY(i))}catch(e){}delete conflitos[i];if(cloudPend&&cloudPend.i===i)cloudPend=null;if(!acct)return;
+ const k=MKEY(i),m=lerMeta(k),conta=acct;m.apagar=1;m.b=0;gravaMeta(k,m);
+ if(!acctOff)(syncando||Promise.resolve()).catch(()=>{}).then(()=>{if(acct===conta&&lerMeta(k).apagar)return apagaNuvem(i)}).catch(()=>{})}
+function baixaSave(i,c){localStorage.setItem(SKEY(i),JSON.stringify({...c.data,t:c.t}));gravaMeta(MKEY(i),{v:[c.t],b:c.t,apagar:0})}
+// junta aparelho e nuvem. Um espaço que está sendo jogado nunca é trocado.
+let syncando=null;
+function syncAcct(){return syncando||(syncando=fazSync().finally(()=>{syncando=null}))}
+async function fazSync(){const conta=acct,{slots}=await api('saves'),cs={};let down=0,up=0;
+ for(const c of slots||[])if([0,1,2].includes(c.slot)&&clean(c.data))cs[c.slot]=c;
+ for(const i of [0,1,2]){if(acct!==conta)break;if(emUso(i))continue;let c=cs[i];const k=MKEY(i);
+  if(lerMeta(k).apagar){if(await apagaNuvem(i))c=null;if(acct!==conta)break;if(emUso(i))continue}
+  const l=rawSlot(SKEY(i)),m=lerMeta(k);delete conflitos[i];
+  if(l&&!l.t){l.t=novaVersao(i);localStorage.setItem(SKEY(i),JSON.stringify(l))}
+  if(c&&l&&c.t===l.t){gravaMeta(k,{v:[...m.v,c.t],b:c.t,apagar:0});continue}
+  if(c&&(!l||l.t===m.b||(m.v.includes(c.t)&&l.t<c.t))){baixaSave(i,c);down++;continue}
+  if(l&&(!c||m.v.includes(c.t))){const r=await enviaSave(i,l);if(r.guardado)up++;continue}
+  if(c&&l)conflitos[i]=c}
+ if(acct===conta)cloudOk=Date.now();return {down,up}}
+// o jogador escolheu qual progresso manter
+function resolveConflito(i,qual){const c=conflitos[i];if(!c)return;
+ if(qual==='nuvem')baixaSave(i,c);
+ else{const k=MKEY(i),m=lerMeta(k);m.v.push(c.t);gravaMeta(k,m);const l=rawSlot(SKEY(i));if(l){l.t=novaVersao(i);localStorage.setItem(SKEY(i),JSON.stringify(l))}}
+ delete conflitos[i];if(qual!=='nuvem')syncTitulo()}
+// sincroniza com a tela de título aberta e redesenha só se a lista de heróis ainda estiver na tela
+function syncTitulo(){if(!acct||acctOff)return Promise.resolve();
+ const lista=()=>state==='title'&&titleView==='slots'&&!$('slots3').classList.contains('pick')&&!$('slots3').querySelector('.sure');
+ return syncAcct().then(r=>{if(r.down)acctMsg=`${r.down} ${r.down>1?'heróis atualizados':'herói atualizado'} da nuvem.`;if(lista())renderTitle()}).catch(()=>{if(lista())renderAcctBar()})}
+// toque num espaço: espera a sincronização em curso (até 4 s) para não abrir um save velho
+const ESPERA=4000;
+async function abreSlot(i){const conta=acct;
+ if(syncando){$('slots3').classList.add('pick');$('slots3').innerHTML='<p class="difh">Buscando seu herói na nuvem…</p>';
+  await Promise.race([syncando.catch(()=>{}),new Promise(ok=>setTimeout(ok,ESPERA))]);if(state!=='title'||acct!==conta||titleView!=='slots')return}
+ if(conflitos[i])conflitoPick(i);else if(loadSlot(i))startSlot(i);else difPick(i)}
 // ---- tela de login (estilo MMO clássico) ----
 let titleView=acct||localStorage.getItem('maguinho-offline')==='1'?'slots':'login',loginBusy=0;
 function renderLogin(msg,err){$('login').innerHTML=`<form class="lgf" id="lgf" autocomplete="on"><div class="lgh"><span class="srv"><i class="dot" id="srvDot"></i>Servidor Massayo <b id="srvSt">conectando…</b></span></div>
@@ -826,7 +887,7 @@ async function doLogin(acao){if(loginBusy)return;const u=$('lgU').value.trim(),p
  if(pw.length<6){m.className='lgm err';m.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
  loginBusy=1;$('login').classList.add('busy');m.className='lgm';m.textContent=acao==='criar'?'Criando sua conta…':'Entrando…';
  try{const r=await api('conta',{method:'POST',body:JSON.stringify({acao,usuario:u,senha:pw})});
-  const guest=[0,1,2].map(i=>localStorage.getItem(GKEY(i)));setAcct({nome:r.nome,token:r.token});acctOff=0;
+  const guest=[0,1,2].map(i=>localStorage.getItem(GKEY(i)));setAcct({nome:r.nome,token:r.token});acctOff=0;cloudPend=null;for(const i in conflitos)delete conflitos[i];
   // conta nova: os heróis que já estavam neste aparelho vão junto para ela
   let moved=0;if(r.nova)guest.forEach((g,i)=>{if(g&&!localStorage.getItem(SKEY(i))){localStorage.setItem(SKEY(i),g);moved++}});
   let sy={down:0,up:0};try{sy=await syncAcct()}catch(e){}
@@ -842,8 +903,7 @@ function renderAcctBar(){$('acctBar').innerHTML=acct?`<span>Conta <b>${esc(acct.
 $('acctBar').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='in'){try{localStorage.removeItem('maguinho-offline')}catch(err){}titleView='login';renderTitle();return}
  if(a==='out'||(a==='sync'&&acctOff)){const tk=acct&&acct.token;if(a==='out'&&tk&&!acctOff)fetch(API+'conta',{method:'DELETE',headers:{Authorization:'Bearer '+tk}}).catch(()=>{});
-  const nm=acct&&acct.nome;setAcct(null);acctOff=0;acctMsg='';titleView='login';renderTitle();if(a==='sync'&&nm)$('lgU').value=nm;return}
+  const nm=acct&&acct.nome;setAcct(null);acctOff=0;cloudPend=null;for(const i in conflitos)delete conflitos[i];acctMsg='';titleView='login';renderTitle();if(a==='sync'&&nm)$('lgU').value=nm;return}
  b.disabled=true;b.textContent='Sincronizando…';try{const r=await syncAcct();acctMsg=r.down||r.up?`Pronto: ${r.down} da nuvem, ${r.up} enviados.`:'Tudo em dia com a nuvem.';renderTitle()}catch(err){acctMsg=err.message;renderAcctBar()}});
 // ao abrir com sessão salva, confere a conta e puxa saves mais novos sem travar a tela
-if(acct)setTimeout(()=>syncAcct().then(r=>{if(state==='title'&&titleView==='slots'){if(r.down)acctMsg=`${r.down} ${r.down>1?'heróis atualizados':'herói atualizado'} da nuvem.`;renderTitle()}}).catch(()=>{if(state==='title'&&titleView==='slots')renderAcctBar()}),300);
-
+addEventListener('DOMContentLoaded',()=>syncTitulo());

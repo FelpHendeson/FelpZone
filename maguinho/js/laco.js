@@ -393,7 +393,14 @@ let last=performance.now();
 // limita a 60 quadros por segundo: telas de 90/120 Hz gastavam o dobro de bateria e processador
 let nextF=0;
 let tPause=false; // só os testes (?debug) param o laço para simular quadros na mão
-function loop(now){if(tPause){requestAnimationFrame(loop);return}if(now<nextF-2){requestAnimationFrame(loop);return}nextF=Math.max(nextF+1000/60,now-4);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;padPoll(dt);if(state==='play'){if(hstop>0)hstop-=dt;else update(dt);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}else if(state==='title')titleTick(dt);else if(state==='cut'||state==='end'){time+=dt;cutTick(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.life-=dt}parts=capParts(parts.filter(q=>q.life>0));for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);for(const e of en)e.t+=dt;shake=Math.max(0,shake-dt*20)}tickBanner(dt);if(!COVER[state]){draw();hud()}requestAnimationFrame(loop)}
+// Um erro num quadro não derruba o jogo: o próximo quadro já está pedido antes de tudo. Se o erro se repete por
+// meio segundo seguido, a partida travou de verdade: salva, para e mostra o aviso com o botão de recarregar.
+const FALHA_MAX=30;let falhas=0;
+function loop(now){if(falhas>=FALHA_MAX)return;requestAnimationFrame(loop);if(tPause||now<nextF-2)return;
+ try{quadro(now);falhas=0}catch(e){if(!falhas)console.error('Erro no quadro do jogo:',e);cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';if(++falhas>=FALHA_MAX)parou()}}
+function parou(){let ok=false;try{ok=state!=='title'&&save();cloudPush(0,null,1)}catch(e){}$('falhaS').textContent=ok?'Seu progresso foi salvo.':'O progresso até o último salvamento está guardado.';$('falha').hidden=false;$('falhaB').focus()}
+$('falhaB').onclick=()=>location.reload();
+function quadro(now){nextF=Math.max(nextF+1000/60,now-4);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;padPoll(dt);if(state==='play'){if(hstop>0)hstop-=dt;else update(dt);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}else if(state==='title')titleTick(dt);else if(state==='cut'||state==='end'){time+=dt;cutTick(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.life-=dt}parts=capParts(parts.filter(q=>q.life>0));for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);for(const e of en)e.t+=dt;shake=Math.max(0,shake-dt*20)}tickBanner(dt);if(!COVER[state]){draw();hud()}}
 // telas que cobrem o jogo: o mundo fica parado e não precisa ser redesenhado (alivia o celular)
 const COVER={menu:1,guild:1,shop:1,place:1,map:1};
 

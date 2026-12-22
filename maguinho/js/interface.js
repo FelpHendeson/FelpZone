@@ -4,17 +4,21 @@
 // ================= menus =================
 function fmtTime(s){const m=Math.floor(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
 function renderTitle(){if(titleView==='login'){renderLogin();return}$('login').hidden=true;$('slotsW').hidden=false;renderAcctBar();$('slots3').classList.remove('pick');$('slots3').innerHTML=[0,1,2].map(i=>{const d=loadSlot(i);const o=OUTFITS[d?d.outfit:'basica'];
-return `<div class="sl"><button data-slot="${i}"><img src="${o.img}" alt=""><span>${d?`<b>Espaço ${i+1} · Nível ${d.lvl}</b><small>${esc(o.n)} · ${(DIFS[d.dif]||DIFS.normal).n} · ${d.kills} abates · ${fmtTime(d.time)}${d.hero?' · Herói de Massayo':''}</small>`:`<b>Espaço ${i+1} · vazio</b><small>Começar uma nova aventura</small>`}</span></button>${d?`<button class="del" data-del="${i}">Apagar</button>`:''}</div>`}).join('')}
+return `<div class="sl"><button data-slot="${i}"><img src="${o.img}" alt=""><span>${d?`<b>Espaço ${i+1} · Nível ${d.lvl}</b><small>${esc(o.n)} · ${(DIFS[d.dif]||DIFS.normal).n} · ${d.kills} abates · ${fmtTime(d.time)}${d.hero?' · Herói de Massayo':''}${conflitos[i]?' · dois progressos: toque para escolher':''}</small>`:`<b>Espaço ${i+1} · vazio</b><small>Começar uma nova aventura</small>`}</span></button>${d?`<button class="del" data-del="${i}">Apagar</button>`:''}</div>`}).join('')}
 $('slots3').addEventListener('click',e=>{const s=e.target.closest('[data-slot]'),d=e.target.closest('[data-del]');
-if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Confirmar?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Apagar'}},3000);return}try{localStorage.removeItem(SKEY(+d.dataset.del))}catch(err){}if(acct&&!acctOff)api('saves?slot='+(+d.dataset.del),{method:'DELETE'}).catch(()=>{});renderTitle();return}
+if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Confirmar?';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Apagar'}},3000);return}apagaSlot(+d.dataset.del);renderTitle();return}
+const cf=e.target.closest('[data-conf]');if(cf){if(cf.dataset.conf!=='back')resolveConflito(+cf.dataset.for,cf.dataset.conf);renderTitle();return}
 const df=e.target.closest('[data-dif]');if(df){if(df.dataset.dif==='back')renderTitle();else startSlot(+df.dataset.for,df.dataset.dif);return}
-if(s){const i=+s.dataset.slot;if(loadSlot(i))startSlot(i);else difPick(i)}});
+if(s)abreSlot(+s.dataset.slot)});
+// dois aparelhos avançaram no mesmo herói: mostra os dois e o jogador escolhe
+function conflitoPick(i){const c=conflitos[i],q=(d,t)=>`Nível ${d.lvl} · ${d.kills} abates · ${fmtTime(d.time)} · ${d.gold} moedas · salvo em ${new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`,l=loadSlot(i),n=clean(c.data);if(!l||!n){delete conflitos[i];renderTitle();return}
+$('slots3').classList.add('pick');$('slots3').innerHTML=`<p class="difh">Este herói avançou em dois aparelhos. Qual progresso você quer manter? O outro será apagado.</p>`+[['aparelho','Deste aparelho',q(l,rawSlot(SKEY(i)).t)],['nuvem','Da nuvem',q(n,c.t)]].map(([k,t,d])=>`<div class="sl"><button data-conf="${k}" data-for="${i}"><span><b>${t}</b><small>${esc(d)}</small></span></button></div>`).join('')+`<div class="sl"><button class="ghost" data-conf="back"><span><b>Decidir depois</b></span></button></div>`}
 function difPick(i){$('slots3').classList.add('pick');$('slots3').innerHTML=`<p class="difh">Quanto você quer sofrer? Dá para trocar depois no Menu, aba Jogo.</p>`+Object.entries(DIFS).map(([k,o])=>`<div class="sl"><button data-dif="${k}" data-for="${i}"><span class="difm" style="background:${o.c}"></span><span><b>${o.n}</b><small>${esc(o.d)}</small></span></button></div>`).join('')+`<div class="sl"><button class="ghost" data-dif="back"><span><b>Voltar</b></span></button></div>`}
 function startSlot(i,dif){audio();if(touchMode&&!standalone&&!isFull()){try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}).finally(()=>setTimeout(fit,300))}catch(e){}}
 slotI=i;const d=loadSlot(i),fresh=!d;S=d||newSave();if(!d&&DIFS[dif])S.dif=dif;st={};p=null;newRun();recompute();p.hp=st.maxHp;p.mp=st.maxMp;follow();
 $('lvl').textContent=S.lvl;$('kills').textContent=S.kills;hudInfo();survMsg={};survHud();$('title').classList.remove('on');document.body.classList.remove('intitle');state='play';last=performance.now();
 if(fresh||S.story===0){save();sceneArrival()}else{banner('De volta a Massayo',objective()||'Nível '+S.lvl);if(S.story===4&&S.bosses.lich)vicT=1}if(S.migr){delete S.migr;banner('Nova constelação de habilidades','Seus pontos antigos voltaram: distribua no Menu');refreshDot();save()}}
-function toTitle(){save();if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');$('end').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0}
+function toTitle(){save();const envio=cloudPush(0,null,1);if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');$('end').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0;envio.then(syncTitulo)}
 let dLoss=0,tab='status',sel='base',tv='map',savedMsg=0,xpWarn=0;
 function refreshDot(){const a=S.skillPts>0&&SKL.some(canUp),b=S.attrPts>0;$('mbtn').classList.toggle('dot',a||b);
 for(const t of document.querySelectorAll('.tabs [data-tab]'))t.classList.toggle('dot',(t.dataset.tab==='tree'&&a)||(t.dataset.tab==='status'&&b))}
@@ -88,7 +92,7 @@ else if(a==='eq'){const i=+t.dataset.i,j=S.eq.indexOf(sel);if(j===i)S.eq[i]=null
 else if(a==='back'){tv='map';renderTree()}
 else if(a==='treeReset'){if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='Confirmar?';return}for(const id in S.sk)S.skillPts+=S.sk[id]-(id==='base'?1:0);S.sk={base:1};S.eq=[null,null,null,null];cd={};recompute();renderTree()}
 else if(a==='wear'){S.outfit=t.dataset.k;recompute();renderWard();tone(700,1100,.15,'triangle',.04)}
-else if(a==='save'){save();savedMsg=performance.now()+1500;renderGame()}
+else if(a==='save'){const ok=save();savedMsg=ok?performance.now()+1500:0;renderGame();if(!ok)$('pGame').querySelector('[data-act=save]').textContent='Não deu para salvar'}
 else if(a==='sound'){setMute(!muted);audio()}
 else if(a==='full'){goFull(t=>{closeMenu();banner('Tela cheia indisponível',t)})}
 else if(a==='title')toTitle();
@@ -605,8 +609,7 @@ if(k==='shift'){if(!e.repeat)dodge();return}
 if(e.repeat)return;keys[k]=1;const si={q:0,e:1,r:2,f:3,' ':3,'1':0,'2':1,'3':2,'4':3}[k];if(si!==undefined){const id=S.eq[si];if(quick||!id||!lv(id))tryCast(id);else pend={k,id}}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(pend&&pend.k===k){const id=pend.id;pend=null;tryCast(id)}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse.down=false;atkHeld=false;pend=null;atkV=null;aimInd=null;if(state==='play')openMenu()});
-addEventListener('pagehide',()=>save());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',()=>save()); // o visibilitychange (salvar e enviar) está junto da nuvem, em mundo.js
 const toL=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;Object.assign(mouse,toL(e))});
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;audio();Object.assign(mouse,toL(e));if(pend){const id=pend.id;pend=null;if(e.button===0)tryCast(id);return}if(e.button===2&&state==='play'){dodge();return}if(e.button===0)mouse.down=true});

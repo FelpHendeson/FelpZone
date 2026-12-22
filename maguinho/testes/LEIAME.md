@@ -10,6 +10,18 @@ npm i -g playwright
 npx playwright install chromium
 ```
 
+O teste `nuvem` precisa de um Postgres local só para testes (sem ele, é pulado). Rode `npm ci` na pasta `maguinho/` e aponte o banco:
+
+```
+TESTE_DATABASE_URL=postgres://usuario:senha@127.0.0.1/banco node testes/nuvem.cjs
+```
+
+## No GitHub
+
+Todos os testes, menos o de desempenho (a máquina do GitHub varia demais), rodam a cada push que mexe no jogo
+(`.github/workflows/maguinho-testes.yml`). O APK só é gerado e publicado se eles passarem. A Vercel publica a main
+mesmo se eles falharem, então confira o resultado no pull request antes de mesclar.
+
 ## Rodar
 
 Da pasta `maguinho/`:
@@ -18,6 +30,9 @@ Da pasta `maguinho/`:
 | --- | --- |
 | `node testes/todos.cjs` | tudo abaixo, em sequência |
 | `node testes/abertura.cjs` | abre no PC, no celular e com controle simulado; partida começa; menus, mapa e aviso de recarga |
+| `node testes/versao.cjs` | a versão do cache (`CACHE` no `sw.js`) subiu se algum arquivo do jogo mudou |
+| `node testes/falhas.cjs` | erro passageiro não para a partida; erro que se repete salva e mostra o aviso; "Jogo salvo" só aparece se salvou |
+| `node testes/nuvem.cjs` | contas e saves na nuvem com a API de verdade: dois aparelhos, rede lenta, conflito, relógio errado e apagar com falha |
 | `node testes/saves.cjs` | saves da versão 2, 3, 4 e atual abrem e não perdem nada ao salvar de novo |
 | `node testes/esquiva.cjs` | esquiva no teclado, toque e controle |
 | `node testes/combate.cjs` | golpes anunciados, contato fraco, recuo e clarão ao levar dano, opções de conforto |
