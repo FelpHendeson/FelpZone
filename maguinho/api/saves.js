@@ -4,6 +4,8 @@
 //        base: versões (t) da nuvem que o aparelho já conhece. Só substitui se a versão guardada for uma delas;
 //        se for outra, outro aparelho avançou, e a resposta traz o save da nuvem para o jogador escolher.
 //        Sem base (jogo até a v47 e APK antigo) vale a regra antiga: só substitui se o save for mais novo.
+//        Em qualquer caso, um save de formato mais antigo (data.v menor) nunca substitui um mais novo: um jogo desatualizado
+//        teria apagado o que não conhece.
 // DELETE /api/saves?slot=N&base=t1,t2 -> { ok, apagado } (com base, não apaga uma versão que o aparelho não conhece)
 import { sql, setup, json, preflight, semBanco, corpo, contaDo } from './_db.js';
 
@@ -29,12 +31,14 @@ export async function POST(req) {
   if (![0, 1, 2].includes(slot)) return json(req, { erro: 'Espaço inválido' }, 400);
   if (!Number.isFinite(t) || t <= 0 || !data || typeof data !== 'object' || Array.isArray(data)) return json(req, { erro: 'Save inválido' }, 400);
   const lvl = Math.max(1, Math.min(999, Math.floor(+data.lvl) || 1));
+  const v0 = Number.isFinite(data.v) ? data.v : 0;
+  const formato = sql`coalesce(case when jsonb_typeof(saves_conta.data->'v') = 'number' then (saves_conta.data->>'v')::numeric end, 0) <= ${v0}::numeric`;
   if (base !== undefined) {
     const v = versoes(base);
     if (!v) return json(req, { erro: 'Versões inválidas' }, 400);
     const r = await sql`insert into saves_conta (conta, slot, t, lvl, data) values (${c.conta}, ${slot}, ${Math.floor(t)}, ${lvl}, ${sql.json(data)})
       on conflict (conta, slot) do update set t = excluded.t, lvl = excluded.lvl, data = excluded.data, updated = now()
-      where saves_conta.t = any(${v}::bigint[]) returning t`;
+      where saves_conta.t = any(${v}::bigint[]) and ${formato} returning t`;
     if (r.length) return json(req, { ok: true, guardado: true });
     const [n] = await sql`select t, lvl, data from saves_conta where conta = ${c.conta} and slot = ${slot}`;
     // sem linha: outro aparelho apagou o herói entre as duas consultas; o jogo tenta de novo na próxima vez
@@ -42,7 +46,7 @@ export async function POST(req) {
   }
   const r = await sql`insert into saves_conta (conta, slot, t, lvl, data) values (${c.conta}, ${slot}, ${Math.floor(t)}, ${lvl}, ${sql.json(data)})
     on conflict (conta, slot) do update set t = excluded.t, lvl = excluded.lvl, data = excluded.data, updated = now()
-    where saves_conta.t < excluded.t returning t`;
+    where saves_conta.t < excluded.t and ${formato} returning t`;
   return json(req, { ok: true, guardado: r.length > 0 });
 }
 

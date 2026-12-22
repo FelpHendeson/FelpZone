@@ -109,7 +109,7 @@ burst(m.x,m.y,'#ff8a2b',50,m.r*3,.6);burst(m.x,m.y,'#ffd43b',25,m.r*2,.5);burst(
 g.save();g.globalAlpha=.2;g.fillStyle='#0d0805';g.beginPath();g.ellipse(m.x,m.y,m.r*.6,m.r*.38,0,0,7);g.fill();g.restore()}if(m.boom)m.boom-=dt}
 mets=mets.filter(m=>!m.done||m.boom>0);
 shake=Math.max(0,shake-dt*20);
-if(p.hp<=0&&!p.dead){{p.sh=0;p.aura=0;p.dead=2.4;p.hp=0;{const D=DF();S.xp=Math.floor(S.xp*(1-D.die));dLoss=Math.floor(S.gold*D.gold);S.gold-=dLoss}burst(p.x,p.y-7,'#748ffc',40,80,.8);banner('Você desmaiou…');tone(400,60,1,'sawtooth',.06);for(const e of en)if(e.mode==='chase')e.mode='ret'}}}
+if(p.hp<=0&&!p.dead){{p.sh=0;p.aura=0;p.dead=2.4;p.hp=0;{const D=DF();S.xp=Math.floor(S.xp*(1-D.die));dLoss=Math.floor(S.gold*D.gold);paga(dLoss)}burst(p.x,p.y-7,'#748ffc',40,80,.8);banner('Você desmaiou…');tone(400,60,1,'sawtooth',.06);for(const e of en)if(e.mode==='chase')e.mode='ret'}}}
 function bump(){if(p.bn>0)return;p.bn=4;const z=ZONES.find(z=>z.lock);banner('Uma barreira arcana bloqueia a torre','O prefeito de Massayo sabe como abri-la');tone(200,120,.2,'sine',.05)}
 function follow(){if(p&&p.room){const r=RM().r;cam.x=Math.round(r.x+r.w/2-W/2);cam.y=Math.round(r.y+r.h/2-H/2);return}cam.x=Math.round(Math.max(WX0,Math.min(WW-W,p.x-W/2)));cam.y=Math.round(Math.max(WY0,Math.min(WH-H,p.y-8-H/2)))}
 function ambient(dt){for(const q of amb){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}amb=amb.filter(q=>q.life>0);
@@ -163,7 +163,7 @@ function torchOn(){return S.tOn&&S.toch>0}
 function toggleTorch(){if(state!=='play'||!p||p.dead)return;
 if(S.tOn){S.tOn=0;say(p.x,p.y-24,'tocha apagada','#ffa94d');noise(.15,.05,800)}
 else if(S.toch>0){S.tOn=1;say(p.x,p.y-24,'tocha acesa','#ffa94d');lightFx()}
-else if((S.inv.tocha||0)>0){S.inv.tocha--;if(!S.inv.tocha)delete S.inv.tocha;S.toch=TORCH_MIN;S.tOn=1;say(p.x,p.y-24,'tocha acesa','#ffa94d');lightFx()}
+else if(tiraItem('tocha')){S.toch=TORCH_MIN;S.tOn=1;say(p.x,p.y-24,'tocha acesa','#ffa94d');lightFx()}
 else say(p.x,p.y-24,'sem tochas (a hospedaria vende)','#ffa94d');torchHud()}
 function lightFx(){const [x,y]=torchXY();for(let i=0;i<8;i++)flame(x,y,R()*30-15,-20-R()*30,2,.4);noise(.3,.08,1800);tone(200,500,.25,'sawtooth',.02)}
 function torchHud(){const b=$('qTocha');if(!b)return;const n=S.inv.tocha||0,on=torchOn();const t=on?'Tocha '+(Math.ceil(S.toch/6)/10).toString().replace('.',',')+' h':'Tocha '+n;if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',on);b.disabled=!on&&!n&&!(S.toch>0)}

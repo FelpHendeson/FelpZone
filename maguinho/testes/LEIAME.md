@@ -30,10 +30,11 @@ Da pasta `maguinho/`:
 | --- | --- |
 | `node testes/todos.cjs` | tudo abaixo, em sequência |
 | `node testes/abertura.cjs` | abre no PC, no celular e com controle simulado; partida começa; menus, mapa e aviso de recarga |
+| `node testes/dados.cjs` | todo item, monstro, missão, receita e morador citado existe; nenhum código repetido; ouro e bolsa só mudam por `paga`, `ganha`, `addItem` e `tiraItem` |
 | `node testes/versao.cjs` | a versão do cache (`CACHE` no `sw.js`) subiu se algum arquivo do jogo mudou |
 | `node testes/falhas.cjs` | erro passageiro não para a partida; erro que se repete salva e mostra o aviso; "Jogo salvo" só aparece se salvou |
-| `node testes/nuvem.cjs` | contas e saves na nuvem com a API de verdade: dois aparelhos, rede lenta, conflito, relógio errado e apagar com falha |
-| `node testes/saves.cjs` | saves da versão 2, 3, 4 e atual abrem e não perdem nada ao salvar de novo |
+| `node testes/nuvem.cjs` | contas e saves na nuvem com a API de verdade: dois aparelhos, rede lenta, conflito, relógio errado, formato mais novo e apagar com falha |
+| `node testes/saves.cjs` | saves da versão 2, 3, 4 e atual abrem e não perdem nada ao salvar de novo; save de versão mais nova pede atualização; save ilegível abre pela cópia |
 | `node testes/esquiva.cjs` | esquiva no teclado, toque e controle |
 | `node testes/combate.cjs` | golpes anunciados, contato fraco, recuo e clarão ao levar dano, opções de conforto |
 | `node testes/interface.cjs` | números nas barras de vida e mana, aviso de vida baixa e comparação de cajados na loja |
