@@ -40,6 +40,7 @@ Da pasta `maguinho/`:
 | `node testes/saves.cjs` | saves da versão 2, 3, 4 e atual abrem e não perdem nada ao salvar de novo; save de versão mais nova pede atualização; save ilegível abre pela cópia |
 | `node testes/esquiva.cjs` | esquiva no teclado, toque e controle |
 | `node testes/combate.cjs` | golpes anunciados, contato fraco, recuo e clarão ao levar dano, opções de conforto |
+| `node testes/magias.cjs` | ataque básico de cada elemento, círculos, esquiva do 3º círculo, equilíbrio de dano, tela de escolha e save antigo |
 | `node testes/interface.cjs` | números nas barras de vida e mana, aviso de vida baixa e comparação de cajados na loja |
 | `node testes/organizacao.cjs` | os arquivos do jogo (js/ e game.js) carregam em ordem, estão no cache offline e no APK; o jogo abre sem internet; a API nunca vem do cache; limite de partículas |
 | `node testes/ia.cjs` | monstros contornam paredes, alertam o grupo, morcego bate e foge, cogumelo fica no ninho, monstros e invocações se enfrentam |

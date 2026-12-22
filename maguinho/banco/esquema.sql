@@ -67,6 +67,11 @@ create table if not exists jogo.caminho_pontos (
 
 create table if not exists jogo.elementos (
   id text primary key, ordem int not null default 1000, nome text not null, cor text not null, angulo numeric not null);
+-- ataque básico do elemento: dano e ritmo multiplicam os do mago (ritmo maior = mais devagar); velocidade é a do projétil (na Faísca, o alcance)
+alter table jogo.elementos add column if not exists basico_nome text, add column if not exists basico_descricao text,
+  add column if not exists basico_dano numeric check (basico_dano > 0), add column if not exists basico_ritmo numeric check (basico_ritmo > 0),
+  add column if not exists basico_velocidade int check (basico_velocidade > 0), add column if not exists basico_cor1 text, add column if not exists basico_cor2 text,
+  add column if not exists circulo2 text, add column if not exists circulo3 text, add column if not exists circulo4 text;
 
 create table if not exists jogo.magias (
   id text primary key, ordem int not null default 1000, elemento text not null references jogo.elementos(id),

@@ -5,7 +5,7 @@ import { sql } from './_db.js';
 import '../dados/pacote.js'; // o mesmo arquivo que o jogo carrega: define globalThis.DADOS_PACOTE
 
 export const FORMATO = 1; // formato do pacote que esta API entrega (o mesmo de js/dados.js)
-const ESQUEMA = 2; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
+const ESQUEMA = 3; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
 // ordem de preenchimento: quem é citado vem antes de quem cita
 export const TABELAS = ['regras', 'itens', 'monstros', 'monstro_itens', 'areas', 'area_ninhos', 'caminhos', 'caminho_pontos', 'elementos', 'magias', 'atributos',
   'ranques', 'dificuldades', 'cajados', 'reliquias', 'roupas', 'missoes', 'receitas', 'receita_itens', 'lugares', 'casas', 'moradores', 'morador_rotina',
@@ -23,8 +23,9 @@ const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 // Leva ao banco que já existe o que uma versão nova do jogo mudou nos dados (banco/mudancas/<n>.json). Só troca o campo que ainda
 // está como o jogo antigo trouxe: o que foi editado pela tela fica. O pacote novo parte do último publicado, e não do rascunho,
 // para não publicar uma edição que o dono ainda não terminou.
-async function mudar(tx, n) {
-  const { nota, mudancas } = JSON.parse(readFileSync(new URL(`../banco/mudancas/${n}.json`, import.meta.url), 'utf8'));
+// Quem pulou versões recebe todas as mudanças de uma vez, num pacote só.
+async function mudar(tx, ns) {
+  const L = ns.map(n => JSON.parse(readFileSync(new URL(`../banco/mudancas/${n}.json`, import.meta.url), 'utf8'))), mudancas = L.flatMap(q => q.mudancas), nota = L.map(q => q.nota).join('; ');
   await tx`lock table jogo.pacotes in share row exclusive mode`;
   const [a] = await tx`select versao, formato, save, tabelas from jogo.pacotes order by versao desc limit 1`, B = globalThis.DADOS_PACOTE;
   for (const { tabela: t, chave, campo: c, de, para } of mudancas) {
@@ -54,7 +55,9 @@ export const setupDados = () => pronto ??= (async () => {
       await tx`update jogo.pacotes set versao = ${globalThis.DADOS_PACOTE.versao}`; // o número é o mesmo do pacote que o jogo traz
     } else {
       const [{ v }] = await tx`select max(versao) v from jogo.esquema`;
-      for (let n = v + 1; n <= ESQUEMA; n++) if (existsSync(new URL(`../banco/mudancas/${n}.json`, import.meta.url))) await mudar(tx, n);
+      const ns = [];
+      for (let n = v + 1; n <= ESQUEMA; n++) if (existsSync(new URL(`../banco/mudancas/${n}.json`, import.meta.url))) ns.push(n);
+      if (ns.length) await mudar(tx, ns);
     }
     await tx`insert into jogo.esquema (versao) values (${ESQUEMA}) on conflict do nothing`;
   });
