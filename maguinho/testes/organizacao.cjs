@@ -10,7 +10,7 @@ const RAIZ=path.join(__dirname,'..'),ler=f=>fs.readFileSync(path.join(RAIZ,f),'u
  confere(scripts.every(s=>sw.includes(`'./${s}'`)),'todos os arquivos do jogo estão no cache offline (CORE do sw.js)');
  confere(scripts.every(s=>fs.existsSync(path.join(RAIZ,s))),'todos os arquivos existem');
  confere(scripts.filter(s=>s.startsWith('js/')).length&&apk.includes("'js'"),'o APK copia a pasta js/');
- const sv=await servir(),br=await chromium.launch();
+ const sv=await servir({saves:1}),br=await chromium.launch();
  try{const {pg,erros,ctx}=await abrir(br,sv.url);
   await jogar(pg,{lvl:10,story:3},'normal');await pg.waitForTimeout(300);
   const r=await pg.evaluate(()=>{const g=__g;g.pause(1);const o={};
@@ -25,6 +25,9 @@ const RAIZ=path.join(__dirname,'..'),ler=f=>fs.readFileSync(path.join(RAIZ,f),'u
   const o=await abrir(br,sv.url);
   const pronto=await o.pg.evaluate(async()=>{if(!navigator.serviceWorker)return 0;await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;for(let i=0;i<50&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,100));return navigator.serviceWorker.controller?1:0});
   if(!pronto){await o.pg.reload();await o.pg.waitForFunction(()=>window.__g)}
+  // a API nunca pode sair do cache: cada pedido tem de chegar ao servidor, mesmo com o service worker no comando
+  const n0=sv.api.length,resp=await o.pg.evaluate(async()=>{const r=[];for(const t of ['a','a','b'])r.push(await(await fetch('/api/saves',{headers:{Authorization:'Bearer '+t}})).text());return r});
+  confere(sv.api.length-n0===3&&resp.join()==='Bearer a 1,Bearer a 2,Bearer b 3','respostas da API não ficam no cache nem passam de uma conta para outra ('+resp.join(', ')+')');
   await o.ctx.setOffline(true);let abriu=false;
   try{await o.pg.reload();await o.pg.waitForFunction(()=>window.__g&&window.__g.state==='title',null,{timeout:8000});abriu=true}catch(e){}
   confere(abriu,'abre sem internet depois da primeira visita (todos os arquivos vêm do cache)');

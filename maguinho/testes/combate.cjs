@@ -44,6 +44,8 @@ try{
  if(tem){await pg.click('[data-act="otre"]');await pg.click('[data-act="ofx"]');await pg.click('[data-act="ovol"]');
   const op=await pg.evaluate(()=>JSON.parse(localStorage.getItem('maguinho-opc')));
   confere(op&&op.tre===0&&op.fx===0&&op.vol===0,`opções salvas no aparelho (${JSON.stringify(op)})`)}
+ const nv=await pg.evaluate(()=>{const o={...S,sk:{...S.sk}};const r=[1,4,10].map(L=>{S.sk.nova=L;rings.length=0;fx.sc.length=0;CAST.nova(L);const m=fx.sc.find(q=>q.kind==='frost'),a=rings[0];return[reach('nova').r,a.max,m.r,a.ov,m.ov,a.y===m.y]});S=o;return r});
+ confere(nv.every(r=>r[0]===r[1]&&r[1]===r[2]&&r[3]===1&&r[4]===1&&r[5]),'Nova de gelo: prévia, anel e geada do tamanho da área de dano ('+nv.map(r=>r[2]).join(', ')+')');
  confere(!erros.length,'sem erros na página'+(erros.length?': '+erros[0]:''));
  await ctx.close();
 }finally{await br.close();sv.fechar()}

@@ -134,7 +134,7 @@ const FLC=['#fff9db','#ffe066','#ffa94d','#ff6b1a','#c92a2a'];
 // pulsos: anéis finos coloridos (lançamento, impacto)
 function pulse(x,y,col,max,life,w){fx.pu.push({x,y,col,r:2,max,life:life||.3,l0:life||.3,w:w||1.5})}
 // marcas no chão: queimado, geada, runas
-function mark(x,y,r,kind,life){fx.sc.push({x,y,r,kind,life,l0:life})}
+function mark(x,y,r,kind,life,ov){fx.sc.push({x,y,r,kind,life,l0:life,ov:ov||.65})} // ov: altura do desenho em relação à largura
 // cor de cada elemento e do ataque básico
 const skCol=id=>id==='base'?hx(baseO().c2):hx(EL[SKM[id].el].c);
 function tipXY(){return p.ox?[p.ox,p.oy]:[p.x+p.face*6,p.y-15]}
@@ -144,7 +144,7 @@ pulse(tx,ty,c,14,.3,2);pulse(p.x,p.y,c,20,.4,1);spark(tx,ty,c,8,90);
 switch(id){
 case 'pulo':{const n=5,gi=p.lim?tint(p.lim,'#9775fa',.8):null;for(let i=0;i<n;i++){const k=i/n;fx.gh.push({x:x0+(p.x-x0)*k,y:y0+(p.y-y0)*k,img:gi,fl:p.lfl,life:.25+k*.25,l0:.5})}mark(x0,y0,14,'rune',.8);mark(p.x,p.y,14,'rune',.8);pulse(p.x,p.y-6,'#d0bfff',26,.35,2);break}
 case 'escudo':mark(p.x,p.y,22,'rune',1.2);for(let i=0;i<12;i++){const b=i/12*6.28;fx.sp.push({x:p.x+Math.cos(b)*22,y:p.y-8+Math.sin(b)*16,vx:-Math.cos(b)*40,vy:-Math.sin(b)*30,life:.35,max:.35,col:'#e5dbff',len:.05})}break;
-case 'nova':{const R0=(55+L*1.5)*(S.outfit==='gelo'?1.2:1);for(let i=0;i<22;i++){const b=i/22*6.28+R()*.2;fx.sp.push({x:p.x,y:p.y-6,vx:Math.cos(b)*R0*2.6,vy:Math.sin(b)*R0*2,life:.3+R()*.12,max:.42,col:i%3?'#a5d8ff':'#ffffff',len:.035})}mark(p.x,p.y,R0*.8,'frost',2.5);fx.flash=Math.max(fx.flash,.12);break}
+case 'nova':{const R0=novaR(L);for(let i=0;i<22;i++){const b=i/22*6.28+R()*.2;fx.sp.push({x:p.x,y:p.y-6,vx:Math.cos(b)*R0*2.6,vy:Math.sin(b)*R0*2,life:.3+R()*.12,max:.42,col:i%3?'#a5d8ff':'#ffffff',len:.035})}mark(p.x,p.y-6,R0,'frost',2.5,1);fx.flash=Math.max(fx.flash,.12);break}
 case 'chamas':sparkDir(tx,ty,a,.8,'#ffd43b',8,140);break;
 case 'aura':mark(p.x,p.y,(p.auR||34)*.9,'burn',1.2);for(let i=0;i<16;i++){const b=i/16*6.28;flame(p.x+Math.cos(b)*8,p.y-4+Math.sin(b)*5,Math.cos(b)*60,Math.sin(b)*40-20,2.5,.5)}break;
 case 'meteoro':mark(aim.x,aim.y,30,'rune',1);break;
@@ -202,7 +202,7 @@ if((fx.hT+=dt)>.5){fx.hT=0;torchHud()}
 if(!fx.tip&&nightK()>.6){fx.tip=1;if(!torchOn())banner('A noite caiu',(touchMode?'Toque em Tocha':'Aperte T')+' para acender uma tocha. Sem ela, só o Lume arcano do cajado ilumina.')}}
 function fxGround(){for(const q of fx.sc){if(!vis(q.x,q.y,q.r))continue;const a=Math.min(1,q.life/q.l0*2,(q.l0-q.life)*6);
  if(q.kind==='burn'){cx.globalAlpha=a*.35;cx.fillStyle='#1a0f08';cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.fill();cx.globalAlpha=a*.5;cx.fillStyle='#2b1a10';cx.beginPath();cx.ellipse(q.x,q.y,q.r*.55,q.r*.33,0,0,7);cx.fill()}
- else if(q.kind==='frost'){cx.globalAlpha=a*.22;cx.fillStyle='#d0ebff';cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.65,0,0,7);cx.fill();cx.globalAlpha=a*.6;cx.fillStyle='#fff';for(let i=0;i<10;i++){const b=i*2.4+q.x,d=q.r*(.25+(i*.37%1)*.7);cx.fillRect(q.x+Math.cos(b)*d|0,q.y+Math.sin(b)*d*.65|0,2,1)}}
+ else if(q.kind==='frost'){cx.globalAlpha=a*.22;cx.fillStyle='#d0ebff';cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*q.ov,0,0,7);cx.fill();cx.globalAlpha=a*.6;cx.fillStyle='#fff';for(let i=0;i<10;i++){const b=i*2.4+q.x,d=q.r*(.25+(i*.37%1)*.7);cx.fillRect(q.x+Math.cos(b)*d|0,q.y+Math.sin(b)*d*q.ov|0,2,1)}}
  else{const k=1-q.life/q.l0;cx.globalAlpha=a*.8;cx.strokeStyle='#d0bfff';cx.lineWidth=1;cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.stroke();cx.beginPath();cx.ellipse(q.x,q.y,q.r*.7,q.r*.42,0,0,7);cx.stroke();
   for(let i=0;i<6;i++){const b=i/6*6.28+k*2;cx.fillStyle='#e5dbff';cx.fillRect(q.x+Math.cos(b)*q.r*.85-1|0,q.y+Math.sin(b)*q.r*.51-1|0,2,2)}}}cx.globalAlpha=1;
 // fantasmas do pulo arcano
@@ -358,7 +358,7 @@ cx.globalCompositeOperation='lighter';
 for(const z of ZONES)if(z.lock&&S.story<4&&vis(z.x,z.y,z.r+20)){for(let i=0;i<3;i++){cx.strokeStyle=`rgba(151,117,250,${.18+.12*Math.sin(time*3+i*2)})`;cx.lineWidth=2;cx.setLineDash([6,5]);cx.lineDashOffset=-time*14*(i%2?1:-1);cx.beginPath();cx.ellipse(z.x,z.y,z.r+10+i*3,(z.r+10+i*3)*.8,0,0,7);cx.stroke()}cx.setLineDash([])}
 for(const q of parts){if(!vis(q.x,q.y,4))continue;cx.globalAlpha=Math.max(0,q.life/q.max);cx.fillStyle=q.col;cx.fillRect(q.x|0,q.y|0,q.sz,q.sz)}
 for(const q of amb){if(q.t==='fog')continue;cx.globalAlpha=q.t==='fly'?Math.max(0,Math.sin(time*3+q.ph))*.9:Math.min(1,q.life/q.max*2)*.8;cx.fillStyle=q.col;cx.fillRect(q.x|0,q.y|0,1,1)}cx.globalAlpha=1;
-for(const r of rings){cx.strokeStyle=`rgba(${r.col||'165,216,255'},${r.life*2})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(r.x,r.y,r.r,r.r*.75,0,0,7);cx.stroke()}
+for(const r of rings){cx.strokeStyle=`rgba(${r.col||'165,216,255'},${r.life*2})`;cx.lineWidth=3;cx.beginPath();cx.ellipse(r.x,r.y,r.r,r.r*(r.ov||.75),0,0,7);cx.stroke()}
 fxTop();
 for(const m of mets)if(!m.done&&m.t<=.65){const k=m.t/.65,fx=m.x+60*k,fy=m.y-200*k;cx.fillStyle='#ff6b1a88';cx.beginPath();cx.arc(fx,fy,7,0,7);cx.fill();cx.fillStyle='#ffd43b';cx.beginPath();cx.arc(fx,fy,3.5,0,7);cx.fill();if(state==='play')parts.push({x:fx,y:fy,vx:R()*20-10,vy:-R()*20,life:.3,max:.3,col:'#ff8a2b',sz:2})}
 cx.globalCompositeOperation='source-over';drawRocks();
@@ -397,7 +397,7 @@ let tPause=false; // só os testes (?debug) param o laço para simular quadros n
 // meio segundo seguido, a partida travou de verdade: salva, para e mostra o aviso com o botão de recarregar.
 const FALHA_MAX=30;let falhas=0;
 function loop(now){if(falhas>=FALHA_MAX)return;requestAnimationFrame(loop);if(tPause||now<nextF-2)return;
- try{quadro(now);falhas=0}catch(e){if(!falhas)console.error('Erro no quadro do jogo:',e);cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';if(++falhas>=FALHA_MAX)parou()}}
+ try{quadro(now);falhas=0}catch(e){if(!falhas){console.error('Erro no quadro do jogo:',e);relata(e)}cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';if(++falhas>=FALHA_MAX)parou()}}
 function parou(){let ok=false;try{ok=state!=='title'&&save();cloudPush(0,null,1)}catch(e){}$('falhaS').textContent=ok?'Seu progresso foi salvo.':'O progresso até o último salvamento está guardado.';$('falha').hidden=false;$('falhaB').focus()}
 $('falhaB').onclick=()=>location.reload();
 function quadro(now){nextF=Math.max(nextF+1000/60,now-4);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;padPoll(dt);if(state==='play'){if(hstop>0)hstop-=dt;else update(dt);if(R()<dt*10)parts.push({x:FX+R()*4-2,y:FY-(OBJ.fonte?25:12),vx:R()*16-8,vy:-20-R()*15,life:.6,max:.6,col:'#a5d8ff',sz:1})}else if(state==='title')titleTick(dt);else if(state==='cut'||state==='end'){time+=dt;cutTick(dt);for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.95;q.vy*=.95;q.life-=dt}parts=capParts(parts.filter(q=>q.life>0));for(const t of txt){t.y-=18*dt;t.life-=dt}txt=txt.filter(t=>t.life>0);for(const e of en)e.t+=dt;shake=Math.max(0,shake-dt*20)}tickBanner(dt);if(!COVER[state]){draw();hud()}}
