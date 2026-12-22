@@ -19,7 +19,7 @@ jobs:
           - grupo: jogo
             testes: versao dados abertura saves falhas esquiva combate interface organizacao ia
           - grupo: nuvem
-            testes: nuvem banco
+            testes: nuvem banco editor
           - grupo: chefes
             testes: chefes
           - grupo: economia

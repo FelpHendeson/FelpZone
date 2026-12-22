@@ -65,7 +65,8 @@ const D=(()=>{const g=dadosLer();if(g)try{
   const n=+localStorage.getItem(DTENTA)||0;if(n>=3)throw new Error('o jogo não abriu com os dados v'+g.versao);const d=montaDados(g);localStorage.setItem(DTENTA,n+1);return d}
  catch(e){relata(e);dadosRecusa(g.versao)}
  return montaDados(DADOS_PACOTE)})();
-addEventListener('error',e=>{if(dadosPronto||!e.error||D.versao===DADOS_PACOTE.versao)return;dadosRecusa(D.versao);location.reload()});
+// erro antes de o jogo abrir, com dados baixados: tenta de novo. Na terceira vez seguida, a leitura acima recusa o pacote.
+addEventListener('error',e=>{if(dadosPronto||!e.error||D.versao===DADOS_PACOTE.versao)return;location.reload()});
 function dadosAbriu(){dadosPronto=true;try{localStorage.removeItem(DTENTA)}catch(e){}}
 
 // Desenho, efeito de magia, roupa ou medida de conquista que esta versão do jogo ainda não tem. O pacote espera o jogo atualizar.

@@ -9,7 +9,17 @@ Itens, monstros, áreas, caminhos, magias, missões, receitas, moradores, falas,
 
 ## Mudar alguma coisa
 
-No painel da Neon, abra **Tables**, esquema `jogo`, mude as linhas e rode no **SQL Editor**:
+Abra [maguinho.vercel.app/editor.html](https://maguinho.vercel.app/editor.html) e entre com a conta do jogo que é dona da tela.
+
+1. Escolha a tabela e a linha, mude os campos e toque em **Salvar no rascunho**. Para criar algo parecido com o que existe, use **Duplicar**.
+2. Toque em **Publicar**. A tela mostra tudo o que mudou antes de confirmar.
+3. Em **Versões**, dá para voltar os jogadores a uma versão anterior.
+
+A dona é a conta cujo nome está na variável `DONO_CONTA` do projeto na Vercel. Trocar a variável exige publicar o site de novo.
+
+### Direto no banco
+
+O mesmo pode ser feito no painel da Neon: em **Tables**, esquema `jogo`, mude as linhas e rode no **SQL Editor**:
 
 ```sql
 select jogo.publicar('osso mais caro');
@@ -43,5 +53,6 @@ select jogo.publicar('escama de slime');
 
 - `esquema.sql`: tabelas e funções. Mudou? Escreva a alteração para um banco que já existe (`alter table ... if not exists`) e suba `ESQUEMA` em `api/_dados.js`; ela roda sozinha no primeiro pedido.
 - `js/dados.js`: `montaDados` traduz as linhas para as tabelas que as regras usam. Se o pacote mudar de forma que o jogo antigo não entenda, suba `DADOS_FORMATO`, `FORMATO` e o número em `jogo.publicar`.
+- `editor.html` e `api/editor.js`: a tela de edição. Os campos vêm das tabelas; os nomes que aparecem estão em `CAMPOS` e `NOMES`.
 - `node ferramentas/baixar-dados.mjs` traz a versão publicada para `dados/pacote.js`. Suba o `CACHE` depois.
-- Testes: `testes/dados.cjs` (referências) e `testes/banco.cjs` (banco, API e jogo).
+- Testes: `testes/dados.cjs` (referências), `testes/banco.cjs` (banco, API e jogo) e `testes/editor.cjs` (tela de edição).

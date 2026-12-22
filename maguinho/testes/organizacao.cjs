@@ -10,6 +10,7 @@ const RAIZ=path.join(__dirname,'..'),ler=f=>fs.readFileSync(path.join(RAIZ,f),'u
  confere(scripts.every(s=>sw.includes(`'./${s}'`)),'todos os arquivos do jogo estão no cache offline (CORE do sw.js)');
  confere(scripts.every(s=>fs.existsSync(path.join(RAIZ,s))),'todos os arquivos existem');
  confere(scripts.filter(s=>s.startsWith('js/')).length&&apk.includes("'js'"),'o APK copia a pasta js/');
+ confere(/endsWith\('\/editor\.html'\)\) return/.test(sw)&&!sw.includes("'./editor.html'")&&!apk.includes('editor'),'a tela de edição dos dados não fica no cache nem vai no APK');
  const sv=await servir({saves:1}),br=await chromium.launch();
  try{const {pg,erros,ctx}=await abrir(br,sv.url);
   await jogar(pg,{lvl:10,story:3},'normal');await pg.waitForTimeout(300);
@@ -21,6 +22,9 @@ const RAIZ=path.join(__dirname,'..'),ler=f=>fs.readFileSync(path.join(RAIZ,f),'u
   confere(r.leve<=r.pl,`partículas com efeitos reduzidos ficam no limite menor (${r.leve})`);
   confere(!erros.length,'sem erros na página'+(erros.length?': '+erros[0]:''));
   await ctx.close();
+  // rede em que os desenhos chegam antes do resto do código
+  const at=await abrir(br,sv.url);await at.pg.route('**/js/combate.js',async r=>{await new Promise(k=>setTimeout(k,900));await r.continue()});await at.pg.reload();await at.pg.waitForFunction(()=>window.__g);await at.pg.waitForTimeout(300);
+  confere(!at.erros.length&&await at.pg.evaluate(()=>!!SA.slime),'desenhos que chegam antes do código não dão erro'+(at.erros.length?': '+at.erros[0]:''));await at.ctx.close();
   // abertura offline (o jogo só registra o service worker em https; aqui o teste registra): com ele instalado, o jogo abre sem rede
   const o=await abrir(br,sv.url);
   const pronto=await o.pg.evaluate(async()=>{if(!navigator.serviceWorker)return 0;await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;for(let i=0;i<50&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,100));return navigator.serviceWorker.controller?1:0});

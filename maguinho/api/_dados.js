@@ -7,12 +7,12 @@ import '../dados/pacote.js'; // o mesmo arquivo que o jogo carrega: define globa
 export const FORMATO = 1; // formato do pacote que esta API entrega (o mesmo de js/dados.js)
 const ESQUEMA = 1; // suba quando banco/esquema.sql mudar
 // ordem de preenchimento: quem é citado vem antes de quem cita
-const TABELAS = ['regras', 'itens', 'monstros', 'monstro_itens', 'areas', 'area_ninhos', 'caminhos', 'caminho_pontos', 'elementos', 'magias', 'atributos',
+export const TABELAS = ['regras', 'itens', 'monstros', 'monstro_itens', 'areas', 'area_ninhos', 'caminhos', 'caminho_pontos', 'elementos', 'magias', 'atributos',
   'ranques', 'dificuldades', 'cajados', 'reliquias', 'roupas', 'missoes', 'receitas', 'receita_itens', 'lugares', 'casas', 'moradores', 'morador_rotina',
   'portoes', 'postos', 'pedidos', 'personagens', 'falas', 'diario', 'conquistas', 'capitulo', 'aliados', 'codigo'];
 
-export async function semear(tx, tabelas) {
-  for (const t of TABELAS) await tx`insert into ${tx('jogo.' + t)} select * from jsonb_populate_recordset(null::${tx('jogo.' + t)}, ${tx.json(tabelas[t])})`;
+export async function semear(tx, tabelas, quais = TABELAS) {
+  for (const t of quais) await tx`insert into ${tx('jogo.' + t)} select * from jsonb_populate_recordset(null::${tx('jogo.' + t)}, ${tx.json(tabelas[t])})`;
 }
 
 let pronto = null;
