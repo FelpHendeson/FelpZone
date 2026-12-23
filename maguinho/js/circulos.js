@@ -25,7 +25,7 @@ function provaTick(dt){const q=p.prova;if(!q)return;if(p.dead||p.room||inTown(p.
 const domR=(id,L)=>{const T=tierOf(L),q=ramo(id);return Math.round(({sol:78,inverno:105,tempestade:125,dominio:85,cortejo:20,estandarte:80}[id])*(T>=1?1.18:1)*(id==='sol'&&q==='a'?1.3:1))};
 const domEm=k=>p.dom&&p.dom.find(d=>d.k===k&&(d.segue||dist(d.x,d.y,p.x,p.y)<d.r));
 function domAbre(k,L,o){p.dom=(p.dom||[]).filter(d=>d.k!==k);const T=tierOf(L),d={k,L,T,q:ramo(k),x:p.x,y:p.y,r:domR(k,L),t:8+(T>=2?2:0),tick:0,dmg:SKM[k].dmg?dmS(k,L):0,...o};p.dom.push(d);const c=EL[SKM[k].el].c;p.orb=c;fx.flash=Math.max(fx.flash,.2);shake=Math.max(shake,4);
- for(let i=1;i<4;i++)pulse(p.x,p.y-4,c,d.r*i/3,.4+i*.12,3);mark(p.x,p.y,d.r*.8,k==='inverno'?'frost':k==='sol'?'burn':'rune',2.5);tone(120,900,.9,'sawtooth',.05);noise(.5,.1,1200);return d}
+ for(let i=1;i<4;i++)k==='estandarte'?vf('onda',p.x,p.y,.4+i*.12,{r:d.r*i/3,c}):pulse(p.x,p.y-4,c,d.r*i/3,.4+i*.12,3);mark(p.x,p.y,d.r*.8,k==='inverno'?'frost':k==='sol'?'burn':'rune',2.5);tone(120,900,.9,'sawtooth',.05);noise(.5,.1,1200);return d}
 Object.assign(CAST,{
  sol(L){domAbre('sol',L,{segue:ramo('sol')==='b'})},
  inverno(L){domAbre('inverno',L,{segue:1})},

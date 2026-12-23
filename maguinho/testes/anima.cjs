@@ -22,12 +22,21 @@ const {servir,abrir,jogar,confere,resultado,chromium}=require('./lib.cjs');
    en=[];for(let i=0;i<60;i++){const q=g.spawn(z,'bat',p.x+30,p.y);q.ult={im:SP.bat,f:0,w:20,h:18,oy:0,al:1};morre(q)}o.teto=mortos.length;mortos.length=0;en=[];
    // desmaio: o herói fica no chão em vez de sumir
    p.dead=2;for(let i=0;i<20;i++)draw();o.caiu=p.cai>.2;p.dead=0;draw();o.levantou=p.cai===0;
-   const at=['mago','espadachim','cavaleiro','assassino','arqueiro'];o.cls=at.every(c=>{S.cls=c;p.dir='d';time=37.05;p.moving=false;p.atkT=0;draw();p.atkT=time+.2;draw();p.atkT=0;return true});S.cls='mago';return o});
+   const at=['mago','espadachim','cavaleiro','assassino','arqueiro'];o.cls=at.every(c=>{S.cls=c;p.dir='d';time=37.05;p.moving=false;p.atkT=0;draw();p.atkT=time+.2;draw();p.atkT=0;return true});S.cls='mago';
+   // classes (v63): corpo próprio, poses próprias, braço no ângulo da mira e efeitos que acabam sozinhos
+   const C4=['espadachim','cavaleiro','assassino','arqueiro'],tudo=im=>dado(im,0,0,im.width,im.height);
+   o.q8=C4.every(c=>CLSF[c].c.width===416&&[0,1,2].every(l=>new Set([0,1,3,4,5,6].map(i=>tudo(vesteDe(c,'basica').fr[l][i]))).size===6&&tudo(vesteDe(c,'basica').fr[l][7])!==tudo(vesteDe(c,'basica').fr[l][0])));
+   o.corpo=new Set(C4.map(c=>dado(vesteDe(c,'basica').fr[0][0],0,21,52,12))).size===4;
+   o.aco=(()=>{const a=vesteDe('cavaleiro','basica').fr[0][0].getContext('2d').getImageData(17,20,2,2).data.join(),b=vesteDe('cavaleiro','fogo').fr[0][0].getContext('2d').getImageData(17,20,2,2).data.join();return a===b})();
+   o.mira=C4.every(c=>{S.cls=c;const P=[0,1.57,3.14,-1.57].map(a=>{const m=mk(80,80);return desArma(m.getContext('2d'),c,40,50,1,5,false,1,.45,a)});return new Set(P.map(q=>q.map(Math.round).join())).size===4});S.cls='mago';
+   vfx.length=0;for(let i=0;i<300;i++){nuvem(p.x,p.y,3,4,20,'cinza');risco(p.x,p.y,p.x+30,p.y,'#ff8787')}ondaChao(p.x,p.y,40,1,'#ffd8a8',0,0);o.vt=vfx.length;draw();for(let i=0;i<150;i++)g.update(1/60);o.vz=vfx.length;return o});
   confere(r.rosto,'o rosto do mago é o mesmo em todos os passos de frente (5 roupas)');
   confere(r.pernas,'o mago alterna as pernas de frente e de costas');confere(r.pernasV,'os moradores alternam as pernas');
   confere(r.resp,'respirar mexe o corpo e deixa os pés parados');confere(r.pisca,'piscar muda só os olhos');confere(r.guarda,'cada quadro é feito uma vez só');
   confere(r.dobro,'chefe aumentado tem o dobro exato do tamanho');confere(r.fases==='0,1,1,2,0,-1','as poses seguem preparo, golpe e volta ('+r.fases+')');
   confere(r.m1===1&&r.m2===0,'a morte animada aparece e some sozinha');confere(r.teto<=25,'mortes ao mesmo tempo têm teto ('+r.teto+')');
   confere(r.caiu&&r.levantou,'o herói desmaiado fica caído e depois levanta');confere(r.cls,'todas as classes desenham parado, piscando e no golpe');
+  confere(r.q8&&r.corpo,'cada classe tem corpo próprio, com poses diferentes de passo, golpe e parado');confere(r.aco,'a roupa muda o pano e deixa o aço do cavaleiro como é');
+  confere(r.mira,'braço e arma acompanham a mira nas quatro classes');confere(r.vt<=90&&r.vz===0,'os efeitos dos golpes têm teto e acabam sozinhos ('+r.vt+')');
   confere(!erros.length,'sem erros na página'+(erros.length?': '+erros[0]:''));
  }finally{await br.close();sv.fechar()}process.exit(resultado()?1:0)})();

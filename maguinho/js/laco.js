@@ -129,7 +129,7 @@ amb.push({t,x,y,vx:(R()-.5)*C[1],vy:t==='fly'||t==='fog'?(R()-.5)*C[1]:-6-R()*C[
 
 // ================= efeitos dos poderes, Lume arcano e tochas =================
 const fx={sp:[],fl:[],pu:[],gh:[],sc:[],flash:0,tip:0,nb:0,hT:0};
-function fxReset(){mortos.length=0;fx.sp=[];fx.fl=[];fx.pu=[];fx.gh=[];fx.sc=[];fx.flash=0;fx.nb=0}
+function fxReset(){mortos.length=0;vfx.length=0;fx.sp=[];fx.fl=[];fx.pu=[];fx.gh=[];fx.sc=[];fx.flash=0;fx.nb=0}
 const hx=c=>c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(0,7);
 const GLC={};
 function glowImg(col){col=hx(col);let c=GLC[col];if(c)return c;c=mk(32,32);const g=c.getContext('2d'),q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,col+'ff');q.addColorStop(.3,col+'99');q.addColorStop(.65,col+'2a');q.addColorStop(1,col+'00');g.fillStyle=q;g.fillRect(0,0,32,32);return GLC[col]=c}
@@ -148,7 +148,7 @@ function mark(x,y,r,kind,life,ov){fx.sc.push({x,y,r,kind,life,l0:life,ov:ov||.65
 // cor de cada elemento e do ataque básico
 const skCol=id=>id==='base'?hx(baseO().c2):hx(EL[SKM[id].el].c);
 function tipXY(){return p.ox?[p.ox,p.oy]:[p.x+p.face*6,p.y-15]}
-function castFx(id,L,x0,y0){const c=skCol(id),[tx,ty]=tipXY(),a=Math.atan2(aim.y-ty,aim.x-tx);
+function castFx(id,L,x0,y0){if(clsLanca(id,L,x0,y0))return;const c=skCol(id),[tx,ty]=tipXY(),a=Math.atan2(aim.y-ty,aim.x-tx);
 if(id==='base'){pulse(tx,ty,c,7,.18,1);sparkDir(tx,ty,a,.9,c,3,70);return}
 pulse(tx,ty,c,14,.3,2);pulse(p.x,p.y,c,20,.4,1);spark(tx,ty,c,8,90);
 switch(id){
@@ -357,7 +357,7 @@ const isP=o===p;let resp=0,pulo=0,trem=0;if(isP&&state==='title')return;const e=
 let img=isP?O.spr:SP[e.type],flip=isP?p.face<0:viraM(e),fi=0;
 if(isP&&O.fr){const atk=p.atkT>time;let dx=0,dy=0;if(atk){dx=aim.x-p.x;dy=aim.y-(p.y-8)}else if(p.moving){dx=p.dx;dy=p.dy}
  if(dx||dy)p.dir=Math.abs(dy)>Math.abs(dx)*1.1?(dy>0?'d':'u'):(dx<0?'l':'r');const d=p.dir||'d';
- passo(p,7.5);img=O.fr[d==='d'?0:d==='u'?2:1][atk?4:p.moving?quadroP():0];if(!atk&&!p.moving)img=parado(img,0,d==='d'&&OLHOS[S.cls]);flip=d==='l'}
+ passo(p,7.5);img=O.fr[d==='d'?0:d==='u'?2:1][heroiCol(atk,p.moving)];if(!atk&&!p.moving&&!p.gira)img=parado(img,0,d==='d'&&OLHOS[S.cls]);flip=d==='l'}
 else if(A){const mv=passo(e,2+A.sw*escD(e.sc)*.12)>.02;
  const G=SG[e.type],D=G?.48:.3,busy=e.atkT>time,dp=dist(e.x,e.y,p.x,p.y),rg={skel:200,mush:170,ogre:400,lich:400,pylon:240,arcanista:200,primeiro:400}[e.type];
  if(e.cd>(e.lcd??e.cd)+.3){if(!busy)e.atkT=time+D*2/3}
@@ -387,7 +387,7 @@ for(const q of gems){if(!vis(q.x,q.y,8))continue;const b=Math.sin(time*6+q.x)*1|
 for(const q of loot){if(!vis(q.x,q.y,8))continue;const it=ITEMS[q.id],b=Math.sin(time*5+q.b)*1.5|0;cx.fillStyle='#0006';cx.fillRect(q.x-2|0,q.y+1|0,5,1);cx.fillStyle=it.c;if(it.nuc){cx.fillRect(q.x-1|0,q.y-5+b|0,3,6);cx.fillRect(q.x-2|0,q.y-3+b|0,5,2);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-4+b|0,1,1)}else{cx.fillRect(q.x-2|0,q.y-4+b|0,5,4);cx.fillStyle='#000a';cx.fillRect(q.x-2|0,q.y+b|0,5,1)}}
 if(cena)cenaChao();else{drawGlints();drawPlants();drawPages()}drawBossFx();if(p&&p.room)drawRoom();
 const list=p?[p]:[];for(const o of cena?cena.props:props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const a of al)if(vis(a.x,a.y,30))list.push({ally:a,x:a.x,y:a.y});if(!cena){const mata=lugar==='mata'&&state!=='title';for(const v of vils)if(!v.inside&&(!mata||v.post)&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});if(!mata)villageDraw(list);if(!naVila()){visitaDesenha(list);casoDesenha(list);if(state!=='title')capimDesenha(list)}}if(!cena&&(lugar!=='mata'||state==='title')&&vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
-list.sort((a,b)=>a.y-b.y);for(const o of list)drawActor(o);
+list.sort((a,b)=>a.y-b.y);for(const o of list)drawActor(o);clsMeio();
 if(p&&state!=='title')lugVeu();
 for(const q of amb)if(q.t==='fog'){cx.globalAlpha=Math.min(1,q.life/q.max*2,(q.max-q.life)*2)*.09;cx.fillStyle=q.col;cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.fill()}cx.globalAlpha=1;
 if(state==='play'&&p){drawGuide();drawDodge();drawAim()}
