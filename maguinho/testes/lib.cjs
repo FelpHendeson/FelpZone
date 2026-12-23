@@ -12,7 +12,7 @@ let pw;try{pw=require('playwright')}catch(e){console.error('Playwright não enco
 async function abrir(br,base,{query='',ctx={}}={}){const c=await br.newContext({viewport:{width:960,height:540},...ctx});const pg=await c.newPage();const erros=[];
  pg.on('pageerror',e=>erros.push('erro: '+e.message));
  pg.on('response',r=>{if(r.status()>=400&&!r.url().includes('/api/'))erros.push('HTTP '+r.status()+' '+r.url())});
- await pg.goto(base+'/?debug'+query);await pg.waitForFunction(()=>window.__g);await pg.evaluate(()=>localStorage.setItem('maguinho-offline','1'));
+ await pg.goto(base+'/?debug'+query);await pg.waitForFunction(()=>window.__g);await pg.evaluate(()=>{localStorage.setItem('maguinho-offline','1');lugMin=0});
  return {pg,erros,ctx:c}}
 // começa a partida no espaço 0 com o save dado (por cima de um save novo) e pula a cena de abertura
 async function jogar(pg,save={},dif){await pg.evaluate(({save,dif})=>{const g=__g;if(save)localStorage.setItem('maguinho-slot-0',JSON.stringify({...g.newSave(),...save}));else localStorage.removeItem('maguinho-slot-0');g.startSlot(0,dif);g.skip();if(g.state==='cut')g.setState('play')},{save,dif})}
