@@ -398,7 +398,7 @@ let place='inn',placeMsg='';
 function openPlace(k){if(state!=='play')return;place=k;placeMsg='';state='place';atkHeld=false;mouse.down=false;for(const q in keys)keys[q]=0;joy.x=joy.y=0;$('banner').classList.remove('on');bT=0;renderPlace();$('pl').classList.add('on');tone(500,700,.12,'triangle',.03)}
 function closePlace(){if(state!=='place')return;state='play';$('pl').classList.remove('on');last=performance.now();save()}
 function renderPlace(){if(TORPL[place]){$('plPane').innerHTML=(placeMsg?`<p class="pmsg">${esc(placeMsg)}</p>`:'')+TORPL[place]();return}const m=placeMsg?`<p class="pmsg">${esc(placeMsg)}</p>`:'',bars=`<p class="ghint">Fome ${Math.round(S.hun)} · Sede ${Math.round(S.sed)} · Sono ${Math.round(S.son)} · ${clockTxt()}</p>`;let h;
-if(place==='inn'){h=`<div class="rk"><div><p>Hospedaria Maré Mansa</p><p>"Entra, aventureiro! Tem sururu quentinho e cama limpa."</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}
+if(place==='inn'){h=`<div class="rk"><div><p>Hospedaria Maré Mansa</p><p>"Entra, aventureiro! Tem sururu quentinho e cama limpa."</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}${inqCartas()}
 <h4 class="wh">Restaurante</h4><div class="inv"><div class="it"><i style="--c:#f08c00"></i><div><b>${MEAL.n} (comer aqui)</b><small>+${MEAL.h} de fome e +${MEAL.s} de sede · ${MEAL.p} moedas</small></div><button class="sm" data-p="meal" ${S.gold<MEAL.p?'disabled':''}>Comer</button></div>
 ${Object.entries(FOODS).filter(([k,f])=>!f.nobuy).map(([k,f])=>`<div class="it"><i style="--c:${f.c}"></i><div><b>${f.n} (para viagem)</b><small>${f.h>5?'+'+f.h+' de fome':''}${f.s?(f.h>5?' e ':'')+'+'+f.s+' de sede':''} · ${f.p} moedas · você tem ${S.inv[k]||0}</small></div><button class="ghost sm" data-p="buy" data-id="${k}" ${S.gold<f.p?'disabled':''}>Comprar</button></div>`).join('')}</div>
 <h4 class="wh">Para a noite</h4><div class="inv"><div class="it"><i style="--c:#ff922b"></i><div><b>Tocha</b><small>Ilumina bem mais que o Lume arcano por 3 horas do jogo · acenda com T ou no botão Tocha · ${TORCH_PRICE} moedas · você tem ${S.inv.tocha||0}</small></div><button class="ghost sm" data-p="buyt" ${S.gold<TORCH_PRICE?'disabled':''}>Comprar</button></div></div>
@@ -540,7 +540,7 @@ function nqMark(v){if(v.post)return'';const L=nqOf(v);return L.some(nqReady)?'�
 function nqKill(type){for(const q of NQ){const a=nqS(q.id);if(q.t==='kill'&&q.m===type&&a&&a.s===1&&a.c<q.n){a.c++;if(a.c===q.n)banner('Pedido pronto: '+q.ti,'Volte a falar com '+NPCS.find(v=>v.id===q.who).sh)}}}
 const nqHave=q=>{const a=nqS(q.id);return q.t==='kill'?Math.min(q.n,a.c):q.t==='item'?Math.min(q.n,tem(q.m)):q.t==='find'?a.c:[0,1,2,3].filter(i=>a.c>>i&1).length};
 function nqHud(){return NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===1).map(q=>`<li class="${nqReady(q)?'ok':''}">✦ ${esc(q.ti)} <b>${nqHave(q)}/${q.n}</b></li>`).join('')}
-function talkNpc(v){v.hold=3;const L=[],who=v.guard?'gd':v.id;
+function talkNpc(v){if(casoFala(v))return;v.hold=3;const L=[],who=v.guard?'gd':v.id;
  if(v.post){const a=nqS('ronda'),bit=1<<'nslo'.indexOf(v.gate);if(a&&a.s===1&&!(a.c&bit)){a.c|=bit;L.push([who,'Portão '+GATEN[v.gate]+' sem novidades. Pode avisar à Capitã Jurema.']);
    const k=[0,1,2,3].filter(i=>a.c>>i&1).length;play(L,()=>{banner(k>=4?'Ronda completa':'Portão conferido: '+k+' de 4',k>=4?'Volte a falar com a Capitã Jurema':'Falta passar nos outros portões');hudInfo()});return}}
  if(v.guard){play([[who,GTALK[(v.li=(v.li??R()*5|0)+1)%GTALK.length]]]);return}
@@ -644,7 +644,9 @@ function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++
 // missão ou magia que os jogos até a v50 apagariam. LESAVE é a mais nova que este jogo sabe ler: suba quando o formato mudar no
 // código (campo novo) e ponha em MIGRA o passo da anterior para a nova. Um jogo antigo não abre save de versão mais nova: pede
 // para atualizar. O servidor também recusa trocar um save por outro de versão menor (api/saves.js).
-const LESAVE=8,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+const LESAVE=9,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+ // 8 -> 9: caderno do caso, cartas e furtos (inq); jogos até a v60 os apagariam
+ 8:d=>d,
  // 7 -> 8: classes (cls, cla); jogos até a v59 as apagariam
  7:d=>d,
  // 6 -> 7: caminhos depois de Ladislau (ord); jogos até a v57 o apagariam
@@ -665,7 +667,12 @@ function juntaFora(d){const f=objeto(d.fora);if(!Object.keys(f).length)return d;
 function separaFora(d,s){const f={},ok=k=>typeof k==='string'&&k.length<40;for(const [k,M] of [['inv',ITEMS],['sk',SKM],['nq',NQM],['bk',BINFO],['bs',BINFO],['lore',LOREM]]){const o={};for(const id of Object.keys(objeto(d[k])).filter(ok).slice(0,200))if(!M[id]&&d[k][id])o[id]=d[k][id];if(Object.keys(o).length)f[k]=o}
  for(const [k,tem] of [['own',id=>STAFFS[id]||ARTS[id]],['outfits',id=>OUTFITS[id]]]){const l=lista(d[k]).filter(id=>ok(id)&&!tem(id)).slice(0,200);if(l.length)f[k]=l}
  const q=lista(d.q).filter(a=>a&&ok(a.id)&&!s.q.some(b=>b.id===a.id)).slice(0,20);if(q.length)f.q=q;if(Object.keys(f).length)s.fora=f;return s}
-const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0,primeiro:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{},cls:'mago',cla:{},tor:{v:{},s:{},b:{},f:{}},ord:ordNova()});
+const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0,primeiro:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{},cls:'mago',cla:{},tor:{v:{},s:{},b:{},f:{}},ord:ordNova(),inq:inqNova()});
+// investigação e cartas (caso.js, furtivo.js). c: conclusões (1 ligada, 2 confirmada); l: cartas (1 esperando, 2 respondida); t: dia da
+// resposta; d: último dia em que o correio passou; e: encontro marcado [carta, opção]; f: furtos
+const inqNova=()=>({c:{},l:{},t:{},d:0,e:null,f:0});
+function inqLimpa(d){const o=inqNova(),n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));d=objeto(d);for(const [k,m] of [['c',2],['l',2],['t',1e6]])for(const [i,v] of Object.entries(objeto(d[k])).slice(0,200))if(/^[a-z0-9_]{1,30}$/.test(i)&&n(v,0,m))o[k][i]=n(v,0,m);
+ o.d=n(d.d,0,1e6);o.f=n(d.f,0,1e6);if(Array.isArray(d.e)&&/^[a-z0-9_]{1,30}$/.test(d.e[0]))o.e=[d.e[0],n(d.e[1],1,99)];return o}
 // caminhos (ordens.js). ini: a capitã já contou dos hóspedes; sus: suspeita; sd: último dia em que ela caiu; cz: hora da próxima emboscada;
 // por organização, r: respeito, c: cargo, e: relação (2 em paz, 3 jurado, 4 inimigo), w: emboscadas vencidas; f: marcos; t: trabalhos
 const ordNova=()=>({ini:0,fama:0,sus:0,sd:0,cz:0,r:{},c:{},e:{},w:{},f:{},t:{}});
@@ -701,7 +708,7 @@ for(const [k,o] of Object.entries(objeto(d.cla)).slice(0,20))if(CLS[k]&&k!==s.cl
 for(const k in EL){const c=d.circ&&typeof d.circ==='object'?n(d.circ[k],0,5):Math.min(4,circMax(k,s));if(c>1)s.circ[k]=c}
 for(const [k,M] of [['lore',LOREM],['ach',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
 for(const k of Object.keys(objeto(d.zv)).slice(0,200)){const z=[...ZONES,...NZONES].find(z=>z.id===k||z.n===k);if(z)s.zv[z.id]=1;else if(k.length<40)s.zv[k]=1} // até a v50 o save guardava o nome da área
-if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));s.ord=ordLimpa(d.ord,s);return separaFora(d,s)}
+if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));s.ord=ordLimpa(d.ord,s);s.inq=inqLimpa(d.inq);return separaFora(d,s)}
 // Cópia do herói como estava ao começar a última partida (chave -antes). Se o save ficar ilegível, o jogo abre por ela.
 const AKEY=i=>SKEY(i)+'-antes';
 function loadSlot(i){let d;try{const t=localStorage.getItem(SKEY(i));if(!t)return null;try{d=JSON.parse(t)}catch(e){}if(futuro(d))return null;return clean(d)||clean(JSON.parse(localStorage.getItem(AKEY(i))))}catch(e){return null}}

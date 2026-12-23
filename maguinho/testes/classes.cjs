@@ -9,7 +9,7 @@ try{
  // saves
  const v=await pg.evaluate(()=>{const s=newSave();delete s.cls;delete s.cla;Object.assign(s,{v:7,lvl:12,story:3,skillPts:2,sk:{base:4,chamas:3,nova:2},eq:['chamas','nova',null,null],bas:'f'});const d=clean(s),r=clean({...s,v:8,cls:'zzz'}),m=clean({...s,v:8,cls:'cavaleiro'});
   return {cls:d.cls,sk:d.sk.chamas,bas:d.bas,v:d.v,ruim:r.cls,mist:[m.cls,m.skillPts,m.sk.chamas||0,m.eq[0]],cla:clean({...s,v:8,cls:'mago',cla:{arqueiro:{sk:{base:2,tripla:99,chamas:3},eq:['tripla','chamas',null,null],ram:{tripla:'a',x:'b'}},nada:{}}}).cla}});
- confere(v.cls==='mago'&&v.sk===3&&v.bas==='f'&&v.v===8,'save antigo abre como mago, com tudo no lugar');
+ confere(v.cls==='mago'&&v.sk===3&&v.bas==='f'&&v.v===9,'save antigo abre como mago, com tudo no lugar');
  confere(v.ruim==='mago'&&v.mist.join()==='cavaleiro,7,0,','classe desconhecida vira mago, e magia de outra classe volta em pontos ('+v.mist+')');
  confere(JSON.stringify(v.cla)==='{"arqueiro":{"sk":{"base":2,"tripla":12},"eq":["tripla",null,null,null],"ram":{"tripla":"a"},"bas":"q"}}','constelação guardada é conferida ao abrir');
  await jogar(pg,{lvl:14,story:4,skillPts:6,sk:{base:4,chamas:3,nova:2},eq:['chamas','nova',null,null],bas:'f'},'normal');
