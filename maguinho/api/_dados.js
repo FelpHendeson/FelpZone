@@ -5,11 +5,11 @@ import { sql } from './_db.js';
 import '../dados/pacote.js'; // o mesmo arquivo que o jogo carrega: define globalThis.DADOS_PACOTE
 
 export const FORMATO = 1; // formato do pacote que esta API entrega (o mesmo de js/dados.js)
-const ESQUEMA = 7; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
+const ESQUEMA = 8; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
 // ordem de preenchimento: quem é citado vem antes de quem cita
 export const TABELAS = ['regras', 'itens', 'monstros', 'monstro_itens', 'areas', 'area_ninhos', 'caminhos', 'caminho_pontos', 'elementos', 'magias', 'atributos',
   'ranques', 'dificuldades', 'cajados', 'reliquias', 'roupas', 'missoes', 'receitas', 'receita_itens', 'lugares', 'casas', 'moradores', 'morador_rotina',
-  'portoes', 'postos', 'pedidos', 'personagens', 'falas', 'diario', 'conquistas', 'capitulo', 'aliados', 'famas', 'organizacoes', 'cargos', 'trabalhos', 'codigo'];
+  'portoes', 'postos', 'pedidos', 'personagens', 'falas', 'diario', 'conquistas', 'capitulo', 'aliados', 'famas', 'organizacoes', 'cargos', 'trabalhos', 'classes', 'codigo'];
 
 // tabelas em que a linha não é achada pela coluna id
 export const CHAVES = { monstro_itens: ['monstro', 'item'], area_ninhos: ['area', 'ordem'], caminho_pontos: ['caminho', 'ordem'], receitas: ['item'], receita_itens: ['receita', 'item'],

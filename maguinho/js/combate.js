@@ -41,7 +41,7 @@ if(S.lvl>=MAXL)S.xp=0;if(!up)return;recompute();p.hp=st.maxHp;p.mp=st.maxMp;$('l
 // espaço pessoal: raio do desenho atual do monstro + metade do mago, para não ficarem por cima dele
 const egap=e=>{if(e._gs===e.sc&&e._gr===e.r)return e._gv;const A=SA[e.type],v=Math.max(e.r,((A&&A.sw)||SP[e.type].width)*e.sc/2-1)+6;if(A){e._gs=e.sc;e._gr=e.r;e._gv=v}return v};
 function knock(e,f){const dx=e.x-p.x,dy=ecy(e)-(p.y-7),l=Math.hypot(dx,dy)||1;e.kx=dx/l*f;e.ky=dy/l*f}
-function hurt(e,d,col,nk){if(e.dead)return;d*=(S.hun<25?.85:1)*((S.bk[e.type]||0)>=BK[2]?1.1:1);if(e.mode==='ret'){say(e.x,ecy(e)-6,'imune','#adb5bd');return}aggro(e);if(e.selo){if(R()<.3)say(e.x,ecy(e)-10,'selado','#d0bfff');return}if(e.type==='lich'&&en.some(o=>o.type==='pylon'&&!o.dead)){if(R()<.3)say(e.x,ecy(e)-10,'escudo','#d0bfff');return}if(!nk)d*=reage(e,d,col);if(e.fragil>time)d*=1.2;if(domEm('dominio'))d*=1.25;if(e.boss){const m=bossMul(e);d*=m;if(m>1&&R()<.15)say(e.x,ecy(e)-14,'crítico!','#ffe066')}e.hp-=d;e.hit=.09;ordCura(e,d);hitFx(e,col);if(!nk&&!e.boss&&e.type!=='pylon')knock(e,TYPES[e.type].kb||120);say(e.x+(R()*6-3),ecy(e)-6,Math.round(d),col);
+function hurt(e,d,col,nk){if(e.dead)return;d*=(S.hun<25?.85:1)*((S.bk[e.type]||0)>=BK[2]?1.1:1);if(e.mode==='ret'){say(e.x,ecy(e)-6,'imune','#adb5bd');return}aggro(e);if(e.selo){if(R()<.3)say(e.x,ecy(e)-10,'selado','#d0bfff');return}if(e.type==='lich'&&en.some(o=>o.type==='pylon'&&!o.dead)){if(R()<.3)say(e.x,ecy(e)-10,'escudo','#d0bfff');return}if(!nk)d*=reage(e,d,col);if(e.fragil>time)d*=1.2;if(domEm('dominio'))d*=1.25;d*=clsMul(e,nk);if(e.boss){const m=bossMul(e);d*=m;if(m>1&&R()<.15)say(e.x,ecy(e)-14,'crítico!','#ffe066')}e.hp-=d;e.hit=.09;ordCura(e,d);hitFx(e,col);if(!nk&&!e.boss&&e.type!=='pylon')knock(e,TYPES[e.type].kb||120);say(e.x+(R()*6-3),ecy(e)-6,Math.round(d),col);
 if(e.hp<=0)kill(e)}
 function kill(e){if(levantaDeNovo(e))return;e.dead=1;if(e.eco&&p.prova)p.prova.m++;burst(e.x,ecy(e),e.col,e.boss?70:12,e.boss?130:50);tone(e.boss?120:300,e.boss?40:80,e.boss?.6:.15,'square',.04);if(e.minion)return;
  if(e.cacador)cacadorCaiu(e);
@@ -55,7 +55,7 @@ if(k==='primeiro')venceuPrimeiro(first);
 refreshDot();save()}}
 function nearest(x,y,max,skip){let b=null,bd=max;for(const e of en){if(e.dead||e.mode==='ret'||(skip&&skip.has(e))||(cena&&e.mode==='idle'&&!cenaVe(e.z)))continue;const d=dist(x,y,e.x,ecy(e));if(d<bd){bd=d;b=e}}return b}
 let hitLog=null; // só os testes: soma o dano recebido por origem (contato, projétil, área, onda)
-function hit(d,src,ex,ey){if(p.dgI>0&&!p.dead){dodged();return}if(p.inv>0||p.dead||state!=='play')return;if(hitLog){const k=src||'outro';hitLog[k]=(hitLog[k]||0)+d*st.dmgTaken*DF().dmg*1.35}d*=st.dmgTaken*DF().dmg*1.35;p.inv=DF().inv;
+function hit(d,src,ex,ey){if(p.dgI>0&&!p.dead){dodged();return}if(p.inv>0||p.dead||state!=='play')return;if(hitLog){const k=src||'outro';hitLog[k]=(hitLog[k]||0)+d*st.dmgTaken*DF().dmg*1.35}d*=st.dmgTaken*DF().dmg*1.35;p.inv=DF().inv;d=clsDefende(d,ex,ey);if(d<0)return;
 if(p.sh>0){const a=Math.min(p.sh,d);p.sh-=a;d-=a;if(p.shR==='b')p.mp=Math.min(st.maxMp,p.mp+a*.5);burst(p.x,p.y-7,'#d0bfff',10,50,.3);tone(900,600,.1,'triangle',.04);if(p.sh<=0)shBreak();if(d<=0)return}
 p.hp-=d;shake=4;p.hurtT=.25;burst(p.x,p.y-7,'#ff5c5c',14,60,.4);tone(200,90,.2,'square',.06);
 if(ex!=null){const a=Math.atan2(p.y-ey,p.x-ex),k=src==='golpe'?10:4;for(let i=k;i>0;i-=2){const nx=p.x+Math.cos(a)*i,ny=p.y+Math.sin(a)*i;if(!solidAt(nx,ny)){p.x=nx;p.y=ny;break}}}
@@ -75,6 +75,7 @@ fantasmas(L){const T=tierOf(L),x=S.art==='necro'?1:0;summon('gh',2+(T>=1)+x,L,{l
 base(L){const ar=S.art,o=baseO(),a0=Math.atan2(aim.y-(p.y-8),aim.x-p.x),T=tierOf(L),k=st.bk,C=st.ci;
  // o que é só do elemento escolhido; os efeitos do artefato somam com qualquer um
  const x={a:{mana:C>=2?.5:0,kb:C>=4?1:0},f:{burn:1,flame:1,life:1.3,expl:C>=4?34:C>=2?22:0},g:{slow:1,dart:1,life:.75,frzP:C>=4?.15:0},n:{seek:3,wisp:1,life:2.2,soul:C}}[k]||{},el=k==='a';
+ if('ecsq'.includes(k)){golpeClasse(a0,o);p.orb=o.c2;return}
  if(k==='r'){sparkHit(a0,o);p.orb=o.c2;return}
  for(let i=0;i<st.atkN;i++)shot(a0+(i-(st.atkN-1)/2)*(k==='n'?.5:k==='g'?.07:.16),{spd:o.spd,dmg:st.atk,pierce:st.pierce,c1:o.c1,c2:o.c2,slow:o.slow,basic:1,big:C>=4||(el&&(S.outfit==='fogo'||ar==='fogo'||T>=2)),seek:st.seek?1:0,burn:ar==='fogo',frz:ar==='gelo',zap:ar==='raio',mana:ar==='arcano'?1:0,leech:ar==='necro'||S.outfit==='necro'?1:0,spark:T>=3?TIERC[3]:0,...x,pierce:st.pierce+(k==='g'&&C>=2?1:0),mana:(ar==='arcano'?1:0)+(x.mana||0)});
  p.orb=o.c2;const [f0,f1,w]={f:[300,120,'sawtooth'],g:[1300,500,'triangle'],n:[420,640,'sine']}[k]||[S.outfit==='raio'?900:520,180,S.outfit==='gelo'?'triangle':'sawtooth'];tone(f0,f1,.09,w,.022)},
@@ -112,7 +113,7 @@ function basicHit(b,e){domGolpe(e);if(b.expl){const x=b.x,y=b.y;pulse(x,y,'#ff6b
  if(b.soul&&e.dead){p.mp=Math.min(st.maxMp,p.mp+4);if(b.soul>=2)p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.02);fx.sp.push({x:e.x,y:ecy(e),vx:(p.x-e.x)*3,vy:(p.y-10-ecy(e))*3,life:.4,max:.4,col:'#d3f9d8',len:.03});pulse(e.x,ecy(e),'#69db7c',14,.35,1);
   if(b.soul>=4&&!b.filho)pr.push({...b,x:e.x,y:ecy(e),life:2,pierce:0,hits:new Set([e]),tr:null,filho:1})}}
 // a partir do 3º círculo, a esquiva muda com o elemento do ataque básico
-function dodgeCirc(){if(st.ci<3)return;const k=st.bk,x=p.x,y=p.y,perto=r=>en.filter(e=>!e.dead&&e.mode!=='ret'&&dist(x,y,e.x,e.y)<r+e.r);
+function dodgeCirc(){if(st.ci<3)return;const k=st.bk;if('ecsq'.includes(k)){clsEsquiva(k);return}const x=p.x,y=p.y,perto=r=>en.filter(e=>!e.dead&&e.mode!=='ret'&&dist(x,y,e.x,e.y)<r+e.r);
  if(k==='a')p.mp=Math.min(st.maxMp,p.mp+3);
  else if(k==='g'){for(const e of perto(38))e.slow=Math.max(e.slow||0,2);mark(x,y,38,'frost',1.6)}
  else if(k==='n'){const L=perto(45);for(const e of L.slice(0,4)){hurt(e,st.atk*.5,'#69db7c',1);p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.01)}pulse(x,y-6,'#69db7c',45,.4,2)}
@@ -156,7 +157,7 @@ let hstop=0;// pausa curtinha no golpe forte (impacto)
 const PTR=150;let aimA=null,pend=null,atkV=null,quick=(()=>{try{return localStorage.getItem('maguinho-mira')==='1'}catch(e){return false}})();
 // raio da Nova de gelo: o dano, a prévia e o desenho usam o mesmo número
 function novaR(L){return(55+L*1.5+(tierOf(L)>=1?16:0))*(S.outfit==='gelo'?1.2:1)}
-function reach(id){const L=Math.max(1,lv(id)),T=tierOf(L);switch(id){
+function reach(id){const L=Math.max(1,lv(id)),T=tierOf(L);const cr=(id!=='base'||'ecsq'.includes(st.bk))&&clsReach(id,L);if(cr)return cr;switch(id){
 case 'base':{const k=st.bk,s=baseO().spd;return k==='r'?{k:'tgt',r:s}:{k:'dir',r:Math.round(k==='f'?s*1.3:k==='g'?s*.75:k==='n'?170:s*1.1)}};case 'pulo':return{k:'jump',r:70+L*3};case 'misseis':return{k:'dir',r:170};
 case 'escudo':return{k:'self',r:13};case 'chamas':{const q=ramo('chamas');return{k:'cone',r:q==='b'?115:65,w:q==='a'?.7:q==='b'?.14:.4}};case 'meteoro':return{k:'pt',r:PTR,a:(40+L*1.2+(T>=1?14:0))*(ramo('meteoro')==='a'?1.35:1)};
 case 'aura':return{k:'self',r:auraR(L)};case 'nova':return{k:'self',r:novaR(L)};
@@ -189,10 +190,10 @@ cx.restore()}
 let denyT={};
 function deny(id,t,col){const i=S.eq.indexOf(id);for(const el of [i>=0&&$('s_'+i),id==='dodge'&&$('dgI'),...TBS.filter(b=>tbId(b)===id)])if(el){el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}
  if(time-(denyT[id]||-9)<.7)return;denyT[id]=time;say(p.x,p.y-22,t,col);tone(160,120,.08,'square',.02)}
-function tryCast(id,v){if(state!=='play'||p.dead||p.room||!id||p.dg)return;const s=SKM[id],L=lv(id);if(!s||!L)return;
+function tryCast(id,v){if(state!=='play'||p.dead||p.room||!id||p.dg||clsPreso(id))return;const s=SKM[id],L=lv(id);if(!s||!L)return;
 if((cd[id]||0)>0){if(id!=='base')deny(id,'recarga '+(cd[id]<1?cd[id].toFixed(1):Math.ceil(cd[id]))+' s','#ced4da');return}
 const cost=s.cost?s.cost(L)*st.costMul*domCusto():0;
 if(p.mp<cost){deny(id,'sem mana','#74c0fc');cd[id]=.4;return}
 aimA=aimFor(id,v);aim.x=aimA.x;aim.y=aimA.y;
-const q=CAST[id](L,v);if(q===false)return;p.atkT=time+.25;p.mp-=cost;cd[id]=typeof q==='number'?q:id==='base'?st.atkCd*(p.veloz>0?.7:1):s.cd(L)*(1-st.cdr)}
+const q=CAST[id](L,v);if(q===false)return;if(p.invis>0&&id!=='fumaca'){p.invis=0;p.visF=time+.8}p.atkT=time+.25;p.mp-=cost;cd[id]=typeof q==='number'?q:id==='base'?st.atkCd*clsRit()*(p.veloz>0?.7:1):s.cd(L)*(1-st.cdr)}
 const cdMax=id=>id==='dodge'?DG.cd:id==='base'?st.atkCd:SKM[id].cd(lv(id))*(1-st.cdr);

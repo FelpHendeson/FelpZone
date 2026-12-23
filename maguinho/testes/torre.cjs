@@ -6,7 +6,7 @@ try{
  const {pg,erros}=await abrir(br,sv.url),HEROI={lvl:22,story:6,hero:1,nec:1,skillPts:3,ach:{aurv:1,hist2:1},lore:{p_grim:1},sk:{base:8,chamas:10,nova:7,meteoro:5}};
  // save: formato atual, campo novo limpo, save antigo entra sem perder nada
  const s=await pg.evaluate(()=>{const a=newSave(),b=clean({...a,v:5,tor:undefined,gold:77}),c=clean({...a,tor:{v:{salao:1},s:{salao_dorm:50,x:'z'},b:9,f:null},bosses:{...a.bosses,primeiro:-3}});return{v:a.v,b:JSON.stringify(b.tor),g:b.gold,c:JSON.stringify(c.tor),p:c.bosses.primeiro}});
- confere(s.v===7&&s.b==='{"v":{},"s":{},"b":{},"f":{}}'&&s.g===77,'save novo no formato 7; o antigo ganha a torre vazia e mantém o resto');
+ confere(s.v===8&&s.b==='{"v":{},"s":{},"b":{},"f":{}}'&&s.g===77,'save novo no formato 8; o antigo ganha a torre vazia e mantém o resto');
  confere(/"salao_dorm":50/.test(s.c)&&!/"x"/.test(s.c)&&!s.p,'progresso estragado da torre é limpo ('+s.c+')');
  await jogar(pg,{...HEROI,story:4,hero:0,nec:0},'normal');
  const t=await pg.evaluate(()=>{const o={};S.story=3;closePlace&&0;const h=TORPL.escada();S.story=4;const g=TORPL.escada();o.ini=[(h.match(/data-id/g)||[]).length,(g.match(/data-id="(\w+)"/g)||[]).join()];return o});

@@ -200,6 +200,9 @@ body.tm .actb{bottom:auto;top:58%;font-size:16px;min-height:46px}
 #sh{background:#0f0b16;place-items:stretch}#sh .tabs{border-color:#3b2d55}#sh .tabs button[aria-selected=true]{background:#1d1630;border-color:#3b2d55}#sh .pane{background:#1d1630}#sh .rk{background:#140f22;border-color:#3b2d55}
 .gearw{margin-top:12px}.gear img{width:auto;height:72px}.gear .price{color:#ffd43b;flex:none}.wh{margin:14px 0 8px;color:var(--fire);font-size:16px}.wh:first-child{margin-top:0}
 /* sobrevivência e lugares */
+/* classes: barra do recurso próprio e escolha no Status */
+.recb{position:relative;height:clamp(9px,1.4vw,12px)}.recb[hidden]{display:none}.recb i{background:var(--c)}.recb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.1vw,10px);line-height:1;color:#fff;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;font-weight:400;pointer-events:none}.recb.cheia{box-shadow:0 0 6px var(--c)}
+.clsc{grid-column:1/-1}.clsl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}.clsl button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 2px;border-bottom:3px solid var(--c)}.clsl button.on{outline:3px solid #c9a227}.clsl img{height:56px;max-width:100%;object-fit:contain;image-rendering:pixelated}.clsl span{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.clsn{margin:0}
 .surv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .sb{position:relative;height:6px;background:#0009;border:1px solid #000;border-radius:3px;overflow:hidden}.sb i{display:block;height:100%;width:100%}
 #sv_hun i{background:#ffa94d}#sv_sed i{background:#4dabf7}#sv_son i{background:#b197fc}
@@ -468,6 +471,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
         <div class="bars">
           <div class="bar hpb" id="hpB"><i id="hpI"></i><b id="hpT"></b></div>
           <div class="bar mpb"><i id="mpI"></i><b id="mpT"></b></div>
+          <div class="bar recb" id="rcB" hidden><i id="rcI"></i><b id="rcT"></b></div>
           <div class="surv"><span class="sb" id="sv_hun" title="Fome"><i></i></span><span class="sb" id="sv_sed" title="Sede"><i></i></span><span class="sb" id="sv_son" title="Sono"><i></i></span></div>
           <div class="quick"><button id="qAgua">Água 3/3</button><button id="qFood">Comer 0</button><button id="qVida" class="qv">Vida 0</button><button id="qMana" class="qm">Mana 0</button><button id="qTocha" class="qt">Tocha 0</button></div>
           <div class="info"><b id="zone">Vila dos Martins</b> <span class="clock" id="clock"></span><br>Nv <span id="lvl">1</span> · <span id="kills">0</span> abates · <span class="coin" id="gold">0</span></div>
@@ -576,6 +580,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
 <script src="js/torre.js"></script>
 <script src="js/ordens.js"></script>
 <script src="js/lugares.js"></script>
+<script src="js/classes.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

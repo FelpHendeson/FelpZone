@@ -13,7 +13,7 @@ try{
   const roda=(f,s,preso=1)=>{for(let i=0;i<s*60;i++){p.inv=9;if(preso)for(const e of f){e.x=p.x+e.p0[0];e.y=p.y+e.p0[1];e.kx=e.ky=0}for(const e of f){e.mode='idle';e.atk=null}__g.update(1/60)}};
   const lanca=id=>{const a=reach(id);tryCast(id,a.k==='pt'?{x:.4,y:0}:{x:1,y:0})};
   const tot=f=>f.reduce((a,e)=>a+1e6-e.hp,0);
-  for(const id of IDS){if(id==='pulo'||id==='escudo')continue;o.dano[id]=['','a','b'].map(q=>{let t=0;for(let k=0;k<3;k++){const f=prep(id,q,7,id==='aura'||id==='granizo'?[[28,0],[33,12],[33,-12],[40,0]]:P0);lanca(id);roda(f,id==='aura'?8:['esqueletos','arqueiros','fantasmas'].includes(id)?9:5);t+=tot(f)/3}return Math.round(t)})}
+  for(const id of IDS){if(['pulo','escudo','contra','muralha','fumaca'].includes(id))continue;o.dano[id]=['','a','b'].map(q=>{let t=0;for(let k=0;k<3;k++){const f=prep(id,q,7,id==='aura'||id==='granizo'||id==='danca'?[[28,0],[33,12],[33,-12],[40,0]]:id==='adagas'?[[45,0],[45,8],[-45,0],[0,45]]:P0);lanca(id);roda(f,id==='aura'?8:['esqueletos','arqueiros','fantasmas'].includes(id)?9:5);t+=tot(f)/3}return Math.round(t)})}
   const E=o.ef;
   // antes da Prata a escolha não vale
   prep('nova','a',3);E.bronze=ramo('nova')==='';

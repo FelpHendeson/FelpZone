@@ -198,6 +198,13 @@ create table if not exists jogo.trabalhos (
   ouro int not null check (ouro >= 0), xp int not null check (xp >= 0), respeito int not null check (respeito between 0 and 100),
   fama int not null default 0 check (fama >= 0), check (num_nonnulls(derrotar, entregar) = 1));
 
+-- classes (v60): a arma dá o ataque básico e a constelação (elemento). vida e defesa multiplicam (defesa menor = leva menos dano). O recurso fica no código (js/classes.js).
+create table if not exists jogo.classes (
+  id text primary key, ordem int not null default 1000, nome text not null, arma text not null, elemento text not null references jogo.elementos(id),
+  cor text not null check (cor ~ '^#[0-9a-f]{6}$'), recurso text, recurso_texto text,
+  vida numeric not null default 1 check (vida > 0), defesa numeric not null default 1 check (defesa between .3 and 2), velocidade int not null default 0,
+  descricao text not null, basico_texto text not null, bronze text, prata text, ouro text);
+
 -- O que o programa sabe fazer. Uma linha nova que dependa de algo fora desta lista precisa de uma versão nova do jogo.
 create table if not exists jogo.codigo (tipo text not null, id text not null, primary key (tipo, id));
 
@@ -215,7 +222,7 @@ begin
     ('receita_itens','receita, ordem, item'),('lugares','ordem, id'),('casas','ordem, id'),('moradores','ordem, id'),('morador_rotina','morador, hora'),
     ('portoes','ordem, id'),('postos','portao, ordem'),('pedidos','ordem, id'),('personagens','ordem, id'),('falas','grupo, ordem'),('diario','ordem, id'),
     ('conquistas','ordem, id'),('capitulo','id'),('aliados','ordem, id'),
-    ('famas','ordem'),('organizacoes','ordem, id'),('cargos','organizacao, ordem'),('trabalhos','organizacao, ordem, id'),('codigo','tipo, id')) v(nome, ord)
+    ('famas','ordem'),('organizacoes','ordem, id'),('cargos','organizacao, ordem'),('trabalhos','organizacao, ordem, id'),('classes','ordem, id'),('codigo','tipo, id')) v(nome, ord)
   loop
     execute format('select coalesce(jsonb_agg(jsonb_strip_nulls(to_jsonb(q)) order by %s), ''[]'') from jogo.%I q', t.ord, t.nome) into linhas;
     r := r || jsonb_build_object(t.nome, linhas);
@@ -235,6 +242,7 @@ begin
     select format('monstro %s usa o desenho %s, que o jogo não tem', m.id, m.desenho) erro from jogo.monstros m where not exists (select 1 from jogo.codigo c where c.tipo='desenho' and c.id=m.desenho)
     union all select format('monstro %s é chefe, e chefe novo precisa de programação', m.id) from jogo.monstros m where m.nome_chefe is not null and not exists (select 1 from jogo.codigo c where c.tipo='chefe' and c.id=m.id)
     union all select format('magia %s não tem efeito programado', m.id) from jogo.magias m where not exists (select 1 from jogo.codigo c where c.tipo='magia' and c.id=m.id)
+    union all select format('classe %s não tem golpes programados', m.id) from jogo.classes m where not exists (select 1 from jogo.codigo c where c.tipo='classe' and c.id=m.id)
     union all select format('roupa %s não tem desenho', m.id) from jogo.roupas m where not exists (select 1 from jogo.codigo c where c.tipo='roupa' and c.id=m.id)
     union all select format('área %s não tem terreno no mapa', m.id) from jogo.areas m where not exists (select 1 from jogo.codigo c where c.tipo='area' and c.id=m.id)
     union all select format('conquista %s usa a medida %s, que o jogo não conhece', m.id, m.medida) from jogo.conquistas m where not exists (select 1 from jogo.codigo c where c.tipo='medida' and c.id=m.medida)

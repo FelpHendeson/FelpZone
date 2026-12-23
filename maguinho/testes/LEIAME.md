@@ -46,6 +46,7 @@ Da pasta `maguinho/`:
 | `node testes/torre.cjs` | a torre por dentro: carregamento, salas alcançáveis, portas, baús, enigma, jardim, chefe do subsolo, base, desmaio e save |
 | `node testes/ordens.cjs` | os caminhos: fama, respeito, cargos, trabalhos, os quatro encontros com todas as respostas, duelo, fim de jogo, emboscadas, trégua e save |
 | `node testes/lugares.cjs` | vila e mata como dois cenários: os quatro portões, quem fica ativo em cada lado, câmera, monstros guardados, interiores, torre e desmaio |
+| `node testes/classes.cjs` | classes: troca na vila, constelação guardada por classe, recurso e ataque de cada uma, as 16 habilidades e equilíbrio com o mago (`LUTA=1` põe um robô para lutar) |
 | `node testes/interface.cjs` | números nas barras de vida e mana, aviso de vida baixa e comparação de cajados na loja |
 | `node testes/organizacao.cjs` | os arquivos do jogo (js/ e game.js) carregam em ordem, estão no cache offline e no APK; o jogo abre sem internet; a API nunca vem do cache; limite de partículas |
 | `node testes/ia.cjs` | monstros contornam paredes, alertam o grupo, morcego bate e foge, cogumelo fica no ninho, monstros e invocações se enfrentam |
