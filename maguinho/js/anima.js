@@ -5,9 +5,9 @@ const guarda=f=>{const W0=new WeakMap();return(im,...a)=>{let m=W0.get(im);if(!m
 const pxDe=im=>im.getContext('2d').getImageData(0,0,im.width,im.height);
 // respirar: tira uma linha do tronco e desce o que está acima dela, com os pés parados
 const respira=guarda((im,corte=.7)=>{const w=im.width,h=im.height,y=h*corte|0,d=mk(w,h),g=d.getContext('2d');g.drawImage(im,0,0,w,y,0,1,w,y);g.drawImage(im,0,y+1,w,h-y-1,0,y+1,w,h-y-1);return d});
-// piscar: olhos são dois blocos de 2x2 (x e y do canto de cima); a pele vem do meio do rosto
-const pisca=guarda((im,x1,x2,y)=>{const d=mk(im.width,im.height),g=d.getContext('2d');g.drawImage(im,0,0);const c=g.getImageData(x1+2,y+1,1,1).data;for(const x of [x1,x2]){g.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;g.fillRect(x,y,2,1);g.fillStyle='#2a1418';g.fillRect(x,y+1,2,1)}return d});
-const OLHOS={mago:[23,27,16],espadachim:[21,27,15],cavaleiro:[22,26,16],assassino:[22,26,15],arqueiro:[21,27,15]},OLHOSV=Array(5).fill([9,15,11]);
+// piscar: olhos são dois blocos de 2 por h (x e y do canto de cima); a pele vem do meio do rosto
+const pisca=guarda((im,x1,x2,y,h=2)=>{const d=mk(im.width,im.height),g=d.getContext('2d');g.drawImage(im,0,0);const c=g.getImageData(x1+2,y+1,1,1).data;for(const x of [x1,x2]){g.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;g.fillRect(x,y,2,h-1);g.fillStyle='#2a1418';g.fillRect(x,y+h-1,2,1)}return d});
+const OLHOS={mago:[23,27,16],espadachim:[21,27,15,3],cavaleiro:[22,26,15],assassino:[22,26,14],arqueiro:[21,27,15,3]},OLHOSV=Array(5).fill([9,15,11]);
 // parado: respira devagar e pisca de vez em quando. f: defasagem, para a vila não respirar junta
 function parado(im,f,olhos){const t=time+f*1.37;if(olhos&&t%3.7<.13)im=pisca(im,...olhos);return t%1.5<.7?respira(im,.76):im}
 // aumentar sem pixel gigante: dobra pelo método Scale2x (arredonda os degraus) e depois ajusta ao tamanho pedido
