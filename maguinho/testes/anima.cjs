@@ -26,8 +26,7 @@ const {servir,abrir,jogar,confere,resultado,chromium}=require('./lib.cjs');
    // classes (v63): corpo próprio, poses próprias, braço no ângulo da mira e efeitos que acabam sozinhos
    const C4=['espadachim','cavaleiro','assassino','arqueiro'],tudo=im=>dado(im,0,0,im.width,im.height);
    o.q8=C4.every(c=>CLSF[c].c.width===416&&[0,1,2].every(l=>new Set([0,1,3,4,5,6].map(i=>tudo(vesteDe(c,'basica').fr[l][i]))).size===6&&tudo(vesteDe(c,'basica').fr[l][7])!==tudo(vesteDe(c,'basica').fr[l][0])));
-   // v64: o mago tem as mesmas poses das classes, os monstros têm 4 passos diferentes e as construções novas entraram no mapa
-   o.mago8=OKEYS.every(k=>[0,1,2].every(l=>OUTFITS[k].fr[l].length===8&&new Set([0,1,3,4,5,6].map(i=>tudo(OUTFITS[k].fr[l][i]))).size===6));
+   // medidas de luta separadas do desenho, e construções novas no mapa
    o.passos=Object.keys(SPLARG).filter(k=>new Set(SA[k].fr.map(tudo)).size<3||SA[k].sw!==SPLARG[k]||g.spawn(ZONES[0],k,p.x,p.y).h!==SPALTU[k]*TYPES[k].sc||new Set(SG[k].fr.map(tudo)).size!==3).join();
    en=[];o.obras=Object.keys(OBRA).filter(k=>{const q=props.find(o=>o.k===k);return!q||!q.img.width||q.img===({'v-solar':SOLAR,'v-forja':FORJA})[k]}).join();
    o.corpo=new Set(C4.map(c=>dado(vesteDe(c,'basica').fr[0][0],0,21,52,12))).size===4;
@@ -42,6 +41,6 @@ const {servir,abrir,jogar,confere,resultado,chromium}=require('./lib.cjs');
   confere(r.caiu&&r.levantou,'o herói desmaiado fica caído e depois levanta');confere(r.cls,'todas as classes desenham parado, piscando e no golpe');
   confere(r.q8&&r.corpo,'cada classe tem corpo próprio, com poses diferentes de passo, golpe e parado');confere(r.aco,'a roupa muda o pano e deixa o aço do cavaleiro como é');
   confere(r.mira,'braço e arma acompanham a mira nas quatro classes');confere(r.vt<=90&&r.vz===0,'os efeitos dos golpes têm teto e acabam sozinhos ('+r.vt+')');
-  confere(r.mago8,'o mago tem preparo, golpe e volta nas 5 roupas');confere(!r.passos,'os monstros têm passos e golpes próprios e a mesma medida de luta '+r.passos);confere(!r.obras,'construções e coisas da vila usam os desenhos novos '+r.obras);
+  confere(!r.passos,'os monstros têm passos e golpes próprios e a mesma medida de luta '+r.passos);confere(!r.obras,'construções e coisas da vila usam os desenhos novos '+r.obras);
   confere(!erros.length,'sem erros na página'+(erros.length?': '+erros[0]:''));
  }finally{await br.close();sv.fechar()}process.exit(resultado()?1:0)})();

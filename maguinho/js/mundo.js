@@ -616,8 +616,8 @@ let endAt=0;
 $('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=performance.now();banner('Fim do Capítulo 1','O círculo da torre agora permite o ritual de Ladislau');banner('O grimório espera','Volte às ruínas da torre: o legado de Ladislau agora pode ser seu');save()};
 // ritual: chama Ladislau de novo de tempos em tempos
 // ================= sprites em imagem =================
-// Desenhos em sprites/ (feitos por ferramentas/desenhar-*.py). Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
-// Mago: folha 8x3 (linhas: baixo, lado, cima; colunas: parado, 3 passos, preparo, golpe, volta, capa ao vento). Monstro: 4 quadros de passo.
+// Desenhos em sprites/ (feitos pelos programas de ferramentas/). Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
+// Mago: folha 5x3 (linhas: baixo, lado, cima; colunas: 4 de andar e 1 de ataque). Monstro: 4 quadros (3 de andar e 1 de ataque).
 // monstros da torre: a folha de outro monstro com cores próprias [folha, troca de cor (matiz, saturação, brilho)]
 const SPCOR={vampira:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[352,Math.min(1,s*1.15),v*.85]:h>=30&&h<=60&&s>.4?[0,.05,Math.min(1,v*1.05)]:h>=90&&h<=150&&s>.4?[355,.9,Math.min(1,v*1.1)]:null],
  voz:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[150,s*.75,v*.62]:h>=30&&h<=60&&s>.4?[45,.2,Math.min(1,v*1.05)]:null],
@@ -644,7 +644,7 @@ for(const k of SPFOLHAS)L(k,c=>{SPW[k]=SPW[k]||SP[k].width;SPA[k]=SPALTU[k];let 
 // golpe completo: 4 quadros (referência, preparar, golpear, voltar)
 for(const k of SPFOLHAS)L(k+'-atq',c=>{const fw=c.width/4,fr=[1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SG[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55))};for(const n of SPDES[k]||[])SG[n]=SG[k];for(const n in SPCOR)if(SPCOR[n][0]===k)SG[n]={...SG[k],fr:SG[k].fr.map(q=>recol(q,SPCOR[n][1]))}});
 for(const k of OKEYS)L('mago-'+k,c=>{const o=OUTFITS[k];let one=c;
- if(c.width>c.height){const fw=c.width/8,fh=c.height/3;o.fr=[0,1,2].map(r=>[0,1,2,3,4,5,6,7].map(i=>crop(c,i*fw,r*fh,fw,fh)));one=trim(o.fr[0][0]);o.sw=20}else o.spr=c;
+ if(c.width>c.height){const fw=c.width/5,fh=c.height/3;o.fr=[0,1,2].map(r=>[0,1,2,3,4].map(i=>crop(c,i*fw,r*fh,fw,fh)));one=trim(o.fr[0][0]);o.sw=one.width}else o.spr=c;
  const d=mk(70,100),g=d.getContext('2d'),s=Math.min(70/one.width,100/one.height)|0||1;g.imageSmoothingEnabled=false;g.drawImage(one,(70-one.width*s)/2|0,100-one.height*s,one.width*s,one.height*s);o.img=d.toDataURL()});
 // moradores: folha 4x3 (linhas: baixo, lado, cima; colunas: parado e 3 passos) ou imagem única
 const folk=(c,n)=>{if(c.height<50)return c;const fw=c.width/4,fh=c.height/3;VFR[n]=[0,1,2].map(r=>[0,1,2,3].map(i=>crop(c,i*fw,r*fh,fw,fh)));vVar(n);return trim(VFR[n][0][0])};
