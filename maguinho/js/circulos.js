@@ -5,7 +5,7 @@
 // elemento antes do tempo acabar, fora da vila. Falhar não custa nada. A força dos ecos acompanha a do mago.
 const PROVA={2:{n:4,t:45},3:{n:6,t:55},4:{n:8,t:65},5:{n:5,t:90}},PROVAR=230,ECO={a:'ghost',f:'slime',g:'wolf',r:'bat',n:'ghost'};
 const prontos=()=>ELS().split('').filter(k=>circPronto(k));
-function provaPode(){return p.room?'Saia para romper o círculo':inTown(p.x,p.y)?'Saia da vila para romper o círculo':p.dead||en.some(e=>e.boss&&!e.dead&&e.mode==='chase')?'Termine a luta antes da prova':p.prova?'A prova já começou':''}
+function provaPode(){return cena?'Saia da torre para romper o círculo':p.room?'Saia para romper o círculo':inTown(p.x,p.y)?'Saia da vila para romper o círculo':p.dead||en.some(e=>e.boss&&!e.dead&&e.mode==='chase')?'Termine a luta antes da prova':p.prova?'A prova já começou':''}
 function provaIni(k){const c=circPronto(k);if(!c)return false;const nao=provaPode();if(nao){banner(nao,'A prova chama os ecos do elemento');return false}
  for(const e of en)if(e.mode==='chase')e.mode='ret';
  const q=PROVA[c],T=(st.atk*st.atkN)/st.atkCd;p.prova={k,c,t:q.t,max:q.t,tot:q.n,m:0,sai:0,dps:T,z:{id:'prova',n:'Prova',x:p.x,y:p.y,rx:900,ry:900,r:900,lv:1,ag:900,nests:[],max:0}};

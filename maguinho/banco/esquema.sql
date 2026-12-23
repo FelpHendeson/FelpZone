@@ -159,8 +159,11 @@ create table if not exists jogo.personagens (id text primary key, ordem int not 
 create table if not exists jogo.falas (grupo text not null, ordem int not null, texto text not null, primary key (grupo, ordem));
 
 create table if not exists jogo.diario (
-  id text primary key, ordem int not null default 1000, categoria text not null check (categoria in ('livro','pista','pagina','relato')),
+  id text primary key, ordem int not null default 1000, categoria text not null check (categoria in ('livro','pista','pagina','relato','torre')),
   titulo text not null, origem text not null, texto text[] not null, x int, y int, check ((x is null) = (y is null)));
+-- v57: escritos da torre
+alter table jogo.diario drop constraint if exists diario_categoria_check;
+alter table jogo.diario add constraint diario_categoria_check check (categoria in ('livro','pista','pagina','relato','torre'));
 
 create table if not exists jogo.conquistas (
   id text primary key, ordem int not null default 1000, nome text not null, descricao text not null,

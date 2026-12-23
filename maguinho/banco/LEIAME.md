@@ -46,7 +46,7 @@ select jogo.publicar('escama de slime');
 - `ordem` é a posição nas listas do jogo.
 - Monstro novo usa o desenho de um que existe (`desenho`), e pode ter outra cor de partícula, tamanho, vida e golpe.
 - O que depende do programa está em `jogo.codigo`: desenhos, efeitos das magias, roupas, chefes, terreno das áreas e medidas das conquistas. Para usar algo fora dessa lista, primeiro o jogo precisa ganhar o código e a linha em `jogo.codigo`. Um jogo antigo que receber um pacote assim continua com o anterior até atualizar.
-- Continuam no código: as regras (como o dano é calculado), os efeitos das magias, as lutas dos chefes, as cenas e o desenho do mapa.
+- Continuam no código: as regras (como o dano é calculado), os efeitos das magias, as lutas dos chefes, as cenas e o desenho do mapa. Os cenários separados (os andares da torre, em `js/torre.js`) também: salas, portas e quais monstros ficam em cada uma.
 - Quando o primeiro id novo é publicado, o save passa ao formato 5 e jogos até a v50 pedem para atualizar, porque apagariam o item novo.
 
 ## Para quem programa
