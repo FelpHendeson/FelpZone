@@ -1,3 +1,5 @@
+# ATENÇÃO: desde a v66 o mago e os monstros saem de encaixar-chatgpt.py. Rodar este arquivo volta ao desenho da v65.
+# Continua aqui porque desenhar-cenario.py usa a paleta dele.
 # Gera os desenhos de sprites/ (mago e monstros) a partir dos originais em ferramentas/originais/:
 #  1. junta as centenas de tons quase iguais de cada folha numa paleta curta; andar e atacar usam a mesma paleta;
 #  2. tira os pixels roxos soltos do fantasma e do ogro;
