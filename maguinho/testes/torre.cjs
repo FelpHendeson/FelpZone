@@ -4,9 +4,9 @@ const FOTO=process.env.FOTO,foto=(pg,n)=>FOTO?pg.screenshot({path:`${FOTO}-${n}.
 (async()=>{const sv=await servir(),br=await chromium.launch();
 try{
  const {pg,erros}=await abrir(br,sv.url),HEROI={lvl:22,story:6,hero:1,nec:1,skillPts:3,ach:{aurv:1,hist2:1},lore:{p_grim:1},sk:{base:8,chamas:10,nova:7,meteoro:5}};
- // save: formato 6, campo novo limpo, save antigo entra sem perder nada
+ // save: formato atual, campo novo limpo, save antigo entra sem perder nada
  const s=await pg.evaluate(()=>{const a=newSave(),b=clean({...a,v:5,tor:undefined,gold:77}),c=clean({...a,tor:{v:{salao:1},s:{salao_dorm:50,x:'z'},b:9,f:null},bosses:{...a.bosses,primeiro:-3}});return{v:a.v,b:JSON.stringify(b.tor),g:b.gold,c:JSON.stringify(c.tor),p:c.bosses.primeiro}});
- confere(s.v===6&&s.b==='{"v":{},"s":{},"b":{},"f":{}}'&&s.g===77,'save novo no formato 6; o antigo ganha a torre vazia e mantém o resto');
+ confere(s.v===7&&s.b==='{"v":{},"s":{},"b":{},"f":{}}'&&s.g===77,'save novo no formato 7; o antigo ganha a torre vazia e mantém o resto');
  confere(/"salao_dorm":50/.test(s.c)&&!/"x"/.test(s.c)&&!s.p,'progresso estragado da torre é limpo ('+s.c+')');
  await jogar(pg,{...HEROI,story:4,hero:0,nec:0},'normal');
  const t=await pg.evaluate(()=>{const o={};S.story=3;closePlace&&0;const h=TORPL.escada();S.story=4;const g=TORPL.escada();o.ini=[(h.match(/data-id/g)||[]).length,(g.match(/data-id="(\w+)"/g)||[]).join()];return o});
@@ -48,7 +48,7 @@ try{
   cenaSai();const X=ROOMS.torre.spots.filter(s=>s.cond).map(s=>[s.a,!!s.cond()]);o.x=X;o.base=X.every(q=>q[1])&&X.length===5;openPlace('cartas');o.carta=document.getElementById('pl').textContent.includes('Amaro');closePlace();S.clk+=1500;o.cartas=cartasOk().length;openPlace('oficina');o.of=!!document.querySelector('#pl [data-c]');closePlace();save();o.save=JSON.parse(localStorage.getItem('maguinho-slot-0')).tor.f.base>0;return o});
  confere(c.cena&&c.luta,'Tomé fala antes da luta '+JSON.stringify(c));confere(d.selo&&d.imune&&d.exposto,'selo: imune até pisar nos três círculos, depois fica exposto');
  confere(d.mais>=150,'exposto leva mais dano ('+d.mais+' em vez de 100)');confere(d.selo2&&d.lacaios>=3,'segundo selo com aprendizes ('+d.lacaios+')');confere(d.desiste&&d.cura,'sair da arena desfaz o selo e cura '+JSON.stringify([d.desiste,d.cura]));
- confere(d.morto&&d.fim,'vitória dá o cajado, 3 pontos e a cena');confere(d.base&&d.carta&&d.cartas===3&&d.of&&d.save,'a torre vira base: cama, oficina e cartas '+JSON.stringify([d.base,d.carta,d.cartas,d.of,d.save,d.x]));
+ confere(d.morto&&d.fim,'vitória dá o cajado, 3 pontos e a cena');confere(d.base&&d.carta&&d.cartas===4&&d.of&&d.save,'a torre vira base: cama, oficina e cartas '+JSON.stringify([d.base,d.carta,d.cartas,d.of,d.save,d.x]));
  // desmaiar dentro da torre acorda na vila
  const m=await pg.evaluate(async()=>{p.room=0;state='play';await cenaVai('ossario');p.inv=0;p.hp=1;hit(9999,'x');passa(12);return{cena:!!cena,hp:p.hp,x:p.x<CENX0,en:en.every(e=>!e.z.sala)}});
  confere(!m.cena&&m.hp>0&&m.x&&m.en,'desmaiar na torre acorda fora dela '+JSON.stringify(m));

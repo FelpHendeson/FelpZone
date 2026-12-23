@@ -9,7 +9,7 @@ if (!antigo || !(n > 1) || !nota) throw new Error('Uso: node ferramentas/gerar-m
 const le = async u => { await import(u); return globalThis.DADOS_PACOTE; };
 const A = await le(pathToFileURL(fs.realpathSync(antigo)).href), B = await le(new URL('../dados/pacote.js?novo', import.meta.url).href), mudancas = [], novas = [];
 for (const t in B.tabelas) {
-  const id = l => Object.fromEntries((CHAVES[t] || ['id']).map(k => [k, l[k]])), ch = l => JSON.stringify(id(l)), velhas = new Map(A.tabelas[t].map(l => [ch(l), l]));
+  const id = l => Object.fromEntries((CHAVES[t] || ['id']).map(k => [k, l[k]])), ch = l => JSON.stringify(id(l)), velhas = new Map((A.tabelas[t] || []).map(l => [ch(l), l]));
   for (const l of B.tabelas[t]) {
     const v = velhas.get(ch(l)); velhas.delete(ch(l));
     if (!v) { novas.push({ tabela: t, linha: l }); continue; }

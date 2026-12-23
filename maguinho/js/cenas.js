@@ -52,12 +52,13 @@ function cenaPovoa(Q,q){for(const [t,n] of q.mob||[])for(let i=0;i<n;i++){let x,
 function limpaTiros(){pr=[];ep=[];zs=[];orbs=[];mets=[];storms=[];waves=[];ebombs=[];rings=[];bolts=[];txt=[];al=[];p.dom=[];p.dg=null;p.chain2=0;pend=null;aimInd=null;atkHeld=false;mouse.down=false;fxReset()}
 // o que ficou no chão vai com o mago
 function pegaTudo(){for(const q of loot)addItem(q.id,1);loot=[];const xp=gems.reduce((a,q)=>a+q.v,0);gems=[];if(xp)gainXp(xp)}
+let cenaFora=null; // cenário em que se entra pelo mapa: onde o mago estava. Vazio: entrou pela torre
 let cargaT=0; // troca de cenário em andamento: um pedido novo cancela o anterior
 async function cenaVai(id,de){const def=CENAS[id];if(state!=='play'||!def||p.dead)return false;const eu=++cargaT,t0=performance.now();
- pegaTudo();save();limpaTiros();for(const k in keys)keys[k]=0;joy.x=joy.y=0;state='carga';$('banner').classList.remove('on');bT=0;
+ if(!cena)cenaFora=def.fora&&!p.room?[p.x,p.y]:null;pegaTudo();save();limpaTiros();for(const k in keys)keys[k]=0;joy.x=joy.y=0;state='carga';$('banner').classList.remove('on');bT=0;
  const C=$('carga'),bar=k=>$('cargaB').style.width=Math.round(k*100)+'%';$('cargaN').textContent=def.n;$('cargaS').textContent=def.sub;const T=def.trechos;$('cargaT').textContent=T[(dayOf()+S.kills)%T.length];cenaQuadro($('cargaC'),def);bar(0);C.classList.add('on');tone(220,110,.6,'sine',.04);
  await new Promise(ok=>setTimeout(ok,cargaMin?60:0)); // deixa a tela aparecer antes do trabalho pesado
- let Q;try{Q=await cenaMonta(id,bar)}catch(e){relata(e);console.error(e);if(eu===cargaT){C.classList.remove('on');if(cena)cenaLarga();state='play';last=performance.now();banner('O caminho se fechou','Tente entrar de novo')}return false}
+ let Q;try{Q=await cenaMonta(id,bar)}catch(e){relata(e);console.error(e);if(eu===cargaT){C.classList.remove('on');if(cena)cenaSai();state='play';last=performance.now();banner('O caminho se fechou','Tente entrar de novo')}return false}
  const falta=cargaMin-(performance.now()-t0);if(falta>0)await new Promise(ok=>setTimeout(ok,falta));
  if(eu!==cargaT||state!=='carga')return false; // saiu para o título no meio
  for(let i=bq.length;i--;)if(Object.values(CENAS).some(d=>d.n===bq[i][0]))bq.splice(i,1); // aviso atrasado de outro andar
@@ -68,9 +69,9 @@ async function cenaVai(id,de){const def=CENAS[id];if(state!=='play'||!def||p.dea
  bar(1);C.classList.remove('on');state='play';last=performance.now();roomFade=.35;area='';follow();hudInfo();save();banner(def.n,def.sub);return true}
 // solta o cenário e devolve os monstros da mata
 function cenaLarga(){cena=null;limpaTiros();gems=[];loot=[];en=[];for(const z of [...ZONES,...NZONES]){z.t=0;for(let i=0;i<zmax(z);i++)spawn(z,ztype(z))}vT=null;area=''}
-function cenaZera(){cena=null;cargaT++;const c=$('carga');if(c)c.classList.remove('on')}
+function cenaZera(){cena=null;cenaFora=null;dueloAt=null;cargaT++;const c=$('carga');if(c)c.classList.remove('on')}
 // volta para o salão de entrada, no mapa da vila: ele já está na memória, então não precisa carregar
-function cenaSai(){pegaTudo();cenaLarga();mmg.fillStyle='#0c0a14';mmg.fillRect(0,0,mmc.width,mmc.height);state='play';enterRoom('torre');save()}
+function cenaSai(){pegaTudo();cenaLarga();mmg.fillStyle='#0c0a14';mmg.fillRect(0,0,mmc.width,mmc.height);state='play';if(cenaFora){p.room=0;[p.x,p.y]=cenaFora;p.dir='d';p.dy=1;cenaFora=null;roomFade=.35;follow()}else enterRoom('torre');save()}
 // ---- a cada quadro ----
 function cenaTick(dt){const Q=cena;
  for(const e of en){if(e.dead||!e.z.sala)continue;const q=e.z.sala;
@@ -106,7 +107,7 @@ function cenaMapa(c,w,h,grande){const Q=cena,k=Math.min(w/Q.w,h/Q.h)*(grande?.92
  for(const e of en)if(!e.dead&&(grande?e.boss||e.mode==='chase':dist(e.x,e.y,p.x,p.y)<230))pt(e.x,e.y,grande?5:e.boss?2:1.3,e.mode==='chase'?'#ff5c5c':'#c05050');
  pt(p.x,p.y,grande?7:2.4,'#fff');if(grande){c.font='600 20px "Pixelify Sans",sans-serif';c.textAlign='center';c.fillStyle='#ffd43b';c.fillText(Q.n+' · nível '+Q.def.lv,w/2,26)}}
 // ---- quadro da tela de carregamento: a torre em pixel, com o andar de destino aceso ----
-function cenaQuadro(c,def){const g=c.getContext('2d'),w=c.width,h=c.height,P=(x,y,a,b,col)=>{g.fillStyle=col;g.fillRect(x,y,a,b)};let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+function cenaQuadro(c,def){const g=c.getContext('2d'),w=c.width,h=c.height,P=(x,y,a,b,col)=>{g.fillStyle=col;g.fillRect(x,y,a,b)};if(def.quadro){def.quadro(g,w,h,P);return}let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  P(0,0,w,h,'#140f24');for(let y=0;y<h;y+=2)P(0,y,w,2,['#120d20','#1a1430','#241a40','#2f2150'][Math.min(3,y/h*5|0)]);for(let i=0;i<46;i++)P(r()*w|0,r()*h*.6|0,1,1,i%5?'#8f86b5':'#fff');
  g.fillStyle='#f3ead3';g.beginPath();g.arc(w-46,24,13,0,7);g.fill();g.fillStyle='#1a1430';g.beginPath();g.arc(w-52,21,12,0,7);g.fill();
  const X=w/2|0,sol=h-42;g.fillStyle='#0d1712';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=8)g.lineTo(x,sol+Math.sin(x*.05)*3+((x/8|0)%2?-4:0));g.lineTo(w,h);g.fill();

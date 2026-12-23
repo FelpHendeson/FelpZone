@@ -369,18 +369,29 @@ button:disabled{opacity:.62;filter:saturate(.4)}
 @media(max-height:450px){:is(#gm,#gd,#sh,#pl) .pane::before{height:8px;margin-bottom:4px;background-size:auto 8px}}
 /* aba Missões: missões em andamento */
 #qtrack:not(:empty){pointer-events:auto;cursor:pointer}
-#pQuest .board{padding:4px 2px 8px}
-#pQuest .sheet{gap:5px}
+#pQuest .board,#pPaths .board,#plPane .board{padding:4px 2px 8px}
+:is(#pQuest,#pPaths,#plPane) .sheet{gap:5px}
 #pQuest .sheet.story{max-width:560px;transform:rotate(-.3deg)}
-#pQuest .sheet .who{font-size:12px;color:#7a5a20;font-weight:600}
-#pQuest .qb,#pAch .qb{display:block;height:7px;margin:2px 0;background:#5a3a1c33;border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 0 #0003}
-#pQuest .qb span,#pAch .qb span{display:block;height:100%;background:#c47a1c}
+:is(#pQuest,#pPaths,#plPane) .sheet .who{font-size:12px;color:#7a5a20;font-weight:600}
+:is(#pQuest,#pAch,#pPaths) .qb{display:block;height:7px;margin:2px 0;background:#5a3a1c33;border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 0 #0003}
+:is(#pQuest,#pAch,#pPaths) .qb span{display:block;height:100%;background:#c47a1c}
 #pQuest .sheet.ok .qb span{background:#2b8a3e}
-#pQuest .sheet i[style]{border-color:color-mix(in srgb,var(--c) 45%,#3a1a0a);color:color-mix(in srgb,var(--c) 45%,#3a1a0a)}
-#pQuest .qsteps{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#8a7050}
-#pQuest .qsteps .ok{color:#2b8a3e}#pQuest .qsteps .on{color:#2a1a0a;font-weight:700}
-#pQuest .sheet button{margin-top:4px}
-@media(max-height:450px){#pQuest .board{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}#pQuest .sheet p{font-size:12px}#pQuest .sheet h4{font-size:15px}}
+:is(#pQuest,#pPaths,#plPane) .sheet i[style]{border-color:color-mix(in srgb,var(--c) 45%,#3a1a0a);color:color-mix(in srgb,var(--c) 45%,#3a1a0a)}
+:is(#pQuest,#pPaths) .qsteps{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#8a7050}
+:is(#pQuest,#pPaths) .qsteps .ok{color:#2b8a3e}:is(#pQuest,#pPaths) .qsteps .on{color:#2a1a0a;font-weight:700}
+:is(#pQuest,#plPane) .sheet button{margin-top:4px}
+@media(max-height:450px){:is(#pQuest,#pPaths,#plPane) .board{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}:is(#pQuest,#pPaths,#plPane) .sheet p{font-size:12px}:is(#pQuest,#pPaths,#plPane) .sheet h4{font-size:15px}}
+/* respeito: do centro para a esquerda é ruim, para a direita é bom */
+.rbar{position:relative;height:8px;margin:4px 0;border-radius:4px;background:#5a3a1c44;box-shadow:inset 0 1px 0 #0003;max-width:320px}
+.rbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#3a2416}
+.sheet .rbar i,.rbar i{position:absolute;top:0;bottom:0;right:auto;height:auto;border:0;border-radius:4px;transform:none;background:color-mix(in srgb,var(--c) 70%,#3a1a0a)}
+.orgk>div{flex:1}.price s{opacity:.55;font-weight:400}
+:is(#gm,#gd,#sh,#pl) .tabs .x{position:sticky;right:0;z-index:2} /* com muitas abas, o botão de voltar fica sempre à vista */
+/* escolhas nas conversas */
+#dlgE{display:none}.dlg.esc{cursor:default}.dlg.esc #dlgE{display:grid;gap:6px;margin-top:6px}.dlg.esc small{display:none}.dlg.esc p{min-height:0}
+#dlgE button{text-align:left;width:100%;min-height:40px;padding:6px 12px;font-size:clamp(13px,2.1vw,16px);line-height:1.2;white-space:normal;background:#fff6;color:var(--pink);border:1px solid #8a6a42;border-radius:6px;box-shadow:none;text-shadow:none;position:relative;z-index:1}
+#dlgE button.on{background:#fff3cf;border-color:#c47a1c;outline:2px solid #c47a1c}
+@media(max-height:450px){.dlg.esc{bottom:4%}#dlgE{gap:4px!important}#dlgE button{min-height:38px;padding:3px 10px;font-size:13px}.dlg.esc p{font-size:13px;line-height:1.25}}
 
 /* tela de login no clima de MMORPG clássico: brasão alado, moldura de metal escuro com ouro e brasas */
 .bnrw{margin:0 0 2px;line-height:0;text-shadow:none}.bnrw .bnr{width:min(430px,78vw);max-height:min(190px,30vh);height:auto;filter:drop-shadow(0 6px 10px #000c)}
@@ -494,6 +505,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
           <button data-tab="quest" role="tab">Missões</button>
           <button data-tab="tree" role="tab">Habilidades</button>
           <button data-tab="ward" role="tab">Equipamento</button>
+          <button data-tab="paths" role="tab">Caminhos</button>
           <button data-tab="diary" role="tab">Diário</button>
           <button data-tab="ach" role="tab">Conquistas</button>
           <button data-tab="game" role="tab">Jogo</button>
@@ -503,6 +515,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
         <section class="pane" id="pQuest"></section>
         <section class="pane" id="pTree"></section>
         <section class="pane" id="pWard"></section>
+        <section class="pane" id="pPaths"></section>
         <section class="pane" id="pDiary"></section>
         <section class="pane" id="pAch"></section>
         <section class="pane" id="pGame"></section>
@@ -530,8 +543,9 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
         <section class="pane on" id="plPane"></section>
       </div></div>
       <div class="mg" id="mg"><div class="mgb"><b id="mgT"></b><p>Toque, clique ou aperte Espaço quando o ponteiro estiver no verde</p><div class="mgbar"><i id="mgZ"></i><s id="mgC"></s></div><div class="mgd" id="mgD"></div><p class="mgr" id="mgR"></p></div></div>
-      <div class="dlg" id="dlg"><b id="dlgN"></b><p id="dlgT"></p><small>Toque ou aperte Espaço para continuar</small></div>
+      <div class="dlg" id="dlg"><b id="dlgN"></b><p id="dlgT"></p><div id="dlgE" role="group" aria-label="Escolhas"></div><small>Toque ou aperte Espaço para continuar</small></div>
       <div class="ov end" id="end"><div><p class="sub">Fim do Capítulo 1</p><h2 class="logo"><small>Crônicas do</small>Herói da Vila dos Martins</h2><p id="endS"></p><p class="endt">Ladislau foi expulso do corpo de Amaro e selado de novo pela sua magia. A vila celebra o seu novo herói. Mas o grimório continua na torre, e o círculo ainda pulsa…</p><button id="endC">Continuar jogando</button></div></div>
+      <div class="ov end" id="caiu"><div><p class="sub">Você deslizou</p><h2 class="logo">Fim de jogo</h2><p id="caiuS"></p><button id="caiuB">Voltar para antes do encontro</button></div></div>
       <div class="carga" id="carga" role="status"><canvas id="cargaC" width="320" height="130" aria-hidden="true"></canvas><b id="cargaN"></b><small id="cargaS"></small><p id="cargaT"></p><div class="cargab"><i id="cargaB"></i></div></div>
       <div class="fade" id="fade"><p>Zzz…</p></div>
       <div class="falha" id="falha" role="alertdialog" aria-labelledby="falhaT" hidden><div><b id="falhaT">O jogo encontrou um erro e parou</b><p id="falhaS"></p><button id="falhaB">Recarregar o jogo</button></div></div>
@@ -560,6 +574,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
 <script src="js/interface.js"></script>
 <script src="js/cenas.js"></script>
 <script src="js/torre.js"></script>
+<script src="js/ordens.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

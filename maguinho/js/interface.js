@@ -25,15 +25,15 @@ if(precisaAtualizar(i)){atualizaPick();return}
 slotI=i;guardaCopia(i);const d=loadSlot(i),fresh=!d;S=d||newSave();if(!d&&DIFS[dif])S.dif=dif;st={};p=null;newRun();recompute();p.hp=st.maxHp;p.mp=st.maxMp;follow();
 $('lvl').textContent=S.lvl;$('kills').textContent=S.kills;hudInfo();survMsg={};survHud();$('title').classList.remove('on');document.body.classList.remove('intitle');state='play';last=performance.now();
 if(fresh||S.story===0){S.ach.hist2=1;save();sceneArrival()}else{banner('De volta à Vila dos Martins',objective()||'Nível '+S.lvl);if(!S.ach.hist2){S.ach.hist2=1;banner('A história mudou',S.hero?'Releia o diário e fale com Dom Aurélio':'Releia o diário no Menu')}if(S.story===4&&S.bosses.lich)vicT=1}if(S.migr){delete S.migr;banner('Nova constelação de habilidades','Seus pontos antigos voltaram: distribua no Menu');refreshDot();save()}}
-function toTitle(){if(state==='carga')return;save();const envio=cloudPush(0,null,1);if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');$('end').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0;envio.then(syncTitulo)}
+function toTitle(){if(state==='carga')return;save();const envio=cloudPush(0,null,1);if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on','esc');$('end').classList.remove('on');$('caiu').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0;envio.then(syncTitulo)}
 let dLoss=0,tab='status',sel='base',tv='map',savedMsg=0,xpWarn=0;
 function refreshDot(){const a=S.skillPts>0&&SKL.some(canUp)||prontos().length>0,b=S.attrPts>0;$('mbtn').classList.toggle('dot',a||b);
 for(const t of document.querySelectorAll('.tabs [data-tab]'))t.classList.toggle('dot',(t.dataset.tab==='tree'&&a)||(t.dataset.tab==='status'&&b))}
 function openMenu(t){if(state!=='play')return;state='menu';atkHeld=false;$('banner').classList.remove('on');bT=0;mouse.down=false;for(const k in keys)keys[k]=0;save();tab=t||tab;renderMenu();$('gm').classList.add('on')}
 function closeMenu(){if(state!=='menu')return;state='play';$('gm').classList.remove('on');last=performance.now();save()}
 function renderMenu(){for(const b of document.querySelectorAll('.tabs [data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
-for(const [k,id] of [['status','pStatus'],['quest','pQuest'],['tree','pTree'],['ward','pWard'],['diary','pDiary'],['ach','pAch'],['game','pGame']])$(id).classList.toggle('on',k===tab);
-({status:renderStatus,quest:renderQuest,tree:renderTree,ward:renderWard,diary:renderDiary,ach:renderAch,game:renderGame})[tab]();refreshDot()}
+for(const [k,id] of [['status','pStatus'],['quest','pQuest'],['tree','pTree'],['ward','pWard'],['paths','pPaths'],['diary','pDiary'],['ach','pAch'],['game','pGame']])$(id).classList.toggle('on',k===tab);
+({status:renderStatus,quest:renderQuest,tree:renderTree,ward:renderWard,paths:renderPaths,diary:renderDiary,ach:renderAch,game:renderGame})[tab]();refreshDot()}
 function renderStatus(){const o=OUTFITS[S.outfit],nx=S.lvl>=MAXL?0:need(S.lvl);const f=(v,d)=>(+v).toFixed(d||0).replace('.',',');
 const rows=[['Vida máxima',f(st.maxHp)],['Mana máxima',f(st.maxMp)],['Mana por segundo',f(st.regen,1)],['Dano do ataque',f(st.atk)],['Ataques por segundo',f(1/st.atkCd,1)],['Projéteis',st.atkN],['Velocidade',f(st.spd)],['Recargas',st.cdr?'-'+f(st.cdr*100)+'%':'normais'],['Dano recebido',f(st.dmgTaken*100)+'%'],['Experiência',f(st.xpMul*100)+'%'],['Lume arcano (passiva)',f(lumeR())+' de luz'],['Tochas',(S.inv.tocha||0)+(torchOn()?' · uma acesa':'')]];
 for(const id of S.eq)if(id)rows.push([SKM[id].n+' '+lv(id),skInfo(SKM[id],lv(id)).split(' · ')[0]]);
@@ -185,12 +185,12 @@ const CAPI=spr(["......oooooo......",".....oHHhhHHo.....","....oHHhHHHHHo....","
  "....ooLLooLLo.....","....oLLLooLLLo....","....oLLloolLLo....","....oLLloolLLo....","....ollloollllo...",".....oooo.oooo...."],
  {o:'#1a1016',H:'#2b2230',h:'#5a4a62',S:'#c98a5a',s:'#9a5f3a',r:'#e8b48a',W:'#e6ecf2',M:'#a9b4c2',m:'#646f82',B:'#2f6fb3',b:'#1c4072',Y:'#f2c14e',y:'#a8742a',C:'#b0343c',c:'#6e1f2c',L:'#6b4528',l:'#3a2418'});
 function rnpc(Q,o){o.room=Q.k;Q.npc.push(o);WHO[o.id]=[o.nm,o.col];return o}
-function npcTalk(v){if(v.f){v.f();return}
+function npcTalk(v){if(ordFala(v))return;if(v.f){v.f();return}
  if(v.first&&v.lore&&!S.lore[v.lore]&&(!v.need||v.need())){play(v.first.map(t=>Array.isArray(t)?t:[v.id,t]),()=>learn(v.lore));return}
  const pool=S.hero&&v.htk?v.htk:v.tk;v.li=((v.li??R()*pool.length|0)+1)%pool.length;const t=pool[v.li];play(Array.isArray(t)?t:[[v.id,t]])}
 // ================= diário do aventureiro: livros, pistas, páginas e conversas =================
 const LORE=D.LORE;
-const LOREM=Object.fromEntries(LORE.map(l=>[l.id,l])),LCAT={torre:'Escritos da torre',livro:'Livros da biblioteca',pista:'Pistas',pagina:'Páginas do diário de Amaro',relato:'Conversas'},LCC={torre:'#b197fc',livro:'#e9d9a8',pista:'#ffd43b',pagina:'#d0bfff',relato:'#8ce99a'};
+const LOREM=Object.fromEntries(LORE.map(l=>[l.id,l])),LCAT={torre:'Escritos da torre',carta:'Cartas recebidas',livro:'Livros da biblioteca',pista:'Pistas',pagina:'Páginas do diário de Amaro',relato:'Conversas'},LCC={torre:'#b197fc',carta:'#ffc9c9',livro:'#e9d9a8',pista:'#ffd43b',pagina:'#d0bfff',relato:'#8ce99a'};
 function learn(id){if(!S.lore||S.lore[id]||!LOREM[id])return;S.lore[id]=1;const L=LOREM[id],n=LORE.filter(q=>q.c===L.c&&S.lore[q.id]).length,t=LORE.filter(q=>q.c===L.c).length;
  banner('Anotado no diário: '+L.t,LCAT[L.c]+' '+n+'/'+t+' · Menu > Diário');tone(900,1300,.15,'triangle',.04);achCheck();save()}
 function readLore(id,who){const L=LOREM[id];if(!L)return;WHO.lv=[who||L.t,LCC[L.c]];play(L.x.map(t=>['lv',t]),()=>learn(id))}
@@ -207,7 +207,7 @@ const nLore=c=>LORE.filter(q=>q.c===c&&S.lore[q.id]).length,tLore=c=>LORE.filter
 // medidas que as conquistas usam: [atual, total que existe no jogo] (a meta de cada conquista vem dos dados; sem meta, vale o total)
 const MEDE={abates:()=>[S.kills],registro:()=>[S.story>=2?1:0],nivel:()=>[S.lvl],ogro:()=>[S.bosses.ogre?1:0],heroi:()=>[S.hero?1:0],ladislau:()=>[S.bosses.lich],ranque:()=>[rankOf(S.gp)],missoes:()=>[S.qd],
  pedidos:()=>[NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===2).length],livros:()=>[nLore('livro'),tLore('livro')],paginas:()=>[nLore('pagina'),tLore('pagina')],pistas:()=>[nLore('pista')+nLore('relato'),tLore('pista')+tLore('relato')],
- criaturas:()=>[BTYPES.filter(k=>S.bs[k]).length,BTYPES.length],areas:()=>[[...ZONES,...NZONES].filter(z=>S.zv[z.id]).length,ZONES.length+NZONES.length],meia_noite:()=>[S.ach.coruja?1:0],casa:()=>[S.house],torre:()=>[S.bosses.primeiro?1:0],ouro:()=>[S.gold]};
+ criaturas:()=>[BTYPES.filter(k=>S.bs[k]).length,BTYPES.length],areas:()=>[[...ZONES,...NZONES].filter(z=>S.zv[z.id]).length,ZONES.length+NZONES.length],meia_noite:()=>[S.ach.coruja?1:0],casa:()=>[S.house],torre:()=>[S.bosses.primeiro?1:0],juramento:()=>[jurada()?1:0],duelos:()=>[Object.keys(S.ord.f).filter(k=>k.startsWith('v_')).length],fama:()=>[famaNv()],ouro:()=>[S.gold]};
 const ACH=D.ACH;for(const a of ACH){const m=MEDE[a.med];if(!m)throw new Error('conquista '+a.id+': medida '+a.med);a.p=()=>{const [v,t]=m();return[v,a.meta||t]}}
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
 const rwTxt=r=>[r.g?r.g+' moedas':'',r.sk?'+'+r.sk+' ponto'+(r.sk>1?'s':'')+' de habilidade':'',r.at?'+'+r.at+' ponto'+(r.at>1?'s':'')+' de atributo':'',r.it?r.it[1]+' × '+ITEMS[r.it[0]].n:''].filter(Boolean).join(' · ');
@@ -408,12 +408,12 @@ if(a==='close'){closeGuild();return}
 if(a==='take'&&S.q.length<MAXQ&&!S.q.some(x=>x.id===id)){S.q.push({id,c:0});tone(600,900,.1,'triangle',.04);if(!guide)guide=questMon(QM[id])}
 else if(a==='guide'){const m=questMon(QM[id]);guide=guide===m?null:m}
 else if(a==='drop'){S.q=S.q.filter(x=>x.id!==id)}
-else if(a==='turn'){const x=S.q.find(x=>x.id===id),q=QM[id];if(x&&qReady(x)){if(q.t==='item')tiraItem(q.m,q.n);S.q=S.q.filter(y=>y!==x);const r0=rankOf(S.gp);ganha(q.g);S.gp+=q.gp;S.qd++;gainXp(q.xp);tone(700,1600,.4,'triangle',.06);
+else if(a==='turn'){const x=S.q.find(x=>x.id===id),q=QM[id];if(x&&qReady(x)){if(q.t==='item')tiraItem(q.m,q.n);S.q=S.q.filter(y=>y!==x);const r0=rankOf(S.gp);ganha(Math.round(q.g*(1+vant('aven'))));S.gp+=q.gp;S.qd++;ganhaFama(2+q.r);ganhaResp('aven',2);gainXp(q.xp);tone(700,1600,.4,'triangle',.06);
  const r1=rankOf(S.gp);if(r1>r0)banner('Novo ranque: '+RANKS[r1]+'!','A guilda reconhece seu trabalho');else banner('Missão concluída!','+'+q.g+' moedas')}}
 else if(a==='sellnuc'){for(const k in ITEMS)if(ITEMS[k].nuc)vende(k,tem(k));tone(1200,1800,.15,'triangle',.04)}
 else if(a==='sell1'||a==='sellall'){if(vende(id,a==='sell1'?1:tem(id)))tone(1200,1800,.1,'triangle',.04)}
 renderGuild();hudInfo();save()});
-function hudInfo(){$('gold').textContent=S.gold;$('clock').textContent=clockTxt();$('clock').classList.toggle('nt',isNight());const q=$('qtrack'),ob=objective();const gz=guideZone();q.innerHTML=(ob?`<li class="obj">★ ${esc(ob)}</li>`:'')+nqHud()+(gz?`<li class="obj">➜ ${esc(gz.n)} (${dirOf(gz.x,gz.y,p.x,p.y)})</li>`:'')+S.q.map(a=>{const Q=QM[a.id],h=qHave(a);return `<li class="${h>=Q.n?'ok':''}">${esc(Q.ti)} <b>${h}/${Q.n}</b></li>`}).join('')}
+function hudInfo(){$('gold').textContent=S.gold;$('clock').textContent=clockTxt();$('clock').classList.toggle('nt',isNight());const q=$('qtrack'),ob=objective();const gz=guideZone();q.innerHTML=(ob?`<li class="obj">★ ${esc(ob)}</li>`:'')+nqHud()+ordHud()+(gz?`<li class="obj">➜ ${esc(gz.n)} (${dirOf(gz.x,gz.y,p.x,p.y)})</li>`:'')+S.q.map(a=>{const Q=QM[a.id],h=qHave(a);return `<li class="${h>=Q.n?'ok':''}">${esc(Q.ti)} <b>${h}/${Q.n}</b></li>`}).join('')}
 // ================= tela de missões em andamento (aba Missões do menu, tecla L) =================
 const CAP1=D.CAP1;
 const AREAN=D.AREAN;
@@ -425,7 +425,7 @@ let h=`<p class="ghint">Missões ativas: <b>${(hero?0:1)+S.q.length+act.length}<
 h+=`<h4 class="wh">História · Capítulo 1</h4><article class="sheet story act${hero?' ok':''}"><i>★</i><h4>${hero?'Herói da Vila dos Martins':esc(CAP1[cur-1][1])}</h4><p>${hero?'Ladislau foi arrancado do corpo de Amaro e a vila voltou a dormir em paz. O capítulo 1 está completo.':esc(CAP1[cur-1][2])}</p>${hero?'':`<p class="obj">${esc(objective())}</p>`}
 <ol class="qsteps">${CAP1.map(([k,t])=>`<li class="${hero||cur>k?'ok':cur===k?'on':''}">${hero||cur>k?'✓':cur===k?'➜':'·'} ${cur>=k||hero?esc(t):'???'}</li>`).join('')}</ol>${!hero&&s===3&&!S.frag?qGuideBtn('ogre'):''}${!hero&&s===4?qGuideBtn('lich'):''}</article>`;
 if(S.story>=2){const ci=caseInfo();h+=`<h4 class="wh">Investigação · O sumiço de Amaro</h4><article class="sheet story act${S.hero?' ok':''}"><i>?</i><h4>O mistério da torre</h4><p>${esc(ci.tip)}</p><p class="obj">Pistas no diário: <b>${ci.c}/${ci.t}</b></p>${qBar(ci.c,ci.t)}</article>`}
-h+=torreQuest();h+=`<h4 class="wh">Guilda de Aventureiros</h4>`+(S.q.length?`<div class="board">${S.q.map(a=>{const q=QM[a.id],n=qHave(a),ok=qReady(a);
+h+=torreQuest();h+=ordQuest();h+=`<h4 class="wh">Guilda de Aventureiros</h4>`+(S.q.length?`<div class="board">${S.q.map(a=>{const q=QM[a.id],n=qHave(a),ok=qReady(a);
  return `<article class="sheet act${ok?' ok':''}"><i style="--c:${RANKC[q.r]}">${RANKS[q.r]}</i><h4>${esc(q.ti)}</h4><p>${esc(q.d)}</p><p class="obj">${qGoal(q)} · <b>${n}/${q.n}</b></p>${qBar(n,q.n)}
  <p class="wh2">${ok?'Pronta! Entregue no quadro de missões da guilda, no nordeste da vila.':'Onde: '+esc(whereOf(questMon(q)))}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência · ${q.gp} pontos de guilda</p>${ok?'':qGuideBtn(questMon(q))}</article>`}).join('')}</div>`
  :`<p class="ghint">Nenhuma missão da guilda agora. Pegue até ${MAXQ} no quadro de missões, no nordeste da vila.</p>`);
@@ -440,7 +440,7 @@ function caseInfo(){const c=['pista','pagina','relato'].reduce((a,k)=>a+nLore(k)
   !S.lore.r_ira?'Fale com a Capitã Iracema, na guilda.':!S.lore.p_quarto?'O quarto de Amaro na hospedaria ainda guarda alguma coisa.':!S.lore.p_recibo?'O Velho Tibúrcio, no Empório, vendeu algo a Amaro.':!S.lore.r_bene?'A bibliotecária lembra de Amaro.':nLore('pagina')<4?'Páginas do diário de Amaro se espalharam pelos habitats em volta da vila. Procure papéis brilhando no chão.':S.story<4?'A resposta está dentro da torre. A barreira precisa cair primeiro.':!S.lore.p_marcas?'Entre nas ruínas da torre e procure pistas antes de enfrentar o mago.':'Você já sabe o bastante. Enfrente o mago no círculo da torre.';
  return {c,t,tip}}
 function renderDiary(){const ci=caseInfo();let h=`<div class="dcase"><h4>O mistério da torre · ${ci.c}/${ci.t} pistas</h4><p>${esc(ci.tip)}</p></div>`;
- for(const cat of S.story>=4?['pista','pagina','relato','torre','livro']:['pista','pagina','relato','livro']){const L=LORE.filter(q=>q.c===cat);h+=`<h4 class="wh dcat"><span>${LCAT[cat]}</span><span>${L.filter(q=>S.lore[q.id]).length}/${L.length}</span></h4><div class="lore">`+
+ for(const cat of S.story>=4?['pista','pagina','relato','torre',...(S.hero?['carta']:[]),'livro']:['pista','pagina','relato','livro']){const L=LORE.filter(q=>q.c===cat);h+=`<h4 class="wh dcat"><span>${LCAT[cat]}</span><span>${L.filter(q=>S.lore[q.id]).length}/${L.length}</span></h4><div class="lore">`+
   L.map(q=>S.lore[q.id]?`<details style="--c:${LCC[cat]}"><summary>${esc(q.t)}</summary>${q.x.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`:`<div class="unk">??? · ${esc(q.o)}</div>`).join('')+`</div>`}
  $('pDiary').innerHTML=h}
 function renderAch(){const n=ACH.filter(a=>S.ach[a.id]).length;
@@ -453,17 +453,17 @@ function closeShop(){if(state!=='shop')return;state='play';$('sh').classList.rem
 // compara com o cajado equipado: verde melhora, vermelho piora
 function staffCmp(o){const c=STAFFS[S.staff]||STAFFS.aprendiz,L=[['dmg','% de dano',100],['mp',' de mana',1],['cdr','% de recarga',100],['rg','% na volta da mana',100],['nec','% nas invocações',100]].map(([k,t,m])=>{const d=Math.round(((o[k]||0)-(c[k]||0))*m);const v=k==='cdr'?-d:d;return d?`<span class="${d>0?'up':'dn'}">${v>0?'+':''}${v}${t}</span>`:''}).filter(Boolean);
  return `<p class="cmp">Comparado ao seu: ${L.length?L.join(' · '):'igual'}</p>`}
-function gearCard(kind,id,o,shop){const own=S.own.includes(id),on=kind==='staff'?S.staff===id:S.art===id,r=rankOf(S.gp),lockR=o.r>r,lockB=o.boss&&!S.bosses[o.boss],poor=S.gold<o.p;
+function gearCard(kind,id,o,shop){const own=S.own.includes(id),on=kind==='staff'?S.staff===id:S.art===id,r=rankOf(S.gp),lockR=o.r>r,lockB=o.boss&&!S.bosses[o.boss],pr=precoDe(o),poor=S.gold<pr;
 let b;if(own)b=`<button class="${on?'ghost ':''}sm" data-s="${on&&kind==='art'?'unequip':'equip'}" data-kind="${kind}" data-id="${id}" ${on&&kind==='staff'?'disabled':''}>${on?(kind==='art'?'Tirar':'Equipado'):'Equipar'}</button>`;
 else if(!shop)return'';
 else if(lockB)b=`<button class="ghost sm" disabled>Derrote o Ogro antes</button>`;else if(lockR)b=`<button class="ghost sm" disabled>Ranque ${RANKS[o.r]} necessário</button>`;
-else b=`<button class="sm" data-s="buy" data-kind="${kind}" data-id="${id}" ${poor?'disabled':''}>Comprar · ${o.p}</button>`;
-return `<div class="oc gear${on?' on':''}" style="--c:${o.c||o.gem}"><img src="${o.img}" alt=""><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${kind==='staff'&&!on?staffCmp(o):''}${!own&&shop?`<p class="price">${coin(o.p)}${o.r?` · ranque ${RANKS[o.r]}`:''}</p>`:''}${b}</div>`}
+else b=`<button class="sm" data-s="buy" data-kind="${kind}" data-id="${id}" ${poor?'disabled':''}>Comprar · ${pr}</button>`;
+return `<div class="oc gear${on?' on':''}" style="--c:${o.c||o.gem}"><img src="${o.img}" alt=""><b>${esc(o.n)}</b><p>${esc(o.d)}</p>${kind==='staff'&&!on?staffCmp(o):''}${!own&&shop?`<p class="price">${coin(pr)}${pr<o.p?` <s>${o.p}</s>`:''}${o.r?` · ranque ${RANKS[o.r]}`:''}</p>`:''}${b}</div>`}
 function renderShop(){for(const b of document.querySelectorAll('[data-stab]'))b.setAttribute('aria-selected',b.dataset.stab===stab);
 const L=(stab==='staff'?Object.entries(STAFFS).filter(([k])=>k!=='aprendiz'||S.own.includes(k)):Object.entries(ARTS)).filter(([k,o])=>!o.hide);
 $('sPane').innerHTML=`<div class="rk"><div><p>Empório do Velho Tibúrcio</p><p>"Cajados e artefatos para todo aventureiro, ${stab==='staff'?'cada um com sua madeira e sua pedra':'mas só um artefato por vez no peito'}."</p></div><p class="gold">${coin(S.gold)}</p></div><div class="ward gearw">${L.map(([k,o])=>gearCard(stab,k,o,1)).join('')}</div>`}
 function gearAct(t){const a=t.dataset.s,id=t.dataset.id,kind=t.dataset.kind,o=kind==='staff'?STAFFS[id]:ARTS[id];if(!a||!o)return false;
-if(a==='buy'&&!S.own.includes(id)&&o.r<=rankOf(S.gp)&&!(o.boss&&!S.bosses[o.boss])&&paga(o.p)){S.own.push(id);if(kind==='staff')S.staff=id;else S.art=id;banner('Comprou: '+o.n,'Já está equipado');tone(800,1600,.3,'triangle',.05)}
+if(a==='buy'&&!S.own.includes(id)&&o.r<=rankOf(S.gp)&&!(o.boss&&!S.bosses[o.boss])&&paga(precoDe(o))){S.own.push(id);if(kind==='staff')S.staff=id;else S.art=id;banner('Comprou: '+o.n,'Já está equipado');tone(800,1600,.3,'triangle',.05)}
 else if(a==='equip'&&S.own.includes(id)){if(kind==='staff')S.staff=id;else S.art=id;tone(700,1100,.15,'triangle',.04)}
 else if(a==='unequip')S.art=null;
 recompute();hudInfo();save();return true}
@@ -544,8 +544,8 @@ $('mmb').onclick=()=>openMap();$('act').onclick=()=>interact();$('mapx').onclick
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
 if(state==='menu'){if(k==='escape'||k==='tab'){e.preventDefault();if(tab==='tree'&&tv==='det'&&k==='escape'){tv='map';renderTree()}else closeMenu()}return}
 if(state==='sleep')return;
-if(state==='cut'){if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)advCut()}return}
-if(state==='end'){if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat&&performance.now()-endAt>1500)$('endC').click()}return}
+if(state==='cut'){if(cut&&cut.esc){const n=+k;if(n>=1&&n<=cut.esc.length){e.preventDefault();cutEscolhe(n-1)}else if(k==='arrowdown'||k==='s'||k==='arrowright'){e.preventDefault();cutMarca(cut.escI+1)}else if(k==='arrowup'||k==='w'||k==='arrowleft'){e.preventDefault();cutMarca(cut.escI-1)}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)cutEscolhe(cut.escI)}return}if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)advCut()}return}
+if(state==='end'){if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat&&performance.now()-endAt>1500)$($('caiu').classList.contains('on')?'caiuB':'endC').click()}return}
 if(state==='craft'){if(k===' '||k==='enter'){e.preventDefault();if(!e.repeat)mgHit()}return}
 if(state==='place'){if(k==='escape'||k==='tab'||k===' '){e.preventDefault();closePlace()}return}
 if(state==='shop'){if(k==='escape'||k==='tab'||k===' '){e.preventDefault();closeShop()}return}
@@ -628,6 +628,7 @@ function padScrollBox(el){for(let e=el;e&&e!==document.body;e=e.parentElement){c
 function padTab(root,d){const tabs=[...root.querySelectorAll('[role=tab]')].filter(t=>!t.classList.contains('x')&&t.getBoundingClientRect().width>1);if(tabs.length<2)return;
  let i=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true');i=(i+d+tabs.length)%tabs.length;tabs[i].click();tone(500,700,.06,'triangle',.02);padFocus(null);padFC=null;requestAnimationFrame(()=>{if(padOn&&padRoot()===root)padEnsure(root)})}
 function padPress(el){if(!el)return;if(el.matches('input,textarea,select')){el.focus();return}const r=el.getBoundingClientRect();padFC={x:r.left+r.width/2,y:r.top+r.height/2};el.click()}
+let padEsc=0; // direção já usada numa escolha: um empurrão do analógico anda uma opção
 function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];return}
  const C=padCalib(g),bt=g.buttons.map((b,i)=>{const on=b.pressed||b.value>.5||!!(g.lt&&g.lt[i]);if(C.stuck[i]){if(!on)C.stuck[i]=false;return false}return on});if(g.lt)g.lt=[];
  const ax=[0,1,2,3].map(i=>{const b=C.base[i],v=g.axes[i];return b==null||v==null?0:Math.max(-1,Math.min(1,v-b))}),dn=i=>bt[i]&&!padPrev[i],upB=i=>!bt[i]&&padPrev[i];
@@ -660,7 +661,7 @@ function padPoll(dt){const g=padGet();if(!g){if(padOn)padSet(false);padPrev=[];r
    if(dn(PB.B)){if(state!=='title')padKey('Escape');else if(document.activeElement&&document.activeElement.matches('input'))document.activeElement.blur()}
    if(dn(PB.LB))padTab(root,-1);if(dn(PB.RB))padTab(root,1);
    if(PCOV[state]&&padRoot()===root)padEnsure(root)}
- }else if(state==='cut'||state==='end'||state==='craft'){if(dn(PB.A)||(state==='cut'&&dn(PB.B)))padKey(' ')}
+ }else if(state==='cut'||state==='end'||state==='craft'){if(state==='cut'&&cut&&cut.esc){const v=dp.y||dp.x||(L&&Math.hypot(L.x,L.y)>.5?Math.sign(Math.abs(L.y)>=Math.abs(L.x)?L.y:L.x):0);if(v&&v!==padEsc)cutMarca(cut.escI+v);padEsc=v;if(dn(PB.A))cutEscolhe(cut.escI)}else if(dn(PB.A)||(state==='cut'&&dn(PB.B)))padKey(' ')}
  if(state!=='play'){if(padMv){joy.x=joy.y=0;padMv=0}padSk={};if(padAOn){atkHeld=false;padAOn=0}}
  if(!PCOV[state]&&padFoc)padFocus(null);
  padPrev=bt}
@@ -690,6 +691,6 @@ let updReady=false;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAPP&&!/claude/.test(location.hostname)){const had=!!navigator.serviceWorker.controller;
 navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||updReady)return;updReady=true;if(state==='title')location.reload()})}}catch(e){}
-$('frame').addEventListener('pointerdown',e=>{if(state!=='cut')return;e.preventDefault();e.stopPropagation();advCut()},true);
+$('frame').addEventListener('pointerdown',e=>{if(state!=='cut')return;e.preventDefault();e.stopPropagation();if(cut&&cut.esc){const b=e.target.closest('[data-esc]');if(b)cutEscolhe(+b.dataset.esc);return}advCut()},true);
 if(/[?&]debug\b/.test(location.search))window.__g={solids,AIP,ALT,openShop,get gems(){return gems},get loot(){return loot},get p(){return p},get S(){return S},get en(){return en},get state(){return state},get vils(){return vils},talkNpc,findPath,VAREAS,VHOMES,RONDA,NPCS,PL:PLANTS,talkMayor,sceneVictory,spawn,Z:ZONES,enterGuild,exitGuild,openMap,startSlot,follow,enterRoom,get al(){return al},tryCast,recompute,renderMenu:()=>0,solidAt,PAGES,exitRoom,ROOMS,learn,readLore,towerDoor,get spotv(){return spot},skip(){let n=0;while(cut&&n++<30){cut.i=cut.steps.length-1;nextCut()}},get W(){return W},get cam(){return cam},get spot(){return spot},get props(){return props},studyGrimoire,kill,
  update,hit,usePot,burst,OPC,PMAX,PMAX_LEVE,get parts(){return parts},mouse,aim,joy,keys,lvM,get st(){return st},get cd(){return cd},get cam(){return cam},get ep(){return ep},get ebombs(){return ebombs},get waves(){return waves},setState(v){state=v},setHitLog(o){hitLog=o},pause(v){tPause=!!v;last=performance.now()},newSave,clean,TYPES,DIFS,get time(){return time}};// só para testes

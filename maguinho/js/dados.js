@@ -54,8 +54,15 @@ function montaDados(P){const T=P.tabelas,D={versao:P.versao,save:P.save},falta=t
  D.LORE=T.diario.map(l=>({id:l.id,c:l.categoria,t:l.titulo,o:l.origem,x:l.texto}));D.PAGES=T.diario.filter(l=>l.x!==undefined).map(l=>({id:l.id,x:l.x,y:l.y}));
  D.ACH=T.conquistas.map(a=>({id:a.id,n:a.nome,d:a.descricao,med:a.medida,meta:a.meta,r:so({g:a.ouro,sk:a.pontos_magia,at:a.pontos_atributo,it:a.item&&[a.item,a.item_quantidade]})}));
  D.CAP1=T.capitulo.map(c=>[c.id,c.titulo,c.texto]);
+ // caminhos: um pacote antigo republicado não traz estas tabelas; aí vale o que veio com o jogo
+ const C=t=>T[t]&&T[t].length?T[t]:DADOS_PACOTE.tabelas[t],cg=filhos(C('cargos'),'organizacao'),tb=filhos(C('trabalhos'),'organizacao');
+ D.FAMAS=C('famas').map(f=>({id:f.id,n:f.nome,p:f.pontos,d:f.desconto||0}));
+ D.ORGS=C('organizacoes').map(o=>so({id:o.id,n:o.nome,sh:o.curto,c:o.cor,sec:o.secreta,lema:o.lema,d:o.descricao,quem:o.contato,onde:o.onde,rival:o.rival,
+  cg:cg(o.id).map(c=>({id:c.id,n:c.nome,r:c.respeito,v:c.valor,d:c.vantagem})),
+  tb:tb(o.id).map(q=>({id:q.id,ti:q.titulo,d:q.descricao,t:q.derrotar?'kill':'item',m:q.derrotar||q.entregar,n:q.quantidade,cg:q.cargo_minimo||0,fm:q.fama_minima||0,prova:q.promove?1:0,g:q.ouro,xp:q.xp,r:q.respeito,f:q.fama||0}))}));
+ for(const o of ['aven','magos','necro','vamp','lobo','cons'])if(!D.ORGS.some(q=>q.id===o))falta('organização '+o);
  // o que o código cita pelo nome
- for(const [t,L] of [['ITEMS',['tocha','aroeira','flor','tomo']],['TYPES',['ogre','lich','pylon','skel','ghost']],['STAFFS',['aprendiz','mares']],['OUTFITS',['basica']],['DIFS',['normal']],['BINFO',['ogre','lich']]])for(const k of L)if(!D[t][k])falta(t+'.'+k);
+ for(const [t,L] of [['ITEMS',['tocha','aroeira','flor','tomo']],['TYPES',['ogre','lich','pylon','skel','ghost','voz','vampira','lobisomem','golem']],['STAFFS',['aprendiz','mares']],['OUTFITS',['basica']],['DIFS',['normal']],['BINFO',['ogre','lich']]])for(const k of L)if(!D[t][k])falta(t+'.'+k);
  if(!D.SKL.some(s=>s.id==='base')||!D.ZONES.length||!D.GTALK.length||!D.HTALK.length||!D.QUESTS.length)falta('tabela vazia');
  return D}
 
