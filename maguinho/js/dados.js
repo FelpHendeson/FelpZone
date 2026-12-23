@@ -4,10 +4,12 @@
 const DADOS_FORMATO=1,DKEY='maguinho-dados',DRUIM='maguinho-dados-ruim',DTENTA='maguinho-dados-tenta';
 
 // Traduz as linhas do banco para as tabelas do jogo. Lança erro se faltar algo que as regras precisam.
-function montaDados(P){const T=P.tabelas,D={versao:P.versao,save:P.save},falta=t=>{throw new Error('dados v'+P.versao+': '+t)};
+function montaDados(P){const T={...P.tabelas},D={versao:P.versao,save:P.save},falta=t=>{throw new Error('dados v'+P.versao+': '+t)};
  const um=(L,f,k='id')=>Object.fromEntries(L.map(r=>[r[k],f(r)])),so=o=>{for(const k in o)if(o[k]===undefined||o[k]===false)delete o[k];else if(o[k]===true)o[k]=1;return o};
  const filhos=(L,k)=>{const m={};for(const r of L)(m[r[k]]||(m[r[k]]=[])).push(r);return id=>m[id]||[]};
  const R=um(T.regras,r=>r.valor);for(const k of ['nivel_maximo','xp_base','xp_expoente','missoes_ativas','preco_quarto','preco_casa','ritual_intervalo','tocha_minutos','magia_nivel_maximo','magia_dano_por_nivel'])if(!(R[k]>0))falta('regra '+k);D.R=R;
+ // pacote de antes das classes: as constelações delas vêm com o jogo
+ if(!(T.classes&&T.classes.length)){const Z=DADOS_PACOTE.tabelas,els=new Set(Z.classes.map(c=>c.elemento)),mais=(t,k)=>[...T[t],...Z[t].filter(r=>els.has(r[k])&&!T[t].some(q=>q.id===r.id))];T.elementos=mais('elementos','id');T.magias=mais('magias','elemento')}
  // itens
  const bolsa=T.itens.filter(i=>i.tipo!=='prato');
  D.ITEMS=um(bolsa,i=>so({n:i.nome,c:i.cor,v:i.valor_venda,nuc:i.tipo==='nucleo',food:i.tipo==='comida',pot:i.cura&&i.cura[0],amt:i.cura_quanto}));
@@ -61,6 +63,7 @@ function montaDados(P){const T=P.tabelas,D={versao:P.versao,save:P.save},falta=t
   cg:cg(o.id).map(c=>({id:c.id,n:c.nome,r:c.respeito,v:c.valor,d:c.vantagem})),
   tb:tb(o.id).map(q=>({id:q.id,ti:q.titulo,d:q.descricao,t:q.derrotar?'kill':'item',m:q.derrotar||q.entregar,n:q.quantidade,cg:q.cargo_minimo||0,fm:q.fama_minima||0,prova:q.promove?1:0,g:q.ouro,xp:q.xp,r:q.respeito,f:q.fama||0}))}));
  for(const o of ['aven','magos','necro','vamp','lobo','cons'])if(!D.ORGS.some(q=>q.id===o))falta('organização '+o);
+ D.CLS=um(C('classes'),c=>({n:c.nome,arma:c.arma,el:c.elemento,c:c.cor,rec:c.recurso,recT:c.recurso_texto,vida:c.vida,def:c.defesa,spd:c.velocidade||0,d:c.descricao,bt:c.basico_texto,tiers:[c.bronze,c.prata,c.ouro]}));if(!D.CLS.mago)falta('classe mago');for(const k in D.CLS)if(!D.EL[D.CLS[k].el])falta('elemento da classe '+k);
  // o que o código cita pelo nome
  for(const [t,L] of [['ITEMS',['tocha','aroeira','flor','tomo']],['TYPES',['ogre','lich','pylon','skel','ghost','voz','vampira','lobisomem','golem']],['STAFFS',['aprendiz','mares']],['OUTFITS',['basica']],['DIFS',['normal']],['BINFO',['ogre','lich']]])for(const k of L)if(!D[t][k])falta(t+'.'+k);
  if(!D.SKL.some(s=>s.id==='base')||!D.ZONES.length||!D.GTALK.length||!D.HTALK.length||!D.QUESTS.length)falta('tabela vazia');
@@ -81,7 +84,7 @@ function dadosAbriu(){dadosPronto=true;try{localStorage.removeItem(DTENTA)}catch
 
 // Desenho, efeito de magia, roupa ou medida de conquista que esta versão do jogo ainda não tem. O pacote espera o jogo atualizar.
 function dadosFaltam(N){const f=[];for(const k in N.TYPES)if(!SP[N.TYPES[k].des])f.push('desenho '+N.TYPES[k].des);for(const s of N.SKL)if(!CAST[s.id])f.push('magia '+s.id);
- for(const a of N.ACH)if(!MEDE[a.med])f.push('medida '+a.med);for(const k in N.OUTFITS)if(!OUTFITS[k])f.push('roupa '+k);for(const v of N.NPCS)if(!NPCS.some(w=>w.n===v.n))f.push('aparência '+v.n);return f}
+ for(const k in N.CLS)if(!CLSD[k])f.push('classe '+k);for(const a of N.ACH)if(!MEDE[a.med])f.push('medida '+a.med);for(const k in N.OUTFITS)if(!OUTFITS[k])f.push('roupa '+k);for(const v of N.NPCS)if(!NPCS.some(w=>w.n===v.n))f.push('aparência '+v.n);return f}
 
 // procura um pacote mais novo; ele vale na próxima vez que o jogo abrir
 async function buscaDados(url){try{const r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)return 0;const P=await r.json(),g=dadosLer();

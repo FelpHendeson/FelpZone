@@ -323,7 +323,9 @@ try{muted=!!localStorage.getItem('maguinho-mute')}catch(e){}
 const MAXL=D.R.nivel_maximo,need=l=>Math.round(D.R.xp_base*l**D.R.xp_expoente);
 // ===== constelação de habilidades: o Orbe arcano no centro e 3 habilidades para cada elemento =====
 const EL=D.EL;
-const ELS=()=>S&&S.nec?'afgrn':'afgr';
+// classes (classes.js): cada uma é dona de um elemento; o mago tem os quatro. A necromancia abre para todos depois de Ladislau
+const CLS=D.CLS,claDe=(s=S)=>CLS[s.cls]||CLS.mago,elsDe=s=>(s.cls&&s.cls!=='mago'?claDe(s).el:'afgr')+(s.nec?'n':'');
+const ELS=()=>S?elsDe(S):'afgr';
 const TIERC=['#e0a96d','#dee2e6','#ffd43b','#f08cff'],TIERN=['Bronze','Prata','Ouro','Astral'],TIERL=[1,6,12,20],MAXSK=D.R.magia_nivel_maximo;
 const tierOf=L=>L<1?-1:Math.min(3,Math.floor((L-1)/3));
 const SKL=D.SKL;
@@ -562,7 +564,7 @@ function play(steps,done){cut={steps,i:-1,done,typing:0};state='cut';atkHeld=fal
 function nextCut(){if(!cut)return;cut.i++;const s=cut.steps[cut.i];$('dlg').classList.remove('on');if(!s){endCut();return}
 if(s.cam){cutCam={x:s.cam[0],y:s.cam[1]};nextCut();return}if(s.fn){s.fn();nextCut();return}if(s.wait){setTimeout(nextCut,s.wait);return}
 if(s.esc){cutEsc(s.esc);return}
-const [w,t]=s,[nm,c]=WHO[w];$('dlgN').textContent=nm;$('dlgN').style.color=c;$('dlg').classList.add('on');cut.txt=t;cut.k=0;cut.typing=1;$('dlgT').textContent='';tone(600,700,.03,'square',.01)}
+const [w,t0]=s,t=chama2(t0),[nm,c]=WHO[w];$('dlgN').textContent=nm;$('dlgN').style.color=c;$('dlg').classList.add('on');cut.txt=t;cut.k=0;cut.typing=1;$('dlgT').textContent='';tone(600,700,.03,'square',.01)}
 function endCut(){const d=cut&&cut.done;cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on','esc');state='play';last=performance.now();if(d)d();save()}
 function cutTick(dt){if(cut&&cut.typing){cut.k+=dt*55;const n=Math.min(cut.txt.length,cut.k|0);$('dlgT').textContent=cut.txt.slice(0,n);if(n>=cut.txt.length)cut.typing=0}
 if(cena){const t=cutCam||{x:p.x,y:p.y-8},[a,b]=cenaCam(t.x,t.y),k=Math.min(1,dt*2.5);cam.x=Math.round(cam.x+(a-cam.x)*k);cam.y=Math.round(cam.y+(b-cam.y)*k);return}if(p&&p.room&&!cutCam){follow();return}const t=cutCam||{x:p.x,y:p.y};cam.x+=(Math.max(WX0,Math.min(WW-W,t.x-W/2))-cam.x)*Math.min(1,dt*2.5);cam.y+=(Math.max(WY0,Math.min(WH-H,t.y-8-H/2))-cam.y)*Math.min(1,dt*2.5);cam.x=Math.round(cam.x);cam.y=Math.round(cam.y)}
@@ -642,7 +644,9 @@ function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++
 // missão ou magia que os jogos até a v50 apagariam. LESAVE é a mais nova que este jogo sabe ler: suba quando o formato mudar no
 // código (campo novo) e ponha em MIGRA o passo da anterior para a nova. Um jogo antigo não abre save de versão mais nova: pede
 // para atualizar. O servidor também recusa trocar um save por outro de versão menor (api/saves.js).
-const LESAVE=7,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+const LESAVE=8,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+ // 7 -> 8: classes (cls, cla); jogos até a v59 as apagariam
+ 7:d=>d,
  // 6 -> 7: caminhos depois de Ladislau (ord); jogos até a v57 o apagariam
  6:d=>d,
  // 5 -> 6: o progresso dentro da torre (tor); jogos até a v56 o apagariam
@@ -661,7 +665,7 @@ function juntaFora(d){const f=objeto(d.fora);if(!Object.keys(f).length)return d;
 function separaFora(d,s){const f={},ok=k=>typeof k==='string'&&k.length<40;for(const [k,M] of [['inv',ITEMS],['sk',SKM],['nq',NQM],['bk',BINFO],['bs',BINFO],['lore',LOREM]]){const o={};for(const id of Object.keys(objeto(d[k])).filter(ok).slice(0,200))if(!M[id]&&d[k][id])o[id]=d[k][id];if(Object.keys(o).length)f[k]=o}
  for(const [k,tem] of [['own',id=>STAFFS[id]||ARTS[id]],['outfits',id=>OUTFITS[id]]]){const l=lista(d[k]).filter(id=>ok(id)&&!tem(id)).slice(0,200);if(l.length)f[k]=l}
  const q=lista(d.q).filter(a=>a&&ok(a.id)&&!s.q.some(b=>b.id===a.id)).slice(0,20);if(q.length)f.q=q;if(Object.keys(f).length)s.fora=f;return s}
-const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0,primeiro:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{},tor:{v:{},s:{},b:{},f:{}},ord:ordNova()});
+const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0,primeiro:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{},cls:'mago',cla:{},tor:{v:{},s:{},b:{},f:{}},ord:ordNova()});
 // caminhos (ordens.js). ini: a capitã já contou dos hóspedes; sus: suspeita; sd: último dia em que ela caiu; cz: hora da próxima emboscada;
 // por organização, r: respeito, c: cargo, e: relação (2 em paz, 3 jurado, 4 inimigo), w: emboscadas vencidas; f: marcos; t: trabalhos
 const ordNova=()=>({ini:0,fama:0,sus:0,sd:0,cz:0,r:{},c:{},e:{},w:{},f:{},t:{}});
@@ -690,7 +694,9 @@ if(d.nq&&typeof d.nq==='object')for(const k of Object.keys(d.nq))if(NQM[k]&&d.nq
 if(d.toch!==undefined){s.toch=Math.max(0,Math.min(600,+d.toch||0));s.tOn=d.tOn&&s.toch>0?1:0}else s.inv.tocha=(s.inv.tocha||0)+2;// saves antigos ganham 2 tochas
 if(d.bk&&typeof d.bk==='object'){for(const k of Object.keys(d.bk))if(BINFO[k])s.bk[k]=n(d.bk[k],0,1e7);if(d.bs&&typeof d.bs==='object')for(const k of Object.keys(d.bs))if(BINFO[k])s.bs[k]=1}
 else{for(const z of [...ZONES,...NZONES])if(z.lv<s.lvl&&z.type!=='lich'){s.bs[z.type]=1;if(z.nt)s.bs[z.nt]=1}if(s.bosses.ogre){s.bk.ogre=s.bosses.ogre;s.bs.ogre=1}if(s.bosses.lich){s.bk.lich=s.bosses.lich;s.bs.lich=1}}// saves antigos: o bestiário já conhece o que o mago provavelmente viu
-s.bas=EL[d.bas]?d.bas:'a';for(const k of Object.keys(objeto(d.ram)))if(SKM[k]&&SKM[k].ram&&(d.ram[k]==='a'||d.ram[k]==='b'))s.ram[k]=d.ram[k];s.dif=DIFS[d.dif]?d.dif:'normal';s.nec=d.nec&&s.hero?1:0;if(s.nec&&!s.outfits.includes('necro'))s.outfits.push('necro');if(!s.nec){s.outfits=s.outfits.filter(k=>k!=='necro');if(s.outfit==='necro')s.outfit='basica'}if(!s.nec)for(const {id:k} of SKL.filter(q=>q.el==='n'))if(s.sk[k]){s.skillPts+=s.sk[k];delete s.sk[k]}
+s.cls=CLS[d.cls]?d.cls:'mago';s.bas=EL[d.bas]?d.bas:claDe(s).el;for(const k of Object.keys(objeto(d.ram)))if(SKM[k]&&SKM[k].ram&&(d.ram[k]==='a'||d.ram[k]==='b'))s.ram[k]=d.ram[k];s.dif=DIFS[d.dif]?d.dif:'normal';s.nec=d.nec&&s.hero?1:0;if(s.nec&&!s.outfits.includes('necro'))s.outfits.push('necro');if(!s.nec){s.outfits=s.outfits.filter(k=>k!=='necro');if(s.outfit==='necro')s.outfit='basica'}if(!s.nec){const E=elsDe(s);for(const q of SKL)if(!q.root&&s.sk[q.id]&&!E.includes(q.el)){s.skillPts+=s.sk[q.id];delete s.sk[q.id];s.eq=s.eq.map(id=>id===q.id?null:id)}}
+for(const [k,o] of Object.entries(objeto(d.cla)).slice(0,20))if(CLS[k]&&k!==s.cls&&o&&typeof o==='object'){const c={sk:{},eq:[null,null,null,null],ram:{},bas:EL[o.bas]?o.bas:CLS[k].el},E=elsDe({cls:k,nec:s.nec});for(const id of Object.keys(objeto(o.sk)))if(SKM[id]&&(SKM[id].root||E.includes(SKM[id].el))&&n(o.sk[id],0,MAXSK))c.sk[id]=n(o.sk[id],0,MAXSK);c.sk.base=Math.max(1,c.sk.base||1);if(Array.isArray(o.eq))c.eq=[0,1,2,3].map(i=>{const id=o.eq[i];return SKM[id]&&id!=='base'&&c.sk[id]?id:null});for(const id of Object.keys(objeto(o.ram)))if(SKM[id]&&SKM[id].ram&&(o.ram[id]==='a'||o.ram[id]==='b'))c.ram[id]=o.ram[id];s.cla[k]=c}
+
 // até a v55 o círculo abria sozinho: quem já tinha chegado a ele não precisa da prova
 for(const k in EL){const c=d.circ&&typeof d.circ==='object'?n(d.circ[k],0,5):Math.min(4,circMax(k,s));if(c>1)s.circ[k]=c}
 for(const [k,M] of [['lore',LOREM],['ach',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
@@ -712,21 +718,25 @@ const dm=(L,b,c)=>(b+S.lvl*c)*st.pw*(1+D.R.magia_dano_por_nivel*(L-1)),dmS=(id,L
 // O ataque básico do elemento abre no 1º círculo; do 2º ao 4º ele melhora e o corpo do mago muda (drawCirc, em laco.js).
 // Chegar à cor certa (circMax) deixa o círculo pronto; ele só abre depois da prova (circulos.js), que fica em S.circ. O 5º pede Astral e nível C5L.
 const CIRCN=['','Lançar','Moldar','Vestir','Invocar','Dominar'],C5L=25;
-function circMax(k,s=S){if(k==='n'&&!s.nec)return 0;const c=SKL.reduce((a,q)=>q.el===k&&!q.ci?Math.max(a,tierOf(s.sk[q.id]||0)+1):a,0);return c===4&&s.lvl>=C5L?5:c}
+function circMax(k,s=S){if(k==='n'&&!s.nec)return 0;const E=claDe(s).el,c=SKL.reduce((a,q)=>(q.root?E:q.el)===k&&!q.ci?Math.max(a,tierOf(s.sk[q.id]||0)+1):a,0);return c===4&&s.lvl>=C5L?5:c}
 const circOf=k=>Math.min(circMax(k),Math.max(1,S.circ[k]||1)),circPronto=k=>{const c=circOf(k);return c&&circMax(k)>c?c+1:0};
 // Ramificação escolhida (a, b ou nada). Só vale da Prata em diante; a primeira escolha é de graça e trocar custa RAMP moedas.
 const RAMP=150,ramo=id=>tierOf(lv(id))>=1&&S.ram[id]||'';
-const basAtual=()=>EL[S.bas]&&circOf(S.bas)>0?S.bas:'a'; // quem reinicia a constelação volta ao Orbe até reaprender
+const basAtual=()=>EL[S.bas]&&circOf(S.bas)>0?S.bas:claDe().el; // quem reinicia a constelação volta ao Orbe até reaprender
 const lvCap=()=>TIERL.filter(c=>S.lvl>=c).length*3;
+// lâmina não solta projéteis a mais: os marcos do ataque viram dano (basT)
+const basT=(t,lam)=>lam?t>=3?1.625:t>=1?1.3:1:t>=1?.65:1;
 function recompute(){const L=S.lvl,A=S.attr,o=S.outfit,old=st.maxHp||0,oldM=st.maxMp||0,k=lv,ps=id=>lv(id)*SKM[id].pas[0],bL=Math.max(1,k('base')),bT=tierOf(bL);
-const SF=STAFFS[S.staff]||STAFFS.aprendiz,ar=S.art,bk=basAtual(),bb=EL[bk].b;
-const pw=(1+A.pow*.04+L*.02+(ps('chamas')+ps('meteoro'))*.01)*(1+SF.dmg)*(ar==='arcano'?1.1:1),cdr=Math.min(.45,A.agi*.01+ps('trovao')*.01+SF.cdr);
+const SF=STAFFS[S.staff]||STAFFS.aprendiz,ar=S.art,bk=basAtual(),bb=EL[bk].b,cl=claDe(),lam=!!(CLSD[S.cls]||{}).r&&bk===cl.el;
+// passivas das magias de classe: o texto do banco diz o que cada uma soma
+const cp=t=>S.cls==='mago'?0:SKL.reduce((a,q)=>!q.root&&q.el===cl.el&&q.pas[1]===t?a+lv(q.id)*q.pas[0]:a,0);
+const pw=(1+A.pow*.04+L*.02+(ps('chamas')+ps('meteoro')+cp('% de dano'))*.01)*(1+SF.dmg)*(ar==='arcano'?1.1:1),cdr=Math.min(.45,A.agi*.01+(ps('trovao')+cp('% nas recargas'))*.01+SF.cdr);
 st={pw,cdr,bk,ci:circOf(bk),
-maxHp:Math.round(90+L*9+A.vit*10+ps('aura')+ps('nova')),maxMp:Math.round(80+L*5+A.wis*6+bL*SKM.base.pas[0]+SF.mp),
-regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*(1+vant('magos'))*DF().mp,spd:(72+A.agi*1.2+ps('pulo')+ps('raio')+(o==='raio'?8:0))*(1+vant('lobo')),
-atk:(8+L*.85)*pw*(1+.02*(bL-1))*(bT>=1?.65:1)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1)*bb.dm,atkCd:.42*bb.rt*(1-.03*(bL-1))/(1+ps('esfera')*.01)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
-atkN:1+(bT>=1?1:0)+(bT>=3?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||ar==='arcano',
-magnet:40,xpMul:1+ps('misseis')*.01,costMul:1,dmgTaken:(1-Math.min(.35,(ps('escudo')+ps('lanca')+ps('granizo'))*.01))*(1-vant('cons'))};
+maxHp:Math.round((90+L*9+A.vit*10+ps('aura')+ps('nova')+cp('de vida máxima'))*cl.vida),maxMp:Math.round(80+L*5+A.wis*6+bL*SKM.base.pas[0]+cp('de mana máxima')+SF.mp),
+regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*(1+vant('magos'))*DF().mp,spd:(72+cl.spd+cp('de velocidade')+A.agi*1.2+ps('pulo')+ps('raio')+(o==='raio'?8:0))*(1+vant('lobo')),
+atk:(8+L*.85)*pw*(1+.02*(bL-1))*basT(bT,lam)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1)*bb.dm,atkCd:.42*bb.rt*(1-.03*(bL-1))/(1+ps('esfera')*.01)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
+atkN:1+(bT>=1&&!lam?1:0)+(bT>=3&&!lam?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||ar==='arcano',
+magnet:40,xpMul:1+ps('misseis')*.01,costMul:1,dmgTaken:(1-Math.min(.35,(ps('escudo')+ps('lanca')+ps('granizo')+cp('% de redução de dano'))*.01))*cl.def*(1-vant('cons'))};
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}
 renderSlots();refreshDot()}
 // grava no aparelho e agenda a nuvem; devolve false se o aparelho não conseguiu gravar (armazenamento cheio ou bloqueado)

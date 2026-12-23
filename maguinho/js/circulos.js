@@ -22,7 +22,7 @@ function provaTick(dt){const q=p.prova;if(!q)return;if(p.dead||p.room||inTown(p.
  if((q.sai-=dt)<=0&&falta>0&&vivos<(q.c>=4?4:3)){q.sai=.5;eco(q,q.c===5&&falta===q.tot)}}
 // ================= 5º círculo: dominar o campo =================
 // Cada magia do 5º círculo vira um domínio em p.dom, um por elemento ao mesmo tempo. Os golpes contínuos não empurram nem reagem (nk).
-const domR=(id,L)=>{const T=tierOf(L),q=ramo(id);return Math.round(({sol:78,inverno:105,tempestade:125,dominio:85,cortejo:20}[id])*(T>=1?1.18:1)*(id==='sol'&&q==='a'?1.3:1))};
+const domR=(id,L)=>{const T=tierOf(L),q=ramo(id);return Math.round(({sol:78,inverno:105,tempestade:125,dominio:85,cortejo:20,estandarte:80}[id])*(T>=1?1.18:1)*(id==='sol'&&q==='a'?1.3:1))};
 const domEm=k=>p.dom&&p.dom.find(d=>d.k===k&&(d.segue||dist(d.x,d.y,p.x,p.y)<d.r));
 function domAbre(k,L,o){p.dom=(p.dom||[]).filter(d=>d.k!==k);const T=tierOf(L),d={k,L,T,q:ramo(k),x:p.x,y:p.y,r:domR(k,L),t:8+(T>=2?2:0),tick:0,dmg:SKM[k].dmg?dmS(k,L):0,...o};p.dom.push(d);const c=EL[SKM[k].el].c;p.orb=c;fx.flash=Math.max(fx.flash,.2);shake=Math.max(shake,4);
  for(let i=1;i<4;i++)pulse(p.x,p.y-4,c,d.r*i/3,.4+i*.12,3);mark(p.x,p.y,d.r*.8,k==='inverno'?'frost':k==='sol'?'burn':'rune',2.5);tone(120,900,.9,'sawtooth',.05);noise(.5,.1,1200);return d}
@@ -42,15 +42,18 @@ function domTick(dt){if(p.veloz>0)p.veloz-=dt;if(!p.dom||!p.dom.length)return;if
  for(const d of p.dom){if(d.segue){d.x=p.x;d.y=p.y}d.t-=dt;const c=EL[SKM[d.k].el].c,L=()=>en.filter(e=>!e.dead&&e.mode!=='ret'&&dist(d.x,d.y,e.x,e.y)<d.r+e.r),fim=d.t<=0;
   if(d.k==='dominio'){if(d.q==='b')for(const b of ep)if(dist(b.x,b.y,d.x,d.y)<d.r){b.life=0;burst(b.x,b.y,c,4,30,.3)}
    if(d.T>=2&&domEm('dominio'))for(const k in cd)if(k!=='dominio')cd[k]=Math.max(0,cd[k]-dt*.5)}
+  if(d.k==='estandarte'&&d.q==='a'&&domEm('estandarte'))p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.03*dt);
   if((d.tick-=dt)<=0){d.tick=d.k==='tempestade'?.35:.5;
-   if(d.k==='sol')for(const e of L()){hurt(e,d.dmg*(d.q==='a'?1.25:1),'#ff922b',1);if(d.T>=2)ignite(e,d.dmg)}
+   if(d.k==='estandarte')for(const e of L()){hurt(e,d.dmg*(d.q==='b'?2:1),'#ffd8a8',1);if(d.q==='b')e.slow=Math.max(e.slow||0,1.2)}
+   else if(d.k==='sol')for(const e of L()){hurt(e,d.dmg*(d.q==='a'?1.25:1),'#ff922b',1);if(d.T>=2)ignite(e,d.dmg)}
    else if(d.k==='inverno'){d.n=(d.n||0)+1;for(const e of L()){hurt(e,d.dmg,'#a5d8ff',1);if(e.dead)continue;if(!e.boss||d.q==='b')e.slow=1.2;if(d.q==='b')e.fragil=time+1;if(d.q==='a'&&!e.boss&&e.type!=='pylon'&&d.n%4===0)e.fz=Math.max(e.fz,.9)}}
    else if(d.k==='tempestade'){const A=L();for(let i=0;i<(d.T>=3?2:1)&&A.length;i++)chamaRaio(A.splice(R()*A.length|0,1)[0],d.dmg)}}
-  if(fim&&d.T>=3&&(d.k==='sol'||d.k==='inverno'||d.k==='dominio')){pulse(d.x,d.y-4,c,d.r*1.2,.5,4);burst(d.x,d.y-6,c,40,130,.7);noise(.4,.12,900);
-   for(const e of L()){if(d.k==='inverno'){e.fz=Math.max(e.fz,e.boss?.7:2)}else hurt(e,d.k==='sol'?d.dmg*5:dm(d.L,30,3),d.k==='sol'?'#ff922b':'#d0bfff')}}}
+  if(fim&&d.T>=3&&(d.k==='sol'||d.k==='inverno'||d.k==='dominio'||d.k==='estandarte')){pulse(d.x,d.y-4,c,d.r*1.2,.5,4);burst(d.x,d.y-6,c,40,130,.7);noise(.4,.12,900);
+   for(const e of L()){if(d.k==='inverno'){e.fz=Math.max(e.fz,e.boss?.7:2)}else hurt(e,d.k==='sol'?d.dmg*5:dm(d.L,30,3),d.k==='sol'?'#ff922b':c)}}}
  p.dom=p.dom.filter(d=>d.t>0)}
 // o chão reage à presença do mago: a cada segundo, com o ataque básico de um elemento no 5º círculo
 let circ5T=0;function circ5Tick(dt){if(st.ci<5||p.dead||p.room||(circ5T-=dt)>0)return;circ5T=1;const k=st.bk,c=EL[k].c,L=en.filter(e=>!e.dead&&e.mode==='chase'&&dist(p.x,p.y,e.x,e.y)<55+e.r);if(!L.length)return;
+ if('ecsq'.includes(k)){pulse(p.x,p.y,c,55,.5,1.5);clsPresenca(k,L);return}
  pulse(p.x,p.y,c,55,.5,1.5);if(k==='a'){p.mp=Math.min(st.maxMp,p.mp+st.maxMp*.04);return}
  for(const e of L.slice(0,k==='r'?2:9)){if(k==='g'){e.slow=Math.max(e.slow,1.5);if(!e.boss&&e.type!=='pylon'&&R()<.15)e.fz=Math.max(e.fz,.6);continue}
   hurt(e,st.atk*(k==='r'?.7:.35),k==='f'?'#ff922b':k==='r'?'#ffe066':'#69db7c',1);if(k==='f')ignite(e,st.atk*.6);if(k==='r')bolts.push({pts:[[p.x,p.y],[e.x,ecy(e)]],life:.14});if(k==='n')p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.006)}}
