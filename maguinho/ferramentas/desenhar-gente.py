@@ -1,4 +1,4 @@
-# Desenha os moradores com as mesmas peças das classes (desenhar-classes.py). O mago sai de polir-sprites.py.
+# Desenha os moradores com as mesmas peças das classes (desenhar-classes.py). O mago sai de encaixar-chatgpt.py.
 # Moradores: 3 linhas por 4 quadros (parado e 3 de passo). As cores da roupa seguem as faixas de matiz de VARS (js/mundo.js).
 # Uso: python3 ferramentas/desenhar-gente.py   (precisa do Pillow)
 import importlib.util
