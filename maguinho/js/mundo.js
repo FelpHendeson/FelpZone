@@ -100,7 +100,9 @@ g.strokeStyle='#5f3dc455';g.lineWidth=1;g.beginPath();g.ellipse(TWR.x,TWR.y,40,2
 // ruínas (sudoeste)
 for(let i=0;i<30;i++){const x=-102+rnd()*160,y=938+rnd()*120;g.fillStyle=i%2?'#5c6466':'#495057';g.fillRect(x|0,y|0,2+rnd()*4|0,2)}
 // vila: cerca, fonte, lampiões, flores
-const fence=(x,y,w,h)=>{solids.push({x,y,w,h});const hor=w>h;g.fillStyle='#6b4a2b';if(hor){g.fillRect(x,y+1,w,1);g.fillRect(x,y+3,w,1);for(let i=x;i<=x+w;i+=10){g.fillStyle='#4a2f1d';g.fillRect(i,y-2,2,7);g.fillStyle='#8d6440';g.fillRect(i,y-2,2,1)}}else{g.fillRect(x+1,y,1,h);g.fillRect(x+3,y,1,h);for(let i=y;i<=y+h;i+=10){g.fillStyle='#4a2f1d';g.fillRect(x,i,5,3);g.fillStyle='#8d6440';g.fillRect(x,i,5,1)}}};
+const fence=(x,y,w,h)=>{solids.push({x,y,w,h});const hor=w>h,R=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(a,b,c,d)};
+ if(hor){R(x,y,w,5,'#1c100a');R(x,y+1,w,1,'#a06f42');R(x,y+3,w,1,'#7c4e2c');for(let i=x;i<=x+w;i+=10){R(i-1,y-4,4,10,'#1c100a');R(i,y-3,2,8,'#7c4e2c');R(i,y-3,1,8,'#b27e48');R(i,y-3,2,1,'#d6a566')}}
+ else{R(x,y,5,h,'#1c100a');R(x+1,y,1,h,'#a06f42');R(x+3,y,1,h,'#7c4e2c');for(let i=y;i<=y+h;i+=10){R(x,i-3,5,8,'#1c100a');R(x+1,i-2,3,6,'#7c4e2c');R(x+1,i-2,1,6,'#b27e48');R(x+1,i-2,3,1,'#d6a566')}}};
 OPS.push({k:'fonte',p:1,x:FX,y:FY+10,f:g=>{g.fillStyle='#495057';g.beginPath();g.ellipse(FX,FY,17,10,0,0,7);g.fill();g.fillStyle='#868e96';g.beginPath();g.ellipse(FX,FY-1,16,9,0,0,7);g.fill();g.fillStyle='#1971c2';g.beginPath();g.ellipse(FX,FY-1,13,7,0,0,7);g.fill();g.fillStyle='#4dabf7';g.beginPath();g.ellipse(FX-2,FY-2,8,4,0,0,7);g.fill();g.fillStyle='#adb5bd';g.fillRect(FX-2,FY-10,4,9);g.fillStyle='#a5d8ff';g.fillRect(FX-1,FY-13,2,3);}});
 solids.push({x:FX-19,y:FY-6,w:38,h:15});
 for(const [x,y] of [[600,458],[842,458],[600,504],[842,504],[704,380],[736,380],[704,592],[736,592],[672,452],[768,452],[672,512],[768,512]]){OPS.push({k:'lampiao',p:1,x:x+1,y:y+2,f:g=>{g.fillStyle='#212529';g.fillRect(x,y-14,2,15);g.fillRect(x-1,y,4,2);g.fillStyle='#ffd43b';g.fillRect(x-1,y-17,4,3);g.fillStyle='#fff3bf';g.fillRect(x,y-16,2,1)}});lamps.push({x:x+1,y:y-15,l:1})}
@@ -181,7 +183,7 @@ for(let i=0;i<30;i++){const [x,y]=zpt(z,1.1);if(y<hgt(x)+CY+6||nestNear(x,y,18))
 // cemitério: túmulos em fileiras tortas, covas abertas, grade quebrada e a cripta de onde saem os fantasmas
 {const z=ZB.skel;
 for(let r=0;r<7;r++)for(let c=0;c<9;c++){if(rnd()<.38)continue;const x=-185+c*32+r*4+rnd()*6,y=430+r*30+rnd()*6;if(zd(z,x,y)>.92||nestNear(x,y,24)||onPath(x,y)||Math.abs(y-480)<14)continue;OPS.push({k:'tumulo-'+(r+c)%2,x,y:y+9,f:g=>{g.fillStyle='#3d4a44';g.fillRect(x-4,y+7,9,2);g.fillStyle='#6c757d';g.fillRect(x-3,y-2,7,9);g.fillRect(x-2,y-3,5,1);g.fillStyle='#8a929a';g.fillRect(x-3,y-2,1,9);g.fillStyle='#495057';g.fillRect(x,y,1,4);g.fillRect(x-1,y+1,3,1)}})}
-for(const n of z.nests)if(n[2]==='cova'){const [x,y]=n;g.fillStyle='#2a1d14';g.fillRect(x-5,y-7,10,14);g.fillStyle='#120c08';g.fillRect(x-4,y-6,8,12);g.fillStyle='#3d2a1c';g.fillRect(x-4,y-6,8,2);ell(x+10,y+2,6,4,'#5c4030');ell(x+9,y+1,4,2.5,'#6e4d38');g.fillStyle='#6c757d';g.fillRect(x-3,y-14,6,6);g.fillStyle='#495057';g.fillRect(x+1,y-14,2,3)}
+for(const n of z.nests)if(n[2]==='cova'){const [x,y]=n;g.fillStyle='#2a1d14';g.fillRect(x-5,y-7,10,14);g.fillStyle='#120c08';g.fillRect(x-4,y-6,8,12);g.fillStyle='#3d2a1c';g.fillRect(x-4,y-6,8,2);g.fillStyle='#010001';g.fillRect(x-6,y-7,1,14);g.fillRect(x+5,y-7,1,14);g.fillRect(x-5,y+7,10,1);ell(x+11,y+2,6.5,4.5,'#2a1a12');ell(x+11,y+1.5,5.5,3.5,'#5c4030');ell(x+10,y+.5,3.5,2,'#82603f');OPS.push({k:'tumulo-0',x,y:y-6,f:()=>{}})}
 for(const [x0,y0,len,dir] of [[-215,420,90,0],[-211,420,120,1],[-25,650,110,0],[115,520,60,1]])for(let i=0;i<len;i+=4){if(((i*7)%23)<5)continue;const x=x0+(dir?0:i),y=y0+(dir?i:0);g.fillStyle='#1f2326';g.fillRect(x,y-6,1,7);g.fillStyle='#495057';g.fillRect(x,y-7,1,1);if(!dir){g.fillStyle='#2b3035';g.fillRect(x,y-4,4,1)}else{g.fillStyle='#2b3035';g.fillRect(x-1,y-3,3,1)}}
 const C=z.nests[0];hProp(hImg(40,44,q=>{q.fillStyle='#3d4245';q.fillRect(3,16,34,28);q.fillStyle='#5c6466';for(let y=18;y<44;y+=4)for(let x=3+((y>>2)%2)*3;x<37;x+=7)q.fillRect(x,y,6,3);q.fillStyle='#6f787b';q.fillRect(3,16,34,1);q.fillStyle='#2b3033';q.fillRect(35,16,2,28);
  for(let r=0;r<12;r++){const w=6+r*3;q.fillStyle=r%3==2?'#4b5256':'#6c757d';q.fillRect(20-w/2|0,4+r,w,1)}q.fillStyle='#868e96';q.fillRect(19,0,2,6);q.fillRect(17,2,6,2);
@@ -282,7 +284,8 @@ vProp(QUARTEL,915,350,'quartel',[58,19]);wins.push({x:898,y:333},{x:938,y:333});
 vProp(BONECO,897,414,'boneco',[4,2]);vProp(BONECO,929,414,'boneco',[4,2]);vProp(ARMAS,940,446,'armas',[16,3]);
 vProp(FORJA,556,446,'forja',[28,12]);glows.push({x:551,y:430});
 // roçado (milho e macaxeira) com espantalho
-for(let y=588;y<700;y+=9){g.fillStyle='#4f3520';g.fillRect(432,y,120,6);g.fillStyle='#6f4c2c';g.fillRect(432,y+1,120,3);for(let x=436;x<550;x+=6){const k=(x*13+y*7)%5;if(y<640){g.fillStyle='#2b8a3e';g.fillRect(x,y-5,1,7);g.fillStyle='#51cf66';g.fillRect(x-1,y-3,1,1);g.fillRect(x+1,y-1,1,1);if(k<2){g.fillStyle='#ffd43b';g.fillRect(x+1,y-4,1,2)}}else{g.fillStyle=k<2?'#40c057':'#2f9e44';g.fillRect(x-1,y,3,2);g.fillRect(x,y-1,1,1)}}}
+{const P={d:'#1d5a2a',g:'#2f8a3c',G:'#5cc04e',y:'#ffd43b',Y:'#e8962a',k:'#17371c'},milho=[spr(['..G..','.Gg.G','.ggGg','G.gyd','gGgYd','.dgd.','..g..','..k..'],P),spr(['..G..','G.gG.','gGgg.','.dgdG','.Ggdg','..gd.','..g..','..k..'],P)],mandi=[spr(['.G.G.','GgGgG','gdgdg','.dkd.'],P),spr(['..G..','GgGg.','dggdG','.kdg.'],P)];
+for(let y=588;y<700;y+=9){g.fillStyle='#3b2616';g.fillRect(432,y,120,7);g.fillStyle='#5c3c22';g.fillRect(432,y+1,120,4);g.fillStyle='#7d5630';g.fillRect(432,y+1,120,1);for(let x=436;x<550;x+=6){const k=(x*13+y*7)%5,m=(y<640?milho:mandi)[k<2?0:1];g.fillStyle=k%2?'#8f663a':'#4a2f1a';g.fillRect(x+3,y+3,1,1);g.drawImage(m,x-2,y+4-m.height)}}}
 vProp(ESPANTALHO,496,646,'espantalho',[4,2]);
 // currais: galinhas e cabras a oeste; vacas e porcos a leste
 const PENS={galinha:{x:432,y:512,w:60,h:50},cabra:{x:500,y:512,w:52,h:50},vaca:{x:884,y:512,w:60,h:80},porco:{x:884,y:606,w:60,h:84}};
@@ -297,11 +300,28 @@ for(const [x,y,k] of [[806,406,'guilda'],[862,412,'quadro'],[571,616,'placa-0'],
 for(const o of props){if(o.k)continue;const i=TREES.indexOf(o.img),m=MUSH.indexOf(o.img);o.k=i>=0?'arvore-'+i:m>=0?'cogumelo-'+m:o.img===DEAD?'arvore-seca':o.img===barrel?'barril':o.img===crate?'caixote':'pilar'}
 const OBJ={}; // imagens geradas dos objetos, por nome
 const SOFT=c=>c===0||c>=5; // terrenos naturais se misturam nas bordas
+// desvio suave (32x32, repete) que deixa as bordas dos terrenos onduladas em vez de serrilhadas
+const DESV=(()=>{const N=32,o=new Int8Array(N*N*2),v=(x,y,s)=>hash2((x%8+8)%8+s*31,(y%8+8)%8+s*57);for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let s=0;s<2;s++){const X=x/4|0,Y=y/4|0,a=x%4/4,b=y%4/4,t=(v(X,Y,s)*(1-a)+v(X+1,Y,s)*a)*(1-b)+(v(X,Y+1,s)*(1-a)+v(X+1,Y+1,s)*a)*b;o[(y*N+x)*2+s]=Math.round((t-.5)*15)}return o})();
+// sombra no chão das árvores, casas e objetos: luz de cima, à esquerda, então ela cai para a direita
+function sombras(b){b.fillStyle='rgba(10,16,30,.3)';for(const o of [...props,...OPS]){const im=o.img||OBJ[o.k];if(!im||/^(bicho|fonte|ponte)/.test(o.k))continue;const w=im.width,casa=w>50;b.beginPath();if(casa){const x=o.x-w/2+3,y=o.y,h=Math.min(16,im.height*.24);b.moveTo(x,y+2);b.lineTo(x+w-6,y+2);b.lineTo(x+w+5,y-h*.6);b.lineTo(x+w+5,y-h*1.6);b.lineTo(x+w-8,y-h*2);b.lineTo(x,y-4)}else b.ellipse(Math.round(o.x+w*.06),Math.round(o.y-1),w*(/^arvore/.test(o.k)?.44:.5),Math.max(1.5,w*(/^arvore/.test(o.k)?.15:.13)),0,0,7);b.fill()}}
+// coisas pequenas espalhadas pelo chão, uma lista para cada tipo de terreno (na ordem de CL)
+const MIU=(()=>{const P={g:'#2c5a30',G:'#4d8a3c',L:'#86b84e',v:'#3f6b2c',V:'#7fa83f',w:'#f8f4ea',y:'#ffd95a',r:'#ee6a5a',p:'#d48ae8',b:'#8ec8ff',s:'#4b4640',S:'#8d857a',Z:'#bdb4a6',m:'#c9443c',c:'#ead9b8',o:'#c8702c',O:'#e8963c',t:'#3f8a86',T:'#6cc4b4',u:'#6a3f92',U:'#a86ad8',e:'#e4dcc8',E:'#a89c86',k:'#241a1c',f:'#ff9a3c'},S=(...r)=>spr(r,P),
+ tufo=S('..L...','L.G.L.','GLGLG.','.GgGg.'),tufoV=S('.V..V.','.vV.v.','V.vVv.','vvvvvv'),pedra=S('.SZ.','SSSs','ssss'),pedrinha=S('ZS','ss'),flor=c=>S('.'+c+'.',c+'y'+c,'.'+c+'.','.G.','LG.'),flores=c=>S(c+'..'+c+'.','G.'+c+'G.','.gGg.'),
+ folha=S('.O.','Ooo','.o.'),cogu=S('.mw.','mmmm','.cc.'),osso=S('e...e','eEEEe','e...e'),caveira=S('.ee.','ekek','eeee','.EE.'),brilho=S('.T.','TtT','.t.'),flU=S('.U.','UwU','.u.','.t.'),brasa=S('.f.','kkk'),galho=S('s....','.sSs.','...sS'),trevo=S('L.L','GLG','.g.');
+ return[[[tufo,5],[pedra,1],[cogu,1],[flor('p'),1],[flor('w'),1],[folha,1],[galho,1],[trevo,2]],[[tufoV,4],[flores('w'),2],[flores('y'),2],[flor('r'),1],[flor('b'),1],[trevo,3],[pedrinha,1]],[[pedrinha,1]],0,[[pedrinha,1]],[[pedra,1],[pedrinha,3]],
+ [[tufoV,3],[pedra,1],[flor('y'),1]],[[pedra,3],[pedrinha,3]],[[folha,3],[osso,1],[caveira,.4],[galho,2]],[[flU,3],[brilho,2],[cogu,1]],[[brasa,2],[osso,1],[pedra,2]],0]})();
+function miudezas(b){for(let y=6;y<CH-6;y+=15)for(let x=6;x<CW-6;x+=15){const a=hash2(x+7,y+3);if(a>.34)continue;const X=x+(hash2(x,y+9)*13|0),Y=y+(hash2(x+5,y)*13|0),c=CL[Y*CW+X],L=MIU[c];if(!L||c===2&&a>.06||c===5&&a>.16||X>CW-8||CL[Y*CW+X+5]!==c)continue;let t=0;for(const q of L)t+=q[1];t*=hash2(x*3+1,y*5+2);for(const q of L)if((t-=q[1])<=0){b.drawImage(q[0],X,Y);break}}}
 function bakeBg(T){const b=bg.getContext('2d');
-if(T){const im=gnd.getContext('2d').createImageData(CW,CH),D=im.data;for(let y=0,k=0;y<CH;y++)for(let x=0;x<CW;x++,k++){let c=CL[k];if(SOFT(c)){const r=((x>>1)*73856093^(y>>1)*19349663)>>>0,X=x+(r%9)-4,Y=y+((r>>>8)%9)-4,c2=X>=0&&Y>=0&&X<CW&&Y<CH?CL[Y*CW+X]:c;if(SOFT(c2))c=c2}const q=T[c]||T[0],j=((y%q.h)*q.w+x%q.w)*4,i=k*4,up=y?CL[k-CW]:c,lf=x?CL[k-1]:c;let v=VS[k];
- if((up!==c||lf!==c)&&!SOFT(c))v-=c===3?34:c===2?22:10;D[i]=q.d[j]+v;D[i+1]=q.d[j+1]+v;D[i+2]=q.d[j+2]+v;D[i+3]=255}gnd.getContext('2d').putImageData(im,0,0)}
+if(T){const im=gnd.getContext('2d').createImageData(CW,CH),D=im.data,J=new Uint8Array(CW*CH);
+ for(let y=0,k=0;y<CH;y++)for(let x=0;x<CW;x++,k++){const c=CL[k],q=((y&31)<<5|x&31)<<1,m=c<3?3:1,X=x+(DESV[q]/m|0),Y=y+(DESV[q+1]/m|0),c2=X>=0&&Y>=0&&X<CW&&Y<CH?CL[Y*CW+X]:c;J[k]=SOFT(c)&&SOFT(c2)||c<3&&c2<3?c2:c}
+ // água: espuma na margem; areia: molhada perto da água; pedra: beira escura em cima e clara embaixo
+ for(let y=0,k=0;y<CH;y++)for(let x=0;x<CW;x++,k++){const c=J[k],q=T[c]||T[0],j=((y%q.h)*q.w+x%q.w)*4,i=k*4,up=y?J[k-CW]:c,lf=x?J[k-1]:c;let v=VS[k];
+ if(c===3){const f=1+(x*5+(y>>2)*3>>3&1);if(J[k-f]!==3||J[k+f]!==3||J[k+CW*f]!==3)v+=52;else if(up!==3||J[k-CW*2]!==3)v-=30;else if(J[k-5]!==3||J[k+5]!==3)v+=14}
+ else if(c===4){if(J[k+2]===3||J[k-2]===3||J[k-CW*2]===3)v-=26}
+ else if((up!==c||lf!==c)&&!SOFT(c))v-=c===2?26:0;else if(c<2&&(up===2||lf===2))v+=16;
+ D[i]=q.d[j]+v;D[i+1]=q.d[j+1]+v;D[i+2]=q.d[j+2]+v;D[i+3]=255}gnd.getContext('2d').putImageData(im,0,0)}
 else if(T===null)chaoSimples();
-b.setTransform(1,0,0,1,0,0);b.drawImage(gnd,0,0);b.drawImage(deco,0,0);b.setTransform(1,0,0,1,OX,OY);
+b.setTransform(1,0,0,1,0,0);b.drawImage(gnd,0,0);if(T)miudezas(b);b.drawImage(deco,0,0);b.setTransform(1,0,0,1,OX,OY);if(T)sombras(b);
 for(const o of OPS){const im=OBJ[o.k];if(im&&o.p){if(!o.on){o.on=1;props.push({img:im,x:o.x,y:o.y,k:o.k})}}else if(im)b.drawImage(im,Math.round(o.x-im.width/2),Math.round(o.y-im.height));else o.f(b)}}
 bakeBg();
 // brilhos da água
@@ -475,7 +495,7 @@ for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i]/255,gg=a[i+1]/255,
  const [r1,g1,b1]=H<60?[C,X,0]:H<120?[X,C,0]:H<180?[0,C,X]:H<240?[0,X,C]:H<300?[X,0,C]:[C,0,X];a[i]=(r1+m)*255;a[i+1]=(g1+m)*255;a[i+2]=(b1+m)*255}
 q.putImageData(im,0,0);return d}
 // guarda: casaco cinza-azulado de milícia e capacete de ferro no lugar do cabelo
-const guardF=(h,s,v,x,y)=>RED(h,s)?[212,s*.35,Math.min(1,v*1.15)]:y<5&&v<.5&&!(h>10&&h<40&&s>.25&&v>.45)?[210,.1,Math.min(.85,.42+v*.9)]:null;
+const guardF=(h,s,v,x,y)=>RED(h,s)?[212,s*.35,Math.min(1,v*1.15)]:y<7&&v>.08&&v<.5&&!(h>10&&h<40&&s>.25&&v>.45)?[210,.1,Math.min(.85,.42+v*.9)]:null;
 function vVar(n){for(const k in VARS){const [b,f]=VARS[k];if(b!==n||!VFR[b])continue;const F=f==='guarda'?guardF:f;VFR[k]=VFR[b].map(r=>r.map(c=>recol(c,F)));VIMG[k]=trim(VFR[k][0][0])}}
 function vImgOf(n){if(VIMG[n])return VIMG[n];if(n<4)return VILS[n];if(n===4)return MAYOR.img;const [b,f]=VARS[n];return VIMG[n]=recol(b===4?MAYOR.img:VILS[b],f==='guarda'?guardF:f)}
 // caminhos: grade de 6 px sobre a vila (e um pouco além dos portões), com A*
@@ -528,8 +548,8 @@ const BSP=(()=>{const o={},mk2=(k,fr,pal)=>{o[k]=fr.map(r=>{const c=spr(r,pal);r
  mk2('porco',[[".......pp..",".pppppppppp","pppppppkpPP",".pppppppppP",".PPPPPPPPP.","..p.p..p.p.","..d.d..d.d."],[".......pp..",".pppppppppp","pppppppkpPP",".pppppppppP",".PPPPPPPPP.","...p.p.p.p.","...d.d.d.d."]],{p:'#ffa8c5',P:'#f783ac',k:'#212529',d:'#c2255c'});return o})();
 function villageDraw(list){for(const b of BICHOS){if(b.k[0]==='g'&&isNight())continue;if(!vis(b.x,b.y,16))continue;const fr=BSP[b.k],peck=b.k[0]==='g'&&!b.mv&&Math.sin(time*3+b.ph)>.55,i=peck?1:b.mv?((time*6+b.ph)|0)%2:0;list.push({img:fr[i][b.f<0?1:0],x:b.x,y:b.y,k:'bicho'})}}
 // lança (de dia) ou tocha (à noite) nas mãos dos guardas
-function vSpear(v,im){const h=im.height;if(nightK()>.35){const f=(time*10+v.x|0)%2;cx.fillStyle='#5c3b1e';cx.fillRect(6,-h+8,1,h-14);cx.fillStyle='#ff8a2b';cx.fillRect(5,-h+4-f,3,4);cx.fillStyle='#ffd43b';cx.fillRect(6,-h+5-f,1,2)}
- else{cx.fillStyle='#6b4a2b';cx.fillRect(6,-h-4,1,h+2);cx.fillStyle='#ced4da';cx.fillRect(5,-h-7,3,3);cx.fillRect(6,-h-8,1,1)}}
+function vSpear(v,im){const h=im.height;if(nightK()>.35){const f=(time*10+v.x|0)%2;cx.fillStyle='#5c3b1e';cx.fillRect(9,-h+8,1,h-14);cx.fillStyle='#ff8a2b';cx.fillRect(8,-h+4-f,3,4);cx.fillStyle='#ffd43b';cx.fillRect(9,-h+5-f,1,2)}
+ else{cx.fillStyle='#010001';cx.fillRect(10,-h+2,1,h-3);cx.fillRect(8,-h-3,3,5);cx.fillStyle='#8f5530';cx.fillRect(9,-h+2,1,h-3);cx.fillStyle='#8b919d';cx.fillRect(8,-h-1,3,2);cx.fillStyle='#d9dee6';cx.fillRect(9,-h-3,1,4)}}
 function villageLights(){if(nightK()<.2)return;for(const v of vils)if(v.guard&&!v.inside&&vis(v.x,v.y,40))light(v.x+(v.dir==='l'?-6:6),v.y-24,34,.85)}
 // pedidos especiais
 const nqS=id=>S.nq[id]||null;
@@ -596,8 +616,8 @@ let endAt=0;
 $('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=performance.now();banner('Fim do Capítulo 1','O círculo da torre agora permite o ritual de Ladislau');banner('O grimório espera','Volte às ruínas da torre: o legado de Ladislau agora pode ser seu');save()};
 // ritual: chama Ladislau de novo de tempos em tempos
 // ================= sprites em imagem =================
-// Pixel art gerada no ChatGPT em sprites/. Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
-// Mago: folha 5x3 (linhas: baixo, lado, cima; colunas: parado, 3 passos, ataque). Monstro: 4 quadros (3 de andar e 1 de ataque).
+// Desenhos em sprites/ (feitos por ferramentas/desenhar-*.py). Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
+// Mago: folha 8x3 (linhas: baixo, lado, cima; colunas: parado, 3 passos, preparo, golpe, volta, capa ao vento). Monstro: 4 quadros de passo.
 // monstros da torre: a folha de outro monstro com cores próprias [folha, troca de cor (matiz, saturação, brilho)]
 const SPCOR={vampira:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[352,Math.min(1,s*1.15),v*.85]:h>=30&&h<=60&&s>.4?[0,.05,Math.min(1,v*1.05)]:h>=90&&h<=150&&s>.4?[355,.9,Math.min(1,v*1.1)]:null],
  voz:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[150,s*.75,v*.62]:h>=30&&h<=60&&s>.4?[45,.2,Math.min(1,v*1.05)]:null],
@@ -607,20 +627,24 @@ const SPCOR={vampira:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[352,Math.min(1,s*1.1
  arcanista:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[212,s*.5,Math.min(1,v*.95)]:h>=30&&h<=60&&s>.4?[205,.12,v*.85]:h>=90&&h<=150&&s>.4?[285,.55,v]:null],
  colosso:['ogre',(h,s,v)=>(h<16||h>335)&&s>.4?[42,.2,Math.min(1,v*1.02)]:h>=16&&h<=45&&s>.45?[268,.4,v*.8]:null],
  primeiro:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[42,.2,Math.min(1,v*1.35)]:h>=30&&h<=60&&s>.4?[268,.6,v*.85]:h>=90&&h<=150&&s>.4?[190,.6,v]:null]};
+// largura e altura de cada monstro para a luta (distância de golpe e centro do corpo): não mudam quando o desenho muda
+const SPLARG={slime:18,bat:24,wolf:26,ghost:23,mush:20,skel:20,pylon:14,ogre:23,lich:23},SPALTU={slime:14,bat:13,wolf:16,ghost:22,mush:22,skel:24,pylon:22,ogre:24,lich:28},SPA={};
 const SPFOLHAS=['slime','bat','skel','mush','ogre','lich','wolf','ghost','pylon'],SPW={},SA={},SG={},VFR=[]; // SPW: largura do desenho antigo (o raio de colisão continua o mesmo); SA: quadros de animação dos monstros
 const crop=(c,x,y,w,h)=>{const d=mk(w,h);d.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return d};
 function trim(c){const g=c.getContext('2d'),a=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return x1<0?c:crop(c,x0,y0,x1-x0+1,y1-y0+1)}
 // os desenhos podem chegar antes dos outros arquivos de js/, que as funções abaixo usam: espera a página terminar de carregar
 const jogoCarregado=f=>document.readyState==='loading'?addEventListener('DOMContentLoaded',f,{once:true}):f();
+// construções e coisas de ferramentas/desenhar-cenario.py: do tamanho do desenho em código que cada uma substitui
+const OBRA={'v-solar':'solar','v-biblioteca':'biblioteca','v-quartel':'quartel','v-forja':'forja','v-torre':'vigia','v-galinheiro':'galinheiro','v-espantalho':'espantalho','v-boneco':'boneco','v-armas':'armas','v-feno':'feno','h-cripta':'cripta','h-covil':'covil'};
 (()=>{const L=(f,cb)=>{const i=new Image();i.onload=()=>jogoCarregado(()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);cb(c)});i.src='sprites/'+f+'.png'};
-for(const k of SPFOLHAS)L(k,c=>{SPW[k]=SPW[k]||SP[k].width;let one=c;const igual=SPDES[k]||[];
- if(c.width>=c.height*3){const fw=c.width/4,fr=[0,1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SA[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55)),sw:trim(fr[0]).width};one=trim(fr[0])}
- SP[k]=one;SP[k+'F']=tint(one,'#fff',1);SP[k+'I']=tint(one,'#9ad8ff',.55);for(const n of igual){SPW[n]=SPW[k];if(SA[k])SA[n]=SA[k];for(const f of ['','F','I'])SP[n+f]=SP[k+f]}
- for(const n in SPCOR)if(SPCOR[n][0]===k&&SA[k]){const A=SA[k],fr=A.fr.map(q=>recol(q,SPCOR[n][1])),one=trim(fr[0]);SPW[n]=SPW[k];SA[n]={fr,F:A.F,I:A.I,sw:A.sw};SP[n]=one;SP[n+'F']=tint(one,'#fff',1);SP[n+'I']=tint(one,'#9ad8ff',.55)}});
+for(const k of SPFOLHAS)L(k,c=>{SPW[k]=SPW[k]||SP[k].width;SPA[k]=SPALTU[k];let one=c;const igual=SPDES[k]||[];
+ if(c.width>=c.height*3){const fw=c.width/4,fr=[0,1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SA[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55)),sw:SPLARG[k]||trim(fr[0]).width};one=trim(fr[0])}
+ SP[k]=one;SP[k+'F']=tint(one,'#fff',1);SP[k+'I']=tint(one,'#9ad8ff',.55);for(const n of igual){SPW[n]=SPW[k];SPA[n]=SPA[k];if(SA[k])SA[n]=SA[k];for(const f of ['','F','I'])SP[n+f]=SP[k+f]}
+ for(const n in SPCOR)if(SPCOR[n][0]===k&&SA[k]){const A=SA[k],fr=A.fr.map(q=>recol(q,SPCOR[n][1])),one=trim(fr[0]);SPW[n]=SPW[k];SPA[n]=SPA[k];SA[n]={fr,F:A.F,I:A.I,sw:A.sw};SP[n]=one;SP[n+'F']=tint(one,'#fff',1);SP[n+'I']=tint(one,'#9ad8ff',.55)}});
 // golpe completo: 4 quadros (referência, preparar, golpear, voltar)
 for(const k of SPFOLHAS)L(k+'-atq',c=>{const fw=c.width/4,fr=[1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SG[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55))};for(const n of SPDES[k]||[])SG[n]=SG[k];for(const n in SPCOR)if(SPCOR[n][0]===k)SG[n]={...SG[k],fr:SG[k].fr.map(q=>recol(q,SPCOR[n][1]))}});
 for(const k of OKEYS)L('mago-'+k,c=>{const o=OUTFITS[k];let one=c;
- if(c.width>c.height){const fw=c.width/5,fh=c.height/3;o.fr=[0,1,2].map(r=>[0,1,2,3,4].map(i=>crop(c,i*fw,r*fh,fw,fh)));one=trim(o.fr[0][0]);o.sw=one.width}else o.spr=c;
+ if(c.width>c.height){const fw=c.width/8,fh=c.height/3;o.fr=[0,1,2].map(r=>[0,1,2,3,4,5,6,7].map(i=>crop(c,i*fw,r*fh,fw,fh)));one=trim(o.fr[0][0]);o.sw=20}else o.spr=c;
  const d=mk(70,100),g=d.getContext('2d'),s=Math.min(70/one.width,100/one.height)|0||1;g.imageSmoothingEnabled=false;g.drawImage(one,(70-one.width*s)/2|0,100-one.height*s,one.width*s,one.height*s);o.img=d.toDataURL()});
 // moradores: folha 4x3 (linhas: baixo, lado, cima; colunas: parado e 3 passos) ou imagem única
 const folk=(c,n)=>{if(c.height<50)return c;const fw=c.width/4,fh=c.height/3;VFR[n]=[0,1,2].map(r=>[0,1,2,3].map(i=>crop(c,i*fw,r*fh,fw,fh)));vVar(n);return trim(VFR[n][0][0])};
@@ -629,8 +653,9 @@ L('prefeito',c=>MAYOR.img=folk(c,4));
 // cenário: objetos (obj-*.png) e chão (chao-N.png, na ordem dos tipos de CL). Monta o mapa uma vez, quando tudo chegou.
 const G=f=>new Promise(ok=>{const i=new Image();i.onload=()=>jogoCarregado(()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);ok(c)});i.onerror=()=>jogoCarregado(()=>ok(null));i.src='sprites/'+f+'.png'});
 const names=[...new Set([...props.map(o=>o.k),...OPS.map(o=>o.k)])].filter(k=>!/^(v-|h-|bicho)/.test(k));
-Promise.all([Promise.all(names.map(k=>G('obj-'+k))),Promise.all([...Array(12).keys()].map(i=>G('chao-'+i))),chaoPronto]).then(([ob,ch])=>{
-names.forEach((k,i)=>{if(ob[i])OBJ[k]=ob[i]});for(const o of props)if(OBJ[o.k])o.img=OBJ[o.k];
+Promise.all([Promise.all(names.map(k=>G('obj-'+k))),Promise.all([...Array(12).keys()].map(i=>G('chao-'+i))),Promise.all(Object.values(OBRA).map(k=>G('obj-'+k))),G('bichos'),chaoPronto]).then(([ob,ch,nv,bi])=>{
+names.forEach((k,i)=>{if(ob[i])OBJ[k]=ob[i]});for(const o of props)if(OBJ[o.k])o.img=OBJ[o.k];Object.keys(OBRA).forEach((k,i)=>{if(nv[i])for(const o of props)if(o.k===k)o.img=nv[i]});
+if(bi)Object.keys(BSP).forEach((k,l)=>BSP[k]=[0,1].map(i=>{const c=crop(bi,i*20,l*15,20,15);return[c,flipC(c)]}));
 if(OBJ.lampiao)for(const l of lamps)if(l.l)l.y+=17-OBJ.lampiao.height+3;
 bakeBg(ch.every(Boolean)?ch.map(c=>({w:c.width,h:c.height,d:c.getContext('2d').getImageData(0,0,c.width,c.height).data})):null);gnd.width=gnd.height=deco.width=deco.height=0})})(); // o mapa pronto fica só no bg: os dois rascunhos soltam uns 25 MB
 const RITUAL=D.R.ritual_intervalo;
