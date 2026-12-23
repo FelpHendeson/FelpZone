@@ -84,6 +84,8 @@ create table if not exists jogo.magias (
   bronze text not null, prata text not null, ouro text not null,
   check ((exige is null) = (exige_nivel is null)), check ((dano is null) = (dano_por_nivel is null)),
   check (recarga is null or recarga - 12 * recarga_por_nivel > 0));
+-- ramificações, escolhidas na Prata: aqui ficam os nomes e os textos; o efeito fica no código (js/combate.js)
+alter table jogo.magias add column if not exists ramo_a text, add column if not exists ramo_a_texto text, add column if not exists ramo_b text, add column if not exists ramo_b_texto text;
 
 create table if not exists jogo.atributos (id text primary key, ordem int not null default 1000, nome text not null, descricao text not null);
 
