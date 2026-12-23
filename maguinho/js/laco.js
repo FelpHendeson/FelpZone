@@ -21,7 +21,7 @@ if(p.shT>0&&(p.shT-=dt)<=0)p.sh=0;
 if(p.aura>0){p.aura-=dt;if((p.auT-=dt)<=0){p.auT=.4;let n=0;for(const e of en)if(!e.dead&&dist(p.x,p.y-6,e.x,ecy(e))<p.auR+e.r){hurt(e,p.auD,'#ff922b');if(p.auB)ignite(e,p.auD*3);n++}if(p.auH&&n)p.hp=Math.min(st.maxHp,p.hp+n*1.5)}}
 if((mouse.down&&!pend)||atkHeld)tryCast('base',atkV||undefined);
 if(p.chain2&&(p.chain2.t-=dt)<=0){const c=p.chain2,t=nearest(p.x,p.y,c.r);p.chain2=0;if(t)chain(p.x,p.y-10,t,c.n,c.d,c.jr)}}
-for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);if(roomFade>0)roomFade-=dt;if(p.room&&p.y>RM().r.y+RM().r.h-9&&!p.dead)exitRoom();achTick(dt);alUpdate(dt);circTick(dt);ramoTick(dt);provaTick(dt);domTick(dt);circ5Tick(dt);domParts(dt);
+for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);if(roomFade>0)roomFade-=dt;if(p.room&&p.y>RM().r.y+RM().r.h-9&&!p.dead)exitRoom();achTick(dt);alUpdate(dt);circTick(dt);ramoTick(dt);provaTick(dt);domTick(dt);circ5Tick(dt);domParts(dt);ordTick(dt);
 if(guide&&!p.dead&&!cena)guideTick();
 follow();
 const z=p.room?null:zoneAt(p.x,p.y)||NZONES.find(q=>zd(q,p.x,p.y)<1),a=cena?cena.n:p.room?RM().n:town?'Vila dos Martins':z?z.n:'Mata dos Martins';
@@ -60,7 +60,7 @@ bossFx(dt);if(vicT>0&&(vicT-=dt)<=0&&!p.dead)sceneVictory();
 // monstros
 for(const e of en){if(e.dead)continue;e.t+=dt;e.hit-=dt;if(e.slow>0)e.slow-=dt;const Z=e.z,dz=dist(e.x,e.y,Z.x,Z.y),dx=p.x-e.x,dy=(p.y-7)-ecy(e),d=Math.hypot(dx,dy)||1;
 const locked=Z.lock&&S.story<4;
-if(e.mode==='idle'&&!p.dead&&!town&&!locked&&!p.prova&&d<Z.ag&&(!cena||cenaVe(Z)))aggro(e);
+if(e.mode==='idle'&&!p.dead&&!town&&!locked&&!p.prova&&d<Z.ag&&(!cena||cenaVe(Z))&&!ordManso(e))aggro(e);
 if(e.mode==='chase'&&(town||p.dead||(e.boss?zd(Z,p.x,p.y)>2.1:zd(Z,e.x,e.y)>((AIP[e.type]||{}).leash||1.9))))e.mode='ret'; // chefe: só desiste quando o MAGO sai da arena (antes a investida do Ogro o levava para fora e ele se curava)
 if(e.burn>0){e.burn-=dt;if((e.bk=(e.bk||0)-dt)<=0){e.bk=.5;hurt(e,e.bd,'#ff922b',1);if(R()<.6)burst(e.x,ecy(e),'#ff8a2b',3,20,.3);if(e.dead)continue}}else e.bd=0;
 if(e.caido>0){caidoTick(e,dt);continue}
@@ -101,7 +101,7 @@ gems=gems.filter(q=>!q.got);
 for(const q of loot){const d=dist(q.x,q.y,p.x,p.y-6);if(!p.dead&&(d<st.magnet||q.pull)){q.pull=1;q.s=(q.s||50)+dt*260;const s=Math.min(240,q.s);q.x+=(p.x-q.x)/d*s*dt;q.y+=(p.y-6-q.y)/d*s*dt}
 if(d<7&&!p.dead){q.got=1;addItem(q.id,1);say(p.x,p.y-24,'+ '+ITEMS[q.id].n,ITEMS[q.id].c);tone(900,1400,.08,'triangle',.03);hudInfo()}}
 loot=loot.filter(q=>!q.got);
-spot=p.dead?null:cena?cenaSpot():p.room?roomSpot():SPOTS.find(s=>dist(p.x,p.y,s.x,s.y)<22)||npcSpot()||pageSpot()||ritualSpot()||plantSpot()||(nearWater()?WATERSPOT:null);if(p.potCd>0)p.potCd-=dt;
+spot=p.dead?null:cena?cenaSpot():p.room?roomSpot():SPOTS.find(s=>dist(p.x,p.y,s.x,s.y)<22)||npcSpot()||visitaSpot()||pageSpot()||ritualSpot()||plantSpot()||(nearWater()?WATERSPOT:null);if(p.potCd>0)p.potCd-=dt;
 // efeitos
 fxUpdate(dt);
 for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.92;q.vy*=.92;q.life-=dt}parts=capParts(parts.filter(q=>q.life>0));
@@ -114,6 +114,7 @@ g.save();g.globalAlpha=.2;g.fillStyle='#0d0805';g.beginPath();g.ellipse(m.x,m.y,
 mets=mets.filter(m=>!m.done||m.boom>0);
 shake=Math.max(0,shake-dt*20);
 if(p.hp<=0&&!p.dead&&p.prova){p.hp=Math.round(st.maxHp*.5);p.inv=2;provaFim(false)}
+if(p.hp<=0&&!p.dead&&dueloAt){dueloPerdeu();return}
 if(p.hp<=0&&!p.dead){{p.sh=0;p.aura=0;p.dead=2.4;p.hp=0;{const D=DF();S.xp=Math.floor(S.xp*(1-D.die));dLoss=Math.floor(S.gold*D.gold);paga(dLoss)}burst(p.x,p.y-7,'#748ffc',40,80,.8);banner('Você desmaiou…');tone(400,60,1,'sawtooth',.06);for(const e of en)if(e.mode==='chase')e.mode='ret'}}}
 function bump(){if(p.bn>0)return;p.bn=4;const z=ZONES.find(z=>z.lock);banner('Uma barreira arcana bloqueia a torre','O prefeito da vila sabe como abri-la');tone(200,120,.2,'sine',.05)}
 function follow(){if(cena){[cam.x,cam.y]=cenaCam(p.x,p.y-8);return}if(p&&p.room){const r=RM().r;cam.x=Math.round(r.x+r.w/2-W/2);cam.y=Math.round(r.y+r.h/2-H/2);return}cam.x=Math.round(Math.max(WX0,Math.min(WW-W,p.x-W/2)));cam.y=Math.round(Math.max(WY0,Math.min(WH-H,p.y-8-H/2)))}
@@ -286,7 +287,7 @@ if(fx.flash>0){cx.globalAlpha=Math.min(.35,fx.flash*1.6);cx.fillStyle='#fff8e1';
 // Só existe depois de derrotar Ladislau e estudar o grimório nas ruínas da torre (S.nec). Até lá, a constelação,
 // o cajado e a relíquia ficam escondidos. As habilidades invocam aliados (al) que lutam sozinhos e somem com o tempo.
 let al=[];const ALMAX=12,ALIMG={};
-const necMul=()=>{const SF=STAFFS[S.staff]||STAFFS.aprendiz;return(1+SKL.reduce((a,s)=>s.el==='n'?a+lv(s.id)*s.pas[0]:a,0)*.01)*(1+(SF.nec||0))*(S.art==='necro'?1.15:1)*(S.outfit==='necro'?1.25:1)};
+const necMul=()=>{const SF=STAFFS[S.staff]||STAFFS.aprendiz;return(1+vant('necro'))*(1+SKL.reduce((a,s)=>s.el==='n'?a+lv(s.id)*s.pas[0]:a,0)*.01)*(1+(SF.nec||0))*(S.art==='necro'?1.15:1)*(S.outfit==='necro'?1.25:1)};
 const ALT=D.ALT;
 function summon(type,n,L,o){const T=tierOf(L);for(let i=0;i<n;i++){if(al.length>=ALMAX){const old=al.reduce((a,b)=>a.life<b.life?a:b);old.life=0;al=al.filter(a=>a.life>0)}
  const a=i/n*6.28+R(),x=p.x+Math.cos(a)*18,y=p.y+Math.sin(a)*12;const lf=o.life*(S.outfit==='necro'?1.25:1);al.push(Object.assign({type,x,y,life:lf,max:lf,cd:R()*.5,dmg:o.dmg,f:1,ph:R()*6,T},o,{life:lf,max:lf}));burst(x,y-6,type==='gh'?'#d0bfff':'#69db7c',14,45,.5)}
@@ -373,7 +374,7 @@ fxGround();drawDom();drawTells();// marcas no chão (queimado, geada) ficam por 
 for(const q of gems){if(!vis(q.x,q.y,8))continue;const b=Math.sin(time*6+q.x)*1|0,s=q.v>=25?3:q.v>=5?2:1;cx.fillStyle=q.v>=25?'#d0bfff':q.v>=5?'#ffd43b':'#66d9e8';cx.fillRect(q.x-s|0,q.y-2*s+b|0,2*s,4*s);cx.fillRect(q.x-2*s|0,q.y-s+b|0,4*s,2*s);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-s+b|0,1,1)}
 for(const q of loot){if(!vis(q.x,q.y,8))continue;const it=ITEMS[q.id],b=Math.sin(time*5+q.b)*1.5|0;cx.fillStyle='#0006';cx.fillRect(q.x-2|0,q.y+1|0,5,1);cx.fillStyle=it.c;if(it.nuc){cx.fillRect(q.x-1|0,q.y-5+b|0,3,6);cx.fillRect(q.x-2|0,q.y-3+b|0,5,2);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-4+b|0,1,1)}else{cx.fillRect(q.x-2|0,q.y-4+b|0,5,4);cx.fillStyle='#000a';cx.fillRect(q.x-2|0,q.y+b|0,5,1)}}
 if(cena)cenaChao();else{drawGlints();drawPlants();drawPages()}drawBossFx();if(p&&p.room)drawRoom();
-const list=p?[p]:[];for(const o of cena?cena.props:props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const a of al)if(vis(a.x,a.y,30))list.push({ally:a,x:a.x,y:a.y});if(!cena){for(const v of vils)if(!v.inside&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});villageDraw(list)}if(!cena&&vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
+const list=p?[p]:[];for(const o of cena?cena.props:props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const a of al)if(vis(a.x,a.y,30))list.push({ally:a,x:a.x,y:a.y});if(!cena){for(const v of vils)if(!v.inside&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});villageDraw(list);visitaDesenha(list)}if(!cena&&vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
 list.sort((a,b)=>a.y-b.y);for(const o of list)drawActor(o);
 for(const q of amb)if(q.t==='fog'){cx.globalAlpha=Math.min(1,q.life/q.max*2,(q.max-q.life)*2)*.09;cx.fillStyle=q.col;cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.fill()}cx.globalAlpha=1;
 if(state==='play'&&p){drawGuide();drawDodge();drawAim()}
@@ -384,7 +385,7 @@ cx.restore();
 const dkA=cena?cena.dk:p&&p.room?(RM().dk||.06):.08+.6*nightK();litOn=dkA>.12;
 if(litOn){dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle=`rgba(4,10,26,${dkA})`;dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';}
 fxLights();
-for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);villageLights();if(cena)cenaLuz();else roomLights();for(const a of al)light(a.x,a.y-8,14,.45);
+for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);villageLights();if(!cena)visitaLuz();if(cena)cenaLuz();else roomLights();for(const a of al)light(a.x,a.y-8,14,.45);
 for(const b of pr)light(b.x,b.y,28,.7);for(const b of ep)light(b.x,b.y,12,.4);for(const q of gems)light(q.x,q.y,10,.4);for(const q of loot)light(q.x,q.y-2,10,.45);for(const q of amb)if(q.t!=='fog')light(q.x,q.y,8,.35);
 for(const m of mets){if(m.boom)light(m.x,m.y,m.r*2.4,.95);else if(m.t<=.65)light(m.x,m.y,m.r*.8,.4)}for(const o of orbs)light(o.x,o.y,34,.8);for(const z of zs)light(z.x,z.y,z.r*1.2,.35);if(p&&p.aura>0)light(p.x,p.y-6,p.auR*1.6,.7);for(const r of rings)light(r.x,r.y,r.r*1.5,.8);for(const b of bolts)for(const q of b.pts)light(q[0],q[1],30,.8);
 for(const e of en)if(e.type==='lich'&&vis(e.x,e.y,40))light(e.x,ecy(e),36,.5);
@@ -401,7 +402,7 @@ cx.globalCompositeOperation='source-over';drawRocks();
 for(const b of ep){if(b.bone){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle='#e9ecef';cx.fillRect(-3,-1,6,2);cx.fillRect(-4,-2,2,4);cx.fillRect(2,-2,2,4);cx.restore()}else{cx.fillStyle=b.col;cx.beginPath();cx.arc(b.x,b.y,b.r||3,0,7);cx.fill();cx.fillStyle='#fff8';cx.fillRect(b.x-1|0,b.y-1|0,2,2)}}
 cx.font='600 8px "Pixelify Sans",sans-serif';cx.textAlign='center';
 if(state!=='title'&&!S.house&&vis(790,614,20)){cx.fillStyle='#4a2f1d';cx.fillRect(787,606,2,12);cx.fillStyle='#c92a2a';cx.fillRect(774,600,27,8);cx.fillStyle='#fff';cx.font='600 5px "Pixelify Sans",sans-serif';cx.fillText('VENDE-SE',788,606);cx.font='600 8px "Pixelify Sans",sans-serif'}
-if(state!=='title')villageMarks();
+if(state!=='title')villageMarks();if(state!=='title'&&!cena)visitaMarca();
 if(state!=='title'&&(S.story===2||(S.story===3&&S.frag))&&vis(MAYOR.x,MAYOR.y,20)){const y=MAYOR.y-18+Math.sin(time*4)*2;cx.font='700 11px "Pixelify Sans",sans-serif';cx.fillStyle='#000';cx.fillText('!',MAYOR.x+1,y+1);cx.fillStyle='#ffd43b';cx.fillText('!',MAYOR.x,y);cx.font='600 8px "Pixelify Sans",sans-serif'}
 if(state!=='title'&&vis(866,390,20)){const rd=S.q.some(qReady),m=rd?'✓':S.q.length<MAXQ?'!':'';if(m){const y=384+Math.sin(time*4)*2;cx.font='700 11px "Pixelify Sans",sans-serif';cx.fillStyle='#000';cx.fillText(m,867,y+1);cx.fillStyle=rd?'#8ce99a':'#ffd43b';cx.fillText(m,866,y)}cx.font='600 8px "Pixelify Sans",sans-serif'}
 for(const t of txt){cx.globalAlpha=Math.min(1,t.life*2.5);cx.fillStyle='#000';cx.fillText(t.t,t.x+1,t.y+1);cx.fillStyle=t.col;cx.fillText(t.t,t.x,t.y)}cx.globalAlpha=1;

@@ -31,7 +31,7 @@ SP.wolf=spr(["............k.","...........kk.","k.........kGGk",".kGGGGGGGGGGrw"
 SP.ghost=spr(["...wwww...","..wwwwww..",".wwwwwwww.",".wkwwwkww.",".wkwwwkww.",".wwwwwwww.",".wwwkkwww.",".wwwwwwww.",".wwwwwwww.","wwwwwwwwww","w.ww..ww.w","..w....w.."],{w:'#dbe4ff',k:'#364fc7'});
 SP.pylon=spr(["...p...","..pPp..",".pPwPp.",".pPPPp.","pPPwPPp","pPPPPPp",".pPPPp.",".pPPPp.","..pPp..","..pPp..","...p...","..kkk.."],{p:'#5f3dc4',P:'#9775fa',w:'#e5dbff',k:'#2b1d4a'});
 // os da torre começam com o desenho parecido; as cores próprias e o grimório chegam depois (SPCOR e torre.js)
-SP.insepulto=SP.skel;SP.arcanista=SP.primeiro=SP.lich;SP.colosso=SP.ogre;SP.grimorio=SP.bat;
+SP.voz=SP.vampira=SP.lich;SP.lobisomem=SP.wolf;SP.golem=SP.ogre;SP.insepulto=SP.skel;SP.arcanista=SP.primeiro=SP.lich;SP.colosso=SP.ogre;SP.grimorio=SP.bat;
 for(const k of Object.keys(SP)){SP[k+'F']=tint(SP[k],'#fff',1);SP[k+'I']=tint(SP[k],'#9ad8ff',.55)}
 const VIL=["..hhhh..",".hhhhhh.",".hssssh.","..sese..","..ssss..","..cccc..",".cccccc.","s.cccc.s","..cccc..","..cccc..","..p..p..","..p..p.."];
 const VILS=[['#6b3e1f','#c2410c'],['#e9ecef','#2b8a3e'],['#f1c27d','#862e9c'],['#212529','#1971c2']].map(([h,c])=>spr(VIL,{h,c,s:'#f4c79a',e:'#1b1b2f',p:'#3a2a1f'}));
@@ -351,7 +351,7 @@ function tiraItem(id,n=1){if(!(n>0&&tem(id)>=n))return false;S.inv[id]-=n;if(!S.
 function ganha(n){S.gold+=n}
 // paga n moedas; se faltar dinheiro, não mexe em nada e devolve false
 function paga(n){if(!(n>=0&&S.gold>=n))return false;S.gold-=n;return true}
-function questKill(type){nqKill(type);for(const a of S.q){const q=QM[a.id];if(q.t==='kill'&&q.m===type&&a.c<q.n){a.c++;if(a.c===q.n)banner('Missão pronta: '+q.ti,'Entregue no quadro de missões da guilda')}}}
+function questKill(type){nqKill(type);ordKill(type);for(const a of S.q){const q=QM[a.id];if(q.t==='kill'&&q.m===type&&a.c<q.n){a.c++;if(a.c===q.n)banner('Missão pronta: '+q.ti,'Entregue no quadro de missões da guilda')}}}
 // lugares onde dá para interagir
 const SPOTS=[{x:612,y:622,n:'Hospedaria',a:'Entrar na hospedaria',f:()=>enterRoom('inn')},{x:828,y:622,n:'Casa',a:'Ver a casa',f:()=>openPlace('casa')},{x:612,y:412,n:'Empório',a:'Entrar no Empório',f:()=>enterRoom('loja')},{x:850,y:330,n:'Biblioteca',a:'Entrar na biblioteca',f:()=>enterRoom('bib')},{x:TWR.x+40,y:TWR.y-64,n:'Torre',a:'Entrar na torre',f:()=>towerDoor()},{x:806,y:412,n:'Guilda de Aventureiros',a:'Entrar na guilda',f:()=>enterGuild()},{x:862,y:416,n:'Quadro de missões',a:'Ver o quadro',f:()=>S.story<2?sceneGuild():openGuild('board')},{x:744,y:462,n:'Prefeito',a:'Falar com o prefeito',f:()=>talkMayor()}];
 let spot=null,gtab='board',hudT=0;
@@ -401,7 +401,7 @@ if(place==='inn'){h=`<div class="rk"><div><p>Hospedaria Maré Mansa</p><p>"Entra
 ${Object.entries(FOODS).filter(([k,f])=>!f.nobuy).map(([k,f])=>`<div class="it"><i style="--c:${f.c}"></i><div><b>${f.n} (para viagem)</b><small>${f.h>5?'+'+f.h+' de fome':''}${f.s?(f.h>5?' e ':'')+'+'+f.s+' de sede':''} · ${f.p} moedas · você tem ${S.inv[k]||0}</small></div><button class="ghost sm" data-p="buy" data-id="${k}" ${S.gold<f.p?'disabled':''}>Comprar</button></div>`).join('')}</div>
 <h4 class="wh">Para a noite</h4><div class="inv"><div class="it"><i style="--c:#ff922b"></i><div><b>Tocha</b><small>Ilumina bem mais que o Lume arcano por 3 horas do jogo · acenda com T ou no botão Tocha · ${TORCH_PRICE} moedas · você tem ${S.inv.tocha||0}</small></div><button class="ghost sm" data-p="buyt" ${S.gold<TORCH_PRICE?'disabled':''}>Comprar</button></div></div>
 <h4 class="wh">Quarto</h4><div class="inv"><div class="it"><i style="--c:#9775fa"></i><div><b>Dormir até as 6 da manhã</b><small>Recupera o sono, a vida e a mana · ${INN_PRICE} moedas</small></div><button class="sm" data-p="sleep" ${S.gold<INN_PRICE?'disabled':''}>Dormir</button></div></div>`}
-else{h=S.house?`<div class="rk"><div><p>Sua casa na vila</p><p>Um cantinho só seu, perto da praça.</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}<div class="inv"><div class="it"><i style="--c:#9775fa"></i><div><b>Dormir na sua cama</b><small>De graça, até as 6 da manhã</small></div><button class="sm" data-p="sleephome">Dormir</button></div></div><h4 class="wh">Bancada de alquimia e fogão</h4><p class="ghint">Pare o ponteiro na faixa verde 3 vezes. Acertando todas, sai em dobro.</p>${craftHtml(['alq','coz'])}`
+else{h=S.house?`<div class="rk"><div><p>Sua casa na vila</p><p>Um cantinho só seu, perto da praça.</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}<div class="inv"><div class="it"><i style="--c:#9775fa"></i><div><b>Dormir na sua cama</b><small>De graça, até as 6 da manhã</small></div><button class="sm" data-p="sleephome">Dormir</button></div></div>${TORPL.cartas()}<h4 class="wh">Bancada de alquimia e fogão</h4><p class="ghint">Pare o ponteiro na faixa verde 3 vezes. Acertando todas, sai em dobro.</p>${craftHtml(['alq','coz'])}`
 :`<div class="rk"><div><p>Casa à venda</p><p>Uma casa de tijolo com quintal, perto da praça da vila. Dormir em casa é de graça.</p></div><p class="gold">${coin(S.gold)}</p></div>${m}<p><button data-p="buyhouse" ${S.gold<HOUSE_PRICE?'disabled':''}>Comprar por ${HOUSE_PRICE} moedas</button></p>`}
 $('plPane').innerHTML=h}
 $('pl').addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-plx]');if(!t)return;if(t.dataset.plx!==undefined){closePlace();return}const a=t.dataset.p;placeMsg='';
@@ -542,7 +542,7 @@ function talkNpc(v){v.hold=3;const L=[],who=v.guard?'gd':v.id;
  if(v.post){const a=nqS('ronda'),bit=1<<'nslo'.indexOf(v.gate);if(a&&a.s===1&&!(a.c&bit)){a.c|=bit;L.push([who,'Portão '+GATEN[v.gate]+' sem novidades. Pode avisar à Capitã Jurema.']);
    const k=[0,1,2,3].filter(i=>a.c>>i&1).length;play(L,()=>{banner(k>=4?'Ronda completa':'Portão conferido: '+k+' de 4',k>=4?'Volte a falar com a Capitã Jurema':'Falta passar nos outros portões');hudInfo()});return}}
  if(v.guard){play([[who,GTALK[(v.li=(v.li??R()*5|0)+1)%GTALK.length]]]);return}
- const done=nqOf(v).find(nqReady);if(done){const a=nqS(done.id);if(done.t==='item')tiraItem(done.m,done.n);a.s=2;a.d=dayOf();ganha(done.g);gainXp(done.xp);if(done.it)addItem(done.it[0],done.it[1]);
+ const done=nqOf(v).find(nqReady);if(done){const a=nqS(done.id);if(done.t==='item')tiraItem(done.m,done.n);a.s=2;a.d=dayOf();ganhaFama(3);ganha(done.g);gainXp(done.xp);if(done.it)addItem(done.it[0],done.it[1]);
   play([[who,done.done]],()=>{tone(700,1600,.4,'triangle',.06);banner('Pedido cumprido: '+done.ti,'+'+done.g+' moedas'+(done.it?' · '+done.it[1]+' × '+ITEMS[done.it[0]].n:''));hudInfo();survHud()});return}
  const cur=nqOf(v).find(q=>nqS(q.id)&&nqS(q.id).s===1);if(cur){play([[who,cur.wait+' ('+nqHave(cur)+'/'+cur.n+')']]);return}
  const nw=nqOf(v).find(nqOpen);if(nw){play(nw.ask.map(t=>[who,t]),()=>{S.nq[nw.id]={s:1,c:0,d:0};const m=nw.t==='kill'?nw.m:monOfItem(nw.m);if(!guide&&m&&zonesOf(m).length)guide=m;banner('Novo pedido: '+nw.ti,v.sh+' conta com você');hudInfo()});return}
@@ -561,13 +561,19 @@ let cut=null,cutCam=null;
 function play(steps,done){cut={steps,i:-1,done,typing:0};state='cut';atkHeld=false;mouse.down=false;for(const k in keys)keys[k]=0;joy.x=joy.y=0;document.body.classList.add('incut');$('banner').classList.remove('on');bT=0;nextCut()}
 function nextCut(){if(!cut)return;cut.i++;const s=cut.steps[cut.i];$('dlg').classList.remove('on');if(!s){endCut();return}
 if(s.cam){cutCam={x:s.cam[0],y:s.cam[1]};nextCut();return}if(s.fn){s.fn();nextCut();return}if(s.wait){setTimeout(nextCut,s.wait);return}
+if(s.esc){cutEsc(s.esc);return}
 const [w,t]=s,[nm,c]=WHO[w];$('dlgN').textContent=nm;$('dlgN').style.color=c;$('dlg').classList.add('on');cut.txt=t;cut.k=0;cut.typing=1;$('dlgT').textContent='';tone(600,700,.03,'square',.01)}
-function endCut(){const d=cut&&cut.done;cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');state='play';last=performance.now();if(d)d();save()}
+function endCut(){const d=cut&&cut.done;cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on','esc');state='play';last=performance.now();if(d)d();save()}
 function cutTick(dt){if(cut&&cut.typing){cut.k+=dt*55;const n=Math.min(cut.txt.length,cut.k|0);$('dlgT').textContent=cut.txt.slice(0,n);if(n>=cut.txt.length)cut.typing=0}
 if(cena){const t=cutCam||{x:p.x,y:p.y-8},[a,b]=cenaCam(t.x,t.y),k=Math.min(1,dt*2.5);cam.x=Math.round(cam.x+(a-cam.x)*k);cam.y=Math.round(cam.y+(b-cam.y)*k);return}if(p&&p.room&&!cutCam){follow();return}const t=cutCam||{x:p.x,y:p.y};cam.x+=(Math.max(WX0,Math.min(WW-W,t.x-W/2))-cam.x)*Math.min(1,dt*2.5);cam.y+=(Math.max(WY0,Math.min(WH-H,t.y-8-H/2))-cam.y)*Math.min(1,dt*2.5);cam.x=Math.round(cam.x);cam.y=Math.round(cam.y)}
-function advCut(){if(!cut)return;if(cut.typing){cut.typing=0;$('dlgT').textContent=cut.txt;return}const s=cut.steps[cut.i];if(s&&Array.isArray(s))nextCut()}
+// escolha: {esc:[[texto, função que devolve os passos seguintes], ...]}. A última fala fica na tela com as opções embaixo.
+function cutEsc(L){cut.esc=L;cut.escT=performance.now();const E=$('dlgE');E.replaceChildren(...L.map(([t],i)=>{const b=document.createElement('button');b.type='button';b.dataset.esc=i;b.textContent=t;return b}));$('dlg').classList.add('on','esc');cutMarca(0)}
+function cutMarca(i){if(!cut||!cut.esc)return;const n=cut.esc.length;cut.escI=(i+n)%n;[...$('dlgE').children].forEach((b,k)=>b.classList.toggle('on',k===cut.escI))}
+function cutEscolhe(i){if(!cut||!cut.esc||!cut.esc[i]||performance.now()-cut.escT<escMin)return;const f=cut.esc[i][1];cut.esc=null;$('dlg').classList.remove('esc');$('dlgE').replaceChildren();tone(500,800,.08,'triangle',.03);const L=f?f():null;if(L&&L.length)cut.steps.splice(cut.i+1,0,...L);nextCut()}
+let escMin=350; // toque que ainda era da fala anterior não escolhe nada (os testes zeram)
+function advCut(){if(!cut||cut.esc)return;if(cut.typing){cut.typing=0;$('dlgT').textContent=cut.txt;return}const s=cut.steps[cut.i];if(s&&Array.isArray(s))nextCut()}
 // objetivos
-function objective(){const s=S.story;return s===0||s===1?'Entre na Guilda de Aventureiros, no nordeste da vila':s===2?'Fale com o prefeito na praça':s===3?(S.frag?'Leve o fragmento do selo ao prefeito':'Derrote o Ogro no covil ao sul da vila'):s===4?'Derrote Ladislau na torre a nordeste':S.hero&&!S.bosses.primeiro?'Desça ao subsolo da torre de Ladislau':''}
+function objective(){const s=S.story;return s===0||s===1?'Entre na Guilda de Aventureiros, no nordeste da vila':s===2?'Fale com o prefeito na praça':s===3?(S.frag?'Leve o fragmento do selo ao prefeito':'Derrote o Ogro no covil ao sul da vila'):s===4?'Derrote Ladislau na torre a nordeste':S.hero&&!S.ord.ini?'Fale com a Capitã Iracema na guilda':S.hero&&!S.bosses.primeiro?'Desça ao subsolo da torre de Ladislau':''}
 // cenas
 function sceneArrival(){p.x=905;p.y=486;p.face=-1;cam.x=Math.max(0,905-W/2);play([{cam:[930,480]},['n','Você nasceu em Massayo, a capital das Alagoas, e passou anos fora, estudando nas academias de magia do exterior.'],['n','Agora está de volta, com um cajado simples e um nome que ninguém conhece.'],['n','Na estrada só se fala de uma vila no alto do tabuleiro: mortos que andam, luzes roxas e uma torre que aparece e some.'],['n','É o tipo de lugar onde se faz um nome. Três dias depois, você avista os telhados da Vila dos Martins.'],
 {cam:[MAYOR.x,MAYOR.y]},['pr','Chapéu pontudo e poeira da capital... Seja bem-vindo à Vila dos Martins, jovem mago!'],['pr','Se veio atrás de trabalho, procure a Guilda de Aventureiros, no nordeste da praça. Depois venha falar comigo.'],{cam:[905,486]},['eu','(Mortos que andam e uma torre que some. Isso a academia não me ensinou.)']],()=>{S.story=1;hudInfo();banner('Objetivo',objective());banner('Dica',touchMode?'Toque em Menu e evolua o Orbe arcano na constelação':'Abra o Menu (Tab) e evolua o Orbe arcano na constelação')})}
@@ -591,7 +597,11 @@ $('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=perform
 // Pixel art gerada no ChatGPT em sprites/. Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
 // Mago: folha 5x3 (linhas: baixo, lado, cima; colunas: parado, 3 passos, ataque). Monstro: 4 quadros (3 de andar e 1 de ataque).
 // monstros da torre: a folha de outro monstro com cores próprias [folha, troca de cor (matiz, saturação, brilho)]
-const SPCOR={insepulto:['skel',(h,s,v)=>(h<25||h>335)&&s>.55?[268,.55,v*.75]:h>=10&&h<=50&&s<.45&&v>.45?[140,.14,v*.92]:h>=15&&h<=40&&s>=.45?[262,.35,v*.6]:null],
+const SPCOR={vampira:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[352,Math.min(1,s*1.15),v*.85]:h>=30&&h<=60&&s>.4?[0,.05,Math.min(1,v*1.05)]:h>=90&&h<=150&&s>.4?[355,.9,Math.min(1,v*1.1)]:null],
+ voz:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[150,s*.75,v*.62]:h>=30&&h<=60&&s>.4?[45,.2,Math.min(1,v*1.05)]:null],
+ lobisomem:['wolf',(h,s,v)=>s<.45?[24,.32,v*.72]:null],
+ golem:['ogre',(h,s,v)=>(h<16||h>335)&&s>.4?[30,.18,Math.min(1,v*.95)]:h>=16&&h<=45&&s>.45?[190,.25,v*.8]:null],
+ insepulto:['skel',(h,s,v)=>(h<25||h>335)&&s>.55?[268,.55,v*.75]:h>=10&&h<=50&&s<.45&&v>.45?[140,.14,v*.92]:h>=15&&h<=40&&s>=.45?[262,.35,v*.6]:null],
  arcanista:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[212,s*.5,Math.min(1,v*.95)]:h>=30&&h<=60&&s>.4?[205,.12,v*.85]:h>=90&&h<=150&&s>.4?[285,.55,v]:null],
  colosso:['ogre',(h,s,v)=>(h<16||h>335)&&s>.4?[42,.2,Math.min(1,v*1.02)]:h>=16&&h<=45&&s>.45?[268,.4,v*.8]:null],
  primeiro:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[42,.2,Math.min(1,v*1.35)]:h>=30&&h<=60&&s>.4?[268,.6,v*.85]:h>=90&&h<=150&&s>.4?[190,.6,v]:null]};
@@ -632,7 +642,9 @@ function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++
 // missão ou magia que os jogos até a v50 apagariam. LESAVE é a mais nova que este jogo sabe ler: suba quando o formato mudar no
 // código (campo novo) e ponha em MIGRA o passo da anterior para a nova. Um jogo antigo não abre save de versão mais nova: pede
 // para atualizar. O servidor também recusa trocar um save por outro de versão menor (api/saves.js).
-const LESAVE=6,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+const LESAVE=7,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+ // 6 -> 7: caminhos depois de Ladislau (ord); jogos até a v57 o apagariam
+ 6:d=>d,
  // 5 -> 6: o progresso dentro da torre (tor); jogos até a v56 o apagariam
  5:d=>d,
  // 4 -> 5: igual; o 5 só avisa que o save pode ter conteúdo criado no banco
@@ -649,7 +661,13 @@ function juntaFora(d){const f=objeto(d.fora);if(!Object.keys(f).length)return d;
 function separaFora(d,s){const f={},ok=k=>typeof k==='string'&&k.length<40;for(const [k,M] of [['inv',ITEMS],['sk',SKM],['nq',NQM],['bk',BINFO],['bs',BINFO],['lore',LOREM]]){const o={};for(const id of Object.keys(objeto(d[k])).filter(ok).slice(0,200))if(!M[id]&&d[k][id])o[id]=d[k][id];if(Object.keys(o).length)f[k]=o}
  for(const [k,tem] of [['own',id=>STAFFS[id]||ARTS[id]],['outfits',id=>OUTFITS[id]]]){const l=lista(d[k]).filter(id=>ok(id)&&!tem(id)).slice(0,200);if(l.length)f[k]=l}
  const q=lista(d.q).filter(a=>a&&ok(a.id)&&!s.q.some(b=>b.id===a.id)).slice(0,20);if(q.length)f.q=q;if(Object.keys(f).length)s.fora=f;return s}
-const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0,primeiro:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{},tor:{v:{},s:{},b:{},f:{}}});
+const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0,primeiro:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{},tor:{v:{},s:{},b:{},f:{}},ord:ordNova()});
+// caminhos (ordens.js). ini: a capitã já contou dos hóspedes; sus: suspeita; sd: último dia em que ela caiu; cz: hora da próxima emboscada;
+// por organização, r: respeito, c: cargo, e: relação (2 em paz, 3 jurado, 4 inimigo), w: emboscadas vencidas; f: marcos; t: trabalhos
+const ordNova=()=>({ini:0,fama:0,sus:0,sd:0,cz:0,r:{},c:{},e:{},w:{},f:{},t:{}});
+function ordLimpa(d,s){const o=ordNova(),n=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0)),K=(q,f)=>{for(const [k,v] of Object.entries(objeto(q)).slice(0,120))if(/^[a-z0-9_]{1,30}$/.test(k))f(k,v)};
+ if(!d||typeof d!=='object'){/* até a v57 não havia fama: o que o herói já fez conta */o.fama=s.qd*3+(s.bosses.ogre?20:0)+(s.hero?120:0)+(s.bosses.primeiro?60:0);o.r.aven=Math.min(60,s.gp/12|0);return o}
+ o.ini=d.ini?1:0;o.fama=n(d.fama,0,1e6);o.sus=n(d.sus,0,100);o.sd=n(d.sd,0,1e6);o.cz=n(d.cz,0,1e9);K(d.r,(k,v)=>o.r[k]=n(v,-100,100));K(d.c,(k,v)=>o.c[k]=n(v,0,9));K(d.e,(k,v)=>o.e[k]=n(v,0,4));K(d.w,(k,v)=>o.w[k]=n(v,0,99));K(d.f,(k,v)=>o.f[k]=n(v,0,1e9));K(d.t,(k,v)=>{v=objeto(v);if(v.s)o.t[k]={s:n(v.s,1,2),c:n(v.c,0,999),d:n(v.d,0,1e6)}});return o}
 // Saves ficam separados por conta: cada conta tem seus 3 espaços no aparelho (e na nuvem). Sem conta = jogo offline.
 let acct=null;try{const a=JSON.parse(localStorage.getItem('maguinho-sessao'));if(a&&a.token&&a.nome)acct=a}catch(e){}
 const GKEY=i=>'maguinho-slot-'+i,SKEY=i=>acct?'maguinho-c-'+acct.nome.toLowerCase()+'-slot-'+i:GKEY(i);
@@ -677,7 +695,7 @@ s.bas=EL[d.bas]?d.bas:'a';for(const k of Object.keys(objeto(d.ram)))if(SKM[k]&&S
 for(const k in EL){const c=d.circ&&typeof d.circ==='object'?n(d.circ[k],0,5):Math.min(4,circMax(k,s));if(c>1)s.circ[k]=c}
 for(const [k,M] of [['lore',LOREM],['ach',null]])if(d[k]&&typeof d[k]==='object')for(const id of Object.keys(d[k]).slice(0,200))if(d[k][id]&&(!M||M[id])&&id.length<40)s[k][id]=1;
 for(const k of Object.keys(objeto(d.zv)).slice(0,200)){const z=[...ZONES,...NZONES].find(z=>z.id===k||z.n===k);if(z)s.zv[z.id]=1;else if(k.length<40)s.zv[k]=1} // até a v50 o save guardava o nome da área
-if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));return separaFora(d,s)}
+if(Array.isArray(d.q))s.q=d.q.filter(a=>a&&QM[a.id]).slice(0,MAXQ).map(a=>({id:a.id,c:n(a.c,0,999)}));s.ord=ordLimpa(d.ord,s);return separaFora(d,s)}
 // Cópia do herói como estava ao começar a última partida (chave -antes). Se o save ficar ilegível, o jogo abre por ela.
 const AKEY=i=>SKEY(i)+'-antes';
 function loadSlot(i){let d;try{const t=localStorage.getItem(SKEY(i));if(!t)return null;try{d=JSON.parse(t)}catch(e){}if(futuro(d))return null;return clean(d)||clean(JSON.parse(localStorage.getItem(AKEY(i))))}catch(e){return null}}
@@ -705,10 +723,10 @@ const SF=STAFFS[S.staff]||STAFFS.aprendiz,ar=S.art,bk=basAtual(),bb=EL[bk].b;
 const pw=(1+A.pow*.04+L*.02+(ps('chamas')+ps('meteoro'))*.01)*(1+SF.dmg)*(ar==='arcano'?1.1:1),cdr=Math.min(.45,A.agi*.01+ps('trovao')*.01+SF.cdr);
 st={pw,cdr,bk,ci:circOf(bk),
 maxHp:Math.round(90+L*9+A.vit*10+ps('aura')+ps('nova')),maxMp:Math.round(80+L*5+A.wis*6+bL*SKM.base.pas[0]+SF.mp),
-regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*DF().mp,spd:72+A.agi*1.2+ps('pulo')+ps('raio')+(o==='raio'?8:0),
+regen:(3+A.wis*.3+L*.08)*(1+SF.rg)*(1+vant('magos'))*DF().mp,spd:(72+A.agi*1.2+ps('pulo')+ps('raio')+(o==='raio'?8:0))*(1+vant('lobo')),
 atk:(8+L*.85)*pw*(1+.02*(bL-1))*(bT>=1?.65:1)*(o==='fogo'?1.2:1)*(ar==='fogo'?1.15:1)*bb.dm,atkCd:.42*bb.rt*(1-.03*(bL-1))/(1+ps('esfera')*.01)*(o==='raio'?.85:1)*(ar==='raio'?.85:1)*(1-cdr*.5),
 atkN:1+(bT>=1?1:0)+(bT>=3?1:0)+(ar==='arcano'?1:0),pierce:bT>=2?1:0,seek:bT>=3||ar==='arcano',
-magnet:40,xpMul:1+ps('misseis')*.01,costMul:1,dmgTaken:1-Math.min(.35,(ps('escudo')+ps('lanca')+ps('granizo'))*.01)};
+magnet:40,xpMul:1+ps('misseis')*.01,costMul:1,dmgTaken:(1-Math.min(.35,(ps('escudo')+ps('lanca')+ps('granizo'))*.01))*(1-vant('cons'))};
 if(p){if(st.maxHp>old&&old)p.hp+=st.maxHp-old;if(st.maxMp>oldM&&oldM)p.mp+=st.maxMp-oldM;p.hp=Math.min(p.hp,st.maxHp);p.mp=Math.min(p.mp,st.maxMp)}
 renderSlots();refreshDot()}
 // grava no aparelho e agenda a nuvem; devolve false se o aparelho não conseguiu gravar (armazenamento cheio ou bloqueado)

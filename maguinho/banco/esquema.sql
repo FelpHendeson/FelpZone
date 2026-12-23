@@ -163,7 +163,7 @@ create table if not exists jogo.diario (
   titulo text not null, origem text not null, texto text[] not null, x int, y int, check ((x is null) = (y is null)));
 -- v57: escritos da torre
 alter table jogo.diario drop constraint if exists diario_categoria_check;
-alter table jogo.diario add constraint diario_categoria_check check (categoria in ('livro','pista','pagina','relato','torre'));
+alter table jogo.diario add constraint diario_categoria_check check (categoria in ('livro','pista','pagina','relato','torre','carta'));
 
 create table if not exists jogo.conquistas (
   id text primary key, ordem int not null default 1000, nome text not null, descricao text not null,
@@ -176,6 +176,27 @@ create table if not exists jogo.capitulo (id int primary key, titulo text not nu
 create table if not exists jogo.aliados (
   id text primary key, ordem int not null default 1000, desenho text not null references jogo.monstros(id), velocidade numeric not null, alcance numeric not null,
   vida numeric, recarga numeric not null check (recarga > 0), escala numeric, voa boolean not null default false);
+
+-- caminhos depois de Ladislau (v58): fama, organizações, cargos e trabalhos. As cenas de cada ordem ficam no código (js/ordens.js).
+create table if not exists jogo.famas (
+  id text primary key, ordem int not null unique check (ordem >= 0), nome text not null, pontos int not null check (pontos >= 0),
+  desconto numeric not null default 0 check (desconto between 0 and .5));      -- desconto no Empório
+create table if not exists jogo.organizacoes (
+  id text primary key, ordem int not null default 1000, nome text not null, curto text not null, cor text not null check (cor ~ '^#[0-9a-f]{6}$'),
+  secreta boolean not null default false, lema text not null, descricao text not null, contato text not null, onde text not null,
+  rival text references jogo.organizacoes(id) deferrable initially deferred);
+create table if not exists jogo.cargos (
+  id text primary key, organizacao text not null references jogo.organizacoes(id), ordem int not null check (ordem between 1 and 9),
+  nome text not null, respeito int not null check (respeito between 0 and 100),
+  valor numeric not null check (valor >= 0), vantagem text not null, unique (organizacao, ordem));
+create table if not exists jogo.trabalhos (
+  id text primary key, organizacao text not null references jogo.organizacoes(id), ordem int not null default 1000,
+  titulo text not null, descricao text not null, derrotar text references jogo.monstros(id), entregar text references jogo.itens(id),
+  quantidade int not null check (quantidade > 0), cargo_minimo int not null default 0 check (cargo_minimo >= 0),
+  fama_minima int not null default 0 check (fama_minima >= 0),
+  promove boolean not null default false,                      -- prova: cumprida, dá o cargo seguinte ao cargo_minimo
+  ouro int not null check (ouro >= 0), xp int not null check (xp >= 0), respeito int not null check (respeito between 0 and 100),
+  fama int not null default 0 check (fama >= 0), check (num_nonnulls(derrotar, entregar) = 1));
 
 -- O que o programa sabe fazer. Uma linha nova que dependa de algo fora desta lista precisa de uma versão nova do jogo.
 create table if not exists jogo.codigo (tipo text not null, id text not null, primary key (tipo, id));
@@ -193,7 +214,8 @@ begin
     ('dificuldades','ordem, id'),('cajados','ordem, id'),('reliquias','ordem, id'),('roupas','ordem, id'),('missoes','ordem, id'),('receitas','ordem, item'),
     ('receita_itens','receita, ordem, item'),('lugares','ordem, id'),('casas','ordem, id'),('moradores','ordem, id'),('morador_rotina','morador, hora'),
     ('portoes','ordem, id'),('postos','portao, ordem'),('pedidos','ordem, id'),('personagens','ordem, id'),('falas','grupo, ordem'),('diario','ordem, id'),
-    ('conquistas','ordem, id'),('capitulo','id'),('aliados','ordem, id'),('codigo','tipo, id')) v(nome, ord)
+    ('conquistas','ordem, id'),('capitulo','id'),('aliados','ordem, id'),
+    ('famas','ordem'),('organizacoes','ordem, id'),('cargos','organizacao, ordem'),('trabalhos','organizacao, ordem, id'),('codigo','tipo, id')) v(nome, ord)
   loop
     execute format('select coalesce(jsonb_agg(jsonb_strip_nulls(to_jsonb(q)) order by %s), ''[]'') from jogo.%I q', t.ord, t.nome) into linhas;
     r := r || jsonb_build_object(t.nome, linhas);
@@ -217,6 +239,9 @@ begin
     union all select format('área %s não tem terreno no mapa', m.id) from jogo.areas m where not exists (select 1 from jogo.codigo c where c.tipo='area' and c.id=m.id)
     union all select format('conquista %s usa a medida %s, que o jogo não conhece', m.id, m.medida) from jogo.conquistas m where not exists (select 1 from jogo.codigo c where c.tipo='medida' and c.id=m.medida)
     union all select format('morador %s usa a aparência %s, que o jogo não tem', m.id, m.aparencia) from jogo.moradores m where not exists (select 1 from jogo.codigo c where c.tipo='aparencia' and c.id=m.aparencia::text)
+    union all select format('organização %s não tem cenas programadas', m.id) from jogo.organizacoes m where not exists (select 1 from jogo.codigo c where c.tipo='organizacao' and c.id=m.id)
+    union all select format('os cargos de %s precisam ser 1, 2, 3... com respeito crescente (veja %s)', q.organizacao, q.id) from (select id, organizacao, ordem, respeito, row_number() over (partition by organizacao order by ordem) n, lag(respeito) over (partition by organizacao order by ordem) ant from jogo.cargos) q where q.ordem <> q.n or q.respeito < q.ant
+    union all select format('as famas precisam ser 0, 1, 2... começando em 0 pontos (veja %s)', q.id) from (select id, ordem, pontos, row_number() over (order by ordem) - 1 n, lag(pontos) over (order by ordem) ant from jogo.famas) q where q.ordem <> q.n or q.pontos <= q.ant or (q.n = 0 and q.pontos <> 0)
     union all select format('regra %s está fora do intervalo permitido', m.id) from jogo.regras m where m.valor <= 0
     -- o que o banco sozinho não pega
     union all select format('morador %s não tem rotina a partir da hora 0', m.id) from jogo.moradores m where not exists (select 1 from jogo.morador_rotina q where q.morador=m.id and q.hora=0)

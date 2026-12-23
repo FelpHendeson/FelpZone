@@ -5,11 +5,11 @@ import { sql } from './_db.js';
 import '../dados/pacote.js'; // o mesmo arquivo que o jogo carrega: define globalThis.DADOS_PACOTE
 
 export const FORMATO = 1; // formato do pacote que esta API entrega (o mesmo de js/dados.js)
-const ESQUEMA = 6; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
+const ESQUEMA = 7; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
 // ordem de preenchimento: quem é citado vem antes de quem cita
 export const TABELAS = ['regras', 'itens', 'monstros', 'monstro_itens', 'areas', 'area_ninhos', 'caminhos', 'caminho_pontos', 'elementos', 'magias', 'atributos',
   'ranques', 'dificuldades', 'cajados', 'reliquias', 'roupas', 'missoes', 'receitas', 'receita_itens', 'lugares', 'casas', 'moradores', 'morador_rotina',
-  'portoes', 'postos', 'pedidos', 'personagens', 'falas', 'diario', 'conquistas', 'capitulo', 'aliados', 'codigo'];
+  'portoes', 'postos', 'pedidos', 'personagens', 'falas', 'diario', 'conquistas', 'capitulo', 'aliados', 'famas', 'organizacoes', 'cargos', 'trabalhos', 'codigo'];
 
 // tabelas em que a linha não é achada pela coluna id
 export const CHAVES = { monstro_itens: ['monstro', 'item'], area_ninhos: ['area', 'ordem'], caminho_pontos: ['caminho', 'ordem'], receitas: ['item'], receita_itens: ['receita', 'item'],
@@ -28,6 +28,7 @@ async function mudar(tx, ns) {
   const L = ns.map(n => JSON.parse(readFileSync(new URL(`../banco/mudancas/${n}.json`, import.meta.url), 'utf8'))), mudancas = L.flatMap(q => q.mudancas), novas = L.flatMap(q => q.novas || []), nota = L.map(q => q.nota).join('; ');
   await tx`lock table jogo.pacotes in share row exclusive mode`;
   const [a] = await tx`select versao, formato, save, tabelas from jogo.pacotes order by versao desc limit 1`, B = globalThis.DADOS_PACOTE;
+  for (const t of TABELAS) a.tabelas[t] ??= []; // tabela criada por esta versão
   for (const { tabela: t, chave, campo: c, de, para } of mudancas) {
     await tx`update ${tx('jogo.' + t)} q set ${tx(c)} = (jsonb_populate_record(null::${tx('jogo.' + t)}, ${tx.json({ [c]: para })})).${tx(c)}
       where to_jsonb(q) @> ${tx.json(chave)} and to_jsonb(q) -> ${c}::text = coalesce(${tx.json(de)}::jsonb, 'null')`;
