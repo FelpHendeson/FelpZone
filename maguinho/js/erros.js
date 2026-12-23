@@ -1,6 +1,6 @@
 // Crônicas do Herói das Alagoas: versão do jogo, endereço da API e aviso automático de falhas.
 // Carrega antes de todos, para pegar também erro na abertura dos outros arquivos.
-const VERSAO=61; // sobe junto com o CACHE do sw.js (testes/versao.cjs confere)
+const VERSAO=62; // sobe junto com o CACHE do sw.js (testes/versao.cjs confere)
 const CAPP=!!window.Capacitor||(location.protocol==='https:'&&location.hostname==='localhost'),API=CAPP?'https://maguinho.vercel.app/api/':'/api/';
 // Cada falha diferente é enviada uma vez por abertura do jogo, no máximo 5. Sem internet, fica guardada e vai depois.
 // Vai só o erro, a versão e o modelo do aparelho: nada da conta nem do save.

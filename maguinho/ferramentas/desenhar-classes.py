@@ -1,6 +1,6 @@
 # Desenha as folhas sprites/classe-*.png a partir de sprites/mago-basica.png: tira o chapéu e o cajado, troca a cabeça e deixa a
 # mão livre. A arma é desenhada pelo jogo (js/classes.js), e o azul da capa vira a cor da roupa escolhida.
-# Uso: python3 ferramentas/desenhar-classes.py   (precisa do Pillow)
+# Uso (depois do polir-sprites.py, que gera o mago-basica.png): python3 ferramentas/desenhar-classes.py   (precisa do Pillow)
 from pathlib import Path
 from PIL import Image
 import colorsys
@@ -11,22 +11,22 @@ COR = dict(o='#010001', h='#3a1c12', H='#6b3a20', J='#9c5a30', s='#ffcf9c', S='#
 # cabeças: frente, lado (olhando para a direita) e costas. O canto de cima cai em (17, 5) no quadro parado
 CAB = {
  'espadachim': (
-  ['....oo...oo.....','...oHJo.oHJoo...','..oHHJHoHHJHHo..','.oHHJJHHHJJHHHo.','oHHJHHHJHHHHHHHo','.oHHHHHHHHHHHHHo','oHHBBBCCBBBBBHHo','.ohbBBBBBBBBbhoo','.ohHhHsHhHsHhhBo','.ohhsssssssshhoB','..osoossssooso.o','..oSewssssweSo..','..osssssssssso..','...oSsssSssSo...','....oooooooo....'],
+  ['....oo...oo.....','...oHJo.oHJoo...','..oHHJHoHHJHHo..','.oHHJJHHHJJHHHo.','oHHJHHHJHHHHHHHo','.oHHHHHHHHHHHHHo','oHHBBBCCBBBBBHHo','.ohbBBBBBBBBbhoo','.ohHhHsHhHsHhhBo','.ohhsssssssshhoB','..osoossssooso.o','..oSwossssowSo..','..osssssssssso..','...oSsssSssSo...','....oooooooo....'],
   ['...ooo..oo......','..oHJHooHJoo....','.oHHJJHHJJHHoo..','oHHJJHHHJHHHHHo.','.oHHHHHJHHHHHHHo','oHHHHHHHHHHHHHo.','ooBBBBBBCCBBBBo.','BobbBBBBBBBBBBo.','BBohHHHhHHsHhso.','oBohhHHhsssssso.','.o.ohhSsssooss..','...ohhSsssewso..','....ohSsssssso..','.....oSsssSso...','......oooooo....'],
   ['....oo...oo.....','...oHJo.oHJoo...','..oHHJHoHHJHHo..','.oHHJJHHHJJHHHo.','oHHJHHHJHHHJHHHo','.oHHHJHHHHHHHHHo','oHBBBBBCBBBBBHHo','.obbbbBBBbbbbboo','.ohHHHoBBoHHHho.','..ohHHoBBoHHho..','..ohhHoBboHhho..','...ohhobBohho...','....ohhooho.....','.....oooo.......','................']),
  'cavaleiro': (
-  ['.......oooo.....','......oBCBBo....','.....oBCBBBo....','....ooBBBbooo...','..ooMLLLMMMMmoo.','.oMLLLLMMMMMMmo.','.oMLLMMMMMMMMmo.','oMLLMMMMMMMMMMmo','oGGGGGGGGGGGGGgo','oMLoooooooooomMo','oMLossssssssomMo','oMMoewsssswesmMo','.oMMossssssommo.','.oMMMoSssSoMmmo.','..oooooooooooo..'],
+  ['.......oooo.....','......oBCBBo....','.....oBCBBBo....','....ooBBBbooo...','..ooMLLLMMMMmoo.','.oMLLLLMMMMMMmo.','.oMLLMMMMMMMMmo.','oMLLMMMMMMMMMMmo','oGGGGGGGGGGGGGgo','oMLoooooooooomMo','oMLosoossoosomMo','oMMoswossowsomMo','.oMMossssssommo.','.oMMMoSssSoMmmo.','..oooooooooooo..'],
   ['.....ooooo......','...ooBCBBBoo....','..oBBCBBBBBo....','.oBBBooooooooo..','oBBooMLLLMMMMmo.','obBoMLLLMMMMMMmo','.oooMLLMMMMMMMmo','.oBoMLMMMMMMMMmo','..ooGGGGGGGGGGgo','...oMMMMMooooooo','...oMMMMoSsssso.','...oMmMMoSssews.','...ommMMoSsssso.','....ommmMoSsso..','.....oooooooo...'],
   ['.......oooo.....','......oBCBBo....','.....oBCBBBo....','....ooBCBbooo...','..ooMLBCBbMMmoo.','.oMLLMBCBbMMMmo.','.oMLLMBBBbMMMmo.','oMLLMMBBBbMMMMmo','oGGGGGoBboGGGGgo','oMLMMMoBboMMMmmo','oMMMMMMooMMMmmmo','.oMMMMMMMMMmmmo.','.ommMMMMMMmmmmo.','..oommmmmmmmoo..','....oooooooo....']),
  'assassino': (
-  ['......ooo.......','....ooBCBoo.....','...oBBCBBBBoo...','..oBBCBBBBBBbo..','.oBBCBBBBBBBBbo.','.oBBBBBBBBBBBbo.','oBBBbbbbbbbbBBbo','oBBbddddddddbBbo','oBbdhHhhHhHhdbbo','oBbdhsHssHshdbbo','oBbdooossooodbbo','obbdsewsswesdbbo','.obDDDDDDDDDDbo.','.obbDDdDDdDDbbo.','..oooooooooooo..'],
+  ['......ooo.......','....ooBCBoo.....','...oBBCBBBBoo...','..oBBCBBBBBBbo..','.oBBCBBBBBBBBbo.','.oBBBBBBBBBBBbo.','oBBBbbbbbbbbBBbo','oBBbddddddddbBbo','oBbdhHhhHhHhdbbo','oBbdhsHssHshdbbo','oBbdooossooodbbo','obbdswossowsdbbo','.obDDDDDDDDDDbo.','.obbDDdDDdDDbbo.','..oooooooooooo..'],
   ['....oooo........','..ooBBCBoo......','.oBBBCBBBBoo....','oBBBCBBBBBBBo...','oBBBBBBBBBBBBo..','obBBBBBBBBBBBBo.','.obBBBBBbbbbbbo.','.obBBBBbddddddo.','.obBBBBbdhHhHho.','.obBBBBbdhssHso.','..obBBBbdSoooso.','..obbBBbdSsews..','...obBBbDDDDDDo.','...obbbbDDdDDo..','....ooooooooo...'],
   ['......ooo.......','....ooBCBoo.....','...oBBCBBBBoo...','..oBBCBBBBBBbo..','.oBBCBBBBBBBBbo.','.oBBCBBBBBBBBbo.','oBBCBBBBbBBBBBbo','oBBBBBBBbBBBBBbo','oBBBBBBbbBBBBBbo','oBBBBBBbBBBBBbbo','obBBBBbbBBBBBbbo','.obBBBbBBBBBbbo.','.obbBBbBBBBbbbo.','..oobbbbbbbboo..','....oooooooo....']),
  'arqueiro': (
-  ['............oo..','.....ooooo.owLo.','...ooBCBBBooLLo.','..oBBCBBBBBoLo..','.oBBCBBBBBBoLo..','.oBBBBBBBBBroo..','oGgggggggggggGo.','obBBBBBBBBBBBBbo','.obbbbbbbbbbbbo.','.oHHJHhHJHhHJHo.','.oHsoossssoosHo.','.oHSewssssweSHo.','..ohssssssssho..','...oSsssSssSo...','....oooooooo....'],
+  ['............oo..','.....ooooo.owLo.','...ooBCBBBooLLo.','..oBBCBBBBBoLo..','.oBBCBBBBBBoLo..','.oBBBBBBBBBroo..','oGgggggggggggGo.','obBBBBBBBBBBBBbo','.obbbbbbbbbbbbo.','.oHHJHhHJHhHJHo.','.oHsoossssoosHo.','.oHSwossssowSHo.','..ohssssssssho..','...oSsssSssSo...','....oooooooo....'],
   ['..oo............','.owLoo..........','.oLLLo.oooo.....','..oLLLoBCBBoo...','...oLoBCBBBBBo..','...oroBBBBBBBBo.','..oBgggggggggGo.','.obBBBBBBBBBBBBo','..obbbbbbbbbbbbo','..oJHHhHHHsJHho.','..oHHhhSssoosso.','...ohhhSssews...','....ohhSssssso..','.....ooSssSso...','.......ooooo....'],
   ['...oo...........','..oLwo.ooooo....','..oLLooBBCBBoo..','...oLoBBBCBBBBo.','...oLoBBBBCBBBo.','....orBBBBBBBBo.','..oGgggggggggGo.','.obBBBBBBBBBBBBo','..obbbbbbbbbbbo.','..oHJHHJHHHJHHo.','..oHHJHHHJHHHho.','..ohHHHHHHHHhho.','...ohhHHHHhho...','....oohhhhoo....','......oooo......'])}
-DES = [[(0,0),(0,0),(0,0),(0,0),(3,0)], [(0,-1),(0,-1),(0,-1),(1,-1),(2,0)], [(-1,-1),(1,-1),(0,-1),(0,-1),(1,0)]]  # deslocamento da cabeça por quadro
+DES = [[(0,0),(0,1),(0,0),(0,1),(3,0)], [(0,-1),(0,-1),(0,-1),(1,-1),(2,0)], [(-1,-1),(1,-1),(0,-1),(0,-1),(1,0)]]  # deslocamento da cabeça por quadro
 # onde o cajado aparece abaixo da cabeça, por quadro: (x mínimo, y mínimo, y máximo)
 CAJ = [[(30,27,32),(30,27,32),(29,28,32),(30,27,32),(33,23,32)], [(31,27,32),(31,26,27),(31,27,32),(31,26,27),(33,23,25)], [(31,25,32),(32,25,32),(31,25,32),(30,25,32),(32,20,32)]]
 MAO = [[(31,24),(31,24),(29,25),(31,24),(33,19)], [(31,23),(30,23),(31,23),(31,23),(33,20)], [(31,22),(32,22),(31,22),(31,22),(33,17)]]  # canto da mão
