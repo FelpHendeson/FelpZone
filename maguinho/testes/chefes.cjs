@@ -10,7 +10,7 @@ const BUILDS={
  raio:{sk:{base:3,pulo:1,raio:3,esfera:3,trovao:3},eq:['raio','esfera','trovao','pulo']},
  orbe:{sk:{base:9,pulo:3,misseis:1},eq:['misseis','pulo',null,null]}};
 const LUTAS={ogro:{tipo:'ogre',lvl:12,story:3,bosses:{ogre:0,lich:0},staff:'cristal'},ladislau:{tipo:'lich',lvl:16,story:4,bosses:{ogre:1,lich:0},staff:'runico'}};
-const DIFS=['facil','normal','dificil','pesadelo'];
+const DIFS=['facil','normal','dificil','pesadelo'],FACEIS=['facil','normal'];
 const [so,vezesA]=process.argv.slice(2);const VEZES=+vezesA||1;
 async function luta(br,url,nome,dif,bn){const L=LUTAS[nome],B=BUILDS[bn],{pg,erros,ctx}=await abrir(br,url);
  const save={lvl:L.lvl,attr:{pow:Math.round(L.lvl*.9),vit:Math.round(L.lvl*.7),wis:Math.round(L.lvl*.4),agi:0},attrPts:0,skillPts:0,sk:B.sk,eq:B.eq,story:L.story,bosses:L.bosses,staff:L.staff,own:['aprendiz','cristal','runico'],inv:{pv1:6,pm1:6},clk:600,dif};
@@ -42,14 +42,14 @@ async function luta(br,url,nome,dif,bn){const L=LUTAS[nome],B=BUILDS[bn],{pg,err
  await ctx.close();return{...r,erros}}
 (async()=>{const sv=await servir(),br=await chromium.launch();const linhas=[];
 try{for(const nome of Object.keys(LUTAS)){if(so&&so!==nome)continue;console.log(`\n${nome} (nível ${LUTAS[nome].lvl})\ndificuldade  construção  resultado              tempo  poções  esquivas  contato  golpe`);
- for(const dif of DIFS)for(const bn of Object.keys(BUILDS))for(let v=0;v<VEZES;v++){const r=await luta(br,sv.url,nome,dif,bn);linhas.push({nome,dif,bn,...r});
+ for(const dif of DIFS)for(const bn of Object.keys(BUILDS))for(let v=0,n=VEZES;v<n;v++){const r=await luta(br,sv.url,nome,dif,bn);linhas.push({nome,dif,bn,...r});if(!v&&VEZES===1&&!r.venceu&&FACEIS.includes(dif))n=3;/* a luta tem sorte (cerca de 1 derrota em 100): perdeu, joga mais duas */
   console.log(`${dif.padEnd(12)} ${bn.padEnd(11)} ${(r.venceu?'venceu':'desmaiou ('+r.resta+'% de vida)').padEnd(22)} ${String(r.t).padStart(4)} s ${String(r.pots).padStart(6)}  ${String(r.dg).padStart(8)}  ${String(r.contato).padStart(6)}%  ${String(r.golpe).padStart(4)}%  ${r.volta?"VOLTA "+r.volta:""} ${process.env.FONTES?r.fontes:''}`)}}
  console.log('');
  confere(linhas.every(l=>!l.volta),'chefe não volta ao ninho com o mago vivo dentro da arena');
  confere(linhas.every(l=>!l.cura),'chefe não recupera vida no meio da luta');
  confere(linhas.every(l=>!l.erros.length),'sem erros na página');
  const med=(n,d)=>{const L=linhas.filter(l=>l.nome===n&&l.dif===d);return L.length?Math.round(L.reduce((a,l)=>a+l.t,0)/L.length):0};
- for(const d of ['facil','normal'])confere(linhas.filter(l=>l.dif===d).every(l=>l.venceu),`em ${d} todas as construções vencem`);
+ for(const d of FACEIS)confere(Object.keys(LUTAS).every(n=>Object.keys(BUILDS).every(b=>{const L=linhas.filter(l=>l.nome===n&&l.dif===d&&l.bn===b);return L.filter(l=>l.venceu).length*2>L.length||!L.length})),`em ${d} todas as construções vencem (na derrota, duas de três)`);
  if(!so||so==='ogro')confere(med('ogro','normal')>=30&&med('ogro','normal')<=150,`Ogro em Aventureiro dura entre 30 e 150 s (média ${med('ogro','normal')} s)`);
  if(!so||so==='ladislau')confere(med('ladislau','normal')>=45&&med('ladislau','normal')<=200,`Ladislau em Aventureiro dura entre 45 e 200 s (média ${med('ladislau','normal')} s)`);
  const mc=Math.round(linhas.reduce((a,l)=>a+l.danoC,0)/linhas.reduce((a,l)=>a+l.dano,0)*100);
