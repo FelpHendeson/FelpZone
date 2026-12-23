@@ -13,7 +13,7 @@ function allyNear(e,dp){let b=null,bd=Math.min(dp-6,30);for(const a of al){if(a.
 function biteAlly(e,a){if(e.ct>time)return;e.ct=time+1.2;a.life-=Math.max(1,e.dmg*.15);a.hf=.2;burst(a.x,a.y-6,'#69db7c',6,30,.3);tone(260,140,.06,'square',.015)}
 // passo com desvio: monstro que anda não atravessa casas, árvores, cercas nem água; tenta deslizar pela parede
 // e, se não der, contorna girando para um lado (e.sd) por um tempo
-function stepOk(e,x,y){return TYPES[e.type].fly||e.boss?true:!solidAt(x,y)||solidAt(e.x,e.y)/* nasceu dentro de algo: deixa sair */}
+function stepOk(e,x,y){return !cena&&(TYPES[e.type].fly||e.boss)?true:!solidAt(x,y)||solidAt(e.x,e.y)/* nasceu dentro de algo: deixa sair */}
 function stepMove(e,mx,my){const L=Math.hypot(mx,my);if(L<1e-4)return;const a0=Math.atan2(my,mx),tr=a=>{const x=e.x+Math.cos(a)*L,y=e.y+Math.sin(a)*L;if(stepOk(e,x,y)){e.x=x;e.y=y;return 1}return 0};
  if(!e.so){if(tr(a0))return;e.sd=e.sd||(R()<.5?1:-1);e.so=0}
  // seguindo a parede: tenta voltar aos poucos para a direção certa; se não der, abre mais o ângulo
@@ -51,7 +51,7 @@ function drawTells(){for(const e of en){if(e.dead)continue;const A=e.atk;
 // ================= IA dos chefes =================
 // janelas de contra-ataque: o Ogro tem couro grosso (70% do dano), mas tonto depois da investida leva 160%;
 // Ladislau leva 150% logo depois de se teletransportar (exposto)
-function bossMul(e){if(e.type==='ogre')return e.stun>0?1.6:.7;if(e.type==='lich')return e.exp>0?1.5:1;return 1}
+function bossMul(e){if(e.type==='ogre')return e.stun>0?1.6:.7;if(e.type==='lich')return e.exp>0?1.5:1;if(e.type==='primeiro')return e.stun>0?1.6:1;return 1}
 function ogreAI(e,dt,dx,dy,d){const f=e.hp/e.max;
 if(e.stun>0){e.stun-=dt;if(R()<dt*8)parts.push({x:e.x+R()*24-12,y:e.y-e.h-2,vx:0,vy:-10,life:.5,max:.5,col:'#ffe066',sz:1});return[0,0,0]}
 if(e.roar>0){e.roar-=dt;return[0,0,0]}

@@ -25,7 +25,7 @@ if(precisaAtualizar(i)){atualizaPick();return}
 slotI=i;guardaCopia(i);const d=loadSlot(i),fresh=!d;S=d||newSave();if(!d&&DIFS[dif])S.dif=dif;st={};p=null;newRun();recompute();p.hp=st.maxHp;p.mp=st.maxMp;follow();
 $('lvl').textContent=S.lvl;$('kills').textContent=S.kills;hudInfo();survMsg={};survHud();$('title').classList.remove('on');document.body.classList.remove('intitle');state='play';last=performance.now();
 if(fresh||S.story===0){S.ach.hist2=1;save();sceneArrival()}else{banner('De volta à Vila dos Martins',objective()||'Nível '+S.lvl);if(!S.ach.hist2){S.ach.hist2=1;banner('A história mudou',S.hero?'Releia o diário e fale com Dom Aurélio':'Releia o diário no Menu')}if(S.story===4&&S.bosses.lich)vicT=1}if(S.migr){delete S.migr;banner('Nova constelação de habilidades','Seus pontos antigos voltaram: distribua no Menu');refreshDot();save()}}
-function toTitle(){save();const envio=cloudPush(0,null,1);if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');$('end').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0;envio.then(syncTitulo)}
+function toTitle(){if(state==='carga')return;save();const envio=cloudPush(0,null,1);if(updReady){location.reload();return}cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');$('end').classList.remove('on');state='title';document.body.classList.add('intitle');$('gm').classList.remove('on');$('gd').classList.remove('on');$('sh').classList.remove('on');$('pl').classList.remove('on');$('map').classList.remove('on');renderTitle();$('title').classList.add('on');p=null;newRun();bq.length=0;envio.then(syncTitulo)}
 let dLoss=0,tab='status',sel='base',tv='map',savedMsg=0,xpWarn=0;
 function refreshDot(){const a=S.skillPts>0&&SKL.some(canUp)||prontos().length>0,b=S.attrPts>0;$('mbtn').classList.toggle('dot',a||b);
 for(const t of document.querySelectorAll('.tabs [data-tab]'))t.classList.toggle('dot',(t.dataset.tab==='tree'&&a)||(t.dataset.tab==='status'&&b))}
@@ -38,7 +38,7 @@ function renderStatus(){const o=OUTFITS[S.outfit],nx=S.lvl>=MAXL?0:need(S.lvl);c
 const rows=[['Vida máxima',f(st.maxHp)],['Mana máxima',f(st.maxMp)],['Mana por segundo',f(st.regen,1)],['Dano do ataque',f(st.atk)],['Ataques por segundo',f(1/st.atkCd,1)],['Projéteis',st.atkN],['Velocidade',f(st.spd)],['Recargas',st.cdr?'-'+f(st.cdr*100)+'%':'normais'],['Dano recebido',f(st.dmgTaken*100)+'%'],['Experiência',f(st.xpMul*100)+'%'],['Lume arcano (passiva)',f(lumeR())+' de luz'],['Tochas',(S.inv.tocha||0)+(torchOn()?' · uma acesa':'')]];
 for(const id of S.eq)if(id)rows.push([SKM[id].n+' '+lv(id),skInfo(SKM[id],lv(id)).split(' · ')[0]]);
 $('pStatus').innerHTML=`<div class="stat">
-<div class="card2 port"><img src="${o.img}" alt="O maguinho vestindo ${esc(o.n)}"><b>Nível ${S.lvl}</b><p>${esc(o.n)}</p><div class="xbar"><i style="width:${nx?S.xp/nx*100:100}%"></i></div><p>${nx?S.xp+' / '+nx+' de experiência':'Nível máximo'}</p><p>${S.kills} abates · ${fmtTime(S.time)}</p><p>Ranque ${RANKS[rankOf(S.gp)]} · ${S.gold} moedas · ${S.qd} missões</p><p>${esc(STAFFS[S.staff].n)}${S.art?' · '+esc(ARTS[S.art].n):''}</p><p>Ogro: ${S.bosses.ogre?S.bosses.ogre+'× derrotado':'ainda não'} · Ladislau: ${S.bosses.lich?S.bosses.lich+'× derrotado':'ainda não'}</p></div>
+<div class="card2 port"><img src="${o.img}" alt="O maguinho vestindo ${esc(o.n)}"><b>Nível ${S.lvl}</b><p>${esc(o.n)}</p><div class="xbar"><i style="width:${nx?S.xp/nx*100:100}%"></i></div><p>${nx?S.xp+' / '+nx+' de experiência':'Nível máximo'}</p><p>${S.kills} abates · ${fmtTime(S.time)}</p><p>Ranque ${RANKS[rankOf(S.gp)]} · ${S.gold} moedas · ${S.qd} missões</p><p>${esc(STAFFS[S.staff].n)}${S.art?' · '+esc(ARTS[S.art].n):''}</p><p>Ogro: ${S.bosses.ogre?S.bosses.ogre+'× derrotado':'ainda não'} · Ladislau: ${S.bosses.lich?S.bosses.lich+'× derrotado':'ainda não'}${S.hero?' · Primeiro Insepulto: '+(S.bosses.primeiro?S.bosses.primeiro+'× derrotado':'ainda não'):''}</p></div>
 <div class="card2"><h4>Atributos</h4><p class="pts">Pontos para distribuir: <b>${S.attrPts}</b></p>${ATTR.map(a=>`<div class="attr"><div><b>${a.n}</b><span>${a.d}</span></div><em>${S.attr[a.k]}</em><button data-act="attr" data-k="${a.k}" ${S.attrPts?'':'disabled'} aria-label="Mais um ponto em ${a.n}">+</button></div>`).join('')}
 <p style="margin:10px 0 0"><button class="ghost sm" data-act="attrReset">Redistribuir pontos</button></p></div>
 <div class="card2"><h4>Números do mago</h4><dl class="dl">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></div>`}
@@ -190,7 +190,7 @@ function npcTalk(v){if(v.f){v.f();return}
  const pool=S.hero&&v.htk?v.htk:v.tk;v.li=((v.li??R()*pool.length|0)+1)%pool.length;const t=pool[v.li];play(Array.isArray(t)?t:[[v.id,t]])}
 // ================= diário do aventureiro: livros, pistas, páginas e conversas =================
 const LORE=D.LORE;
-const LOREM=Object.fromEntries(LORE.map(l=>[l.id,l])),LCAT={livro:'Livros da biblioteca',pista:'Pistas',pagina:'Páginas do diário de Amaro',relato:'Conversas'},LCC={livro:'#e9d9a8',pista:'#ffd43b',pagina:'#d0bfff',relato:'#8ce99a'};
+const LOREM=Object.fromEntries(LORE.map(l=>[l.id,l])),LCAT={torre:'Escritos da torre',livro:'Livros da biblioteca',pista:'Pistas',pagina:'Páginas do diário de Amaro',relato:'Conversas'},LCC={torre:'#b197fc',livro:'#e9d9a8',pista:'#ffd43b',pagina:'#d0bfff',relato:'#8ce99a'};
 function learn(id){if(!S.lore||S.lore[id]||!LOREM[id])return;S.lore[id]=1;const L=LOREM[id],n=LORE.filter(q=>q.c===L.c&&S.lore[q.id]).length,t=LORE.filter(q=>q.c===L.c).length;
  banner('Anotado no diário: '+L.t,LCAT[L.c]+' '+n+'/'+t+' · Menu > Diário');tone(900,1300,.15,'triangle',.04);achCheck();save()}
 function readLore(id,who){const L=LOREM[id];if(!L)return;WHO.lv=[who||L.t,LCC[L.c]];play(L.x.map(t=>['lv',t]),()=>learn(id))}
@@ -207,7 +207,7 @@ const nLore=c=>LORE.filter(q=>q.c===c&&S.lore[q.id]).length,tLore=c=>LORE.filter
 // medidas que as conquistas usam: [atual, total que existe no jogo] (a meta de cada conquista vem dos dados; sem meta, vale o total)
 const MEDE={abates:()=>[S.kills],registro:()=>[S.story>=2?1:0],nivel:()=>[S.lvl],ogro:()=>[S.bosses.ogre?1:0],heroi:()=>[S.hero?1:0],ladislau:()=>[S.bosses.lich],ranque:()=>[rankOf(S.gp)],missoes:()=>[S.qd],
  pedidos:()=>[NQ.filter(q=>nqS(q.id)&&nqS(q.id).s===2).length],livros:()=>[nLore('livro'),tLore('livro')],paginas:()=>[nLore('pagina'),tLore('pagina')],pistas:()=>[nLore('pista')+nLore('relato'),tLore('pista')+tLore('relato')],
- criaturas:()=>[BTYPES.filter(k=>S.bs[k]).length,BTYPES.length],areas:()=>[[...ZONES,...NZONES].filter(z=>S.zv[z.id]).length,ZONES.length+NZONES.length],meia_noite:()=>[S.ach.coruja?1:0],casa:()=>[S.house],ouro:()=>[S.gold]};
+ criaturas:()=>[BTYPES.filter(k=>S.bs[k]).length,BTYPES.length],areas:()=>[[...ZONES,...NZONES].filter(z=>S.zv[z.id]).length,ZONES.length+NZONES.length],meia_noite:()=>[S.ach.coruja?1:0],casa:()=>[S.house],torre:()=>[S.bosses.primeiro?1:0],ouro:()=>[S.gold]};
 const ACH=D.ACH;for(const a of ACH){const m=MEDE[a.med];if(!m)throw new Error('conquista '+a.id+': medida '+a.med);a.p=()=>{const [v,t]=m();return[v,a.meta||t]}}
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
 const rwTxt=r=>[r.g?r.g+' moedas':'',r.sk?'+'+r.sk+' ponto'+(r.sk>1?'s':'')+' de habilidade':'',r.at?'+'+r.at+' ponto'+(r.at>1?'s':'')+' de atributo':'',r.it?r.it[1]+' × '+ITEMS[r.it[0]].n:''].filter(Boolean).join(' · ');
@@ -383,7 +383,7 @@ function enterRoom(k){if(state!=='play'||!ROOMS[k])return;const Q=ROOMS[k];al=[]
  if(k==='bib'&&!S.ach.bibv){S.ach.bibv=1;setTimeout(()=>{if(p.room==='bib'&&state==='play')banner('Biblioteca da vila','Chegue perto das estantes e aperte para ler')},400)}}
 function exitRoom(){const o=RM().out;p.room=0;p.x=o[0];p.y=o[1];p.dir='d';p.dy=1;roomFade=.35;follow();tone(500,300,.15,'triangle',.03);save()}
 const enterGuild=()=>enterRoom('guild'),exitGuild=exitRoom;
-function towerDoor(){if(S.story<4){play([['n','Runas roxas cobrem a porta da torre. Sem quebrar a barreira, ninguém entra.']]);return}if(en.some(e=>e.type==='lich'&&e.mode==='chase')){banner('Agora não dá!','O mago está atacando você');return}enterRoom('torre')}
+function towerDoor(){/* o salão de entrada; dali saem as escadas para os andares (torre.js) */if(S.story<4){play([['n','Runas roxas cobrem a porta da torre. Sem quebrar a barreira, ninguém entra.']]);return}if(en.some(e=>e.type==='lich'&&e.mode==='chase')){banner('Agora não dá!','O mago está atacando você');return}enterRoom('torre')}
 // ================= tela da guilda =================
 function openGuild(t){if(state!=='play')return;state='guild';atkHeld=false;mouse.down=false;for(const k in keys)keys[k]=0;joy.x=joy.y=0;$('banner').classList.remove('on');bT=0;gtab=t||gtab;renderGuild();$('gd').classList.add('on');tone(500,700,.12,'triangle',.03)}
 function closeGuild(){if(state!=='guild')return;state='play';$('gd').classList.remove('on');last=performance.now();save()}
@@ -425,7 +425,7 @@ let h=`<p class="ghint">Missões ativas: <b>${(hero?0:1)+S.q.length+act.length}<
 h+=`<h4 class="wh">História · Capítulo 1</h4><article class="sheet story act${hero?' ok':''}"><i>★</i><h4>${hero?'Herói da Vila dos Martins':esc(CAP1[cur-1][1])}</h4><p>${hero?'Ladislau foi arrancado do corpo de Amaro e a vila voltou a dormir em paz. O capítulo 1 está completo.':esc(CAP1[cur-1][2])}</p>${hero?'':`<p class="obj">${esc(objective())}</p>`}
 <ol class="qsteps">${CAP1.map(([k,t])=>`<li class="${hero||cur>k?'ok':cur===k?'on':''}">${hero||cur>k?'✓':cur===k?'➜':'·'} ${cur>=k||hero?esc(t):'???'}</li>`).join('')}</ol>${!hero&&s===3&&!S.frag?qGuideBtn('ogre'):''}${!hero&&s===4?qGuideBtn('lich'):''}</article>`;
 if(S.story>=2){const ci=caseInfo();h+=`<h4 class="wh">Investigação · O sumiço de Amaro</h4><article class="sheet story act${S.hero?' ok':''}"><i>?</i><h4>O mistério da torre</h4><p>${esc(ci.tip)}</p><p class="obj">Pistas no diário: <b>${ci.c}/${ci.t}</b></p>${qBar(ci.c,ci.t)}</article>`}
-h+=`<h4 class="wh">Guilda de Aventureiros</h4>`+(S.q.length?`<div class="board">${S.q.map(a=>{const q=QM[a.id],n=qHave(a),ok=qReady(a);
+h+=torreQuest();h+=`<h4 class="wh">Guilda de Aventureiros</h4>`+(S.q.length?`<div class="board">${S.q.map(a=>{const q=QM[a.id],n=qHave(a),ok=qReady(a);
  return `<article class="sheet act${ok?' ok':''}"><i style="--c:${RANKC[q.r]}">${RANKS[q.r]}</i><h4>${esc(q.ti)}</h4><p>${esc(q.d)}</p><p class="obj">${qGoal(q)} · <b>${n}/${q.n}</b></p>${qBar(n,q.n)}
  <p class="wh2">${ok?'Pronta! Entregue no quadro de missões da guilda, no nordeste da vila.':'Onde: '+esc(whereOf(questMon(q)))}</p><p class="rw">${coin(q.g)} · ${q.xp} de experiência · ${q.gp} pontos de guilda</p>${ok?'':qGuideBtn(questMon(q))}</article>`}).join('')}</div>`
  :`<p class="ghint">Nenhuma missão da guilda agora. Pegue até ${MAXQ} no quadro de missões, no nordeste da vila.</p>`);
@@ -440,7 +440,7 @@ function caseInfo(){const c=['pista','pagina','relato'].reduce((a,k)=>a+nLore(k)
   !S.lore.r_ira?'Fale com a Capitã Iracema, na guilda.':!S.lore.p_quarto?'O quarto de Amaro na hospedaria ainda guarda alguma coisa.':!S.lore.p_recibo?'O Velho Tibúrcio, no Empório, vendeu algo a Amaro.':!S.lore.r_bene?'A bibliotecária lembra de Amaro.':nLore('pagina')<4?'Páginas do diário de Amaro se espalharam pelos habitats em volta da vila. Procure papéis brilhando no chão.':S.story<4?'A resposta está dentro da torre. A barreira precisa cair primeiro.':!S.lore.p_marcas?'Entre nas ruínas da torre e procure pistas antes de enfrentar o mago.':'Você já sabe o bastante. Enfrente o mago no círculo da torre.';
  return {c,t,tip}}
 function renderDiary(){const ci=caseInfo();let h=`<div class="dcase"><h4>O mistério da torre · ${ci.c}/${ci.t} pistas</h4><p>${esc(ci.tip)}</p></div>`;
- for(const cat of ['pista','pagina','relato','livro']){const L=LORE.filter(q=>q.c===cat);h+=`<h4 class="wh dcat"><span>${LCAT[cat]}</span><span>${L.filter(q=>S.lore[q.id]).length}/${L.length}</span></h4><div class="lore">`+
+ for(const cat of S.story>=4?['pista','pagina','relato','torre','livro']:['pista','pagina','relato','livro']){const L=LORE.filter(q=>q.c===cat);h+=`<h4 class="wh dcat"><span>${LCAT[cat]}</span><span>${L.filter(q=>S.lore[q.id]).length}/${L.length}</span></h4><div class="lore">`+
   L.map(q=>S.lore[q.id]?`<details style="--c:${LCC[cat]}"><summary>${esc(q.t)}</summary>${q.x.map(t=>`<p>${esc(t)}</p>`).join('')}</details>`:`<div class="unk">??? · ${esc(q.o)}</div>`).join('')+`</div>`}
  $('pDiary').innerHTML=h}
 function renderAch(){const n=ACH.filter(a=>S.ach[a.id]).length;
@@ -470,7 +470,7 @@ recompute();hudInfo();save();return true}
 $('sh').addEventListener('click',e=>{const t=e.target.closest('[data-stab],[data-s],[data-shx]');if(!t)return;if(t.dataset.shx!==undefined){closeShop();return}if(t.dataset.stab){stab=t.dataset.stab;renderShop();return}if(gearAct(t))renderShop()});
 // ================= minimapa e mapa =================
 const mmc=$('mm'),mmg=mmc.getContext('2d'),mapc=$('mapc'),mpg=mapc.getContext('2d');
-function minimap(){if(p.room)return;const w=mmc.width,h=mmc.height,s=4,vw=w*s,vh=h*s,x0=Math.max(WX0,Math.min(WW-vw,p.x-vw/2)),y0=Math.max(WY0,Math.min(WH-vh,p.y-vh/2)),X=x=>(x-x0)/s,Y=y=>(y-y0)/s;
+function minimap(){if(p.room)return;if(cena){cenaMapa(mmg,mmc.width,mmc.height,0);return}const w=mmc.width,h=mmc.height,s=4,vw=w*s,vh=h*s,x0=Math.max(WX0,Math.min(WW-vw,p.x-vw/2)),y0=Math.max(WY0,Math.min(WH-vh,p.y-vh/2)),X=x=>(x-x0)/s,Y=y=>(y-y0)/s;
 mmg.imageSmoothingEnabled=false;mmg.drawImage(bg,x0+OX,y0+OY,vw,vh,0,0,w,h);mmg.fillStyle='#0003';mmg.fillRect(0,0,w,h);
 mmg.fillStyle='#17301f80';for(const o of props)if(o.x>x0&&o.x<x0+vw&&o.y>y0&&o.y<y0+vh)mmg.fillRect(X(o.x)-1|0,Y(o.y)-2|0,2,2);
 mmg.fillStyle='#ffd43b';for(const v of vils)if(!v.inside)mmg.fillRect(X(v.x)|0,Y(v.y)|0,1,1);
@@ -480,7 +480,7 @@ const a=Math.atan2(p.dy,p.dx),px=X(p.x),py=Y(p.y);mmg.fillStyle='#fff';mmg.begin
 function zoutline(z){if(z._ol)return z._ol;const P=[];for(let i=0;i<64;i++){const a=i/64*6.28;let lo=0,hi=2;for(let k=0;k<14;k++){const t=(lo+hi)/2;zd(z,z.x+Math.cos(a)*t*z.rx,z.y+Math.sin(a)*t*z.ry)<1?lo=t:hi=t}P.push([z.x+Math.cos(a)*lo*z.rx,z.y+Math.sin(a)*lo*z.ry])}return z._ol=P}
 // mapa (M): limpo de propósito. Só o essencial: habitats (contorno, nome, nível e um monstro), os lugares
 // principais da vila, chefes vivos, a linha do guia e você. Ninhos só aparecem no habitat destacado pelo bestiário.
-function drawMap(){const c=mpg,s=mapc.width/CW,X=x=>(x+OX)*s,Y=y=>(y+OY)*s;c.imageSmoothingEnabled=false;c.drawImage(bg,0,0,CW,CH,0,0,mapc.width,mapc.height);c.fillStyle='#0003';c.fillRect(0,0,mapc.width,mapc.height);
+function drawMap(){if(cena){cenaMapa(mpg,mapc.width,mapc.height,1);return}const c=mpg,s=mapc.width/CW,X=x=>(x+OX)*s,Y=y=>(y+OY)*s;c.imageSmoothingEnabled=false;c.drawImage(bg,0,0,CW,CH,0,0,mapc.width,mapc.height);c.fillStyle='#0003';c.fillRect(0,0,mapc.width,mapc.height);
 c.fillStyle='#08180c99';for(const o of props)if(o.k&&o.k.startsWith('arvore')){c.beginPath();c.arc(X(o.x),Y(o.y-8),4,0,7);c.fill()}
 c.textAlign='center';
 const F=(w,px)=>c.font=w+' '+px+'px "Pixelify Sans",sans-serif';
@@ -511,14 +511,14 @@ const BTYPES=D.BTYPES;
 const BINFO=D.BINFO;
 const DIRS=['leste','sudeste','sul','sudoeste','oeste','noroeste','norte','nordeste'];
 const dirOf=(x,y,x0=720,y0=480)=>DIRS[((Math.round(Math.atan2(y-y0,x-x0)/(Math.PI/4))%8)+8)%8];
-const zonesOf=t=>[...ZONES,...NZONES].filter(z=>z.type===t||z.nt===t);
+const zonesOf=t=>ZTOR[t]?[ZTOR[t]]:[...ZONES,...NZONES].filter(z=>z.type===t||z.nt===t);
 const whereOf=t=>zonesOf(t).map(z=>z.n+', a '+dirOf(z.x,z.y)+' da vila').join(' · ');
 const monOfItem=id=>Object.keys(DROP).find(k=>DROP[k].some(d=>d.id===id));
 const questMon=q=>q.t==='kill'?q.m:monOfItem(q.m);
 function guideZone(){if(!guide||!p)return null;let b=null,bd=1e9;for(const z of zonesOf(guide)){const d=dist(p.x,p.y,z.x,z.y);if(d<bd){bd=d;b=z}}return b}
 function setGuide(t){guide=guide===t?null:t;if(guide){const z=guideZone();banner('Guia: '+z.n,'Siga a seta amarela até '+MON[t][1])}hudInfo();if(state==='map'&&mtab==='best')renderBest()}
 function guideTick(){const z=guideZone();if(z&&zd(z,p.x,p.y)<.6){banner('Você chegou: '+z.n,MON[guide][1].replace(/^./,c=>c.toUpperCase())+' por perto. Guia desligado.');guide=null;hudInfo()}}
-function drawGuide(){const z=guideZone();if(!z||p.dead||p.room)return;const a=Math.atan2(z.y-(p.y-8),z.x-p.x),r=20+Math.sin(time*5)*1.5,x=p.x+Math.cos(a)*r,y=p.y-8+Math.sin(a)*r*.8;
+function drawGuide(){const z=guideZone();if(!z||p.dead||p.room||cena)return;const a=Math.atan2(z.y-(p.y-8),z.x-p.x),r=20+Math.sin(time*5)*1.5,x=p.x+Math.cos(a)*r,y=p.y-8+Math.sin(a)*r*.8;
 cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='#000a';cx.beginPath();cx.moveTo(6,1);cx.lineTo(-3,-4);cx.lineTo(-1,1);cx.lineTo(-3,6);cx.fill();cx.fillStyle='#ffd43b';cx.beginPath();cx.moveTo(5,0);cx.lineTo(-3,-4);cx.lineTo(-1,0);cx.lineTo(-3,4);cx.fill();cx.restore()}
 // ================= bestiário: fichas que se completam com os abates =================
 const BK=[1,10,25],BKN=['Ficha','Estudo','Caçador'];

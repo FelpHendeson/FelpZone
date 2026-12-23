@@ -30,6 +30,8 @@ lich:spr(["......pp......",".....pPPp.....","....pPPPPp....","...pPPPPPPp...",".
 SP.wolf=spr(["............k.","...........kk.","k.........kGGk",".kGGGGGGGGGGrw","..GGGGGGGGGGGk","..GgggggggGG..","..G.G....G.G..","..k.k....k.k.."],{G:'#5c636a',g:'#343a40',k:'#212529',r:'#ff4d4d',w:'#e9ecef'});
 SP.ghost=spr(["...wwww...","..wwwwww..",".wwwwwwww.",".wkwwwkww.",".wkwwwkww.",".wwwwwwww.",".wwwkkwww.",".wwwwwwww.",".wwwwwwww.","wwwwwwwwww","w.ww..ww.w","..w....w.."],{w:'#dbe4ff',k:'#364fc7'});
 SP.pylon=spr(["...p...","..pPp..",".pPwPp.",".pPPPp.","pPPwPPp","pPPPPPp",".pPPPp.",".pPPPp.","..pPp..","..pPp..","...p...","..kkk.."],{p:'#5f3dc4',P:'#9775fa',w:'#e5dbff',k:'#2b1d4a'});
+// os da torre começam com o desenho parecido; as cores próprias e o grimório chegam depois (SPCOR e torre.js)
+SP.insepulto=SP.skel;SP.arcanista=SP.primeiro=SP.lich;SP.colosso=SP.ogre;SP.grimorio=SP.bat;
 for(const k of Object.keys(SP)){SP[k+'F']=tint(SP[k],'#fff',1);SP[k+'I']=tint(SP[k],'#9ad8ff',.55)}
 const VIL=["..hhhh..",".hhhhhh.",".hssssh.","..sese..","..ssss..","..cccc..",".cccccc.","s.cccc.s","..cccc..","..cccc..","..p..p..","..p..p.."];
 const VILS=[['#6b3e1f','#c2410c'],['#e9ecef','#2b8a3e'],['#f1c27d','#862e9c'],['#212529','#1971c2']].map(([h,c])=>spr(VIL,{h,c,s:'#f4c79a',e:'#1b1b2f',p:'#3a2a1f'}));
@@ -393,7 +395,7 @@ function survHud(){for(const k of ['hun','sed','son']){const b=$('sv_'+k);b.firs
 let place='inn',placeMsg='';
 function openPlace(k){if(state!=='play')return;place=k;placeMsg='';state='place';atkHeld=false;mouse.down=false;for(const q in keys)keys[q]=0;joy.x=joy.y=0;$('banner').classList.remove('on');bT=0;renderPlace();$('pl').classList.add('on');tone(500,700,.12,'triangle',.03)}
 function closePlace(){if(state!=='place')return;state='play';$('pl').classList.remove('on');last=performance.now();save()}
-function renderPlace(){const m=placeMsg?`<p class="pmsg">${esc(placeMsg)}</p>`:'',bars=`<p class="ghint">Fome ${Math.round(S.hun)} · Sede ${Math.round(S.sed)} · Sono ${Math.round(S.son)} · ${clockTxt()}</p>`;let h;
+function renderPlace(){if(TORPL[place]){$('plPane').innerHTML=(placeMsg?`<p class="pmsg">${esc(placeMsg)}</p>`:'')+TORPL[place]();return}const m=placeMsg?`<p class="pmsg">${esc(placeMsg)}</p>`:'',bars=`<p class="ghint">Fome ${Math.round(S.hun)} · Sede ${Math.round(S.sed)} · Sono ${Math.round(S.son)} · ${clockTxt()}</p>`;let h;
 if(place==='inn'){h=`<div class="rk"><div><p>Hospedaria Maré Mansa</p><p>"Entra, aventureiro! Tem sururu quentinho e cama limpa."</p></div><p class="gold">${coin(S.gold)}</p></div>${m}${bars}
 <h4 class="wh">Restaurante</h4><div class="inv"><div class="it"><i style="--c:#f08c00"></i><div><b>${MEAL.n} (comer aqui)</b><small>+${MEAL.h} de fome e +${MEAL.s} de sede · ${MEAL.p} moedas</small></div><button class="sm" data-p="meal" ${S.gold<MEAL.p?'disabled':''}>Comer</button></div>
 ${Object.entries(FOODS).filter(([k,f])=>!f.nobuy).map(([k,f])=>`<div class="it"><i style="--c:${f.c}"></i><div><b>${f.n} (para viagem)</b><small>${f.h>5?'+'+f.h+' de fome':''}${f.s?(f.h>5?' e ':'')+'+'+f.s+' de sede':''} · ${f.p} moedas · você tem ${S.inv[k]||0}</small></div><button class="ghost sm" data-p="buy" data-id="${k}" ${S.gold<f.p?'disabled':''}>Comprar</button></div>`).join('')}</div>
@@ -406,7 +408,7 @@ $('pl').addEventListener('click',e=>{const t=e.target.closest('[data-p],[data-pl
 if(a==='meal'&&paga(MEAL.p)){S.hun=Math.min(100,S.hun+MEAL.h);S.sed=Math.min(100,S.sed+MEAL.s);placeMsg='Delícia! Você está satisfeito.';tone(300,600,.2,'triangle',.04)}
 else if(a==='buy'){const f=FOODS[t.dataset.id];if(f&&paga(f.p)){addItem(t.dataset.id,1);placeMsg=f.n+' na bolsa.';tone(1200,1800,.1,'triangle',.04)}}
 else if(a==='buyt'&&paga(TORCH_PRICE)){addItem('tocha',1);placeMsg='Tocha na bolsa.';tone(1200,1800,.1,'triangle',.04);torchHud()}
-else if(a==='sleep'){sleep('inn');return}else if(a==='sleephome'){sleep('casa');return}
+else if(a==='andar'){closePlace();cenaVai(t.dataset.id);return}else if(a==='sleep'){sleep('inn');return}else if(a==='sleephome'){sleep('casa');return}
 else if(a==='buyhouse'&&!S.house&&paga(HOUSE_PRICE)){S.house=1;placeMsg='A casa é sua! Bem-vindo ao lar.';banner('Casa comprada!','Agora você pode dormir de graça');tone(500,1500,.5,'triangle',.06)}
 survHud();hudInfo();renderPlace();save()});
 $('qAgua').onclick=()=>drink();$('qTocha').onclick=()=>toggleTorch();$('qFood').onclick=()=>eat();
@@ -562,10 +564,10 @@ if(s.cam){cutCam={x:s.cam[0],y:s.cam[1]};nextCut();return}if(s.fn){s.fn();nextCu
 const [w,t]=s,[nm,c]=WHO[w];$('dlgN').textContent=nm;$('dlgN').style.color=c;$('dlg').classList.add('on');cut.txt=t;cut.k=0;cut.typing=1;$('dlgT').textContent='';tone(600,700,.03,'square',.01)}
 function endCut(){const d=cut&&cut.done;cut=null;cutCam=null;document.body.classList.remove('incut');$('dlg').classList.remove('on');state='play';last=performance.now();if(d)d();save()}
 function cutTick(dt){if(cut&&cut.typing){cut.k+=dt*55;const n=Math.min(cut.txt.length,cut.k|0);$('dlgT').textContent=cut.txt.slice(0,n);if(n>=cut.txt.length)cut.typing=0}
-if(p&&p.room&&!cutCam){follow();return}const t=cutCam||{x:p.x,y:p.y};cam.x+=(Math.max(WX0,Math.min(WW-W,t.x-W/2))-cam.x)*Math.min(1,dt*2.5);cam.y+=(Math.max(WY0,Math.min(WH-H,t.y-8-H/2))-cam.y)*Math.min(1,dt*2.5);cam.x=Math.round(cam.x);cam.y=Math.round(cam.y)}
+if(cena){const t=cutCam||{x:p.x,y:p.y-8},[a,b]=cenaCam(t.x,t.y),k=Math.min(1,dt*2.5);cam.x=Math.round(cam.x+(a-cam.x)*k);cam.y=Math.round(cam.y+(b-cam.y)*k);return}if(p&&p.room&&!cutCam){follow();return}const t=cutCam||{x:p.x,y:p.y};cam.x+=(Math.max(WX0,Math.min(WW-W,t.x-W/2))-cam.x)*Math.min(1,dt*2.5);cam.y+=(Math.max(WY0,Math.min(WH-H,t.y-8-H/2))-cam.y)*Math.min(1,dt*2.5);cam.x=Math.round(cam.x);cam.y=Math.round(cam.y)}
 function advCut(){if(!cut)return;if(cut.typing){cut.typing=0;$('dlgT').textContent=cut.txt;return}const s=cut.steps[cut.i];if(s&&Array.isArray(s))nextCut()}
 // objetivos
-function objective(){const s=S.story;return s===0||s===1?'Entre na Guilda de Aventureiros, no nordeste da vila':s===2?'Fale com o prefeito na praça':s===3?(S.frag?'Leve o fragmento do selo ao prefeito':'Derrote o Ogro no covil ao sul da vila'):s===4?'Derrote Ladislau na torre a nordeste':''}
+function objective(){const s=S.story;return s===0||s===1?'Entre na Guilda de Aventureiros, no nordeste da vila':s===2?'Fale com o prefeito na praça':s===3?(S.frag?'Leve o fragmento do selo ao prefeito':'Derrote o Ogro no covil ao sul da vila'):s===4?'Derrote Ladislau na torre a nordeste':S.hero&&!S.bosses.primeiro?'Desça ao subsolo da torre de Ladislau':''}
 // cenas
 function sceneArrival(){p.x=905;p.y=486;p.face=-1;cam.x=Math.max(0,905-W/2);play([{cam:[930,480]},['n','Você nasceu em Massayo, a capital das Alagoas, e passou anos fora, estudando nas academias de magia do exterior.'],['n','Agora está de volta, com um cajado simples e um nome que ninguém conhece.'],['n','Na estrada só se fala de uma vila no alto do tabuleiro: mortos que andam, luzes roxas e uma torre que aparece e some.'],['n','É o tipo de lugar onde se faz um nome. Três dias depois, você avista os telhados da Vila dos Martins.'],
 {cam:[MAYOR.x,MAYOR.y]},['pr','Chapéu pontudo e poeira da capital... Seja bem-vindo à Vila dos Martins, jovem mago!'],['pr','Se veio atrás de trabalho, procure a Guilda de Aventureiros, no nordeste da praça. Depois venha falar comigo.'],{cam:[905,486]},['eu','(Mortos que andam e uma torre que some. Isso a academia não me ensinou.)']],()=>{S.story=1;hudInfo();banner('Objetivo',objective());banner('Dica',touchMode?'Toque em Menu e evolua o Orbe arcano na constelação':'Abra o Menu (Tab) e evolua o Orbe arcano na constelação')})}
@@ -588,6 +590,11 @@ $('endC').onclick=()=>{$('end').classList.remove('on');state='play';last=perform
 // ================= sprites em imagem =================
 // Pixel art gerada no ChatGPT em sprites/. Sem o arquivo (ou sem internet na 1ª visita), fica o desenho feito em código.
 // Mago: folha 5x3 (linhas: baixo, lado, cima; colunas: parado, 3 passos, ataque). Monstro: 4 quadros (3 de andar e 1 de ataque).
+// monstros da torre: a folha de outro monstro com cores próprias [folha, troca de cor (matiz, saturação, brilho)]
+const SPCOR={insepulto:['skel',(h,s,v)=>(h<25||h>335)&&s>.55?[268,.55,v*.75]:h>=10&&h<=50&&s<.45&&v>.45?[140,.14,v*.92]:h>=15&&h<=40&&s>=.45?[262,.35,v*.6]:null],
+ arcanista:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[212,s*.5,Math.min(1,v*.95)]:h>=30&&h<=60&&s>.4?[205,.12,v*.85]:h>=90&&h<=150&&s>.4?[285,.55,v]:null],
+ colosso:['ogre',(h,s,v)=>(h<16||h>335)&&s>.4?[42,.2,Math.min(1,v*1.02)]:h>=16&&h<=45&&s>.45?[268,.4,v*.8]:null],
+ primeiro:['lich',(h,s,v)=>h>=255&&h<=320&&s>.3?[42,.2,Math.min(1,v*1.35)]:h>=30&&h<=60&&s>.4?[268,.6,v*.85]:h>=90&&h<=150&&s>.4?[190,.6,v]:null]};
 const SPFOLHAS=['slime','bat','skel','mush','ogre','lich','wolf','ghost','pylon'],SPW={},SA={},SG={},VFR=[]; // SPW: largura do desenho antigo (o raio de colisão continua o mesmo); SA: quadros de animação dos monstros
 const crop=(c,x,y,w,h)=>{const d=mk(w,h);d.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return d};
 function trim(c){const g=c.getContext('2d'),a=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return x1<0?c:crop(c,x0,y0,x1-x0+1,y1-y0+1)}
@@ -596,9 +603,10 @@ const jogoCarregado=f=>document.readyState==='loading'?addEventListener('DOMCont
 (()=>{const L=(f,cb)=>{const i=new Image();i.onload=()=>jogoCarregado(()=>{const c=mk(i.width,i.height);c.getContext('2d').drawImage(i,0,0);cb(c)});i.src='sprites/'+f+'.png'};
 for(const k of SPFOLHAS)L(k,c=>{SPW[k]=SPW[k]||SP[k].width;let one=c;const igual=SPDES[k]||[];
  if(c.width>=c.height*3){const fw=c.width/4,fr=[0,1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SA[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55)),sw:trim(fr[0]).width};one=trim(fr[0])}
- SP[k]=one;SP[k+'F']=tint(one,'#fff',1);SP[k+'I']=tint(one,'#9ad8ff',.55);for(const n of igual){SPW[n]=SPW[k];if(SA[k])SA[n]=SA[k];for(const f of ['','F','I'])SP[n+f]=SP[k+f]}});
+ SP[k]=one;SP[k+'F']=tint(one,'#fff',1);SP[k+'I']=tint(one,'#9ad8ff',.55);for(const n of igual){SPW[n]=SPW[k];if(SA[k])SA[n]=SA[k];for(const f of ['','F','I'])SP[n+f]=SP[k+f]}
+ for(const n in SPCOR)if(SPCOR[n][0]===k&&SA[k]){const A=SA[k],fr=A.fr.map(q=>recol(q,SPCOR[n][1])),one=trim(fr[0]);SPW[n]=SPW[k];SA[n]={fr,F:A.F,I:A.I,sw:A.sw};SP[n]=one;SP[n+'F']=tint(one,'#fff',1);SP[n+'I']=tint(one,'#9ad8ff',.55)}});
 // golpe completo: 4 quadros (referência, preparar, golpear, voltar)
-for(const k of SPFOLHAS)L(k+'-atq',c=>{const fw=c.width/4,fr=[1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SG[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55))};for(const n of SPDES[k]||[])SG[n]=SG[k]});
+for(const k of SPFOLHAS)L(k+'-atq',c=>{const fw=c.width/4,fr=[1,2,3].map(i=>crop(c,i*fw,0,fw,c.height));SG[k]={fr,F:fr.map(q=>tint(q,'#fff',1)),I:fr.map(q=>tint(q,'#9ad8ff',.55))};for(const n of SPDES[k]||[])SG[n]=SG[k];for(const n in SPCOR)if(SPCOR[n][0]===k)SG[n]={...SG[k],fr:SG[k].fr.map(q=>recol(q,SPCOR[n][1]))}});
 for(const k of OKEYS)L('mago-'+k,c=>{const o=OUTFITS[k];let one=c;
  if(c.width>c.height){const fw=c.width/5,fh=c.height/3;o.fr=[0,1,2].map(r=>[0,1,2,3,4].map(i=>crop(c,i*fw,r*fh,fw,fh)));one=trim(o.fr[0][0]);o.sw=one.width}else o.spr=c;
  const d=mk(70,100),g=d.getContext('2d'),s=Math.min(70/one.width,100/one.height)|0||1;g.imageSmoothingEnabled=false;g.drawImage(one,(70-one.width*s)/2|0,100-one.height*s,one.width*s,one.height*s);o.img=d.toDataURL()});
@@ -624,7 +632,9 @@ function ritual(){S.rit=1;play([{cam:[TWR.x,TWR.y]},{fn:()=>{for(let i=0;i<4;i++
 // missão ou magia que os jogos até a v50 apagariam. LESAVE é a mais nova que este jogo sabe ler: suba quando o formato mudar no
 // código (campo novo) e ponha em MIGRA o passo da anterior para a nova. Um jogo antigo não abre save de versão mais nova: pede
 // para atualizar. O servidor também recusa trocar um save por outro de versão menor (api/saves.js).
-const LESAVE=5,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+const LESAVE=6,SAVEV=Math.min(LESAVE,D.save),MIGRA={
+ // 5 -> 6: o progresso dentro da torre (tor); jogos até a v56 o apagariam
+ 5:d=>d,
  // 4 -> 5: igual; o 5 só avisa que o save pode ter conteúdo criado no banco
  4:d=>d,
  // 3 -> 4: a árvore antiga vira constelação e os pontos voltam para o jogador
@@ -639,7 +649,7 @@ function juntaFora(d){const f=objeto(d.fora);if(!Object.keys(f).length)return d;
 function separaFora(d,s){const f={},ok=k=>typeof k==='string'&&k.length<40;for(const [k,M] of [['inv',ITEMS],['sk',SKM],['nq',NQM],['bk',BINFO],['bs',BINFO],['lore',LOREM]]){const o={};for(const id of Object.keys(objeto(d[k])).filter(ok).slice(0,200))if(!M[id]&&d[k][id])o[id]=d[k][id];if(Object.keys(o).length)f[k]=o}
  for(const [k,tem] of [['own',id=>STAFFS[id]||ARTS[id]],['outfits',id=>OUTFITS[id]]]){const l=lista(d[k]).filter(id=>ok(id)&&!tem(id)).slice(0,200);if(l.length)f[k]=l}
  const q=lista(d.q).filter(a=>a&&ok(a.id)&&!s.q.some(b=>b.id===a.id)).slice(0,20);if(q.length)f.q=q;if(Object.keys(f).length)s.fora=f;return s}
-const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{}});
+const newSave=()=>({v:SAVEV,lvl:1,xp:0,kills:0,attr:{pow:0,vit:0,wis:0,agi:0},attrPts:0,skillPts:1,sk:{base:1},eq:[null,null,null,null],outfit:'basica',outfits:['basica'],bosses:{ogre:0,lich:0,primeiro:0},time:0,gold:0,inv:{},gp:0,q:[],qd:0,staff:'aprendiz',art:null,own:['aprendiz'],clk:480,hun:100,sed:100,son:100,agua:3,house:0,pl:{},nq:{},story:0,frag:0,hero:0,ritT:0,rit:0,toch:0,tOn:0,bk:{},bs:{},dif:'normal',lore:{},ach:{},zv:{},nec:0,bas:'a',ram:{},circ:{},tor:{v:{},s:{},b:{},f:{}}});
 // Saves ficam separados por conta: cada conta tem seus 3 espaços no aparelho (e na nuvem). Sem conta = jogo offline.
 let acct=null;try{const a=JSON.parse(localStorage.getItem('maguinho-sessao'));if(a&&a.token&&a.nome)acct=a}catch(e){}
 const GKEY=i=>'maguinho-slot-'+i,SKEY=i=>acct?'maguinho-c-'+acct.nome.toLowerCase()+'-slot-'+i:GKEY(i);
@@ -650,7 +660,8 @@ if(d.sk&&typeof d.sk==='object'){for(const k of Object.keys(d.sk))if(SKM[k])s.sk
  if(Array.isArray(d.eq))s.eq=[0,1,2,3].map(i=>{const id=d.eq[i];return SKM[id]&&id!=='base'&&s.sk[id]?id:null})}
 if(d.migr)s.migr=1;
 s.outfits=Array.isArray(d.outfits)?d.outfits.filter(k=>OUTFITS[k]):['basica'];if(!s.outfits.includes('basica'))s.outfits.unshift('basica');s.outfit=s.outfits.includes(d.outfit)?d.outfit:'basica';
-s.bosses={ogre:n(d.bosses&&d.bosses.ogre,0,1e6),lich:n(d.bosses&&d.bosses.lich,0,1e6)};
+s.bosses={ogre:n(d.bosses&&d.bosses.ogre,0,1e6),lich:n(d.bosses&&d.bosses.lich,0,1e6),primeiro:n(d.bosses&&d.bosses.primeiro,0,1e6)};
+for(const g of ['v','s','b','f'])for(const [k,v] of Object.entries(objeto(objeto(d.tor)[g])).slice(0,60))if(/^[a-z0-9_]{1,24}$/.test(k)&&+v>0)s.tor[g][k]=Math.min(1e9,+v);
 s.gold=n(d.gold,0,1e9);s.gp=n(d.gp,0,1e6);s.qd=n(d.qd,0,1e6);if(d.inv&&typeof d.inv==='object')for(const k of Object.keys(d.inv))if(ITEMS[k]&&n(d.inv[k],0,1e6))s.inv[k]=n(d.inv[k],0,1e6);
 s.own=Array.isArray(d.own)?d.own.filter(k=>STAFFS[k]||ARTS[k]):[];if(!s.own.includes('aprendiz'))s.own.unshift('aprendiz');s.staff=s.own.includes(d.staff)&&STAFFS[d.staff]?d.staff:'aprendiz';s.art=s.own.includes(d.art)&&ARTS[d.art]?d.art:null;
 if(d.clk!==undefined){s.clk=Math.max(0,+d.clk||0);for(const k of ['hun','sed','son'])s[k]=d[k]===undefined?100:Math.max(0,Math.min(100,+d[k]||0));s.agua=d.agua===undefined?3:n(d.agua,0,3);s.house=d.house?1:0}

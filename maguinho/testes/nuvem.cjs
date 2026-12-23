@@ -63,7 +63,7 @@ try{const u='t'+Date.now()%1e9,A=await aparelho();
  confere((await P('DELETE','')).status===400&&(await P('DELETE','?slot=')).status===400&&(await(await P('GET','')).json()).slots.length===1,'apagar sem dizer o espaço é recusado');
  confere((await P('POST','',{slot:0,t:9,data:{},base:['1);drop']})).status===400,'versões inválidas são recusadas');
  // formato mais novo na nuvem: jogo antigo não substitui, e este jogo pede para atualizar sem perder nada
- const v6={v:6,lvl:30,gold:5,inv:{item_do_futuro:1}},naNuvem=async()=>(await(await P('GET','')).json()).slots.find(s=>s.slot===0).data;
+ const v6={v:99,lvl:30,gold:5,inv:{item_do_futuro:1}},naNuvem=async()=>(await(await P('GET','')).json()).slots.find(s=>s.slot===0).data;
  await P('POST','',{slot:0,t:200,data:v6,base:[100]});const velhoT=await(await P('POST','',{slot:0,t:300,data:{v:4,lvl:30}})).json(),velhoB=await(await P('POST','',{slot:0,t:301,data:{v:4,lvl:30},base:[200]})).json();
  confere(!velhoT.guardado&&!velhoB.guardado&&velhoB.conflito&&(await naNuvem()).inv.item_do_futuro===1,'save de formato antigo não substitui um mais novo na nuvem');
  await B.evaluate(()=>{localStorage.removeItem(SKEY(0));localStorage.removeItem(MKEY(0))});await abre(B);await parado(B);await B.click('[data-slot="0"]');await B.waitForSelector('[data-atualiza]');
@@ -71,7 +71,7 @@ try{const u='t'+Date.now()%1e9,A=await aparelho();
  // o outro aparelho atualizou no meio da partida deste: o progresso daqui não sobe por cima, e o título avisa
  await P('DELETE','?slot=0');await B.evaluate(()=>{localStorage.removeItem(SKEY(0));localStorage.removeItem(MKEY(0))});await abre(B);await parado(B);await B.evaluate(()=>{startSlot(0,'normal')});await jogo(B,{gold:3});await ate(()=>nuvem(B),'1/3');
  const t0=(await(await P('GET','')).json()).slots[0].t;await P('POST','',{slot:0,t:t0+1e6,data:v6,base:[t0]});await jogo(B,{gold:4});await sai(B);
- confere((await naNuvem()).v===6&&/versão mais nova/.test(await B.textContent('#slots3')),'aparelho desatualizado no meio da partida não apaga o progresso novo');
+ confere((await naNuvem()).v===99&&/versão mais nova/.test(await B.textContent('#slots3')),'aparelho desatualizado no meio da partida não apaga o progresso novo');
  await sql`delete from limites`; // rodar de novo dentro da mesma hora não herda os limites da vez anterior
  // contas: código de recuperação, limites e validade do login
  const C=async(o,ip='1.1.1.1')=>{const r=await fetch(U+'/api/conta',{method:'POST',headers:{'x-forwarded-for':ip},body:JSON.stringify(o)});return{s:r.status,...await r.json()}},vale=async t=>(await fetch(U+'/api/conta',{headers:{Authorization:'Bearer '+t}})).status===200;

@@ -5,7 +5,7 @@ import { sql } from './_db.js';
 import '../dados/pacote.js'; // o mesmo arquivo que o jogo carrega: define globalThis.DADOS_PACOTE
 
 export const FORMATO = 1; // formato do pacote que esta API entrega (o mesmo de js/dados.js)
-const ESQUEMA = 5; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
+const ESQUEMA = 6; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
 // ordem de preenchimento: quem é citado vem antes de quem cita
 export const TABELAS = ['regras', 'itens', 'monstros', 'monstro_itens', 'areas', 'area_ninhos', 'caminhos', 'caminho_pontos', 'elementos', 'magias', 'atributos',
   'ranques', 'dificuldades', 'cajados', 'reliquias', 'roupas', 'missoes', 'receitas', 'receita_itens', 'lugares', 'casas', 'moradores', 'morador_rotina',
@@ -35,11 +35,11 @@ async function mudar(tx, ns) {
     if (l && igual(l[c], de)) { if (para === null) delete l[c]; else l[c] = para; }
   }
   // linhas novas: entram no pacote logo depois da linha que vem antes delas nos dados do jogo, na ordem que o banco usa
-  for (const { tabela: t, linha } of novas) {
+  for (const { tabela: t, linha } of novas.sort((x, y) => TABELAS.indexOf(x.tabela) - TABELAS.indexOf(y.tabela))) { // quem é citado entra antes de quem cita
     await tx`insert into ${tx('jogo.' + t)} select * from jsonb_populate_record(null::${tx('jogo.' + t)}, ${tx.json(linha)}) on conflict do nothing`;
     const ch = l => JSON.stringify((CHAVES[t] || ['id']).map(k => l[k])), P = a.tabelas[t], ordem = B.tabelas[t].map(ch);
     if (P.some(l => ch(l) === ch(linha))) continue;
-    let i = P.length;
+    let i = 0; // nenhuma antes: é a primeira da tabela
     for (let k = ordem.indexOf(ch(linha)) - 1; k >= 0; k--) { const j = P.findIndex(l => ch(l) === ordem[k]); if (j >= 0) { i = j + 1; break; } }
     P.splice(i, 0, linha);
   }

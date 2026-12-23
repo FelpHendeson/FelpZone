@@ -210,6 +210,9 @@ body.tm .actb{bottom:auto;top:58%;font-size:16px;min-height:46px}
 .clock{color:var(--ink);font-weight:400;font-size:.9em}.clock.nt{color:#b197fc}
 #pl{background:#140f0a;place-items:stretch}#pl .tabs{border-color:#4a3524}#pl .tabs button[aria-selected=true]{background:#2a1d13;border-color:#4a3524;color:var(--ink)}#pl .pane{background:#2a1d13}
 .pmsg{color:#8ce99a;margin:8px 0 0}
+.carga{position:absolute;inset:0;z-index:6;display:none;container-type:size;justify-items:center;align-content:center;gap:5px;padding:14px 16px 18px;background:#0b0816;color:#f3ead3;text-align:center}.carga.on{display:grid}
+.carga canvas{position:static;inset:auto;image-rendering:pixelated;width:min(100cqw,640px,calc((100cqh - 200px)*2.46));height:auto;border:3px solid #f3ead3;box-sizing:border-box;min-height:0}.carga b{font-size:clamp(20px,3.6vw,34px);color:#ffd43b;line-height:1.1}.carga small{color:#b9aedb;font-size:14px}.carga p{margin:2px 0 4px;max-width:46ch;font-size:clamp(14px,2vw,18px);line-height:1.35}
+.cargab{width:min(320px,70%);height:8px;background:#2a2340;border:1px solid #6a5f8c}.cargab i{display:block;height:100%;width:0;background:#b197fc}
 .fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s;z-index:5;display:grid;place-items:center;color:#b197fc;font-size:28px}
 .fade.on{opacity:1;pointer-events:auto}.fade p{margin:0}
 body.tm .quick button{min-height:30px;font-size:12px;padding:1px 7px}body.tm .quick{width:clamp(200px,40vw,320px)}
@@ -529,6 +532,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
       <div class="mg" id="mg"><div class="mgb"><b id="mgT"></b><p>Toque, clique ou aperte Espaço quando o ponteiro estiver no verde</p><div class="mgbar"><i id="mgZ"></i><s id="mgC"></s></div><div class="mgd" id="mgD"></div><p class="mgr" id="mgR"></p></div></div>
       <div class="dlg" id="dlg"><b id="dlgN"></b><p id="dlgT"></p><small>Toque ou aperte Espaço para continuar</small></div>
       <div class="ov end" id="end"><div><p class="sub">Fim do Capítulo 1</p><h2 class="logo"><small>Crônicas do</small>Herói da Vila dos Martins</h2><p id="endS"></p><p class="endt">Ladislau foi expulso do corpo de Amaro e selado de novo pela sua magia. A vila celebra o seu novo herói. Mas o grimório continua na torre, e o círculo ainda pulsa…</p><button id="endC">Continuar jogando</button></div></div>
+      <div class="carga" id="carga" role="status"><canvas id="cargaC" width="320" height="130" aria-hidden="true"></canvas><b id="cargaN"></b><small id="cargaS"></small><p id="cargaT"></p><div class="cargab"><i id="cargaB"></i></div></div>
       <div class="fade" id="fade"><p>Zzz…</p></div>
       <div class="falha" id="falha" role="alertdialog" aria-labelledby="falhaT" hidden><div><b id="falhaT">O jogo encontrou um erro e parou</b><p id="falhaS"></p><button id="falhaB">Recarregar o jogo</button></div></div>
       <div class="ov" id="map"><div class="maph"><div class="mtabs" role="tablist"><button data-mt="map" aria-selected="true">Mapa</button><button data-mt="best" aria-selected="false">Bestiário</button></div><button class="ghost sm" id="mapx">Fechar</button></div><canvas id="mapc" width="1080" height="720"></canvas><div class="best" id="best"></div></div>
@@ -554,6 +558,8 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
 <script src="js/monstros.js"></script>
 <script src="js/laco.js"></script>
 <script src="js/interface.js"></script>
+<script src="js/cenas.js"></script>
+<script src="js/torre.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -48,7 +48,7 @@ process.env.DATABASE_URL=DB;const API=f=>import(pathToFileURL(path.join(__dirnam
   await pg.click('#bP');const lista=await pg.textContent('#dlg');confere(/Valor de venda/.test(lista)&&/Slime azul \(novo\)|Slime azul/.test(lista)&&lista.includes('<b>azul</b>'),'antes de publicar, mostra o que mudou, sem interpretar o texto como HTML');
   if(process.env.FOTO)await pg.screenshot({path:process.env.FOTO+'-publicar.png'});
   await pg.fill('#dlg input','slime azul');await pg.click('#dlg .p');await pg.waitForFunction(()=>/Tudo publicado \(versão 2/.test(document.getElementById('sit').textContent));const p2=await pub();
-  confere(p2.versao===2&&p2.save===5&&p2.tabelas.itens.find(i=>i.id==='osso').valor_venda===99&&p2.tabelas.monstros.some(m=>m.id==='slime_azul'),'publica a versão 2 com tudo');
+  confere(p2.versao===2&&p2.save===globalThis.DADOS_PACOTE.save&&p2.tabelas.itens.find(i=>i.id==='osso').valor_venda===99&&p2.tabelas.monstros.some(m=>m.id==='slime_azul'),'publica a versão 2 com tudo');
   await vai('Monstros','slime_azul');if(process.env.FOTO)await pg.screenshot({path:process.env.FOTO+'-ficha.png'});
   await pg.click('text=Apagar');await pg.waitForFunction(()=>/não pode ser apagado/.test(document.getElementById('aviso').textContent));confere(true,'o que já foi publicado não pode ser apagado');
   // erro que só a publicação pega
