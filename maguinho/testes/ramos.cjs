@@ -6,7 +6,7 @@ try{
  const v=await pg.evaluate(()=>{const s=newSave();delete s.ram;s.sk={base:4,nova:4};const a=clean(s).ram,b=clean({...s,ram:{nova:'b',base:'a',lixo:'a',raio:'z'}}).ram;return JSON.stringify([a,b])});
  confere(v==='[{},{"nova":"b"}]','save antigo abre sem ramificação e valor estranho é ignorado ('+v+')');
  await jogar(pg,{lvl:20,story:6,hero:1,nec:1,gold:200,sk:{base:4}},'normal');
- const r=await pg.evaluate(()=>{__g.pause(1);const o={dano:{},ef:{}},z=ZONES.find(z=>z.id==='pantano'),IDS=SKL.filter(s=>!s.root).map(s=>s.id);
+ const r=await pg.evaluate(()=>{__g.pause(1);const o={dano:{},ef:{}},z=ZONES.find(z=>z.id==='pantano'),IDS=SKL.filter(s=>!s.root&&!s.ci).map(s=>s.id);
   const P0=[[45,0],[60,14],[60,-14],[75,0]];
   const prep=(id,q,L=7,pos=P0)=>{S.sk={base:4};for(const i of IDS)S.sk[i]=1;S.sk[id]=L;S.ram=q?{[id]:q}:{};S.art=null;S.outfit='basica';S.bas='a';recompute();en.length=pr.length=zs.length=orbs.length=storms.length=mets.length=al.length=0;cd={};p.volta=p.eco=p.chain2=null;p.aura=0;p.auX=0;p.sh=0;p.dg=null;p.x=z.x;p.y=z.y;p.hp=st.maxHp;p.mp=st.maxMp;p.dead=0;S.hun=S.sed=S.son=100;
    return pos.map(([dx,dy])=>{const e=spawn(z,'slime',p.x+dx,p.y+dy);e.hp=e.max=1e6;e.r=6;e.p0=[dx,dy];return e})};

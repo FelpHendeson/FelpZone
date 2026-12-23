@@ -32,8 +32,8 @@ function montaDados(P){const T=P.tabelas,D={versao:P.versao,save:P.save},falta=t
  // magias e progressão
  // pacote baixado antes de o ataque básico por elemento existir: usa o que veio com o jogo
  D.EL=um(T.elementos,e=>{const b=e.basico_nome?e:DADOS_PACOTE.tabelas.elementos.find(q=>q.id===e.id)||falta('ataque básico de '+e.id);
-  return{n:e.nome,c:e.cor,ang:e.angulo,b:{n:b.basico_nome,d:b.basico_descricao,dm:b.basico_dano,rt:b.basico_ritmo,spd:b.basico_velocidade,c1:b.basico_cor1,c2:b.basico_cor2,t:[b.circulo2,b.circulo3,b.circulo4]}}});
- D.SKL=T.magias.map(m=>so({id:m.id,el:m.elemento,n:m.nome,sh:m.curto,ic:m.icone,root:m.raiz,req:m.exige&&[m.exige,m.exige_nivel],lv:m.nivel_heroi,aim:m.mira&&{direcao:'dir',ponto:'pt'}[m.mira],dmg:m.dano===undefined?undefined:[m.dano,m.dano_por_nivel],
+  return{n:e.nome,c:e.cor,ang:e.angulo,b:{n:b.basico_nome,d:b.basico_descricao,dm:b.basico_dano,rt:b.basico_ritmo,spd:b.basico_velocidade,c1:b.basico_cor1,c2:b.basico_cor2,t:[b.circulo2,b.circulo3,b.circulo4,b.circulo5||(DADOS_PACOTE.tabelas.elementos.find(q=>q.id===e.id)||{}).circulo5].filter(Boolean)}}});
+ D.SKL=T.magias.map(m=>so({id:m.id,el:m.elemento,n:m.nome,sh:m.curto,ic:m.icone,root:m.raiz,ci:m.circulo,req:m.exige&&[m.exige,m.exige_nivel],lv:m.nivel_heroi,aim:m.mira&&{direcao:'dir',ponto:'pt'}[m.mira],dmg:m.dano===undefined?undefined:[m.dano,m.dano_por_nivel],
   cost:()=>m.custo,cd:m.recarga===undefined?undefined:L=>m.recarga-L*m.recarga_por_nivel,d:m.descricao,up:m.melhora,pas:[m.passiva,m.passiva_texto],tiers:[m.bronze,m.prata,m.ouro],
   ram:(r=>r&&r.ramo_a&&{a:[r.ramo_a,r.ramo_a_texto],b:[r.ramo_b,r.ramo_b_texto]}||undefined)(m.ramo_a&&m.ramo_b?m:DADOS_PACOTE.tabelas.magias.find(q=>q.id===m.id))}));
  D.ATTR=T.atributos.map(a=>({k:a.id,n:a.nome,d:a.descricao}));

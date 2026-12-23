@@ -42,6 +42,7 @@ Da pasta `maguinho/`:
 | `node testes/combate.cjs` | golpes anunciados, contato fraco, recuo e clarão ao levar dano, opções de conforto |
 | `node testes/magias.cjs` | ataque básico de cada elemento, círculos, esquiva do 3º círculo, equilíbrio de dano, tela de escolha e save antigo |
 | `node testes/ramos.cjs` | ramificações das magias (efeito, equilíbrio, custo, save) e reações entre fogo, gelo e raio |
+| `node testes/circulos.cjs` | prova para romper o círculo, 5º círculo e as magias dele |
 | `node testes/interface.cjs` | números nas barras de vida e mana, aviso de vida baixa e comparação de cajados na loja |
 | `node testes/organizacao.cjs` | os arquivos do jogo (js/ e game.js) carregam em ordem, estão no cache offline e no APK; o jogo abre sem internet; a API nunca vem do cache; limite de partículas |
 | `node testes/ia.cjs` | monstros contornam paredes, alertam o grupo, morcego bate e foge, cogumelo fica no ninho, monstros e invocações se enfrentam |

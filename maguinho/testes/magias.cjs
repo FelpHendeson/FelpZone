@@ -12,7 +12,7 @@ try{
  const r=await pg.evaluate(()=>{__g.pause(1);const o={};
   const usa=k=>{S.bas=k;recompute();return st.bk};
   o.abre=[usa('a'),usa('f'),usa('g'),usa('r')].join('');
-  S.sk={base:4,chamas:2,nova:2,raio:2,esqueletos:2};o.todos='afgrn'.split('').map(usa).join('');
+  S.circ={a:4,f:4,g:4,r:4,n:4};S.sk={base:4,chamas:2,nova:2,raio:2,esqueletos:2};o.todos='afgrn'.split('').map(usa).join('');
   const z=ZONES.find(z=>z.id==='pantano');
   // luta parada: dano por segundo contra um alvo só, a 60 px, sem mexer no monstro
   const dps=(k,sk,ax,extra=[])=>{S.sk=sk;usa(k);S.art=null;recompute();en.length=0;pr.length=0;zs.length=0;cd={};p.x=z.x;p.y=z.y;p.hp=st.maxHp;const f=[[60,0],...extra].map(([dx,dy])=>{const e=spawn(z,'slime',p.x+dx,p.y+dy);e.hp=e.max=1e6;return e});
@@ -40,12 +40,12 @@ try{
  confere(r.e2==='0000'&&r.e3.every(Boolean),'a esquiva muda a partir do 3º círculo ('+r.e2+' / '+r.e3+')');
  confere(r.volta==='a'&&r.salvo==='f','reiniciar a constelação volta ao Orbe e guarda a escolha');
  // pela tela: aprender abre o ataque, escolher troca, subir de círculo mostra a cena
- const u=await pg.evaluate(()=>{S.sk={base:2,chamas:3};S.skillPts=5;S.bas='a';recompute();__g.pause(0);state='play';openMenu('tree');sel='base';tv='det';renderTree();const q=k=>document.querySelector('[data-act=bas][data-k='+k+']'),o=[q('g').disabled,q('f').disabled];q('f').click();o.push(st.bk,q('f').getAttribute('aria-pressed'));sel='chamas';renderTree();document.querySelector('[data-act=up]').click();o.push(st.ci,!!p.brk);return o});
- confere(u.join()==='true,false,f,true,2,true','a tela troca o ataque básico e prepara a cena do círculo ('+u+')');
+ const u=await pg.evaluate(()=>{S.sk={base:2,chamas:3};S.circ={};S.skillPts=5;S.bas='a';recompute();__g.pause(0);state='play';openMenu('tree');sel='base';tv='det';renderTree();const q=k=>document.querySelector('[data-act=bas][data-k='+k+']'),o=[q('g').disabled,q('f').disabled];q('f').click();o.push(st.bk,q('f').getAttribute('aria-pressed'));sel='chamas';renderTree();document.querySelector('[data-act=up]').click();o.push(st.ci,!!p.brk);p.prova={k:'f',c:circPronto('f')};provaFim(true);o.push(st.ci,!!p.brk);return o});
+ confere(u.join()==='true,false,f,true,1,false,2,true','a tela troca o ataque básico e a cena do círculo espera a prova ('+u+')');
  await pg.evaluate(()=>{sel='base';renderTree()});await pg.waitForTimeout(200);await foto('menu');
  await pg.evaluate(()=>closeMenu());await pg.waitForTimeout(500);await foto('sobe');await pg.waitForTimeout(1500);
  confere(await pg.evaluate(()=>!p.brk),'a cena do círculo termina sozinha');
- if(process.env.FOTO)for(const k of 'afgrn')for(const L of [4,7,10]){await pg.evaluate(([k,L])=>{S.sk={base:L,chamas:L,nova:L,raio:L,esqueletos:L};S.bas=k;recompute();p.dir='d';p.face=1;p.inv=0;S.clk=720;bq.length=0;const z=ZONES.find(z=>z.id==='pantano');p.x=z.x-120;p.y=z.y;en.length=0;pr.length=0;txt.length=0;fx.pu.length=0;for(const q of parts)q.life=0;p.brk=null;props.length=0;const e=spawn(z,'slime',p.x+55,p.y);e.hp=e.max=1e6;cd={};aim.x=p.x+55;tryCast('base')},[k,L]);await pg.waitForTimeout(120);const c=await pg.evaluate(()=>{const c=document.querySelector('canvas').getBoundingClientRect();return [c.x+(p.x-cam.x)*c.width/W,c.y+(p.y-cam.y)*c.height/H]});await pg.screenshot({path:`${process.env.FOTO}-${k}${L}.png`,clip:{x:c[0]-65,y:c[1]-80,width:200,height:110}})}
+ if(process.env.FOTO)for(const k of 'afgrn')for(const L of [4,7,10]){await pg.evaluate(([k,L])=>{S.sk={base:L,chamas:L,nova:L,raio:L,esqueletos:L};S.bas=k;S.circ={a:4,f:4,g:4,r:4,n:4};recompute();p.dir='d';p.face=1;p.inv=0;S.clk=720;bq.length=0;const z=ZONES.find(z=>z.id==='pantano');p.x=z.x-120;p.y=z.y;en.length=0;pr.length=0;txt.length=0;fx.pu.length=0;for(const q of parts)q.life=0;p.brk=null;props.length=0;const e=spawn(z,'slime',p.x+55,p.y);e.hp=e.max=1e6;cd={};aim.x=p.x+55;tryCast('base')},[k,L]);await pg.waitForTimeout(120);const c=await pg.evaluate(()=>{const c=document.querySelector('canvas').getBoundingClientRect();return [c.x+(p.x-cam.x)*c.width/W,c.y+(p.y-cam.y)*c.height/H]});await pg.screenshot({path:`${process.env.FOTO}-${k}${L}.png`,clip:{x:c[0]-65,y:c[1]-80,width:200,height:110}})}
  // a tela cabe no celular
  const {pg:m,erros:e2}=await abrir(br,sv.url,{ctx:{viewport:{width:740,height:360},hasTouch:true,isMobile:true}});await jogar(m,{lvl:20,story:6,hero:1,nec:1,sk:{base:4,chamas:4,nova:1,raio:1,esqueletos:1},bas:'f'},'normal');
  const c=await m.evaluate(()=>{openMenu('tree');sel='base';tv='det';renderTree();const s=document.querySelector('.skr').getBoundingClientRect();return [...document.querySelectorAll('.bas button')].every(b=>{const q=b.getBoundingClientRect();return q.left>=s.left-1&&q.right<=s.right+1&&q.height>=33})});confere(c,'no celular, os botões do ataque básico cabem na tela');

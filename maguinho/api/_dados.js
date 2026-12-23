@@ -5,7 +5,7 @@ import { sql } from './_db.js';
 import '../dados/pacote.js'; // o mesmo arquivo que o jogo carrega: define globalThis.DADOS_PACOTE
 
 export const FORMATO = 1; // formato do pacote que esta API entrega (o mesmo de js/dados.js)
-const ESQUEMA = 4; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
+const ESQUEMA = 5; // suba quando banco/esquema.sql mudar ou quando entrar um arquivo novo em banco/mudancas/
 // ordem de preenchimento: quem é citado vem antes de quem cita
 export const TABELAS = ['regras', 'itens', 'monstros', 'monstro_itens', 'areas', 'area_ninhos', 'caminhos', 'caminho_pontos', 'elementos', 'magias', 'atributos',
   'ranques', 'dificuldades', 'cajados', 'reliquias', 'roupas', 'missoes', 'receitas', 'receita_itens', 'lugares', 'casas', 'moradores', 'morador_rotina',
@@ -25,7 +25,7 @@ const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 // para não publicar uma edição que o dono ainda não terminou.
 // Quem pulou versões recebe todas as mudanças de uma vez, num pacote só.
 async function mudar(tx, ns) {
-  const L = ns.map(n => JSON.parse(readFileSync(new URL(`../banco/mudancas/${n}.json`, import.meta.url), 'utf8'))), mudancas = L.flatMap(q => q.mudancas), nota = L.map(q => q.nota).join('; ');
+  const L = ns.map(n => JSON.parse(readFileSync(new URL(`../banco/mudancas/${n}.json`, import.meta.url), 'utf8'))), mudancas = L.flatMap(q => q.mudancas), novas = L.flatMap(q => q.novas || []), nota = L.map(q => q.nota).join('; ');
   await tx`lock table jogo.pacotes in share row exclusive mode`;
   const [a] = await tx`select versao, formato, save, tabelas from jogo.pacotes order by versao desc limit 1`, B = globalThis.DADOS_PACOTE;
   for (const { tabela: t, chave, campo: c, de, para } of mudancas) {
@@ -33,6 +33,15 @@ async function mudar(tx, ns) {
       where to_jsonb(q) @> ${tx.json(chave)} and to_jsonb(q) -> ${c}::text = coalesce(${tx.json(de)}::jsonb, 'null')`;
     const l = a.tabelas[t].find(l => Object.keys(chave).every(k => l[k] === chave[k]));
     if (l && igual(l[c], de)) { if (para === null) delete l[c]; else l[c] = para; }
+  }
+  // linhas novas: entram no pacote logo depois da linha que vem antes delas nos dados do jogo, na ordem que o banco usa
+  for (const { tabela: t, linha } of novas) {
+    await tx`insert into ${tx('jogo.' + t)} select * from jsonb_populate_record(null::${tx('jogo.' + t)}, ${tx.json(linha)}) on conflict do nothing`;
+    const ch = l => JSON.stringify((CHAVES[t] || ['id']).map(k => l[k])), P = a.tabelas[t], ordem = B.tabelas[t].map(ch);
+    if (P.some(l => ch(l) === ch(linha))) continue;
+    let i = P.length;
+    for (let k = ordem.indexOf(ch(linha)) - 1; k >= 0; k--) { const j = P.findIndex(l => ch(l) === ordem[k]); if (j >= 0) { i = j + 1; break; } }
+    P.splice(i, 0, linha);
   }
   // o jogo só baixa pacote com número maior que o dele: se o dono já tinha editado algo, o número passa do que vem com o jogo
   const [{ mesmo }] = await tx`select ${tx.json(a.tabelas)}::jsonb = ${tx.json(B.tabelas)}::jsonb as mesmo`, versao = Math.max(a.versao + 1, mesmo ? B.versao : B.versao + 1);
@@ -52,7 +61,7 @@ export const setupDados = () => pronto ??= (async () => {
     if (!(await tx`select 1 from jogo.pacotes limit 1`).length) {
       await semear(tx, globalThis.DADOS_PACOTE.tabelas);
       await tx`select jogo.publicar('dados que vieram com o jogo')`;
-      await tx`update jogo.pacotes set versao = ${globalThis.DADOS_PACOTE.versao}`; // o número é o mesmo do pacote que o jogo traz
+      await tx`update jogo.pacotes set versao = ${globalThis.DADOS_PACOTE.versao}, save = ${globalThis.DADOS_PACOTE.save}`; // o número é o mesmo do pacote que o jogo traz
     } else {
       const [{ v }] = await tx`select max(versao) v from jogo.esquema`;
       const ns = [];

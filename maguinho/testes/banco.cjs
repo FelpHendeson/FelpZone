@@ -32,7 +32,7 @@ process.env.DATABASE_URL=DB;const mod=f=>import(pathToFileURL(path.join(RAIZ,f))
  confere((await sql`select count(*)::int n from jogo.pacotes`)[0].n===1,'nada do que foi recusado chegou aos jogadores');
  // só números: save continua no formato 4
  await sql`update jogo.itens set valor_venda=99 where id='osso'`;await publica();const p2=await(await pede()).json();
- confere(p2.versao===2&&p2.save===4&&p2.tabelas.itens.find(i=>i.id==='osso').valor_venda===99,'mudar um número publica a versão 2 e o save continua abrindo no jogo antigo');
+ confere(p2.versao===2&&p2.save===save&&p2.tabelas.itens.find(i=>i.id==='osso').valor_venda===99,'mudar um número publica a versão 2 e o save não muda de formato');
  // ---- jogo
  const est=await servir(),ctl={corpo:null,fora:false},br=await chromium.launch(),erros=[];
  const sv=http.createServer(async(q,r)=>{if(q.url.startsWith('/api/dados')){if(ctl.fora){r.writeHead(503);return r.end('{}')}r.writeHead(200,{'content-type':'application/json'});return r.end(ctl.corpo||await(await pede()).text())}
