@@ -33,7 +33,7 @@ try{
   o.chao={};for(const k of 'afgrn'){const f=prep('sol','',4,[[30,0]],k);circ5T=0;p.mp=10;p.hp=50;f[0].mode='chase';circ5Tick(.1);o.chao[k]=k==='a'?p.mp>10:k==='g'?f[0].slow>0:f[0].hp<1e6}
   // reiniciar a constelação não apaga a prova
   S.sk={base:1};recompute();const c0=circOf('f');S.sk.chamas=4;o.reinicia=c0===0&&circOf('f')===2;
-  S.sk={base:1,sol:3};S.circ={f:5};save();const d=loadSlot(0);o.salva=d.v===8&&d.circ.f===5&&d.sk.sol===3;
+  S.sk={base:1,sol:3};S.circ={f:5};save();const d=loadSlot(0);o.salva=d.v===9&&d.circ.f===5&&d.sk.sol===3;
   return o});
  console.log('       provas, parado e só com o ataque básico (2º a 5º): '+Object.entries(r.luta).map(([k,v])=>'\n         '+k+': '+v.join(' | ')).join(''));console.log('       dano em 3 alvos (sem / A / B): '+JSON.stringify(r.dano));
  const {luta,dano,chao,pronto,ecos,...b}=r;

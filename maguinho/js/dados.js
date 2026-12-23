@@ -64,6 +64,11 @@ function montaDados(P){const T={...P.tabelas},D={versao:P.versao,save:P.save},fa
   tb:tb(o.id).map(q=>({id:q.id,ti:q.titulo,d:q.descricao,t:q.derrotar?'kill':'item',m:q.derrotar||q.entregar,n:q.quantidade,cg:q.cargo_minimo||0,fm:q.fama_minima||0,prova:q.promove?1:0,g:q.ouro,xp:q.xp,r:q.respeito,f:q.fama||0}))}));
  for(const o of ['aven','magos','necro','vamp','lobo','cons'])if(!D.ORGS.some(q=>q.id===o))falta('organização '+o);
  D.CLS=um(C('classes'),c=>({n:c.nome,arma:c.arma,el:c.elemento,c:c.cor,rec:c.recurso,recT:c.recurso_texto,vida:c.vida,def:c.defesa,spd:c.velocidade||0,d:c.descricao,bt:c.basico_texto,tiers:[c.bronze,c.prata,c.ouro]}));if(!D.CLS.mago)falta('classe mago');for(const k in D.CLS)if(!D.EL[D.CLS[k].el])falta('elemento da classe '+k);
+ // caderno do caso e cartas; falas: 'quem|texto'
+ const passo=l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]},premio=o=>so({g:o.ouro,xp:o.xp,sk:o.pontos_magia,it:o.item&&[o.item,o.item_quantidade],r:o.respeito,f:o.fama,sus:o.suspeita}),co=filhos(C('carta_opcoes'),'carta');
+ D.CONC=C('conclusoes').map(c=>({id:c.id,t:c.titulo,a:c.pista_a,b:c.pista_b,ok:c.certa?1:0,d:c.texto,ir:c.rotulo,npc:c.npc,at:c.x===undefined?undefined:[c.x,c.y],fala:c.fala.map(passo),r:premio(c)}));
+ D.CARTAS=C('cartas').map(c=>({id:c.id,t:c.titulo,de:c.remetente,c:c.cor,x:c.texto,cls:c.classe,sec:c.secreta?1:0,cg:c.cargo_minimo||0,fm:c.fama_minima||0,sus:c.suspeita_minima||0,heroi:c.heroi?1:0,rep:c.repete?1:0,
+  op:co(c.id).map(o=>({n:o.ordem,t:o.rotulo,x:o.resposta,ex:o.examina?1:0,enc:o.encontro,fala:(o.encontro_fala||[]).map(passo),m:o.monstro,q:o.quantidade||0,r:premio(o)}))}));
  // o que o código cita pelo nome
  for(const [t,L] of [['ITEMS',['tocha','aroeira','flor','tomo']],['TYPES',['ogre','lich','pylon','skel','ghost','voz','vampira','lobisomem','golem']],['STAFFS',['aprendiz','mares']],['OUTFITS',['basica']],['DIFS',['normal']],['BINFO',['ogre','lich']]])for(const k of L)if(!D[t][k])falta(t+'.'+k);
  if(!D.SKL.some(s=>s.id==='base')||!D.ZONES.length||!D.GTALK.length||!D.HTALK.length||!D.QUESTS.length)falta('tabela vazia');
@@ -84,7 +89,7 @@ function dadosAbriu(){dadosPronto=true;try{localStorage.removeItem(DTENTA)}catch
 
 // Desenho, efeito de magia, roupa ou medida de conquista que esta versão do jogo ainda não tem. O pacote espera o jogo atualizar.
 function dadosFaltam(N){const f=[];for(const k in N.TYPES)if(!SP[N.TYPES[k].des])f.push('desenho '+N.TYPES[k].des);for(const s of N.SKL)if(!CAST[s.id])f.push('magia '+s.id);
- for(const k in N.CLS)if(!CLSD[k])f.push('classe '+k);for(const a of N.ACH)if(!MEDE[a.med])f.push('medida '+a.med);for(const k in N.OUTFITS)if(!OUTFITS[k])f.push('roupa '+k);for(const v of N.NPCS)if(!NPCS.some(w=>w.n===v.n))f.push('aparência '+v.n);return f}
+ for(const k in N.CLS)if(!CLSD[k])f.push('classe '+k);for(const a of N.ACH)if(!MEDE[a.med])f.push('medida '+a.med);for(const c of N.CONC)if(c.npc&&!WHO[c.npc]&&!N.NPCS.some(v=>v.id===c.npc))f.push('pessoa '+c.npc);for(const k in N.OUTFITS)if(!OUTFITS[k])f.push('roupa '+k);for(const v of N.NPCS)if(!NPCS.some(w=>w.n===v.n))f.push('aparência '+v.n);return f}
 
 // procura um pacote mais novo; ele vale na próxima vez que o jogo abrir
 async function buscaDados(url){try{const r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok)return 0;const P=await r.json(),g=dadosLer();

@@ -10,7 +10,7 @@ window.noite=()=>{S.clk=Math.floor(S.clk/1440)*1440+1300};window.dia=()=>{S.clk=
 try{const {pg,erros}=await abrir(br,sv.url);
  // ---- save ----
  const s=await pg.evaluate(()=>{const a=newSave(),v=clean({...a,v:6,ord:undefined,hero:1,story:6,qd:20,gp:300,gold:77,bosses:{ogre:1,lich:1,primeiro:1}}),r=clean({...a,ord:{ini:5,fama:-3,sus:400,r:{vamp:-900,'X y':1},e:{vamp:9},c:{vamp:3},t:{q:7,vamp_prata:{s:1,c:3}},f:null,w:'a'}}),z=clean({...a});return{v:a.v,vf:v.ord.fama,vr:v.ord.r.aven,vg:v.gold,r:r.ord,z:JSON.stringify(z.ord)===JSON.stringify(ordNova())}});
- confere(s.v===8&&s.vf===260&&s.vr===25&&s.vg===77,'save novo no formato 8; o antigo ganha fama pelo que já fez e mantém o resto '+JSON.stringify([s.v,s.vf,s.vr]));
+ confere(s.v===9&&s.vf===260&&s.vr===25&&s.vg===77,'save novo no formato 9; o antigo ganha fama pelo que já fez e mantém o resto '+JSON.stringify([s.v,s.vf,s.vr]));
  confere(s.z&&s.r.fama===0&&s.r.sus===100&&s.r.r.vamp===-100&&!('X y' in s.r.r)&&s.r.e.vamp===4&&!s.r.t.q&&s.r.t.vamp_prata.c===3,'progresso estragado dos caminhos é limpo');
  const nova=async(x={})=>{await pg.evaluate(()=>{cenaZera()});await jogar(pg,{...HEROI,ord:undefined,...x},'normal');await pg.evaluate(A=>{(0,eval)(A);cargaMin=0;escMin=0;__g.pause(1);bq.length=0},AJUDA)};
  // ---- dados: tudo o que os trabalhos pedem existe e pode ser conseguido ----

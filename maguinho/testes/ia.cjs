@@ -12,7 +12,7 @@ try{
    o.parede={dentro,passou:e.x>W.x+W.w,x:Math.round(e.x-z.x),y:Math.round(e.y-z.y)};g.solids.pop()}
   // 2. alerta em grupo: um esqueleto vê o mago e os vizinhos vêm junto
   {prep();const z=zone('skel');p.x=z.x;p.y=z.y+200;const a=[0,1,2].map(i=>{const e=g.spawn(z,'skel',z.x+i*25,z.y);e.mode='idle';return e});
-   a[0].mode='idle';p.x=a[0].x;p.y=a[0].y+40;run(1);o.grupo=a.filter(e=>e.mode==='chase').length}
+   a[0].mode='idle';p.x=a[0].x;p.y=a[0].y+40;run(40);o.grupo=a.filter(e=>e.mode==='chase').length}
   // 3. morcego bate e foge
   {prep();const z=zone('bat');p.x=z.x;p.y=z.y;const e=g.spawn(z,'bat',z.x+30,z.y);e.mode='chase';e.acd=0;let fugiu=0,dmax=0;
    for(let i=0;i<60*4;i++){g.update(1/60);if(e.run>0){fugiu=1;dmax=Math.max(dmax,Math.hypot(e.x-p.x,e.y-p.y))}}o.morcego={fugiu,dmax:Math.round(dmax)}}

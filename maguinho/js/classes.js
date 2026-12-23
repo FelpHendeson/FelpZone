@@ -15,7 +15,7 @@ Object.assign(ECO,{e:'wolf',c:'slime',s:'ghost',q:'bat'});
 let clsAli=0; // ligado enquanto as invocações batem: o golpe delas não usa o recurso do herói
 const recMais=v=>{p.rec=Math.max(0,Math.min(100,(p.rec||0)+v))};
 const depois=(t,f)=>(p.dep||(p.dep=[])).push({t,f});
-const clsZera=()=>{Object.assign(p,{rec:0,gol:0,dep:[],gira:null,mil:null,sent:null,mur:null,contra:null,invis:0,visF:0,prox:0,prov:0,voltaP:null,trap:[]})};
+const clsZera=()=>{Object.assign(p,{rec:0,gol:0,dep:[],gira:null,mil:null,sent:null,mur:null,contra:null,invis:0,visF:0,agx:0,furT:0,sus:0,prox:0,prov:0,voltaP:null,trap:[]})};
 const vivos=(x,y,r)=>en.filter(e=>!e.dead&&e.mode!=='ret'&&dist(x,y,e.x,ecy(e))<r+e.r);
 function atordoa(e,t){if(e.dead||e.boss||e.type==='pylon')return;if(!(e.tonto>.2))say(e.x,e.y-e.h-8,'tonto','#ffe066');e.tonto=Math.max(e.tonto||0,t);e.atk=null;e.tw=0}
 // veneno e sangramento: dano a cada meio segundo, sem empurrar
