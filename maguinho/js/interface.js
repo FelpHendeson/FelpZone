@@ -473,7 +473,7 @@ const mmc=$('mm'),mmg=mmc.getContext('2d'),mapc=$('mapc'),mpg=mapc.getContext('2
 function minimap(){if(p.room)return;if(cena){cenaMapa(mmg,mmc.width,mmc.height,0);return}const w=mmc.width,h=mmc.height,s=4,vw=w*s,vh=h*s,x0=Math.max(WX0,Math.min(WW-vw,p.x-vw/2)),y0=Math.max(WY0,Math.min(WH-vh,p.y-vh/2)),X=x=>(x-x0)/s,Y=y=>(y-y0)/s;
 mmg.imageSmoothingEnabled=false;mmg.drawImage(bg,x0+OX,y0+OY,vw,vh,0,0,w,h);mmg.fillStyle='#0003';mmg.fillRect(0,0,w,h);
 mmg.fillStyle='#17301f80';for(const o of props)if(o.x>x0&&o.x<x0+vw&&o.y>y0&&o.y<y0+vh)mmg.fillRect(X(o.x)-1|0,Y(o.y)-2|0,2,2);
-mmg.fillStyle='#ffd43b';for(const v of vils)if(!v.inside)mmg.fillRect(X(v.x)|0,Y(v.y)|0,1,1);
+mmg.fillStyle='#ffd43b';if(lugar!=='mata')for(const v of vils)if(!v.inside)mmg.fillRect(X(v.x)|0,Y(v.y)|0,1,1);
 for(const e of en){const x=X(e.x),y=Y(e.y);if(x<0||y<0||x>w||y>h)continue;mmg.fillStyle=e.boss?'#ff8787':e.mode==='chase'?'#ff5c5c':'#c0505099';const z=e.boss?3:2;mmg.fillRect(x-z/2|0,y-z/2|0,z,z)}
 const a=Math.atan2(p.dy,p.dx),px=X(p.x),py=Y(p.y);mmg.fillStyle='#fff';mmg.beginPath();mmg.moveTo(px+Math.cos(a)*4,py+Math.sin(a)*4);mmg.lineTo(px+Math.cos(a+2.4)*3,py+Math.sin(a+2.4)*3);mmg.lineTo(px+Math.cos(a-2.4)*3,py+Math.sin(a-2.4)*3);mmg.fill()}
 // contorno do habitat (onde zd = 1), para o mapa
@@ -500,7 +500,7 @@ for(const z of [...ZONES,...NZONES]){const ty=[z.type,z.nt].filter(Boolean),x=X(
 // a vila: só os lugares que o jogador procura
 F(700,24);lab('Vila dos Martins',X(TOWN.x+TOWN.w/2),Y(TOWN.y)+26,'#ffd43b');F(600,15);
 for(const [t,x,y,col] of [['Guilda',806,350,'#74c0fc'],['Empório',612,350,'#d0bfff'],['Hospedaria',612,560,'#ffa94d'],['Biblioteca',850,262,'#e599f7'],[S.house?'Sua casa':'Casa à venda',828,560,'#8ce99a'],['Prefeito',MAYOR.x,MAYOR.y-20,'#ffd43b']])lab(t,X(x),Y(y),col);
-for(const e of en)if(e.boss){c.fillStyle='#ff8787';c.beginPath();c.arc(X(e.x),Y(e.y),4,0,7);c.fill()}
+for(const e of enMata||en)if(e.boss){c.fillStyle='#ff8787';c.beginPath();c.arc(X(e.x),Y(e.y),4,0,7);c.fill()}
 const gz=guideZone();if(gz){c.strokeStyle='#ffd43b';c.setLineDash([6,5]);c.lineWidth=2;c.beginPath();c.moveTo(X(p.x),Y(p.y));c.lineTo(X(gz.x),Y(gz.y));c.stroke();c.setLineDash([])}
 const px=X(p.room?RM().out[0]:p.x),py=Y(p.room?RM().out[1]:p.y);c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(px,py,6,0,7);c.fill();c.stroke();F(600,17);lab('Você',px,py-10,'#fff')}
 function openMap(t){if(state!=='play')return;state='map';atkHeld=false;mouse.down=false;aimInd=null;pend=null;for(const k in keys)keys[k]=0;joy.x=joy.y=0;mapTab(t||'map');$('map').classList.add('on')}

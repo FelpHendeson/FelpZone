@@ -68,8 +68,8 @@ async function cenaVai(id,de){const def=CENAS[id];if(state!=='play'||!def||p.dea
  if(def.chega)def.chega(Q);
  bar(1);C.classList.remove('on');state='play';last=performance.now();roomFade=.35;area='';follow();hudInfo();save();banner(def.n,def.sub);return true}
 // solta o cenário e devolve os monstros da mata
-function cenaLarga(){cena=null;limpaTiros();gems=[];loot=[];en=[];for(const z of [...ZONES,...NZONES]){z.t=0;for(let i=0;i<zmax(z);i++)spawn(z,ztype(z))}vT=null;area=''}
-function cenaZera(){cena=null;cenaFora=null;dueloAt=null;cargaT++;const c=$('carga');if(c)c.classList.remove('on')}
+function cenaLarga(){cena=null;lugZera();limpaTiros();gems=[];loot=[];en=[];for(const z of [...ZONES,...NZONES]){z.t=0;for(let i=0;i<zmax(z);i++)spawn(z,ztype(z))}vT=null;area=''}
+function cenaZera(){cena=null;lugZera();cenaFora=null;dueloAt=null;cargaT++;const c=$('carga');if(c)c.classList.remove('on')}
 // volta para o salão de entrada, no mapa da vila: ele já está na memória, então não precisa carregar
 function cenaSai(){pegaTudo();cenaLarga();mmg.fillStyle='#0c0a14';mmg.fillRect(0,0,mmc.width,mmc.height);state='play';if(cenaFora){p.room=0;[p.x,p.y]=cenaFora;p.dir='d';p.dy=1;cenaFora=null;roomFade=.35;follow()}else enterRoom('torre');save()}
 // ---- a cada quadro ----

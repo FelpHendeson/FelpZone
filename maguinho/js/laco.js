@@ -23,14 +23,15 @@ if((mouse.down&&!pend)||atkHeld)tryCast('base',atkV||undefined);
 if(p.chain2&&(p.chain2.t-=dt)<=0){const c=p.chain2,t=nearest(p.x,p.y,c.r);p.chain2=0;if(t)chain(p.x,p.y-10,t,c.n,c.d,c.jr)}}
 for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);if(roomFade>0)roomFade-=dt;if(p.room&&p.y>RM().r.y+RM().r.h-9&&!p.dead)exitRoom();achTick(dt);alUpdate(dt);circTick(dt);ramoTick(dt);provaTick(dt);domTick(dt);circ5Tick(dt);domParts(dt);ordTick(dt);
 if(guide&&!p.dead&&!cena)guideTick();
+lugTick();if(state==='carga')return;
 follow();
 const z=p.room?null:zoneAt(p.x,p.y)||NZONES.find(q=>zd(q,p.x,p.y)<1),a=cena?cena.n:p.room?RM().n:town?'Vila dos Martins':z?z.n:'Mata dos Martins';
 if(a!==area){if(area&&z&&!town)banner(a,'Monstros de nível '+z.lv+(z.night?' · lobos saem das tocas à noite':''));else if(area&&town)banner(a,'Lugar seguro: vida e mana voltam rápido');area=a;$('zone').textContent=a}
 if((saveT+=dt)>20){saveT=0;save()}
-if(!cena)for(const q of [...ZONES,...NZONES]){const ty=ztype(q),mx=zmax(q),mine=en.filter(e=>e.z===q&&!e.minion);
+if(!cena&&!naVila())for(const q of [...ZONES,...NZONES]){const ty=ztype(q),mx=zmax(q),mine=en.filter(e=>e.z===q&&!e.minion);
  for(const e of mine)if(e.mode==='idle'&&!e.boss&&(e.type!==ty||mine.filter(o=>!o.dead).length>mx)&&!vis(e.x,e.y,10)){e.dead=1}
  const n=mine.filter(e=>!e.dead&&e.type===ty).length;if(n<mx){q.t-=dt;if(q.t<=0){spawn(q,ty);q.t=q.resp||7}}}
-if(!cena){villageTick(dt);ambient(dt)}
+if(!cena){if(lugar!=='mata'&&!p.room)villageTick(dt);ambient(dt)}
 // projéteis
 for(const b of pr){if(b.seek){const t=nearest(b.x,b.y,b.seek>1?200:120,b.hits);if(t){const sp=Math.hypot(b.vx,b.vy),dx=t.x-b.x,dy=ecy(t)-b.y,d=Math.hypot(dx,dy)||1,k=Math.min(1,(b.seek>1?6:2.5)*dt);b.vx+=(dx/d*sp-b.vx)*k;b.vy+=(dy/d*sp-b.vy)*k}}
 b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(R()<.6)parts.push({x:b.x,y:b.y,vx:-b.vx*.1+R()*20-10,vy:-b.vy*.1+R()*20-10,life:.25,max:.25,col:b.spark&&R()<.3?b.spark:R()<.5?b.c1:b.c2,sz:1});
@@ -117,7 +118,7 @@ if(p.hp<=0&&!p.dead&&p.prova){p.hp=Math.round(st.maxHp*.5);p.inv=2;provaFim(fals
 if(p.hp<=0&&!p.dead&&dueloAt){dueloPerdeu();return}
 if(p.hp<=0&&!p.dead){{p.sh=0;p.aura=0;p.dead=2.4;p.hp=0;{const D=DF();S.xp=Math.floor(S.xp*(1-D.die));dLoss=Math.floor(S.gold*D.gold);paga(dLoss)}burst(p.x,p.y-7,'#748ffc',40,80,.8);banner('Você desmaiou…');tone(400,60,1,'sawtooth',.06);for(const e of en)if(e.mode==='chase')e.mode='ret'}}}
 function bump(){if(p.bn>0)return;p.bn=4;const z=ZONES.find(z=>z.lock);banner('Uma barreira arcana bloqueia a torre','O prefeito da vila sabe como abri-la');tone(200,120,.2,'sine',.05)}
-function follow(){if(cena){[cam.x,cam.y]=cenaCam(p.x,p.y-8);return}if(p&&p.room){const r=RM().r;cam.x=Math.round(r.x+r.w/2-W/2);cam.y=Math.round(r.y+r.h/2-H/2);return}cam.x=Math.round(Math.max(WX0,Math.min(WW-W,p.x-W/2)));cam.y=Math.round(Math.max(WY0,Math.min(WH-H,p.y-8-H/2)))}
+function follow(){if(cena){[cam.x,cam.y]=cenaCam(p.x,p.y-8);return}if(p&&p.room){const r=RM().r;cam.x=Math.round(r.x+r.w/2-W/2);cam.y=Math.round(r.y+r.h/2-H/2);return}if(p&&naVila()&&state!=='title'){[cam.x,cam.y]=lugCam(p.x,p.y-8);return}cam.x=Math.round(Math.max(WX0,Math.min(WW-W,p.x-W/2)));cam.y=Math.round(Math.max(WY0,Math.min(WH-H,p.y-8-H/2)))}
 function ambient(dt){for(const q of amb){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt}amb=amb.filter(q=>q.life>0);
 if(amb.length<70&&R()<dt*30){const x=cam.x+R()*W,y=cam.y+R()*H,z=zoneAt(x,y);if(inTown(x,y)||isWater(x,y)||y>WH)return;const t=z?z.amb:(R()<.6?'fly':'');
 const C={fly:['#d8f5a2',8,4],bub:['#8ce99a',4,2.5],fog:['#c5ccc8',3,6],spore:['#f783ac',6,3.5],ember:['#ff8a2b',10,2],mote:['#b197fc',8,3]}[t];if(!C)return;
@@ -374,8 +375,9 @@ fxGround();drawDom();drawTells();// marcas no chão (queimado, geada) ficam por 
 for(const q of gems){if(!vis(q.x,q.y,8))continue;const b=Math.sin(time*6+q.x)*1|0,s=q.v>=25?3:q.v>=5?2:1;cx.fillStyle=q.v>=25?'#d0bfff':q.v>=5?'#ffd43b':'#66d9e8';cx.fillRect(q.x-s|0,q.y-2*s+b|0,2*s,4*s);cx.fillRect(q.x-2*s|0,q.y-s+b|0,4*s,2*s);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-s+b|0,1,1)}
 for(const q of loot){if(!vis(q.x,q.y,8))continue;const it=ITEMS[q.id],b=Math.sin(time*5+q.b)*1.5|0;cx.fillStyle='#0006';cx.fillRect(q.x-2|0,q.y+1|0,5,1);cx.fillStyle=it.c;if(it.nuc){cx.fillRect(q.x-1|0,q.y-5+b|0,3,6);cx.fillRect(q.x-2|0,q.y-3+b|0,5,2);cx.fillStyle='#fff';cx.fillRect(q.x|0,q.y-4+b|0,1,1)}else{cx.fillRect(q.x-2|0,q.y-4+b|0,5,4);cx.fillStyle='#000a';cx.fillRect(q.x-2|0,q.y+b|0,5,1)}}
 if(cena)cenaChao();else{drawGlints();drawPlants();drawPages()}drawBossFx();if(p&&p.room)drawRoom();
-const list=p?[p]:[];for(const o of cena?cena.props:props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const a of al)if(vis(a.x,a.y,30))list.push({ally:a,x:a.x,y:a.y});if(!cena){for(const v of vils)if(!v.inside&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});villageDraw(list);visitaDesenha(list)}if(!cena&&vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
+const list=p?[p]:[];for(const o of cena?cena.props:props)if(vis(o.x,o.y,90))list.push(o);for(const e of en)if(vis(e.x,e.y,30))list.push(e);if(p&&p.room)roomActors(list);for(const a of al)if(vis(a.x,a.y,30))list.push({ally:a,x:a.x,y:a.y});if(!cena){const mata=lugar==='mata'&&state!=='title';for(const v of vils)if(!v.inside&&(!mata||v.post)&&vis(v.x,v.y,20))list.push({vil:v.img,x:v.x,y:v.y,mv:v.mv,v});if(!mata)villageDraw(list);if(!naVila())visitaDesenha(list)}if(!cena&&(lugar!=='mata'||state==='title')&&vis(MAYOR.x,MAYOR.y,20))list.push({vil:MAYOR.img,x:MAYOR.x,y:MAYOR.y,v:MAYOR});
 list.sort((a,b)=>a.y-b.y);for(const o of list)drawActor(o);
+if(p&&state!=='title')lugVeu();
 for(const q of amb)if(q.t==='fog'){cx.globalAlpha=Math.min(1,q.life/q.max*2,(q.max-q.life)*2)*.09;cx.fillStyle=q.col;cx.beginPath();cx.ellipse(q.x,q.y,q.r,q.r*.6,0,0,7);cx.fill()}cx.globalAlpha=1;
 if(state==='play'&&p){drawGuide();drawDodge();drawAim()}
 if(p&&p.room)roomMask();
@@ -385,7 +387,7 @@ cx.restore();
 const dkA=cena?cena.dk:p&&p.room?(RM().dk||.06):.08+.6*nightK();litOn=dkA>.12;
 if(litOn){dg.globalCompositeOperation='source-over';dg.clearRect(0,0,W,H);dg.fillStyle=`rgba(4,10,26,${dkA})`;dg.fillRect(0,0,W,H);dg.globalCompositeOperation='destination-out';}
 fxLights();
-for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);villageLights();if(!cena)visitaLuz();if(cena)cenaLuz();else roomLights();for(const a of al)light(a.x,a.y-8,14,.45);
+for(const l of lamps)light(l.x,l.y,(l.v?30:52)+Math.sin(time*7+l.x)*2,.85);for(const w of wins)light(w.x,w.y,20,.6);for(const q of glows)light(q.x,q.y,q.c?10:26,.5);if(nightK()>.3)PLANTS.forEach((q,i)=>{if(q.k==='flor'&&plantReady(i))light(q.x,q.y-6,12,.5)});light(FX,FY,40,.5);villageLights();if(!cena&&!naVila())visitaLuz();if(cena)cenaLuz();else roomLights();for(const a of al)light(a.x,a.y-8,14,.45);
 for(const b of pr)light(b.x,b.y,28,.7);for(const b of ep)light(b.x,b.y,12,.4);for(const q of gems)light(q.x,q.y,10,.4);for(const q of loot)light(q.x,q.y-2,10,.45);for(const q of amb)if(q.t!=='fog')light(q.x,q.y,8,.35);
 for(const m of mets){if(m.boom)light(m.x,m.y,m.r*2.4,.95);else if(m.t<=.65)light(m.x,m.y,m.r*.8,.4)}for(const o of orbs)light(o.x,o.y,34,.8);for(const z of zs)light(z.x,z.y,z.r*1.2,.35);if(p&&p.aura>0)light(p.x,p.y-6,p.auR*1.6,.7);for(const r of rings)light(r.x,r.y,r.r*1.5,.8);for(const b of bolts)for(const q of b.pts)light(q[0],q[1],30,.8);
 for(const e of en)if(e.type==='lich'&&vis(e.x,e.y,40))light(e.x,ecy(e),36,.5);
@@ -402,7 +404,7 @@ cx.globalCompositeOperation='source-over';drawRocks();
 for(const b of ep){if(b.bone){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle='#e9ecef';cx.fillRect(-3,-1,6,2);cx.fillRect(-4,-2,2,4);cx.fillRect(2,-2,2,4);cx.restore()}else{cx.fillStyle=b.col;cx.beginPath();cx.arc(b.x,b.y,b.r||3,0,7);cx.fill();cx.fillStyle='#fff8';cx.fillRect(b.x-1|0,b.y-1|0,2,2)}}
 cx.font='600 8px "Pixelify Sans",sans-serif';cx.textAlign='center';
 if(state!=='title'&&!S.house&&vis(790,614,20)){cx.fillStyle='#4a2f1d';cx.fillRect(787,606,2,12);cx.fillStyle='#c92a2a';cx.fillRect(774,600,27,8);cx.fillStyle='#fff';cx.font='600 5px "Pixelify Sans",sans-serif';cx.fillText('VENDE-SE',788,606);cx.font='600 8px "Pixelify Sans",sans-serif'}
-if(state!=='title')villageMarks();if(state!=='title'&&!cena)visitaMarca();
+if(state!=='title')villageMarks();if(state!=='title'&&!cena&&!naVila())visitaMarca();
 if(state!=='title'&&(S.story===2||(S.story===3&&S.frag))&&vis(MAYOR.x,MAYOR.y,20)){const y=MAYOR.y-18+Math.sin(time*4)*2;cx.font='700 11px "Pixelify Sans",sans-serif';cx.fillStyle='#000';cx.fillText('!',MAYOR.x+1,y+1);cx.fillStyle='#ffd43b';cx.fillText('!',MAYOR.x,y);cx.font='600 8px "Pixelify Sans",sans-serif'}
 if(state!=='title'&&vis(866,390,20)){const rd=S.q.some(qReady),m=rd?'✓':S.q.length<MAXQ?'!':'';if(m){const y=384+Math.sin(time*4)*2;cx.font='700 11px "Pixelify Sans",sans-serif';cx.fillStyle='#000';cx.fillText(m,867,y+1);cx.fillStyle=rd?'#8ce99a':'#ffd43b';cx.fillText(m,866,y)}cx.font='600 8px "Pixelify Sans",sans-serif'}
 for(const t of txt){cx.globalAlpha=Math.min(1,t.life*2.5);cx.fillStyle='#000';cx.fillText(t.t,t.x+1,t.y+1);cx.fillStyle=t.col;cx.fillText(t.t,t.x,t.y)}cx.globalAlpha=1;
