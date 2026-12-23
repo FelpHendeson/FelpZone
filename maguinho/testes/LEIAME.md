@@ -48,7 +48,7 @@ Da pasta `maguinho/`:
 | `node testes/lugares.cjs` | vila e mata como dois cenários: os quatro portões, quem fica ativo em cada lado, câmera, monstros guardados, interiores, torre e desmaio |
 | `node testes/furtivo.cjs` | furtividade: abaixar, suspeita por visão e barulho, capim, noite e tocha, golpe de surpresa, pedra, furto e controles |
 | `node testes/caso.cjs` | caderno do caso (escutar portas, ligar pistas, confirmar) e cartas (condições, respostas, encontros e emboscadas) |
-| `node testes/anima.cjs` | desenhos e animações (rosto igual nos passos, pernas alternadas, mago e monstros com passo próprio, medidas de luta iguais, construções no lugar, poses do golpe, respirar, piscar, morte e desmaio) |
+| `node testes/anima.cjs` | desenhos e animações (rosto igual nos passos, pernas alternadas, medidas de luta iguais, construções no lugar, poses do golpe, respirar, piscar, morte e desmaio) |
 | `node testes/classes.cjs` | classes: troca na vila, constelação guardada por classe, recurso e ataque de cada uma, as 16 habilidades e equilíbrio com o mago (`LUTA=1` põe um robô para lutar) |
 | `node testes/interface.cjs` | números nas barras de vida e mana, aviso de vida baixa e comparação de cajados na loja |
 | `node testes/organizacao.cjs` | os arquivos do jogo (js/ e game.js) carregam em ordem, estão no cache offline e no APK; o jogo abre sem internet; a API nunca vem do cache; limite de partículas |

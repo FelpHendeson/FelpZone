@@ -1,16 +1,14 @@
-# Desenha o mago (5 roupas) e os moradores com as mesmas peças das outras classes (desenhar-classes.py).
-# Mago: 3 linhas (frente, lado, costas) por 8 quadros (parado, 3 de passo, preparo, golpe, volta, parado com a capa ao vento).
-# A cabeça vem de originais/mago-*.png; capa, túnica, braços, pernas e cajado são desenhados aqui.
+# Desenha os moradores com as mesmas peças das classes (desenhar-classes.py). O mago sai de polir-sprites.py.
 # Moradores: 3 linhas por 4 quadros (parado e 3 de passo). As cores da roupa seguem as faixas de matiz de VARS (js/mundo.js).
-# Uso: python3 ferramentas/desenhar-gente.py   (precisa do Pillow e do numpy)
-import importlib.util, math
+# Uso: python3 ferramentas/desenhar-gente.py   (precisa do Pillow)
+import importlib.util
 from pathlib import Path
 from PIL import Image
 AQUI = Path(__file__).resolve().parent
 def traz(n):
     s = importlib.util.spec_from_file_location(n.replace('-', '_'), AQUI/(n+'.py')); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-C, P = traz('desenhar-classes'), traz('polir-sprites')
-from pecas import linha, elipse
+C = traz('desenhar-classes')
+from pecas import linha
 COR, DY, DX, BAL, PER = C.COR, C.DY, C.DX, C.BAL, C.PER
 SAI = AQUI.parent/'sprites'
 COR['R'] = '#ec4235'
@@ -25,92 +23,7 @@ def pernas(Q, r, pose, y, calca, bota, dx=0):  # calca: (claro, escuro) da perna
                 l[i] = (bota if fim else calca)[c == 'q']
     Q.grade(px, py, [''.join(l) for l in G])
 
-# ================= mago =================
-# cores da roupa: 1 2 3 (escuro, meio, claro), forro 4, dourado 5 6, túnica 7 8, orbe 9 A Z (escuro, meio, brilho)
-ROUPA = dict(basica=['#26347f', '#3a5dc8', '#83d5fb', '#83d5fb', '#c97a1a', '#fcc029', '#23264a', '#3a3f70', '#1a89f3', '#3dc3fb', '#f8fefa'],
-             fogo=['#94151c', '#d82930', '#fc740c', '#fc740c', '#c97a1a', '#fcb423', '#2c2440', '#484c82', '#d8431a', '#fc9a1c', '#fff6c8'],
-             gelo=['#8fa3d0', '#d4def0', '#ffffff', '#6bd1fc', '#c99a2a', '#fce34b', '#2a3568', '#44509b', '#4ab4f0', '#a8ecff', '#ffffff'],
-             raio=['#490e65', '#7e1baa', '#b14be0', '#fccd22', '#c97a1a', '#fccd22', '#241a4a', '#3d2a78', '#e0951a', '#fef233', '#fffde0'],
-             necro=['#3a2e48', '#554464', '#7c6690', '#5ccc6b', '#3a9a4c', '#91fa9f', '#1e1a24', '#352f3e', '#2a9a44', '#65fc79', '#eaffea'])
-def cabeca(k, r):  # recorta o chapéu e o rosto da folha original, sem o cajado
-    P.SAI = Path('/tmp'); P.mago(k); f = Image.open(f'/tmp/mago-{k}.png').convert('RGBA'); L = {}; q = f.load()
-    for y in range(20):
-        for x in range(52):
-            c = q[x, r*33+y]
-            if not c[3] or (r == 0 and (x > 30 and y > 12 or y > 18)) or (r == 1 and (x > 31 and y > 11 or x > 29 and y > 14 or y > 18)) or (r == 2 and (x > 31 and y > 11 or x > 30 and y > 13 or y > 17)): continue
-            L[x, y] = c
-    return L
-def cola(Q, L, dx, dy):
-    for (x, y), c in L.items():
-        if 0 <= x+dx < 52 and 0 <= y+dy < 33: Q.q[x+dx, y+dy] = c
-TUN = (['..2262622.', '.32266221.', '.32287221.', '.32287221.', '.22287211.', '.5566A655.', '.32287221.', '3222872211', '322.87.211', '666.87.555'],
-       ['..2266.', '.322265', '.322287', '.322287', '.222287', '.555566', '.322287', '3222287', '3222187', '6666587'])
-CAPA = {'C': '3', 'B': '2', 'b': '1'}
-def capa(Q, *a, forro=True, contorno=True):
-    L = {k: CAPA[v] for k, v in C.pano(*a).items()}
-    if forro:
-        for x, y in L:
-            if (x, y+1) not in L: L[x, y] = '4'
-    Q.pontos(L, contorno)
-def cajado(Q, a, b, brilho=0, f=0):  # do pé (a) à ponta (b); o orbe fica depois da ponta
-    L = {}
-    for i, (x, y) in enumerate(linha(a, b)): L[x, y] = 'K' if i % 5 else 'Y'
-    Q.pontos(L); d = math.hypot(b[0]-a[0], b[1]-a[1]); ux, uy = (b[0]-a[0])/d, (b[1]-a[1])/d; ox, oy = b[0]+ux*2.6, b[1]+uy*2.6
-    Q.pontos({(round(b[0]+ux*.6-uy*s*1.6), round(b[1]+uy*.6+ux*s*1.6)): '6' if s < 1 else '5' for s in (-1, 0, 1)})
-    S = elipse(round(ox), round(oy), 1.5+.8*(brilho == 2), 1.5+.8*(brilho == 2)); X, Y = round(ox), round(oy)
-    Q.pontos({k: 'Z' if k[0]+k[1] < X+Y-(0 if brilho else 1) else 'A' if k[0]+k[1] < X+Y+2 else '9' for k in S})
-    if brilho:
-        R = 4 if brilho == 2 else 3
-        for i in range(8 if brilho == 2 else 4):
-            t = i*(math.pi/4 if brilho == 2 else math.pi/2)+(.4 if brilho == 1 else 0)
-            for j in range(2 if brilho == 2 and i % 2 == 0 else 1):
-                k = (round(X+math.cos(t)*(R+j)), round(Y+math.sin(t)*(R+j)))
-                if 0 <= k[0] < 52 and 0 <= k[1] < 33 and not Q.q[k][3]: Q.q[k] = C.rgb(COR['Z' if j == 0 else 'A'])
-def manga(Q, om, m):  # manga larga: abre até o punho, com a barra clara
-    n = max(2, round(math.hypot(m[0]-om[0], m[1]-om[1]))); L = {}
-    vert = abs(m[1]-om[1]) >= abs(m[0]-om[0])
-    for i in range(n+1):
-        x, y = om[0]+(m[0]-om[0])*i/n, om[1]+(m[1]-om[1])*i/n; w = 2+(i > n*.5)
-        for j in range(w):
-            k = (round(x)+j-(w > 2), round(y)) if vert else (round(x), round(y)+j-(w > 2)*0); L[k] = '4' if i >= n and n > 2 else '3' if j == 0 else '2' if j == 1 else '1'
-    Q.pontos(L)
 def punho(Q, x, y): Q.pontos({(x, y): 's', (x+1, y): 's', (x, y+1): 's', (x+1, y+1): 'S'})
-def quadroM(cab, r, f):
-    Q = C.Quadro(); pose = f % 7; y = DY[f]; v = BAL[f]; lado = r == 1; dx = DX[1 if lado else 0][f]; sobe = 1 if f in (1, 3) else 3 if f == 5 else 0; golpe = 3 < f < 7
-    # cajado: (mão, pé, ponta) em cada quadro do golpe; parado, fica em pé ao lado
-    if golpe: m, a, b = [{4: ((31, 21), (27, 28), (35, 13)), 5: ((32, 20), (28, 25), (38, 12)), 6: ((32, 22), (30, 29), (35, 13))},
-                         {4: ((29, 22), (26, 29), (32, 14)), 5: ((33, 20), (27, 21), (40, 19)), 6: ((31, 22), (27, 27), (36, 15))},
-                         {4: ((31, 20), (28, 27), (35, 12)), 5: ((32, 18), (29, 24), (37, 9)), 6: ((32, 21), (30, 28), (35, 12))}][r][f]
-    else: s = [0, 1, 0, 0][pose]; m = (32-lado, 23+y); a = (33-lado, 31); b = (33-lado, 18+y-s)
-    g = 0 if not golpe else {4: 1, 5: 2, 6: 0}[f]
-    if r == 2: cajado(Q, a, b, g, f)
-    # capa por trás
-    if lado: capa(Q, 18+dx, 23+dx, 20+y, 13-v+dx, 22+dx, 30-sobe)
-    elif r == 0: capa(Q, 18, 31, 20+y, 16-v, 32+v//3, 30-sobe//2)
-    pernas(Q, r, pose, y, '87', 'Kk')
-    if not lado and r == 0 and not golpe: b2 = [0, 1, 0, -1][pose]; manga(Q, (18, 20+y), (18, 24+y-b2)); punho(Q, 18, 25+y-b2)
-    if lado and golpe: manga(Q, (26+dx, 21+y), (m[0]-2, m[1]))
-    if r < 2: Q.grade((21 if lado else 20)+dx, 19+y, TUN[r])
-    if r == 0: Q.grade(18, 19+y, ['3222....2221', '322......221', '32........21'])  # gola da capa
-    elif lado: Q.grade(19+dx, 19+y, ['322222.', '32222..', '3222...', '322....'])
-    else: capa(Q, 20, 29, 18+y, 17-v//2, 32+v//3, 30-sobe//2)
-    if r == 0:
-        manga(Q, (30, 20+y), (m[0]-1, m[1]-1)) if golpe else manga(Q, (30, 20+y), (31, 23+y))
-        if golpe: manga(Q, (18, 20+y), (17-(f == 5), 23+y)); punho(Q, 16-(f == 5), 24+y)
-    if r == 2:
-        manga(Q, (30, 20+y), (m[0]-1, m[1])); punho(Q, *m)
-        if not golpe: punho(Q, 17, 24+y)
-    else: cajado(Q, a, b, g, f)
-    if lado: manga(Q, (23+dx, 21+y), (m[0]-2, m[1])) if m[0] > 26 else manga(Q, (23+dx, 21+y), (24+dx, 20))
-    if r < 2: punho(Q, *m)
-    cola(Q, cab, dx+(1 if lado and f == 5 else 0), y+(1 if lado and f == 5 else 0)); return Q.g
-def mago(k):
-    COR.update(zip('123456789AZ', [None]*11)); a = ROUPA[k]; COR.update({'1': a[0], '2': a[1], '3': a[2], '4': a[3], '5': a[4], '6': a[5], '7': a[6], '8': a[7], '9': a[8], 'A': a[9], 'Z': a[10]})
-    im = Image.new('RGBA', (52*8, 99))
-    for r in range(3):
-        cab = cabeca(k, r)
-        for f in range(8): im.paste(quadroM(cab, r, f), (f*52, r*33))
-    im.save(SAI/f'mago-{k}.png')
 
 # ================= moradores =================
 # 1 2 3: roupa (escuro, meio, claro); 4 5 6: cabelo; 7 8 9: chapéu
@@ -166,5 +79,4 @@ def morador(n):
     im.save(SAI/f'{n}.png')
 
 if __name__ == '__main__':
-    for k in ROUPA: mago(k)
     for n in GENTE: morador(n)

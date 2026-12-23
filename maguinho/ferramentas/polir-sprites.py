@@ -1,5 +1,9 @@
-# Mago da v62: junta os tons quase iguais das folhas em originais/ numa paleta curta e usa o mesmo rosto em todos os quadros.
-# Hoje só a cabeça é aproveitada, por desenhar-gente.py, que desenha o resto do corpo. Precisa do Pillow e do numpy.
+# Gera os desenhos de sprites/ (mago e monstros) a partir dos originais em ferramentas/originais/:
+#  1. junta as centenas de tons quase iguais de cada folha numa paleta curta; andar e atacar usam a mesma paleta;
+#  2. tira os pixels roxos soltos do fantasma e do ogro;
+#  3. usa o mesmo rosto em todos os quadros de frente (antes os olhos mudavam a cada passo);
+#  4. refaz o passo do mago de frente e de costas, que levantava sempre a mesma perna.
+# Uso: python3 ferramentas/polir-sprites.py && python3 ferramentas/desenhar-classes.py   (precisa do Pillow e do numpy)
 from pathlib import Path
 from PIL import Image
 import numpy as np
@@ -29,6 +33,28 @@ visiveis = lambda a: (a[..., 3] > 0) & (a[..., :3].max(2) >= 45)
 def aplica(a, pal):
     a = a.copy(); v = visiveis(a); a[(a[..., 3] > 0) & ~v] = (*PRETO, 255)
     a[v, :3] = pal[((lab(a[v, :3])[:, None] - lab(pal)[None]) ** 2).sum(2).argmin(1)]; return a
+
+# ---------- monstros ----------
+def sem_roxo(a):
+    r, g, b = (a[..., i].astype(int) for i in range(3)); ruim = (a[..., 3] > 0) & (r > g + 50) & (b > g + 50)
+    for y, x in np.argwhere(ruim):
+        viz = [a[j, i].tolist() for j in range(max(0, y-1), min(a.shape[0], y+2)) for i in range(max(0, x-1), min(a.shape[1], x+2)) if not ruim[j, i]]
+        a[y, x] = max(viz, key=viz.count) if viz else 0
+    return a
+def monstro(n):
+    a, b = abre(n), abre(n + '-atq')
+    if n in ('ghost', 'ogre'): a, b = sem_roxo(a), sem_roxo(b)
+    pal = paleta(a[visiveis(a), :3], 14); salva(n, aplica(a, pal))
+    pb = paleta(b[visiveis(b), :3], 16); D = np.sqrt(((lab(pb)[:, None] - lab(pal)[None]) ** 2 * [.8, 1, 1]).sum(2))
+    # tom do golpe que não existe no andar (boca, esporo, rastro) fica como está
+    b = aplica(b, pb); v = visiveis(b); troca = {tuple(p): (pal[d.argmin()] if d.min() < .11 else p) for p, d in zip(pb, D)}
+    b[v, :3] = [troca[tuple(c)] for c in b[v, :3]]
+    if n == 'mush':  # no golpe o corpo era rosado: passa para o bege do andar (o esporo, solto à direita, continua claro)
+        L = lab(pal); beges = pal[(L[:, 2] > .06) & (L[:, 0] > .55)]; w = b.shape[1] // 4
+        for c in range(4):
+            q = b[13:, c*w:c*w+(33 if c == 2 else w)]; m = visiveis(q) & (q[..., 0] > 200) & (q[..., 1] > 150) & (q[..., 2] > 120)
+            if len(beges): q[m, :3] = beges[lab(beges)[:, 0].argmax()]
+    salva(n + '-atq', b)
 
 # ---------- gente ----------
 def cola(q, x, y, linhas, cor):
@@ -61,3 +87,7 @@ def mago(k):
     for c in (1, 3):
         q = Q(2, c); cola(q, 21, 28, COSTAS if c == 1 else esp(COSTAS), cor)
     salva('mago-' + k, a)
+
+if __name__ == '__main__':
+    for n in ('slime', 'bat', 'wolf', 'ghost', 'mush', 'skel', 'ogre', 'lich', 'pylon'): monstro(n)
+    for k in ('basica', 'fogo', 'gelo', 'raio', 'necro'): mago(k)
