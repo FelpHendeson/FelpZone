@@ -71,7 +71,7 @@ create table if not exists jogo.elementos (
 alter table jogo.elementos add column if not exists basico_nome text, add column if not exists basico_descricao text,
   add column if not exists basico_dano numeric check (basico_dano > 0), add column if not exists basico_ritmo numeric check (basico_ritmo > 0),
   add column if not exists basico_velocidade int check (basico_velocidade > 0), add column if not exists basico_cor1 text, add column if not exists basico_cor2 text,
-  add column if not exists circulo2 text, add column if not exists circulo3 text, add column if not exists circulo4 text;
+  add column if not exists circulo2 text, add column if not exists circulo3 text, add column if not exists circulo4 text, add column if not exists circulo5 text;
 
 create table if not exists jogo.magias (
   id text primary key, ordem int not null default 1000, elemento text not null references jogo.elementos(id),
@@ -86,6 +86,8 @@ create table if not exists jogo.magias (
   check (recarga is null or recarga - 12 * recarga_por_nivel > 0));
 -- ramificações, escolhidas na Prata: aqui ficam os nomes e os textos; o efeito fica no código (js/combate.js)
 alter table jogo.magias add column if not exists ramo_a text, add column if not exists ramo_a_texto text, add column if not exists ramo_b text, add column if not exists ramo_b_texto text;
+-- magia que só abre depois de romper este círculo do elemento
+alter table jogo.magias add column if not exists circulo int check (circulo between 2 and 5);
 
 create table if not exists jogo.atributos (id text primary key, ordem int not null default 1000, nome text not null, descricao text not null);
 

@@ -9,7 +9,8 @@ process.env.DATABASE_URL=DB;const mod=f=>import(pathToFileURL(path.join(RAIZ,f))
 const copia=o=>JSON.parse(JSON.stringify(o)),ordena=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
 (async()=>{const {sql}=await mod('api/_db.js'),{semear}=await mod('api/_dados.js'),B=globalThis.DADOS_PACOTE;await sql`set client_min_messages to warning`;
  // o banco de antes: os dados de hoje com todas as mudanças desfeitas, da última para a primeira
- const dir=path.join(RAIZ,'banco/mudancas'),ns=fs.readdirSync(dir).map(f=>parseInt(f)).sort((a,b)=>b-a),le=n=>JSON.parse(fs.readFileSync(path.join(dir,n+'.json'),'utf8')).mudancas,velho=copia(B.tabelas);
+ const dir=path.join(RAIZ,'banco/mudancas'),ns=fs.readdirSync(dir).map(f=>parseInt(f)).sort((a,b)=>b-a),arq=n=>JSON.parse(fs.readFileSync(path.join(dir,n+'.json'),'utf8')),le=n=>arq(n).mudancas,velho=copia(B.tabelas);
+ for(const n of ns)for(const q of arq(n).novas||[])velho[q.tabela]=velho[q.tabela].filter(l=>JSON.stringify(l)!==JSON.stringify(q.linha));
  for(const n of ns)for(const m of le(n)){const l=velho[m.tabela].find(l=>Object.keys(m.chave).every(k=>l[k]===m.chave[k]));if(m.de===null)delete l[m.campo];else l[m.campo]=m.de}
  const antigo=async()=>{await sql`drop schema if exists jogo cascade`;await sql.unsafe(fs.readFileSync(path.join(RAIZ,'banco/esquema.sql'),'utf8'));await semear(sql,velho);await sql`select jogo.publicar('antigo')`;await sql`insert into jogo.esquema (versao) values (1)`};
  let vez=0;const abre=async()=>{const m=await import(pathToFileURL(path.join(RAIZ,'api/_dados.js')).href+'?'+ ++vez);await m.setupDados();return m.pacoteAtual()}; // módulo novo: como uma função que acabou de subir

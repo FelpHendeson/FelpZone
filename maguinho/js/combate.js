@@ -41,9 +41,9 @@ if(S.lvl>=MAXL)S.xp=0;if(!up)return;recompute();p.hp=st.maxHp;p.mp=st.maxMp;$('l
 // espaço pessoal: raio do desenho atual do monstro + metade do mago, para não ficarem por cima dele
 const egap=e=>{if(e._gs===e.sc&&e._gr===e.r)return e._gv;const A=SA[e.type],v=Math.max(e.r,((A&&A.sw)||SP[e.type].width)*e.sc/2-1)+6;if(A){e._gs=e.sc;e._gr=e.r;e._gv=v}return v};
 function knock(e,f){const dx=e.x-p.x,dy=ecy(e)-(p.y-7),l=Math.hypot(dx,dy)||1;e.kx=dx/l*f;e.ky=dy/l*f}
-function hurt(e,d,col,nk){if(e.dead)return;d*=(S.hun<25?.85:1)*((S.bk[e.type]||0)>=BK[2]?1.1:1);if(e.mode==='ret'){say(e.x,ecy(e)-6,'imune','#adb5bd');return}aggro(e);if(e.type==='lich'&&en.some(o=>o.type==='pylon'&&!o.dead)){if(R()<.3)say(e.x,ecy(e)-10,'escudo','#d0bfff');return}if(!nk)d*=reage(e,d,col);if(e.boss){const m=bossMul(e);d*=m;if(m>1&&R()<.15)say(e.x,ecy(e)-14,'crítico!','#ffe066')}e.hp-=d;e.hit=.09;hitFx(e,col);if(!nk&&!e.boss&&e.type!=='pylon')knock(e,TYPES[e.type].kb||120);say(e.x+(R()*6-3),ecy(e)-6,Math.round(d),col);
+function hurt(e,d,col,nk){if(e.dead)return;d*=(S.hun<25?.85:1)*((S.bk[e.type]||0)>=BK[2]?1.1:1);if(e.mode==='ret'){say(e.x,ecy(e)-6,'imune','#adb5bd');return}aggro(e);if(e.type==='lich'&&en.some(o=>o.type==='pylon'&&!o.dead)){if(R()<.3)say(e.x,ecy(e)-10,'escudo','#d0bfff');return}if(!nk)d*=reage(e,d,col);if(e.fragil>time)d*=1.2;if(domEm('dominio'))d*=1.25;if(e.boss){const m=bossMul(e);d*=m;if(m>1&&R()<.15)say(e.x,ecy(e)-14,'crítico!','#ffe066')}e.hp-=d;e.hit=.09;hitFx(e,col);if(!nk&&!e.boss&&e.type!=='pylon')knock(e,TYPES[e.type].kb||120);say(e.x+(R()*6-3),ecy(e)-6,Math.round(d),col);
 if(e.hp<=0)kill(e)}
-function kill(e){e.dead=1;burst(e.x,ecy(e),e.col,e.boss?70:12,e.boss?130:50);tone(e.boss?120:300,e.boss?40:80,e.boss?.6:.15,'square',.04);if(e.minion)return;
+function kill(e){e.dead=1;if(e.eco&&p.prova)p.prova.m++;burst(e.x,ecy(e),e.col,e.boss?70:12,e.boss?130:50);tone(e.boss?120:300,e.boss?40:80,e.boss?.6:.15,'square',.04);if(e.minion)return;
  if(S.outfit==='necro'&&S.nec&&!e.boss&&!p.room&&dist(e.x,e.y,p.x,p.y)<140&&R()<.2){const L=Math.max(1,lv('esqueletos'));summon('sk',1,L,{life:10+L*.5,dmg:dmS('esqueletos',L)*necMul()*.8});const a=al[al.length-1];if(a){a.x=e.x;a.y=e.y}say(e.x,e.y-18,'levanta!','#69db7c')}
 S.kills++;$('kills').textContent=S.kills;bestKill(e.type);dropLoot(e);questKill(e.type);hudInfo();const df=S.lvl-((e.z&&e.z.lv)||1),xpP=df<=3?1:Math.max(.1,1-.2*(df-3));if(xpP<1&&!xpWarn){xpWarn=1;banner('Pouca experiência aqui','Monstros bem abaixo do seu nível ensinam pouco: procure habitats mais perigosos no mapa (M)')}let n=Math.round(e.xp*st.xpMul*DF().xp*xpP);while(n>=25){gems.push({x:e.x+R()*24-12,y:e.y-3+R()*12-6,v:25});n-=25}while(n>=5){gems.push({x:e.x+R()*16-8,y:e.y-3+R()*8-4,v:5});n-=5}while(n-->0)gems.push({x:e.x+R()*10-5,y:e.y-3+R()*6-3,v:1});
 if(e.boss){shake=9;const k=e.type,first=!S.bosses[k];S.bosses[k]++;e.z.t=e.z.resp||7;
@@ -99,11 +99,11 @@ trovao(L){const T=tierOf(L);storms.push({n:5+(T>=1?2:0)+(T>=2?2:0)+(T>=3?3:0),in
 function sparkHit(a0,o){const ar=S.art,C=st.ci,r=EL.r.b.spd,t=pickTgt(r,aimA),n=1+st.atkN+(C>=2?1:0)+(C>=4?1:0),x0=p.x,y0=p.y-10;tone(1100,300,.07,'square',.02);
  if(!t){const pts=[[x0,y0]];for(let i=1;i<4;i++)pts.push([x0+Math.cos(a0)*r*.2*i+R()*8-4,y0+Math.sin(a0)*r*.2*i+R()*8-4]);bolts.push({pts,life:.1});return}
  let cur=t,d=st.atk*(1+(st.atkN-1)*.8);const seen=new Set(),pts=[[x0,y0]];
- for(let i=0;i<n&&cur;i++){seen.add(cur);const e=cur,x=e.x,y=ecy(e);pts.push([x,y]);hurt(e,d,o.c2);if(ar==='arcano')p.mp=Math.min(st.maxMp,p.mp+1);if(ar==='necro'||S.outfit==='necro')p.hp=Math.min(st.maxHp,p.hp+d*.04);
+ for(let i=0;i<n&&cur;i++){seen.add(cur);const e=cur,x=e.x,y=ecy(e);pts.push([x,y]);hurt(e,d,o.c2);if(!i)domGolpe(e);if(ar==='arcano')p.mp=Math.min(st.maxMp,p.mp+1);if(ar==='necro'||S.outfit==='necro')p.hp=Math.min(st.maxHp,p.hp+d*.04);
   if(!e.dead){if(ar==='fogo')ignite(e,d);if(ar==='gelo')e.slow=1.5;if(!e.boss&&(C>=4&&R()<.2||ar==='gelo'&&R()<.1))e.fz=Math.max(e.fz,.5)}cur=nearest(x,y,75,seen);d*=.75}
  bolts.push({pts,life:.16})}
 // efeitos do acerto que são do elemento: explosão da Bola de fogo, gelo do Dardo, alma do Fogo-fátuo, empurrão do Orbe
-function basicHit(b,e){if(b.expl){const x=b.x,y=b.y;pulse(x,y,'#ff6b1a',b.expl,.3,2);spark(x,y,'#ffd43b',8,90);for(const o of en)if(o!==e&&!o.dead&&dist(x,y,o.x,ecy(o))<b.expl+o.r){hurt(o,b.dmg*.4,b.c2,1)}}
+function basicHit(b,e){domGolpe(e);if(b.expl){const x=b.x,y=b.y;pulse(x,y,'#ff6b1a',b.expl,.3,2);spark(x,y,'#ffd43b',8,90);for(const o of en)if(o!==e&&!o.dead&&dist(x,y,o.x,ecy(o))<b.expl+o.r){hurt(o,b.dmg*.4,b.c2,1)}}
  if(b.frzP&&!e.boss&&!e.dead&&R()<b.frzP)e.fz=Math.max(e.fz,.8);
  if(b.kb&&!e.boss&&!e.dead&&e.type!=='pylon')knock(e,(TYPES[e.type].kb||120)*1.5);
  if(b.soul&&e.dead){p.mp=Math.min(st.maxMp,p.mp+4);if(b.soul>=2)p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.02);fx.sp.push({x:e.x,y:ecy(e),vx:(p.x-e.x)*3,vy:(p.y-10-ecy(e))*3,life:.4,max:.4,col:'#d3f9d8',len:.03});pulse(e.x,ecy(e),'#69db7c',14,.35,1);
@@ -158,6 +158,7 @@ case 'base':{const k=st.bk,s=baseO().spd;return k==='r'?{k:'tgt',r:s}:{k:'dir',r
 case 'escudo':return{k:'self',r:13};case 'chamas':{const q=ramo('chamas');return{k:'cone',r:q==='b'?115:65,w:q==='a'?.7:q==='b'?.14:.4}};case 'meteoro':return{k:'pt',r:PTR,a:(40+L*1.2+(T>=1?14:0))*(ramo('meteoro')==='a'?1.35:1)};
 case 'aura':return{k:'self',r:auraR(L)};case 'nova':return{k:'self',r:novaR(L)};
 case 'lanca':return{k:'dir',r:234};case 'granizo':return ramo('granizo')==='a'?{k:'self',r:granR(L)}:{k:'pt',r:PTR,a:granR(L)};case 'raio':return{k:'tgt',r:170+(T>=2?40:0)};
+case 'sol':case 'inverno':case 'tempestade':case 'dominio':return{k:'self',r:domR(id,L)};
 case 'esfera':return ramo('esfera')==='b'?{k:'self',r:60}:{k:'dir',r:Math.round(55*(3+(T>=1?1.5:0)))};case 'trovao':return{k:'self',r:T>=2?150:120}}return{k:'self',r:20}}
 // ponto mirado: arrastando o dedo (v), com o mouse, ou o monstro mais perto (toque sem arrastar)
 function aimFor(id,v){const R0=reach(id),pt=R0.k==='pt',oy=p.y-8;
@@ -187,8 +188,8 @@ function deny(id,t,col){const i=S.eq.indexOf(id);for(const el of [i>=0&&$('s_'+i
  if(time-(denyT[id]||-9)<.7)return;denyT[id]=time;say(p.x,p.y-22,t,col);tone(160,120,.08,'square',.02)}
 function tryCast(id,v){if(state!=='play'||p.dead||p.room||!id||p.dg)return;const s=SKM[id],L=lv(id);if(!s||!L)return;
 if((cd[id]||0)>0){if(id!=='base')deny(id,'recarga '+(cd[id]<1?cd[id].toFixed(1):Math.ceil(cd[id]))+' s','#ced4da');return}
-const cost=s.cost?s.cost(L)*st.costMul:0;
+const cost=s.cost?s.cost(L)*st.costMul*domCusto():0;
 if(p.mp<cost){deny(id,'sem mana','#74c0fc');cd[id]=.4;return}
 aimA=aimFor(id,v);aim.x=aimA.x;aim.y=aimA.y;
-const q=CAST[id](L,v);if(q===false)return;p.atkT=time+.25;p.mp-=cost;cd[id]=typeof q==='number'?q:id==='base'?st.atkCd:s.cd(L)*(1-st.cdr)}
+const q=CAST[id](L,v);if(q===false)return;p.atkT=time+.25;p.mp-=cost;cd[id]=typeof q==='number'?q:id==='base'?st.atkCd*(p.veloz>0?.7:1):s.cd(L)*(1-st.cdr)}
 const cdMax=id=>id==='dodge'?DG.cd:id==='base'?st.atkCd:SKM[id].cd(lv(id))*(1-st.cdr);

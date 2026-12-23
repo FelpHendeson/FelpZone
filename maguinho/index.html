@@ -101,7 +101,7 @@ body.intitle .hud,body.intitle .mbtn,body.intitle .touch,body.intitle .banner{di
 .skr{display:flex;flex-direction:column;gap:6px;overflow:auto}.skr h3{margin:0;font-size:22px;line-height:1.1;color:var(--c)}.skr p{margin:0;color:var(--dim);font-size:14px;line-height:1.35}.skr .st{color:var(--ink)}
 .mil{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px;color:var(--dim)}.mil li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--t);opacity:.3;margin-right:7px}.mil li.ok{color:var(--ink)}.mil li.ok::before{opacity:1}.mil b{color:inherit}
 .bas{display:flex;gap:6px;flex-wrap:wrap}.bas button{border-color:var(--c);min-height:34px;line-height:1.1}#gm #pTree .ram button{flex:1 1 180px;text-align:left;padding:6px 10px}.ram small{line-height:1.2;margin-top:2px}
-#gm #pTree .bas button.on{background:var(--c);color:#1a1008;border-color:#fff6dc;box-shadow:0 0 0 2px #5a3a1a}.bas small{display:block;font-size:11px}
+#gm #pTree .bas button.on{background:var(--c);color:#1a1008;border-color:#fff6dc;box-shadow:0 0 0 2px #5a3a1a}.bas small{display:block;font-size:11px}.prv{flex-wrap:nowrap;overflow-x:auto;align-items:center;flex:none;padding:2px}.prv b{flex:none;font-size:14px;color:var(--ink)}#gm #pTree .prv button{flex:none;padding:4px 10px}@media(max-height:420px){.cst-h:has(+.prv) .hint{display:none}}
 .eqr{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}.eqr span{color:var(--dim);font-size:13px;width:100%}.eqr .ghost{min-width:40px;padding:4px 8px}.eqr .on{border-color:var(--c);color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 40%,transparent)}
 .mm{position:absolute;top:8px;right:8px;pointer-events:auto;width:clamp(84px,15%,150px);aspect-ratio:3/2;min-height:0;padding:0;border-radius:8px;border:2px solid #ffffff40;background:#000;box-shadow:0 3px 0 #0008;overflow:hidden;z-index:1}
 .mm canvas{image-rendering:pixelated;cursor:pointer}.mm:active{transform:none}
@@ -550,6 +550,7 @@ body.tm .xpb{position:static;left:auto;right:auto;margin:2px 0 0;height:4px}
 <script src="js/dados.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/combate.js"></script>
+<script src="js/circulos.js"></script>
 <script src="js/monstros.js"></script>
 <script src="js/laco.js"></script>
 <script src="js/interface.js"></script>
