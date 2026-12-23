@@ -171,7 +171,7 @@ const STOOL=rmk(8,7,q=>{q.fillStyle='#3a2416';q.fillRect(1,3,1,4);q.fillRect(6,3
 Object.assign(VARS,{16:[4,(h,s,v)=>RED(h,s)?[212,.12,Math.min(1,v*1.25)]:null],17:[1,(h,s,v)=>h>=60&&h<=170&&s>.2?[195,s*.35,Math.min(1,v*1.25)]:null],18:[4,(h,s,v)=>RED(h,s)?[150,s*.5,v*.38]:null],
  19:[0,(h,s,v)=>h>=18&&h<=40&&s>.75&&v>.7?[95,s*.7,v*.8]:null],20:[0,(h,s,v)=>h>=18&&h<=40&&s>.75&&v>.7?[268,s*.6,v*.7]:null],21:[4,(h,s,v)=>RED(h,s)?[28,s*.55,v*.6]:null],22:[3,(h,s,v)=>h>=190&&h<=250&&s>.2?[22,s*.55,v*.8]:null],
  23:[0,(h,s,v)=>h>=18&&h<=40&&s>.75&&v>.7?[205,s*.8,v*.85]:null],24:[1,(h,s,v)=>h>=60&&h<=170&&s>.2?[285,s*.55,v*.8]:null],25:[2,(h,s,v)=>h>=250&&h<=320&&s>.2?[8,s*.9,v*.9]:null]});
-function vGear(v,d,im){const h=im.height,g=v.gear,P=(x,y,w,hh,c)=>{cx.fillStyle=c;cx.fillRect(x,y,w,hh)},back=d==='u';
+function vGear(v,d,im){const h=im.height,g=v.gear,P=(x,y,w,hh,c)=>{cx.fillStyle=c;cx.fillRect(x>3?x+3:x<-5?x-2:x,y,w,hh)},back=d==='u';
  if(g==='espada'||g==='guerreiro'){P(5,-12,1,8,'#ced4da');P(5,-12,1,1,'#fff');P(4,-13,3,1,'#c9a227');P(5,-15,1,2,'#6b4a2b')}
  if(g==='guerreiro'){if(back){P(-4,-h+9,8,9,'#1c4f8a');P(-3,-h+10,6,7,'#2f6fb3');P(-1,-h+12,2,3,'#ffd43b')}else{P(-10,-17,5,8,'#3a2416');P(-9,-16,3,6,'#1c4f8a');P(-8,-14,1,2,'#ffd43b')}}
  if(g==='arco'){for(let i=0;i<13;i++){const x=(back?0:-7)+Math.round(Math.sin(i/12*Math.PI)*3);P(x,-h+7+i,1,1,'#8d6440')}P(back?2:-5,-h+7,1,13,'#e9ecef')}

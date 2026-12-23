@@ -10,7 +10,7 @@ const guardado=new Map(),lembra=(k,f)=>{let v=guardado.get(k);if(!v){if(guardado
 // ================= quadros do corpo =================
 // colunas da folha: 0 parado, 1 a 3 passo, 4 preparo, 5 golpe, 6 volta, 7 parado com o pano ao vento
 const quadroGolpe=k=>k<.16?4:k<.62?5:6;
-const heroiCol=(atk,anda)=>S.cls==='mago'?atk?4:anda?quadroP():0:atk?quadroGolpe(1-(p.atkT-time)/.25):p.gira?5:anda?quadroP():time%1.8<.9?0:7;
+const heroiCol=(atk,anda)=>atk?quadroGolpe(1-(p.atkT-time)/.25):p.gira?5:anda?quadroP():time%1.8<.9?0:7;
 // canto da mão da arma em cada quadro (linhas: frente, lado, costas) e ombros dos quadros de golpe, medidos do pé
 const MAO=[[[31,24],[31,25],[31,24],[31,24]],[[28,24],[29,24],[28,24],[27,25]],[[31,23],[31,24],[31,23],[31,23]]],AVANCO=[-1,3,1];
 // cores do braço tiradas da folha já vestida: manga, sombra, luva, sombra, mão, sombra
