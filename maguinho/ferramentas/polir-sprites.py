@@ -5,7 +5,7 @@
 #  2. tira os pixels roxos soltos do fantasma e do ogro;
 #  3. usa o mesmo rosto em todos os quadros de frente (antes os olhos mudavam a cada passo);
 #  4. refaz o passo do mago de frente e de costas, que levantava sempre a mesma perna.
-# Uso: python3 ferramentas/polir-sprites.py && python3 ferramentas/desenhar-classes.py   (precisa do Pillow e do numpy)
+# Uso: python3 ferramentas/polir-sprites.py   (precisa do Pillow e do numpy)
 from pathlib import Path
 from PIL import Image
 import numpy as np

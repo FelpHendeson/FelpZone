@@ -1,9 +1,10 @@
-# Encaixa no jogo as folhas desenhadas no ChatGPT (ferramentas/chatgpt/): mago, monstros e chefes.
+# Encaixa no jogo as folhas desenhadas no ChatGPT (ferramentas/chatgpt/): mago, classes, monstros e chefes.
 #  1. tira o fundo liso e junta os milhares de tons quase iguais numa paleta curta;
 #  2. acha a grade de pixels de cada quadro e reduz ao tamanho do jogo (cada pixel fica com a cor que mais aparece nele);
 #  3. põe cada quadro onde estava o desenho anterior, para não mexer na luta nem na animação;
 #  4. retoca os pixels de olho e boca que somem na redução;
-#  5. pinta as outras roupas do mago a partir da básica, que é o mesmo desenho em outras cores.
+#  5. pinta as outras roupas do mago a partir da básica, que é o mesmo desenho em outras cores;
+#  6. nas classes, usa a mesma cabeça em todos os quadros de cada direção, na altura e no avanço que o golpe do jogo espera.
 # A posição e o tamanho vêm do desenho antigo, em ferramentas/originais/. Rodar de novo dá o mesmo resultado.
 # Uso: python3 ferramentas/encaixar-chatgpt.py   (não rode polir-sprites.py depois: ele volta ao desenho antigo; precisa do Pillow e do numpy)
 from pathlib import Path
@@ -122,7 +123,52 @@ def mago():
     for k, troca in ROUPAS.items():
         o = np.zeros_like(a); o[v, :3] = np.array([troca.get(n, COR[n]) for n in nm], np.uint8)[I[v]]; o[v, 3] = 255; salva('mago-' + k, o)
 
+# ---------- classes ----------
+# 8 quadros por direção: parado, 3 passos, preparo, golpe, volta, parado com o pano ao vento. Quanto a cabeça desce e avança em cada um
+DESCE = [0, 1, 0, 1, 1, 1, 1, 0]; AVANCA = [0, 0, 0, 0, -1, 3, 1, 0]
+TOM = {'#': (1, 0, 1), 'W': (252, 253, 252), 'b': (24, 34, 92), 's': (253, 208, 156), 'o': (239, 164, 106), 'h': (112, 56, 26)}
+# olhos na cabeça de cada classe: (linha, x do começo, pixels); de frente e de lado
+ROSTO = {'espadachim': ([], []),
+ 'cavaleiro': ([(15, 21, 'o##ss##o'), (16, 21, 'oW#ss#Wo'), (17, 22, 'osssso')], [(15, 26, 'os###'), (16, 26, 'osbWs')]),
+ 'assassino': ([(14, 21, '###ss###'), (15, 20, '#oW#ss#Wo#')], [(15, 26, 'ss##s'), (16, 26, 'ssbWs')]),
+ 'arqueiro': ([(15, 21, '##ssss##'), (16, 20, 'hW#ssss#Wh'), (17, 20, 'osbssssbso')], [(15, 25, 'ss##s'), (16, 25, 'ssbWs')])}
+# manga, luva e mão do quadro parado de frente: o jogo tira daqui as cores do braço do golpe (coresBraco, em js/arte-classes.js)
+BRACO = {'espadachim': {(19, 22): (191, 168, 140), (19, 26): (217, 136, 80)},
+ 'cavaleiro': {(18, 22): (172, 172, 169), (19, 22): (97, 97, 95), (18, 23): (202, 202, 199), (19, 23): (124, 124, 122), (19, 26): (97, 97, 95)},
+ 'assassino': {(19, 22): (49, 45, 60), (19, 26): (208, 128, 79)}, 'arqueiro': {(19, 26): (215, 132, 60)}}
+def classe(n):
+    a = np.hstack([np.array(Image.open(GPT / f'classe-{n}-{t}.png').convert('RGB')) for t in ('andar', 'golpe')])
+    idx, pal = limpa(a, 'm', 30); H, W = idx.shape; ref = abre('classe-' + n); p = W / 320; L = []
+    for r in range(3):
+        F = []
+        for c in range(8):
+            q = coloca(reduz(idx[r*H//3:(r+1)*H//3, c*W//8:(c+1)*W//8], pal, p, p), ref[r*33:r*33+33, c*52:c*52+52], f'{n} {r} {c}')
+            if not q[32, :, 3].any():  # faltou o contorno embaixo do pé
+                if q[31, :, :3].max() > 60: q[32, q[31, :, 3] > 0] = (*TOM['#'], 255)
+                else: q = np.roll(q, 1, 0)
+            F.append(q)
+        # parte do quadro que é cabeça; de lado, a aljava e a capa ficam com o corpo
+        z = np.zeros((33, 52), bool); z[:18] = True; z[18, 20:30 + (r == 1)] = True
+        if r == 1: z[14 if n == 'arqueiro' else 17:, :20] = False
+        cab = F[0].copy()
+        if r < 2:
+            for y, x, t in ROSTO[n][r]: cab[y, x:x+len(t)] = [(*TOM[k], 255) for k in t]
+        tem = z & (cab[..., 3] > 0)
+        for c in range(8):
+            q, av, d = F[c], AVANCA[c] if r == 1 else 0, DESCE[c] + (r == 1 and c == 5)
+            if c > 3:  # onde a cabeça veio neste quadro, para pôr o corpo no avanço certo
+                e = lambda x, y: (np.abs(np.roll(q, (-y, -x), (0, 1)).astype(int) - cab) * tem[..., None]).sum()
+                x = min((e(x, y), x) for x in range(-4, 7) for y in range(-2, 4))[1]; q = np.roll(q, av - x, 1)
+            m = lambda k: np.roll(k, (d, av), (0, 1)); zz = m(z); zz[:d] = True; q[zz] = 0; q[m(tem)] = cab[tem]; F[c] = q
+        if r == 0:
+            for (x, y), k in BRACO[n].items(): F[0][y, x] = (*k, 255)
+        if r == 2 and n in ('assassino', 'arqueiro'):  # de costas, a mão só aparecia no quadro do vento e piscava
+            q = F[7][20:, 0 if n == 'assassino' else 30:]; q[(q[..., 0] > 190) & (q[..., 2] > 80) & (q[..., 0] > q[..., 2])] = (*pal[1:][np.argmin(((pal[1:] - (32, 46, 132)) ** 2).sum(1))], 255)
+        L.append(np.hstack(F))
+    salva('classe-' + n, np.vstack(L))
+
 if __name__ == '__main__':
+    for n in ROSTO: classe(n)
     for n in FOLHAS:
         if n == 'mago': mago(); continue
         f = folha(n)

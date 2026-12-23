@@ -1,5 +1,5 @@
 // Crônicas do Herói das Alagoas: desenho das classes (armas, braços no golpe e efeitos das habilidades).
-// Só visual: nada aqui muda dano, alcance ou tempo. O corpo vem de sprites/classe-*.png (ferramentas/desenhar-classes.py), sem
+// Só visual: nada aqui muda dano, alcance ou tempo. O corpo vem de sprites/classe-*.png (ferramentas/encaixar-chatgpt.py), sem
 // braços nos quadros de golpe: braço e arma são desenhados aqui, no ângulo da mira. Tudo em pixel inteiro, sem borda borrada.
 const PX=(g,x,y,c,w=1,h=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
 const TINTA='#0b0910';

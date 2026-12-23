@@ -1,13 +1,14 @@
-# Desenha as folhas sprites/classe-*.png: 3 linhas (frente, lado, costas) por 8 quadros (parado, 3 de passo, preparo, golpe, volta e
+# Desenha as folhas de referência originais/classe-*.png (o desenho da v63): 3 linhas (frente, lado, costas) por 8 quadros (parado, 3 de passo, preparo, golpe, volta e
 # parado com o pano ao vento).
 # Cada classe tem corpo próprio, montado por peças: pano de trás, pernas, tronco, braços e cabeça. Cada peça entra com o seu
 # contorno preto. Nos quadros de golpe não há braços: o jogo desenha braço e arma no ângulo da mira (desArma, em js/classes.js).
 # O azul da folha (b, B, C) é a cor da roupa escolhida; aço, couro e camisa ficam fora da faixa que o jogo troca.
+# O jogo não usa estas folhas direto: elas dão a pose e a posição ao desenho do ChatGPT, que encaixar-chatgpt.py põe em sprites/.
 # Uso: python3 ferramentas/desenhar-classes.py   (precisa do Pillow)
 from pathlib import Path
 from PIL import Image
 import math
-P = Path(__file__).resolve().parent.parent / 'sprites'
+P = Path(__file__).resolve().parent / 'originais'
 FW, FH = 52, 33
 COR = dict(o='#010001', h='#3a1c12', H='#6b3a20', J='#9c5a30', s='#ffcf9c', S='#d8935f', e='#141b58', w='#ffffff', r='#b3282d',
            m='#4c515c', M='#8b919d', L='#d9dee6', b='#26347f', B='#3a5dc9', C='#82d5fb', g='#c97a1a', G='#ffc02b', d='#151626', D='#2f3046',
